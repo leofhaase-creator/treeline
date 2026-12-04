@@ -167,7 +167,7 @@ function tlDone(code){
 function tlFinish(note){
   tlHide();SAVE.gateDone=true;
   if(TL_LATE){TL_LATE=false;paused=false;try{saveApplyAfterStart()}catch(e){console.warn(e)}saveNow('anmelden',true);if(note)msg(note,3.5);saveStatusRender();return}
-  const a=SAVE.gateArgs||['insel'];SAVE.gateArgs=null;paused=false;
+  const a=SAVE.gateArgs&&SAVE.gateArgs[0]?SAVE.gateArgs:['insel'];SAVE.gateArgs=null;paused=false;
   startHunt.apply(null,a);
   if(note)setTimeout(()=>msg(note,3.5),300);
   setTimeout(()=>tlNewsOpen(false),900);
@@ -176,6 +176,9 @@ function tlFinish(note){
 // ---------- Tor vor dem Spielstart ----------
 {const _sh=startHunt;startHunt=function(){
   if(!SAVE.gateDone){SAVE.gateArgs=Array.from(arguments);tlGateStart();return}
+  // saveApply schreibt cfg.map='insel', ohne die Welt neu zu bauen. Steht noch die alte Karte (z. B. „mittel“ = Ansitz ohne Abstieg),
+  // würde startHunt nichts umbauen → man säße fest auf dem Hochsitz (Fehler 05.12.). Deshalb hier die gewünschte Karte wirklich laden.
+  try{const want=arguments[0]||cfg.map;if(want&&MAPS[want]&&MP!==MAPS[want]){cfg.map=want;buildWorld(want);setupMode()}}catch(e){console.warn('Karte laden:',e&&e.message)}
   const r=_sh.apply(this,arguments);
   try{saveApplyAfterStart()}catch(e){console.warn('Spielstand nach Start:',e&&e.message)}
   setTimeout(()=>{saveNow('start',true)},1500);return r}}
