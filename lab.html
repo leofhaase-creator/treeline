@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Abendansitz – Gangart-Labor</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Werkstatt, sachlich – Regler, Zahlen, sofort sichtbar
+   IDEA: Laufband im Studio: ein Stück zieht über einen Boden mit Meterlinien, du stellst Tempo und Schrittlänge, bis die Läufe nicht mehr rutschen
+   PICTURE: das Tier in Seitenansicht auf hellem Boden mit Meterstrichen
+   COLOUR and TYPE: wie das Spiel – dunkles Holz, Abendorange; Barlow Condensed
+   LAYOUT: Szene oben, Bedienleiste unten (Querformat iPad), Werte rechts */
+:root{color-scheme:dark;--wood:#3a2618;--ink:#fff6ea;--acc:#c8461f;--ok:#7fc46a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a130d;color:var(--ink);font-family:'Barlow Condensed',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0}
+#game canvas{display:block}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(20,13,8,.88);display:grid;grid-template-columns:auto 1fr auto;gap:8px 18px;align-items:center}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,246,234,.25);background:rgba(255,246,234,.08);color:var(--ink);font:600 17px 'Barlow Condensed',sans-serif}
+button.sel{background:var(--acc);border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px}
+.sl{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;font-size:17px}
+.sl output{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+#sliders{display:grid;gap:2px}
+#info{font-size:16px;line-height:1.3;text-align:right;font-variant-numeric:tabular-nums}
+#top{position:fixed;left:max(14px,env(safe-area-inset-left));top:10px;right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;gap:10px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+h1{margin:0;font-size:30px;line-height:1}
+#top p{margin:2px 0 0;font-size:16px;opacity:.8;max-width:520px}
+#code{position:fixed;right:max(14px,env(safe-area-inset-right));top:64px;max-width:330px;background:rgba(20,13,8,.85);border-radius:10px;padding:8px 10px;font:500 14px/1.3 ui-monospace,Menlo,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:24px;background:#1a130d;text-align:center;padding:20px}
+a{color:#ffd9a8}
+@media (max-height:560px){#top p{display:none}.sl{grid-template-columns:120px 1fr 60px}}
+</style></head><body>
+<div id="game"></div>
+<div id="top"><div><h1>Gangart-Labor</h1><p>Stell Tempo und Schrittlänge so ein, dass die Läufe beim Auftreten nicht über den Boden rutschen. Die weißen Linien liegen 1 m auseinander.</p></div>
+<div class="row"><button id="save">Im Spiel übernehmen</button><button id="reset">Zurücksetzen</button><a href="index.html"><button>Zum Spiel</button></a></div></div>
+<div id="code"></div>
+<div id="bar">
+  <div style="display:grid;gap:6px"><div class="row" id="kinds"></div><div class="row" id="gaits"></div></div>
+  <div id="sliders">
+    <label class="sl"><span>Tempo vorwärts</span><input type="range" id="sSpeed" min="0.2" max="16" step="0.05"><output id="oSpeed"></output></label>
+    <label class="sl"><span id="lStride">Schrittlänge</span><input type="range" id="sStride" min="0.4" max="2.5" step="0.01"><output id="oStride"></output></label>
+    <label class="sl"><span>Zeitlupe</span><input type="range" id="sSlow" min="0.1" max="1" step="0.05" value="1"><output id="oSlow"></output></label>
+  </div>
+  <div style="display:grid;gap:6px;justify-items:end"><div id="info"></div><div class="row"><button id="cam">Kamera fährt mit</button></div></div>
+</div>
+<div id="load">Tiere werden geladen…</div>
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/SkeletonUtils.js"></script>
+<script src="js/world.js"></script>
+<script src="js/animals.js"></script>
+<script src="js/boar3d.js"></script>
+<script src="js/glbassets.js"></script>
+<script src="js/lab.js"></script>
+</body></html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Treeline – Netz-Check</title>
+<link rel="icon" href="img/icon.png">
+<style>
+:root{--bg:#0b0907;--glass:rgba(20,16,12,.62);--line:rgba(255,246,234,.18);--txt:#fff6ea;--dim:rgba(255,246,234,.62)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b0907 url(img/load.jpg) center/cover fixed;color:var(--txt);font:16px/1.4 -apple-system,system-ui,sans-serif;display:flex;justify-content:center;padding:18px}
+.box{width:100%;max-width:640px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+h1{margin:0 0 4px;font-size:22px}
+.sub{color:var(--dim);font-size:14px;margin-bottom:18px}
+.verdict{font-size:26px;font-weight:700;margin:4px 0 10px}
+.scale{position:relative;height:22px;border-radius:11px;background:linear-gradient(90deg,#c0392b 0%,#e67e22 25%,#f1c40f 50%,#7cb342 72%,#2e9e5b 100%);border:1px solid var(--line)}
+.mark{position:absolute;top:-7px;width:6px;height:34px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #000a;transition:left .6s ease}
+.ticks{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;margin:5px 2px 16px}
+.hist{display:flex;gap:3px;height:30px;align-items:flex-end;margin-bottom:6px}
+.hist i{flex:1;border-radius:2px;min-height:4px;transition:height .4s}
+.rows{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin-top:16px;font-size:15px}
+.rows b{font-variant-numeric:tabular-nums;text-align:right}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.tip{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--dim)}
+a{color:#ffb35c}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Netz-Check für Treeline</h1>
+  <div class="sub">Misst alle paar Sekunden, ob Spiel und Speicher-Server von hier aus erreichbar sind. Seite offen lassen, sie aktualisiert sich selbst.</div>
+  <div class="verdict" id="verdict">Messe …</div>
+  <div class="scale"><div class="mark" id="mark" style="left:0%"></div></div>
+  <div class="ticks"><span>gesperrt</span><span>zu schwach</span><span>knapp</span><span>reicht</span><span>sehr gut</span></div>
+  <div class="hist" id="hist"></div>
+  <div class="sub" style="margin:0">Verlauf der letzten 2 Minuten (rechts = jetzt)</div>
+  <div class="rows">
+    <span><span class="dot" id="d1"></span>Speicher-Server (Supabase)</span><b id="v1">…</b>
+    <span><span class="dot" id="d2"></span>Antwortzeit</span><b id="v2">…</b>
+    <span><span class="dot" id="d3"></span>Download vom Spiel-Server</span><b id="v3">…</b>
+    <span><span class="dot" id="d4"></span>Erstes Laden (ca. 68 MB) dauert</span><b id="v4">…</b>
+  </div>
+  <div class="tip" id="tip">Danach geht es unter <a href="./">Treeline spielen</a> weiter.</div>
+</div>
+<script>
+'use strict';
+const SB='https://otevvtoyhiijadpjmzbh.supabase.co',KEY='sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE';
+const $=id=>document.getElementById(id);
+const COL=s=>s<20?'#c0392b':s<45?'#e67e22':s<70?'#f1c40f':'#2e9e5b';
+let ping=null,sbOk=null,mbit=null;const hist=[];
+for(let i=0;i<40;i++){const e=document.createElement('i');e.style.background='rgba(255,246,234,.12)';$('hist').appendChild(e)}
+
+async function testServer(){
+  const t0=performance.now();
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+    // Harmloser Aufruf: ungültiger Gerät-Schlüssel → Server antwortet sofort mit „sitzung“, ändert nichts.
+    const r=await fetch(SB+'/rest/v1/rpc/treeline_laden',{method:'POST',cache:'no-store',signal:ctl.signal,
+      headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_code:'ZZ01Z',p_token:'netztest'})});
+    clearTimeout(to);await r.text();
+    ping=performance.now()-t0;sbOk=r.status<500?true:'pause';if(r.status===540||r.status===503)sbOk='pause';
+  }catch(e){ping=null;sbOk=false}
+}
+async function testDownload(){
+  const t0=performance.now();
+  try{const r=await fetch('models/hochsitz_2k.jpg?n='+Date.now(),{cache:'no-store'});const b=await r.arrayBuffer();
+    const s=(performance.now()-t0)/1000;mbit=b.byteLength*8/1e6/Math.max(s,.05)}catch(e){mbit=0}
+}
+function score(){
+  if(!navigator.onLine)return {s:2,t:'Offline – kein Internet',c:'Spielen geht, wenn das Spiel auf diesem Gerät schon einmal geladen war. Gespeichert wird auf dem Gerät und später hochgeladen.'};
+  if(sbOk===false)return {s:8,t:'Speicher-Server gesperrt',c:'Dieses Netz lässt supabase.co nicht durch (typisch für Schul-WLAN) – oder das Internet ist weg. Spielen geht trotzdem, der Stand bleibt auf dem Gerät und wird später zu Hause hochgeladen. Alternative: Handy-Hotspot.'};
+  if(sbOk==='pause')return {s:15,t:'Speicher-Server schläft',c:'Das kostenlose Supabase-Projekt pausiert nach ca. einer Woche ohne Nutzung. Leopold muss es im Supabase-Dashboard wieder starten.'};
+  const ps=ping==null?50:ping<150?100:ping<400?78:ping<1000?45:18;
+  const ds=mbit==null?ps:mbit>=15?100:mbit>=5?80:mbit>=2?55:mbit>=.7?32:12;
+  const s=Math.round(Math.min(ps,ds)*.6+(ps+ds)/2*.4);
+  const t=s>=85?'Sehr gut':s>=70?'Reicht gut':s>=45?'Reicht, erstes Laden dauert':s>=20?'Knapp – lädt langsam':'Zu schwach';
+  const c=s>=70?'Alles bereit: Spielen und Speichern auf dem Server funktionieren.':s>=45?'Speichern klappt. Das erste Laden dauert etwas, danach geht es schneller.':'Speichern klappt meistens, aber das Laden der Modelle dauert lange. Wenn möglich anderes WLAN oder Hotspot.';
+  return {s,t,c};
+}
+function draw(){
+  const r=score();$('verdict').textContent=r.t;$('verdict').style.color=COL(r.s);$('mark').style.left=Math.max(1,Math.min(99,r.s))+'%';$('tip').innerHTML=r.c+' <a href="./">Zu Treeline</a>';
+  hist.push(r.s);if(hist.length>40)hist.shift();
+  const bars=$('hist').children,off=40-hist.length;
+  for(let i=0;i<40;i++){const v=hist[i-off];bars[i].style.background=v==null?'rgba(255,246,234,.12)':COL(v);bars[i].style.height=v==null?'4px':(20+v*.8)+'%'}
+  const okC=sbOk===true?'#2e9e5b':sbOk==null?'#888':'#c0392b';
+  $('v1').textContent=sbOk===true?'erreichbar':sbOk==='pause'?'pausiert':sbOk===false?'nicht erreichbar':'…';$('d1').style.background=okC;
+  $('v2').textContent=ping==null?'–':Math.round(ping)+' ms';$('d2').style.background=ping==null?'#888':COL(ping<150?100:ping<400?78:ping<1000?45:18);
+  $('v3').textContent=mbit==null?'…':mbit.toFixed(1).replace('.',',')+' Mbit/s';$('d3').style.background=mbit==null?'#888':COL(mbit>=15?100:mbit>=5?80:mbit>=2?55:mbit>=.7?32:12);
+  const sec=mbit?68*8/mbit:null;$('v4').textContent=!sec?'–':sec<90?'ca. '+Math.round(sec)+' s':'ca. '+Math.round(sec/60)+' min';$('d4').style.background=$('d3').style.background;
+}
+let n=0;
+async function loop(){
+  await testServer();if(n%5===0)await testDownload();n++;draw();setTimeout(loop,3000);
+}
+addEventListener('online',draw);addEventListener('offline',draw);
+loop();
+</script>
+</body>
+</html>
