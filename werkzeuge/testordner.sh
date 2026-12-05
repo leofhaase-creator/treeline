@@ -1,0 +1,22 @@
+#!/bin/bash
+# Baut den Testordner test/ aus dem aktuellen Spiel (Seite: …/treeline/test/).
+# Eigener Speicher (Präfix tltest:), kein Server, Start ohne Anmeldung, 100.000 $ Startgeld, Testgeld-Trick an.
+# Modelle, Bilder und three.js kommen aus dem Hauptordner (<base href="../">).
+set -e
+cd "$(dirname "$0")/.."
+rm -rf test && mkdir -p test/js
+cp js/*.js test/js/
+SHIM='<base href="../"><script>window.TL_TESTORDNER=true;(function(){var P="tltest:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent="TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script>'
+for f in index.html shop.html; do
+  python3 - "$f" "$SHIM" <<'PY'
+import sys,re
+f,shim=sys.argv[1],sys.argv[2]
+s=open(f,encoding='utf-8').read()
+i=s.index('<head>')+len('<head>')
+s=s[:i]+shim+s[i:]
+s=s.replace('src="js/','src="test/js/')
+s=s.replace('<title>','<title>TEST – ',1)
+open('test/'+f,'w',encoding='utf-8').write(s)
+PY
+done
+echo "test/ gebaut: $(ls test/js | wc -l) Skripte"
