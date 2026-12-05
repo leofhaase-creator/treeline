@@ -12,7 +12,7 @@ const SAVE_V=2;
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
   try{const q=new URLSearchParams(location.search).get('server');if(q==='aus')return {url:'',key:''};if(q&&/^https?:\/\//.test(q))return {url:q.replace(/\/$/,''),key:d.key}}catch(e){}return d})();
 const SAVE_LEGACY=['ansitz-shop1','ansitz-cfg5','treeline-wp','treeline-zero','treeline-quad','ansitz-tut1'];
-const SAVE={code:null,token:null,remember:false,guest:false,gateDone:false,base:null,cur:null,lastBody:'',pending:false,uploading:false,
+const SAVE={code:null,token:null,konto:false,remember:false,guest:false,gateDone:false,base:null,cur:null,lastBody:'',pending:false,uploading:false,
   lastUp:0,lastLocal:0,status:'',shots:0,tag:1,ptsAlt:0,streckeAlt:[],locKey:'',after:null,olderWarned:false,offlineWarned:false};
 const ZERO_DEF={};try{for(const k in WEAPONS)ZERO_DEF[k]=WEAPONS[k].zero}catch(e){}
 
@@ -22,12 +22,12 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const ss={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
 
 // ---------- Server-Aufrufe (nur Funktionen, keine Tabellen) ----------
-async function svCall(fn,args){
+async function svCall(fn,args,bearer){
   if(!TL_SERVER.url)throw new Error('kein Server');
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;const to=setTimeout(()=>{try{ctl&&ctl.abort()}catch(e){}},9000);
   try{
-    const r=await fetch(TL_SERVER.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':TL_SERVER.key,'Content-Type':'application/json'},
-      body:JSON.stringify(args),signal:ctl?ctl.signal:undefined,keepalive:fn==='treeline_speichern'&&JSON.stringify(args).length<60000});
+    const r=await fetch(TL_SERVER.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'apikey':TL_SERVER.key,'Content-Type':'application/json'},bearer?{'Authorization':'Bearer '+bearer}:{}),
+      body:JSON.stringify(args),signal:ctl?ctl.signal:undefined,keepalive:(fn==='treeline_speichern'||fn==='treeline_konto_speichern')&&JSON.stringify(args).length<60000});
     if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error('Server '+r.status+' '+t.slice(0,120));e.http=r.status;throw e}
     return await r.json();
   }finally{clearTimeout(to)}
@@ -164,11 +164,13 @@ async function saveUpload(why){
   if(!SAVE.code||!SAVE.token||SAVE.uploading||!SAVE.pending||!SAVE.cur||SAVE.status==='aelter')return;
   SAVE.uploading=true;const s=SAVE.cur;
   try{
-    const r=await svCall('treeline_speichern',{p_code:SAVE.code,p_token:SAVE.token,p_spielstand:s,p_version:s.v,p_geaendert_ms:s.t});
+    // Plan B: mit Mail-Konto ins Konto speichern (konto.js), sonst mit Code + Gerät-Schlüssel
+    const r=SAVE.konto?await kontoRpc('treeline_konto_speichern',{p_spielstand:s,p_version:s.v,p_geaendert_ms:s.t})
+                      :await svCall('treeline_speichern',{p_code:SAVE.code,p_token:SAVE.token,p_spielstand:s,p_version:s.v,p_geaendert_ms:s.t});
     if(r&&r.ok){SAVE.serverCopy=s;SAVE.lastUp=Date.now();if(SAVE.cur===s)SAVE.pending=false;SAVE.status='ok';if(SAVE.offlineWarned){SAVE.offlineWarned=false;try{msg('Wieder online – Spielstand hochgeladen',2.5)}catch(e){}}}
     else if(r&&r.fehler==='aelter'){SAVE.pending=false;SAVE.status='aelter';ls.set('treeline-konflikt:'+SAVE.code,'1');
       if(!SAVE.olderWarned){SAVE.olderWarned=true;try{msg('Auf einem anderen Gerät wurde später gespielt – dieser Stand wird nicht hochgeladen. Zum Holen: Einstellungen → Abmelden und neu anmelden.',6)}catch(e){}}}
-    else if(r&&r.fehler==='sitzung'){SAVE.status='sitzung';SAVE.token=null;try{msg('Bitte neu anmelden (Einstellungen → Spielstand)',4)}catch(e){}}
+    else if(r&&(r.fehler==='sitzung'||r.fehler==='nicht_angemeldet')){SAVE.status='sitzung';SAVE.token=null;try{msg('Bitte neu anmelden (Einstellungen → Spielstand)',4)}catch(e){}}
     else SAVE.status='fehler';
   }catch(e){
     SAVE.status=svOffline(e)?'offline':'fehler';
@@ -197,7 +199,7 @@ function saveBegin(save,from){
   if(save)saveApply(save);else{SAVE.base=null;SAVE.tag=1;SAVE.shots=0;SAVE.ptsAlt=0;SAVE.streckeAlt=[]}
   SAVE.cur=save?saveMigrate(JSON.parse(JSON.stringify(save))):null;
   if(from==='server'&&origV>=SAVE_V)SAVE.serverCopy=SAVE.cur;else if(from==='server')SAVE.pending=true;
-  if(SAVE.code)ls.set('treeline-zuletzt',SAVE.code);
+  if(SAVE.code&&!SAVE.konto)ls.set('treeline-zuletzt',SAVE.code);
 }
 async function saveLoginWithPin(code,pin){
   const r=await svCall('treeline_anmelden',{p_code:code,p_pin:pin});
@@ -231,12 +233,12 @@ async function saveLogout(){
   for(let i=0;i<20&&SAVE.uploading;i++)await new Promise(r=>setTimeout(r,150));
   if(SAVE.pending&&SAVE.token)try{await saveUpload('abmelden')}catch(e){}
   const unsent=SAVE.pending&&SAVE.status!=='aelter';
-  try{if(SAVE.token)await svCall('treeline_abmelden',{p_code:SAVE.code,p_token:SAVE.token})}catch(e){}
-  ls.del('treeline-login');ss.del('treeline-login');
+  try{if(SAVE.konto)await kontoSignOut();else if(SAVE.token)await svCall('treeline_abmelden',{p_code:SAVE.code,p_token:SAVE.token})}catch(e){}
+  ls.del('treeline-login');ss.del('treeline-login');ls.del('treeline-konto');ss.del('treeline-konto');
   // Der Stand bleibt auf diesem Gerät nur, wenn er noch nicht hochgeladen ist (wird beim nächsten Anmelden nachgeholt)
   if(!unsent&&SAVE.code)ls.del(saveKey(SAVE.code));
   for(const k of SAVE_LEGACY)if(k!=='ansitz-tut1')ls.del(k);
-  SAVE.code=SAVE.token=null;SAVE.gateDone=false;
+  SAVE.code=SAVE.token=null;SAVE.konto=false;SAVE.gateDone=false;
   return unsent;
 }
 
@@ -266,13 +268,13 @@ addEventListener('pagehide',()=>saveNow('verlassen'));
 function saveStatusRender(){
   const e=document.getElementById('svState');if(!e)return;
   const tm=t=>t?new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
-  let t;
+  let t;const who=SAVE.konto?'Konto '+((typeof KONTO!=='undefined'&&KONTO.email)||''):'Code '+SAVE.code;
   if(SAVE.guest||!SAVE.code)t='Ohne Code – der Spielstand liegt nur auf diesem Gerät.';
-  else if(SAVE.status==='offline'||(SAVE.pending&&!navigator.onLine))t='Code '+SAVE.code+' · auf diesem Gerät gespeichert'+(SAVE.lastLocal?' ('+tm(SAVE.lastLocal)+')':'')+' · wird hochgeladen, sobald Internet da ist';
-  else if(SAVE.status==='aelter')t='Code '+SAVE.code+' · auf einem anderen Gerät wurde später gespielt – abmelden und neu anmelden, um den Stand zu holen';
-  else if(SAVE.status==='sitzung')t='Code '+SAVE.code+' · bitte abmelden und neu anmelden';
-  else if(SAVE.pending)t='Code '+SAVE.code+' · wird gespeichert…';
-  else t='Code '+SAVE.code+' · gespeichert'+(SAVE.lastUp?' um '+tm(SAVE.lastUp):'')+' ✓';
+  else if(SAVE.status==='offline'||(SAVE.pending&&!navigator.onLine))t=who+' · auf diesem Gerät gespeichert'+(SAVE.lastLocal?' ('+tm(SAVE.lastLocal)+')':'')+' · wird hochgeladen, sobald Internet da ist';
+  else if(SAVE.status==='aelter')t=who+' · auf einem anderen Gerät wurde später gespielt – abmelden und neu anmelden, um den Stand zu holen';
+  else if(SAVE.status==='sitzung')t=who+' · bitte abmelden und neu anmelden';
+  else if(SAVE.pending)t=who+' · wird gespeichert…';
+  else t=who+' · gespeichert'+(SAVE.lastUp?' um '+tm(SAVE.lastUp):'')+' ✓';
   e.textContent=t;
   const lo=document.getElementById('svOut'),li=document.getElementById('svIn'),now=document.getElementById('svNow');
   if(lo)lo.style.display=SAVE.code?'':'none';if(li)li.style.display=SAVE.code?'none':'';if(now)now.style.display=SAVE.code?'':'none';
