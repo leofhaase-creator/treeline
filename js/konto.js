@@ -4,7 +4,9 @@
 // Wer einen Spielercode hat, gibt Code + PIN ein → Stand wandert ins Konto, der Code wird gelöscht (treeline_uebernehmen).
 // Eingeschaltet erst, wenn Leopold supabase/treeline_planb.sql ausgeführt, Auth eingerichtet und datenschutz.html ausgefüllt hat:
 //   TL_MAIL_AN=true setzen. Bis dahin zum Testen: Adresse mit ?mail=1 (?mail=0 schaltet aus).
-const TL_MAIL_AN=false;
+const TL_MAIL_AN=true;
+// 05.12. (Leopold): nur noch Anmeldung mit Mail – kein Spielercode, kein Spielen ohne Anmeldung. false = altes Startfenster mit Code.
+const TL_NUR_MAIL=true;
 const kontoOn=(()=>{try{const q=new URLSearchParams(location.search).get('mail');if(q==='1')return true;if(q==='0')return false}catch(e){}return TL_MAIL_AN})();
 const KONTO={email:'',uid:'',updates:false,hash:null,hashErr:'',sess:null,remember:true,prevCode:null};
 
@@ -81,6 +83,7 @@ const kontoMailOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
 
 // ---------- Startfenster: zusätzlicher Knopf ----------
 {const _o=tlGateOpen;tlGateOpen=function(late){
+  if(kontoOn&&TL_NUR_MAIL){TL_LATE=!!late;return kontoLogin()}
   const r=_o.apply(this,arguments);
   if(kontoOn){try{const g=tl$('tlGuest');const b=document.createElement('button');b.className='tlMailBtn';b.id='tlMail';
     b.innerHTML='Mit Mail anmelden<small>Konto mit Mail und Passwort</small>';b.onclick=()=>kontoLogin();g.parentNode.insertBefore(b,g)}catch(e){}}
@@ -88,10 +91,11 @@ const kontoMailOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
 
 // ---------- Anmelden ----------
 function kontoLogin(note,mail){
-  tlShow('<h2>Mit Mail anmelden</h2><label>Mail-Adresse</label><input class="tlTx" id="kM" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" value="'+tlEsc(mail||KONTO.email||'')+'">'+
+  const nur=TL_NUR_MAIL,back=!nur||TL_LATE;
+  tlShow((nur?'<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>Anmelden</h2><p>Mit deinem Konto spielst du auf jedem Gerät weiter.</p>':'<h2>Mit Mail anmelden</h2>')+'<label>Mail-Adresse</label><input class="tlTx" id="kM" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" value="'+tlEsc(mail||KONTO.email||'')+'">'+
     '<label>Passwort</label><input class="tlTx" id="kP" type="password" autocomplete="current-password">'+
     '<label class="tlChk"><input type="checkbox" id="tlRem" checked>Auf diesem Gerät angemeldet bleiben</label><div class="tlHint" id="tlH"></div>'+
-    '<div class="tlRow"><button id="tlBack">Zurück</button><button class="pri" id="tlGo">Anmelden</button></div>'+
+    '<div class="tlRow">'+(back?'<button id="tlBack">'+(nur?'Zurück zum Spiel':'Zurück')+'</button>':'')+'<button class="pri" id="tlGo">Anmelden</button></div>'+
     '<div class="tlLinks"><button class="tlLink" id="kNeu">Noch kein Konto? Registrieren</button><button class="tlLink" id="kVerg">Passwort vergessen?</button></div>');
   const m=tl$('kM'),p=tl$('kP'),h=tl$('tlH');(m.value?p:m).focus();
   if(note||KONTO.hashErr){h.className='tlHint '+(KONTO.hashErr?'bad':'ok');h.textContent=note||KONTO.hashErr;KONTO.hashErr=''}
@@ -104,7 +108,7 @@ function kontoLogin(note,mail){
     catch(e){tlBusy(tl$('tlGo'),false,'Anmelden');h.className='tlHint bad';h.textContent=kontoErr(e);if(e.code==='invalid_credentials'){p.value='';p.focus()}}
   };
   tl$('tlGo').onclick=go;p.addEventListener('keydown',e=>{if(e.key==='Enter')go()});m.addEventListener('keydown',e=>{if(e.key==='Enter')p.focus()});
-  tl$('tlBack').onclick=()=>tlGateOpen(TL_LATE);tl$('kNeu').onclick=()=>kontoRegister(m.value.trim());tl$('kVerg').onclick=()=>kontoForgot(m.value.trim());
+  if(back)tl$('tlBack').onclick=()=>{if(nur){tlHide();paused=false;TL_LATE=false;return}tlGateOpen(TL_LATE)};tl$('kNeu').onclick=()=>kontoRegister(m.value.trim());tl$('kVerg').onclick=()=>kontoForgot(m.value.trim());
 }
 
 // ---------- Registrieren ----------
@@ -134,7 +138,7 @@ function kontoRegister(mail){
       tlShow('<h2>Fast fertig!</h2><p>Wir haben eine Mail an <b>'+tlEsc(mail)+'</b> geschickt. Tippe auf den Link darin – dann öffnet sich Treeline und du bist angemeldet.</p>'+
         '<p class="tlSmall">Keine Mail da? Schau im Spam-Ordner nach. Der Link funktioniert nur einmal.</p>'+
         '<div class="tlRow"><button id="tlBack">Zurück</button><button class="pri" id="tlGo">Schon bestätigt – anmelden</button></div>');
-      tl$('tlBack').onclick=()=>tlGateOpen(TL_LATE);tl$('tlGo').onclick=()=>kontoLogin('',mail);
+      tl$('tlBack').onclick=()=>kontoLogin('',mail);tl$('tlGo').onclick=()=>kontoLogin('',mail);
     }catch(e){tlBusy(tl$('tlGo'),false,'Konto erstellen');h.className='tlHint bad';h.textContent=kontoErr(e)}
   };
   tl$('tlGo').onclick=go;p.addEventListener('keydown',e=>{if(e.key==='Enter')go()});tl$('tlBack').onclick=()=>kontoLogin('',m.value.trim());
@@ -199,10 +203,10 @@ function kontoOffline(){
 function kontoEmpty(neu){
   const old=saveHasLegacy();
   tlShow('<h2>'+(neu?'Konto erstellt!':'Dein Konto ist noch leer')+'</h2><p>Woher soll dein Spielstand kommen?</p>'+
-    '<button class="tlMailBtn" id="kCode">Ich habe einen Spielercode<small>Code + PIN eingeben – der Stand wandert ins Konto</small></button>'+
+    (TL_NUR_MAIL?'':'<button class="tlMailBtn" id="kCode">Ich habe einen Spielercode<small>Code + PIN eingeben – der Stand wandert ins Konto</small></button>')+
     (old?'<button class="tlMailBtn" id="kGer">Stand von diesem Gerät übernehmen<small>was du hier bisher gespielt hast</small></button>':'')+
     '<button class="tlMailBtn" id="kNeu">Neu anfangen</button>');
-  tl$('kCode').onclick=()=>kontoTakeCode(ls.get('treeline-zuletzt')||'');
+  if(tl$('kCode'))tl$('kCode').onclick=()=>kontoTakeCode(ls.get('treeline-zuletzt')||'');
   if(old)tl$('kGer').onclick=()=>{const s=saveMigrate(saveFromLegacy());s.t=Date.now();saveBegin(s,'neu');SAVE.pending=true;ls.set(saveKey(SAVE.code),JSON.stringify(s));tlFinish('Spielstand von diesem Gerät liegt jetzt in deinem Konto');setTimeout(()=>saveNow('konto',true),50)};
   tl$('kNeu').onclick=()=>{const s=saveMigrate({v:1,keys:{}});s.t=Date.now();saveBegin(s,'neu');SAVE.pending=true;tlFinish('Willkommen, '+KONTO.email);setTimeout(()=>saveNow('konto',true),50)};
 }
@@ -260,6 +264,7 @@ function kontoTakeCode(code,loaded){
     return kontoBegin();
   }
   if(KONTO.hashErr)return kontoLogin();
+  if(TL_NUR_MAIL){ls.del('treeline-login');ss.del('treeline-login');return kontoLogin()}
   return _g.apply(this,arguments);
 }}
 
@@ -300,6 +305,6 @@ function kontoConfirmDelete(){
 }catch(e){console.warn('Konto-Einstellungen:',e&&e.message)}})();
 {const _r=saveStatusRender;saveStatusRender=function(){const r=_r.apply(this,arguments);try{
   const on=kontoOn&&SAVE.konto,show=(id,v)=>{const e=document.getElementById(id);if(e)e.style.display=v?'':'none'};
-  show('svMail',kontoOn&&!SAVE.konto);show('svDel',on);show('svKonto',on);const u=document.getElementById('svUpd');if(u)u.checked=!!KONTO.updates;
+  show('svMail',kontoOn&&!SAVE.konto&&!TL_NUR_MAIL);if(TL_NUR_MAIL){const ci=document.getElementById('svIn');if(ci)ci.style.display='none'}show('svDel',on);show('svKonto',on);const u=document.getElementById('svUpd');if(u)u.checked=!!KONTO.updates;
   const li=document.getElementById('svIn');if(li&&SAVE.konto)li.style.display='none';
 }catch(e){}return r}}

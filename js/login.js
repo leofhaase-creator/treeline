@@ -4,18 +4,12 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
-  {v:'2026-12-05',titel:'Neue Adresse: Treeline läuft jetzt auf GitHub',punkte:[
+  {v:'2026-12-05',titel:'Neue Adresse und Anmeldung mit Mail',punkte:[
+    'Neu: Du meldest dich mit Mail und Passwort an. Dein Spielstand liegt dann sicher im Konto und ist auf jedem Gerät da.',
     'Das Spiel hat einen neuen festen Link – bitte nur noch diesen benutzen und als Lesezeichen speichern.',
-    'Erst hier funktioniert das Speichern auf dem Server: Code erstellen, und dein Stand ist auf jedem Gerät da.',
     'Tipp fürs iPad: In Safari „Teilen → Zum Home-Bildschirm“, dann startet Treeline wie eine App.',
-    'Ohne Internet (oder wenn das WLAN den Server sperrt) speichert das Spiel auf dem Gerät und lädt später hoch.',
+    'Wenn du schon angemeldet bist und kein Internet hast, speichert das Spiel auf dem Gerät und lädt später hoch.',
     'Behoben: Nach dem Anmelden saß man auf einem alten Hochsitz fest – jetzt startest du wieder vor der Lodge.']},
-  {v:'2026-12-04',titel:'Spielstände mit Spielercode',punkte:[
-    'Dein Fortschritt wird gespeichert – auf diesem Gerät und auf dem Server.',
-    'Mit Spielercode und PIN spielst du auf jedem Gerät weiter (Schule und zu Hause).',
-    'Gespeichert wird beim Bergen, beim Einkaufen, beim Schlafen, beim Ortswechsel und jede Minute.',
-    'Ohne Internet speichert das Spiel auf dem Gerät und lädt später hoch.',
-    'Abmelden geht in den Einstellungen unter „Spielstand“.']}
 ];
 const TL_VERSION=TL_NEWS[0].v;
 
