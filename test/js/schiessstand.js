@@ -41,6 +41,7 @@ function rfFreeShop(own){
 }
 function rfRefresh(){try{applyShop();buildRifle();buildReticle();renderAmmo();renderHud()}catch(e){console.warn('Ablage:',e)}}
 function rfEnter(){
+  try{const w=document.getElementById('warn');if(w)w.style.opacity='0';warnLvl=0}catch(e){}
   if(RANGE_FREE.on)return;
   shopLoad();RANGE_FREE.keep=JSON.parse(JSON.stringify(SH));SH=rfFreeShop(RANGE_FREE.keep);RANGE_FREE.on=true;rfRefresh();
 }
@@ -109,3 +110,58 @@ function rfRender(){
   $('turFix').textContent=fixed?'✓ Festgelegt':'Festlegen';
   const i=$('turInfo');if(i)i.textContent=(f.rmode==='eigen'?'Eigene Einschießung · ':'Standard-Nullung: Treffpunkt sitzt auf dem Fleck ('+(W().zero||100)+' m). ')+i.textContent;
   return r}}
+
+// ===================== Wärmebild-Test: Fuchs am Stand (Teil 5, 05.12.) =====================
+// Ein Fuchs (GLB-Modell mit überarbeiteter Gangart BODY.foxG) auf 25–400 m, stehend oder ziehend (quer über die Bahn).
+// Tag/Nacht-Schalter, um die Wärmebildgeräte zu vergleichen. Der Fuchs ist nur zum Ansehen da (Schüsse gehen auf die Scheibenebene).
+const RFOX={on:false,a:null,dist:100,mode:'steht',night:false,dir:1};
+function rfoxMake(){
+  if(RFOX.a)return;
+  const u=GLBA.useIn;GLBA.useIn=()=>true;let a;try{a=makeAnimal('fuchs')}finally{GLBA.useIn=u}
+  a.home=new THREE.Vector3(0,0,-RFOX.dist);a.g.userData.animal=a;a.rangeFox=true;a.wpLeft=1e9;scene.add(a.g);animals.push(a);RFOX.a=a;rfoxPlace(true);
+}
+function rfoxKill(){const a=RFOX.a;if(!a)return;scene.remove(a.g);const i=animals.indexOf(a);if(i>=0)animals.splice(i,1);RFOX.a=null}
+// Seitlich neben der Scheibe, damit sie den Fuchs nicht verdeckt
+function rfoxPlace(reset){
+  const a=RFOX.a;if(!a)return;const z=-RFOX.dist,x0=3.4;
+  if(RFOX.mode==='steht'){a.state='stand';a.wait=1e9;a.after='stand';a.v=0;if(reset||Math.abs(a.g.position.z-z)>.5){a.g.position.set(x0,0,z);a.g.rotation.y=Math.PI/2}}
+  else{if(reset||Math.abs(a.g.position.z-z)>.5)a.g.position.set(-7,0,z);a.state='walk';a.target=new THREE.Vector3(RFOX.dir>0?7.5:-7.5,0,z)}
+  a.g.position.y=0;a.aware=0;
+}
+{const _ua=updateAnimals;updateAnimals=function(dt){
+  const a=RFOX.a;
+  if(a&&isStand()){const z=-RFOX.dist;
+    if(RFOX.mode==='zieht'){if(Math.abs(a.g.position.x-a.target.x)<1.2){RFOX.dir*=-1}a.state='walk';a.target=new THREE.Vector3(RFOX.dir>0?7.5:-7.5,0,z);a.wpLeft=1e9}
+    else{a.state='stand';a.wait=1e9}
+    a.aware=0;a.startleIn=0}
+  return _ua.apply(this,arguments)}}
+function rfoxDay(night){
+  RFOX.night=!!night;dayT=night?1.2:-1.4;applyDay(Math.min(1,dayT));
+  msg(night?'Nacht am Schießstand – Wärmebild ansetzen':'Tag am Schießstand',2.2);
+}
+function rfoxSet(k,v){
+  if(k==='on'){RFOX.on=v;if(v)rfoxMake();else{rfoxKill();if(RFOX.night)rfoxDay(false)}}
+  if(k==='dist'){RFOX.dist=v;rfoxPlace(true)}
+  if(k==='mode'){RFOX.mode=v;rfoxPlace(true)}
+  if(k==='night')rfoxDay(v);
+  rgPanel();
+}
+// Auf dem Stand gibt es kein Jagdende durch Dunkelheit
+{const _e=endHunt;endHunt=function(t){if(isStand()&&/Büchsenlicht|Morgengrauen/.test(t||''))return;return _e.apply(this,arguments)}}
+// Verlassen des Stands: Fuchs weg, Licht wieder normal (Insel-Uhr übernimmt)
+{const _b=buildWorld;buildWorld=function(key){if(RFOX.a&&!(MAPS[key]&&MAPS[key].mode==='stand')){RFOX.a=null;RFOX.on=false;RFOX.night=false}return _b.apply(this,arguments)}}
+// Bedienfeld: Zeile „Wärmebild-Test“
+{const _p=rgPanel;rgPanel=function(){const r=_p.apply(this,arguments);try{
+  const p=$('rangeBar'),row=document.createElement('div');row.className='rgRow rfoxRow';
+  const btn=(t,on,f)=>{const b=document.createElement('button');b.textContent=t;if(on)b.className='on';b.addEventListener('click',f);row.appendChild(b);return b};
+  btn(RFOX.on?'Fuchs ✓':'Fuchs (Wärmebild-Test)',RFOX.on,()=>rfoxSet('on',!RFOX.on));
+  if(RFOX.on){
+    btn('steht',RFOX.mode==='steht',()=>rfoxSet('mode','steht'));btn('zieht',RFOX.mode==='zieht',()=>rfoxSet('mode','zieht'));
+    btn('Tag',!RFOX.night,()=>rfoxSet('night',false));btn('Nacht',RFOX.night,()=>rfoxSet('night',true));
+    const sl=document.createElement('div');sl.className='rgRow rfoxSl';sl.innerHTML='<input type="range" min="25" max="400" step="5" id="rfoxR"><b id="rfoxV"></b>';
+    p.insertBefore(sl,p.firstChild);p.insertBefore(row,p.firstChild);
+    const rg=$('rfoxR'),vv=$('rfoxV');rg.value=String(RFOX.dist);vv.textContent=RFOX.dist+' m';
+    rg.addEventListener('input',()=>{vv.textContent=rg.value+' m';RFOX.dist=+rg.value;rfoxPlace(true)});
+  }else{const rows=p.querySelectorAll('.rgRow');p.insertBefore(row,rows[rows.length-1]);}
+  }catch(e){console.warn('Fuchs-Test:',e)}return r}}
+(()=>{const st=document.createElement('style');st.textContent='.rfoxSl{gap:10px}.rfoxSl input{flex:1;min-width:200px;height:30px;accent-color:#c8461f}.rfoxSl b{min-width:58px;text-align:right;font-variant-numeric:tabular-nums;color:#f3e6d2}.rfoxRow button{min-width:0!important}';document.head.appendChild(st)})();
