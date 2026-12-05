@@ -56,7 +56,7 @@ gameEl.addEventListener('pointermove',e=>{
   if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy);if(d>60){dx*=60/d;dy*=60/d}joy.x=dx/60;joy.y=dy/60;$('knob').style.transform='translate('+dx+'px,'+dy+'px)';return}
   if(e.pointerId!==drag.id)return;
   const k=.0042*(fov/60)*SENS[cfg.sens].v;yaw-=(e.clientX-drag.x)*k;pitch-=(e.clientY-drag.y)*k;drag.x=e.clientX;drag.y=e.clientY;
-  if(MP.mode==='pirsch'||PL.onFoot){pitch=clamp(pitch,-1.2,1.2)}else if(hsActive()){pitch=clamp(pitch,-.9,.5)}else{yaw=clamp(yaw,-1.5,1.5);pitch=clamp(pitch,-.55,.3)}
+  if(MP.mode==='pirsch'||PL.onFoot||MP.mode==='stand'){pitch=clamp(pitch,-1.2,1.2)}else if(hsActive()){pitch=clamp(pitch,-.9,.5)}else{yaw=clamp(yaw,-1.5,1.5);pitch=clamp(pitch,-.55,.3)}
 });
 const endDrag=e=>{if(e.pointerId===drag.id)drag.id=null;if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').classList.remove('on')}};
 gameEl.addEventListener('pointerup',endDrag);gameEl.addEventListener('pointercancel',endDrag);
@@ -160,7 +160,7 @@ function renderGear(){const box=$('sGear');box.textContent='';for(const [k,v] of
   const b=document.createElement('button');b.className='sec';b.textContent='Im Waffenladen ändern';b.addEventListener('click',openShop);box.appendChild(b)}
 // Waffenladen als Fenster über dem Spiel (gleicher Spielstand im Browser)
 let shopWasPaused=false;
-function openShop(){shopWasPaused=paused;paused=true;optWant=null;$('shopFr').src='shop.html?embed=1&t='+Date.now();$('shopOv').style.display='block'}
+function openShop(){shopWasPaused=paused;paused=true;optWant=null;$('shopFr').src=(window.TL_TESTORDNER?'test/':'')+'shop.html?embed=1&t='+Date.now();$('shopOv').style.display='block'}
 function closeShop(){$('shopOv').style.display='none';$('shopFr').src='about:blank';paused=shopWasPaused;
   applyShop();buildRifle();buildReticle();renderAmmo();renderHud();updateStartInfo();
   if(draft){draft.weapon=cfg.weapon;draft.ret=cfg.ret;draft.stock=cfg.stock;renderSettings()}
@@ -266,9 +266,9 @@ function loop(){
   const dt=Math.min(clock.getDelta(),.05);
   time+=dt;windU.value=time;skyU.time.value=time;
   if(started&&!ended&&!paused){
-    {const pv=dayT;dayT=Math.min(dayMax(),dayT+dt/MP.dur);if(pv<1&&dayT>=1&&hasThermal())msg('Büchsenlicht vorbei – mit Wärmebild jagst du weiter',4)}applyDay(Math.min(1,dayT));$('clock').textContent=clockText();
+    if(!(typeof tdTick==='function'&&tdTick(dt))){const pv=dayT;dayT=Math.min(dayMax(),dayT+dt/MP.dur);if(pv<1&&dayT>=1&&hasThermal())msg('Büchsenlicht vorbei – mit Wärmebild jagst du weiter',4)}applyDay(Math.min(1,dayT));$('clock').textContent=clockText();
     spawnT-=dt;const alive=animals.filter(a=>a.state!=='down').length;
-    if(spawnT<=0){const isl=typeof isIsle==='function'&&isIsle();if(alive<(isl?29:MP.mode==='pirsch'?18:11))spawnGroup(pickGroup());spawnT=(isl?R(2.6,5.2):MP.mode==='pirsch'?R(4,8):R(6,11))*(1-Math.min(1,dayT)*.3)}
+    if(spawnT<=0){const isl=typeof isIsle==='function'&&isIsle();if(alive<(isl?(typeof tdMaxWild==='function'?tdMaxWild():29):MP.mode==='pirsch'?18:11))spawnGroup(pickGroup());spawnT=(isl?R(2.6,5.2):MP.mode==='pirsch'?R(4,8):R(6,11))*(1-Math.min(1,dayT)*.3)}
     if(cool>0)cool-=dt;if(schreckT>0)schreckT-=dt;
     if(callCD>0&&(callCD-=dt)<=0)$('call').disabled=false;
     if(msgT>0&&(msgT-=dt)<=0)$('msg').classList.remove('show');
@@ -282,7 +282,7 @@ function loop(){
       $('warn').style.opacity=warnLvl>.3?Math.min(1,warnLvl).toFixed(2):'0'}
     if(aiming()&&joy.id!==null){joy.id=null;joy.x=joy.y=0;$('joy').classList.remove('on')}
     updateAnimals(dt);glbUpdateAll(dt);updateHealth(dt);updateSearch(dt);
-    if(dayT>=1&&!hasThermal())endHunt('Büchsenlicht vorbei');else if(dayT>=dayMax())endHunt('Morgengrauen – die Nacht ist vorbei');
+    if(typeof tdOn==='function'&&tdOn()){}else if(dayT>=1&&!hasThermal())endHunt('Büchsenlicht vorbei');else if(dayT>=dayMax())endHunt('Morgengrauen – die Nacht ist vorbei');
   }
   fov=updateOptic(dt);
   updateLook(dt);updateBreath(dt);

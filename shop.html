@@ -135,9 +135,13 @@ const suppFits=(sp,w)=>w.id==='r93'?sp.big:!sp.big||true;
 const START=3000;
 // ---------- Spielstand ----------
 const KEY='ansitz-shop1';
-function fresh(){return {money:START,weapons:['r308'],glasses:['z28'],supps:[],ammo:{r308_tm:20},fit:{r308:{glass:'z28',ammo:'r308_tm',stock:'holz',supp:null}},active:'r308'}}
+function fresh(){return {money:window.TL_TESTORDNER?100000:START,weapons:['r308'],glasses:['z28'],supps:[],ammo:{r308_tm:20},fit:{r308:{glass:'z28',ammo:'r308_tm',stock:'holz',supp:null}},active:'r308',pair:['r308',null],vehicles:[],extras:[]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
-if(!S.supps)S.supps=[];if(!S.vehicles)S.vehicles=[];
+if(!S.supps)S.supps=[];if(!S.vehicles)S.vehicles=[];if(!Array.isArray(S.extras))S.extras=[];
+// Zwei Waffen (Teil 6): S.pair=[Hauptwaffe, Zweitwaffe|null], S.active = Waffe in der Hand
+if(!Array.isArray(S.pair))S.pair=[S.active,null];if(!S.weapons.includes(S.pair[0]))S.pair[0]=S.active;if(S.pair[1]&&(!S.weapons.includes(S.pair[1])||S.pair[1]===S.pair[0]))S.pair[1]=null;
+// Zubehör (Teil 3, 05.12.): Taschenlampe. Später mehr (Story-Modus kann sie früh freischalten).
+const EXTRAS=[{id:'lampe',name:'Taschenlampe LED 800',price:100,kind:'Lampe · 800 Lumen',desc:'Für die Nachsuche im Dunkeln: Schweißtropfen leuchten im Lichtkegel auf. Geht nur zu Fuß – Knopf mit der Lampe (Laptop: Taste L). Achtung: Mit Licht sieht dich das Wild viel früher.'}];
 // Fahrzeuge (eigene Spalte, es kommen weitere dazu)
 const VEHICLES=[{id:'quad',name:'Quad MXU 550 · 4×4',price:20000,vmax:40,seats:1,noise:70,img:'img/quad.jpg',desc:'Geländegängiges Quad für die schnellen Wege zwischen Lodge und Kanzeln. Bis 40 km/h. Achtung: Wild hört den Motor weit – die letzten Meter zur Kanzel zu Fuß.'}];
 addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window)window.parent.postMessage({t:'shop-close'},'*')});
@@ -190,7 +194,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 function money(){const m=$('money');m.textContent='';m.appendChild(document.createTextNode(fmt(S.money)));m.appendChild(el('small',null,'Kontostand'))}
 function tabs(){
   const n=$('tabs');n.textContent='';
-  for(const [k,l,c] of [['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['bench','Ausrüsten','']]){
+  for(const [k,l,c] of [['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['extras','Zubehör',S.extras.length+'/'+EXTRAS.length],['bench','Ausrüsten','']]){
     const b=el('button',tab===k?'sel':null,l);if(c){b.appendChild(el('span','n',c))}b.addEventListener('click',()=>{tab=k;render()});n.appendChild(b)}
 }
 function buyBtn(price,owned,onBuy){const r=el('div','buy');r.appendChild(el('span','price',fmt(price)));
@@ -265,6 +269,17 @@ function viewSupps(m){
     c.appendChild(buyBtn(sp.price,own,()=>{S.money-=sp.price;S.supps.push(sp.id);save();toast(sp.name+' gekauft – in „Ausrüsten“ aufschrauben');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
+function viewExtras(m){
+  const g=el('div','grid');
+  for(const x of EXTRAS){const own=S.extras.includes(x.id),c=el('div','card'+(own?' own':''));
+    const p=el('div','pic');p.style.background='radial-gradient(ellipse at 70% 50%,#fff3c4 0,#f0c060 18%,#2b2520 60%)';p.style.display='grid';p.style.placeItems='center';
+    p.innerHTML='<svg viewBox="0 0 24 24" width="38%" fill="#1d1a17" stroke="#e9e1d2" stroke-width=".9" stroke-linejoin="round" style="transform:rotate(90deg)"><path d="M8 3h8l-1 5H9z"/><path d="M9 8h6v11a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/><path d="M12 12v3"/></svg>';c.appendChild(p);
+    c.appendChild(el('h3',null,x.name));c.appendChild(el('div','cal',x.kind));
+    const st=el('div','stats');st.appendChild(bar('Reichweite',40,60,'ca. 40 m'));st.appendChild(bar('Auffällig',8,10,'sehr'));c.appendChild(st);
+    c.appendChild(el('p','desc',x.desc));
+    c.appendChild(buyBtn(x.price,own,()=>{S.money-=x.price;S.extras.push(x.id);save();toast(x.name+' gekauft – zu Fuß mit dem Lampen-Knopf einschalten');render()}));g.appendChild(c)}
+  m.appendChild(g);
+}
 function viewVehicles(m){
   const g=el('div','grid');
   for(const v of VEHICLES){const own=S.vehicles.includes(v.id),c=el('div','card'+(own?' own':''));
@@ -277,7 +292,7 @@ function viewVehicles(m){
 }
 // Versteckt (nur mit ?test=1): 5× schnell auf den Kontostand tippen → +100.000 $ zum Ausprobieren
 // Nur auf Testseiten: Adresse mit ?test=1 (eigene oder die des Spiels, das den Laden einbettet). Auf der echten Seite aus, weil Geld jetzt auf dem Server gespeichert wird.
-(()=>{const tst=w=>{try{return new URLSearchParams(w.location.search).get('test')==='1'}catch(e){return false}};if(!(tst(window)||tst(window.parent)))return;
+(()=>{const tst=w=>{try{return new URLSearchParams(w.location.search).get('test')==='1'}catch(e){return false}};if(!(window.TL_TESTORDNER||tst(window)||tst(window.parent)))return;
   let taps=[];const mEl=document.getElementById('money');if(!mEl)return;mEl.style.cursor='default';
   mEl.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];S.money+=100000;save();toast('Testgeld: +100.000 $');render()}})})();
 // ---------- Werkbank: Waffe groß im Studio, Teile mit Beschriftung ----------
@@ -332,7 +347,7 @@ function viewBench(m){
   const owned=WEAPONS.filter(w=>S.weapons.includes(w.id));if(!benchW||!S.weapons.includes(benchW))benchW=S.active||owned[0].id;
   const w=WEAPONS.find(x=>x.id===benchW),f=S.fit[w.id]||(S.fit[w.id]={glass:null,ammo:null,stock:'holz',supp:null});
   // Waffenwahl
-  const row=el('div','wrow');for(const o of owned){const b=el('button','chip'+(o.id===benchW?' sel':''),o.name+(S.active===o.id?'  ★':''));b.addEventListener('click',()=>{benchW=o.id;render()});row.appendChild(b)}m.appendChild(row);
+  const row=el('div','wrow');for(const o of owned){const b=el('button','chip'+(o.id===benchW?' sel':''),o.name+(S.pair[0]===o.id?'  ★':S.pair[1]===o.id?'  ②':''));b.addEventListener('click',()=>{benchW=o.id;render()});row.appendChild(b)}m.appendChild(row);
   // Bühne
   const st=el('div','stage'),hd=el('div','stitle');hd.appendChild(el('div','o','AUSRÜSTEN'));const t2=el('div','b');t2.appendChild(document.createTextNode(w.name.toUpperCase()+' '));t2.appendChild(el('span',null,'KAL '+w.kal));hd.appendChild(t2);st.appendChild(hd);
   const z=f.glass&&GLASSES.find(q=>q.id===f.glass),sp=f.supp&&SUPPS.find(x=>x.id===f.supp),am=f.ammo&&AMMO.find(a=>a.id===f.ammo);
@@ -387,11 +402,14 @@ function viewBench(m){
     for(const a of list)opts.appendChild(optCard(a.type.name,S.ammo[a.id]+' Schuss · '+a.type.fx,f.ammo===a.id,()=>{f.ammo=a.id;save();render()}));
     opts.appendChild(shopLink('Munition','ammo'))}
   panel.appendChild(opts);
-  const act=el('div','buy');const ab=el('button',S.active===w.id?'btn sec':'btn',S.active===w.id?'★ Ist deine Jagdwaffe':'Als Jagdwaffe nehmen');ab.disabled=S.active===w.id;ab.addEventListener('click',()=>{S.active=w.id;save();toast(w.name+' ist jetzt deine Jagdwaffe');render()});act.appendChild(ab);
+  const act=el('div','buy');const isM=S.pair[0]===w.id,isS=S.pair[1]===w.id;
+  const ab=el('button',isM?'btn sec':'btn',isM?'★ Hauptwaffe':'Als Hauptwaffe');ab.disabled=isM;ab.addEventListener('click',()=>{if(S.pair[1]===w.id)S.pair[1]=S.pair[0];S.pair[0]=w.id;S.active=w.id;save();toast(w.name+' ist jetzt deine Hauptwaffe');render()});act.appendChild(ab);
+  const sb=el('button',isS?'btn sec':'btn',isS?'② Zweitwaffe entfernen':'Als Zweitwaffe mitnehmen');sb.style.marginLeft='12px';sb.disabled=isM;
+  sb.addEventListener('click',()=>{if(isS){S.pair[1]=null;if(S.active===w.id)S.active=S.pair[0];toast('Nur noch die Hauptwaffe dabei')}else{S.pair[1]=w.id;toast(w.name+' kommt als Zweitwaffe mit – im Spiel mit dem Wechsel-Knopf neben den Patronen')}save();render()});act.appendChild(sb);
   const rs=el('button','btn sec','Neu anfangen');rs.style.marginLeft='12px';rs.addEventListener('click',()=>{if(rs.dataset.c){S=fresh();save();benchW=null;toast('Laden zurückgesetzt');render()}else{rs.dataset.c=1;rs.textContent='Wirklich? Nochmal tippen'}});act.appendChild(rs);
   panel.appendChild(act);m.appendChild(panel);
 }
-let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTop;m.textContent='';({weapons:viewWeapons,glasses:viewGlasses,binos:viewBinos,supps:viewSupps,ammo:viewAmmo,vehicles:viewVehicles,bench:viewBench})[tab](m);m.scrollTop=lastTab===tab?y:0;lastTab=tab}
+let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTop;m.textContent='';({weapons:viewWeapons,glasses:viewGlasses,binos:viewBinos,supps:viewSupps,ammo:viewAmmo,vehicles:viewVehicles,extras:viewExtras,bench:viewBench})[tab](m);m.scrollTop=lastTab===tab?y:0;lastTab=tab}
 render();
 }
 </script>

@@ -81,7 +81,7 @@ function rfRender(){
 }
 (()=>{
   const o=document.createElement('div');o.id='ablOv';o.className='ov';o.style.display='none';
-  o.innerHTML='<h1>Ablage</h1><div id="ablBody"></div><p id="ablNote"></p><div class="rgRow"><button class="main" id="ablClose">Zurück an die Bank</button></div>';
+  o.innerHTML='<h1>Entdecken</h1><div id="ablBody"></div><p id="ablNote"></p><div class="rgRow"><button class="main" id="ablClose">Zurück an die Bank</button></div>';
   document.body.appendChild(o);$('ablClose').addEventListener('click',rfClose);
   const st=document.createElement('style');st.textContent=
     '#ablOv{flex-direction:column;align-items:center;justify-content:flex-start;overflow:auto;padding:22px 18px 30px;z-index:55}#ablOv h1{margin:0 0 4px}'+
@@ -89,13 +89,14 @@ function rfRender(){
     '.ablRow{display:flex;flex-wrap:wrap;gap:7px}.ablRow button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#f3e6d2;border-radius:10px;padding:8px 11px;min-width:96px;text-align:left;font-family:inherit}'+
     '.ablRow button b{display:block;font-size:14px;font-weight:600}.ablRow button small{display:block;font-size:12px;opacity:.7;margin-top:1px}.ablRow button.on{background:#8a6a3a;border-color:#d7b072}'+
     '#ablNote{max-width:720px;text-align:center;font-size:13px;opacity:.8}'+
+    '#rangeBar button.abl{background:rgba(200,70,31,.92)!important;color:#fff;font-weight:700;font-size:16px;padding:11px 20px;border:1px solid rgba(255,200,160,.6);box-shadow:0 3px 12px rgba(200,70,31,.45)}'+
     '.turMode{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.turMode button{min-width:150px!important}.turMode button.on{background:#8a6a3a!important;font-weight:600}'+
     '#turOv.std .turRow{opacity:.35;pointer-events:none}';
   document.head.appendChild(st);
 })();
 // Bedienfeld: Knopf „Ablage“ und Hinweis
 {const _p=rgPanel;rgPanel=function(){const r=_p.apply(this,arguments);try{const p=$('rangeBar'),rows=p.querySelectorAll('.rgRow'),last=rows[rows.length-1];
-  const b=document.createElement('button');b.textContent='Ablage';b.className='abl';b.addEventListener('click',rfOpen);last.appendChild(b)}catch(e){}return r}}
+  const b=document.createElement('button');b.textContent='Entdecken';b.className='abl';b.addEventListener('click',rfOpen);last.appendChild(b)}catch(e){}return r}}
 // Türme: Standard / Eigene Einschießung, Festlegen
 {const _t=rgTurDraw;rgTurDraw=function(){
   const r=_t.apply(this,arguments);const tv=$('turOv'),f=zeroInfo();

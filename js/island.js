@@ -225,16 +225,37 @@ function lodgeLeave(quick){
   if(a&&isIsle()){ISLE.arrive=a;isleSetup()}return r}}
 var TRAVEL_KEEP=null;
 
-// ---------- Schlafen (Uhrzeit vorstellen, 100 $) ----------
+// ---------- Schlafen (Teil 2, 05.12.): Aufwachzeit per Regler, bis 24 h später, immer 100 $ ----------
+const SLEEP_COST=100;
 function openSleep(){
-  const ov=$('sleepOv'),box=$('sleepOpts');box.textContent='';paused=true;optWant=null;
-  const nowMin=Math.min(dayT,dayMax())*clockRate();let nOpt=0;
-  for(const [lab,min] of TIME_OPTS){if(min<=nowMin+5)continue;nOpt++;const night=min>=clockRate(),b=document.createElement('button');b.className='opt';
-    const tt=document.createElement('b');tt.textContent=lab;b.appendChild(tt);b.appendChild(document.createTextNode(night?(hasThermal()?'Nacht · mit Wärmebild':'Nacht · nur mit Wärmebild'):'Büchsenlicht'));
-    if(night&&!hasThermal())b.classList.add('off');
-    b.addEventListener('click',()=>{ov.style.display='none';paused=false;const m0=SH.money;fadeDo(()=>{setClock(min);if(SH.money<m0){PL.hr=0;msg('Gut geschlafen – du wachst um '+clockText()+' auf · −100 $',3.5)}})});box.appendChild(b)}
-  if(!nOpt){paused=false;msg('Später geht es heute nicht mehr – die Nacht ist fast vorbei',3);return}
-  ov.style.display='flex';
+  if(typeof tdOn!=='function'||!tdOn()){msg('Schlafen geht nur auf der Insel',2.5);return}
+  const ov=$('sleepOv');paused=true;optWant=null;
+  const now=TD.min,rg=$('slRange');rg.value=String(Math.min(1440,Math.max(15,Math.round(((390-now)%1440+1440)%1440/5)*5||480)));
+  sleepRender();ov.style.display='flex';
+}
+// Regler = Minuten ab jetzt (5 … 1440)
+function sleepTarget(){const d=+$('slRange').value;return {d,m:TD.min+d}}
+function sleepRender(){
+  const {d,m}=sleepTarget(),tag=tdTag()+Math.floor(m/1440),ph=tdPhaseOf(m),night=ph==='nacht';
+  $('slTime').textContent=tdClock(m);
+  $('slDay').textContent=(Math.floor(m/1440)?(Math.floor(m/1440)>1?'übermorgen':'morgen'):'heute')+' · Tag '+tag+' · '+TD_NAME[ph];
+  $('slDur').textContent=('Du schläfst '+(d>=60?Math.floor(d/60)+' h ':'')+(d%60?(d%60)+' min':'')).trim();
+  const h=$('slHint');h.textContent=night&&!hasThermal()?'Nachts jagst du nur mit Wärmebild – im Shop unter Ferngläser oder Zielfernrohre.':'';
+  $('slGo').textContent='Schlafen · '+SLEEP_COST+' $';$('slGo').classList.toggle('off',SH.money<SLEEP_COST);
+}
+function sleepQuick(h){const now=TD.min;let d=((h*60-now)%1440+1440)%1440;if(d<5)d+=1440;$('slRange').value=String(Math.min(1440,d));sleepRender()}
+function sleepGo(){
+  if(SH.money<SLEEP_COST){msg('Nicht genug Geld ('+SLEEP_COST+' $)',2.5);return}
+  const {d,m}=sleepTarget();$('sleepOv').style.display='none';
+  SH.money-=SLEEP_COST;shopSave();renderHud();
+  const f=$('fade'),t=$('slFadeT');t.textContent='… '+tdClock(m);f.classList.add('on','sleep');
+  setTimeout(()=>{
+    let mm=m;while(mm>=1440){mm-=1440;tdNewDay()}
+    TD.phase='';tdSet(mm,true);TD.phase=tdPhaseOf(mm);tdRedistribute(0);    // nach dem Schlafen steht das Wild neu
+    PL.hr=0;paused=false;
+    if(typeof saveSoon==='function')saveSoon('schlafen');
+    setTimeout(()=>{f.classList.remove('on','sleep');msg('Gut geschlafen – '+tdClock(mm)+' Uhr, Tag '+tdTag()+' · −'+SLEEP_COST+' $',3.5)},1100);
+  },520);
 }
 
 // ---------- Wegpunkte ----------
@@ -360,8 +381,19 @@ toggleMap=function(show){
 
   // Schlafen-Dialog
   const sl=document.createElement('div');sl.className='ov';sl.id='sleepOv';sl.style.display='none';
-  sl.innerHTML='<div class="sp" id="sleepBox"><h2>Schlafen</h2><p class="sleepP">Wie lange möchtest du schlafen? Du wachst zur gewählten Uhrzeit auf. Kosten: 100 $.</p><div class="opts" id="sleepOpts"></div><button class="sec" id="sleepNo">Doch nicht</button></div>';
+  sl.innerHTML='<div class="sp" id="sleepBox"><h2>Schlafen</h2><p class="sleepP">Wann möchtest du aufwachen? Kosten immer 100 $.</p>'+
+    '<div id="slTime">06:30</div><div id="slDay"></div><input type="range" id="slRange" min="5" max="1440" step="5" value="480"><div id="slDur"></div>'+
+    '<div id="slQuick"><button data-h="5">Morgen&shy;dämmerung<small>05:00</small></button><button data-h="12">Mittag<small>12:00</small></button><button data-h="18.5">Abend<small>18:30</small></button><button data-h="23">Nacht<small>23:00</small></button></div>'+
+    '<div id="slHint"></div><div class="slRow"><button class="sec" id="sleepNo">Doch nicht</button><button class="main" id="slGo">Schlafen · 100 $</button></div></div>';
   document.body.appendChild(sl);$('sleepNo').addEventListener('click',()=>{sl.style.display='none';paused=false});
+  $('slRange').addEventListener('input',sleepRender);$('slGo').addEventListener('click',sleepGo);
+  for(const b of sl.querySelectorAll('#slQuick button'))b.addEventListener('click',()=>sleepQuick(+b.dataset.h));
+  {const ft=document.createElement('div');ft.id='slFadeT';$('fade').appendChild(ft)}
+  {const st=document.createElement('style');st.textContent='#sleepBox{max-width:460px}#slTime{font-size:54px;font-weight:700;text-align:center;line-height:1;margin:10px 0 2px;font-variant-numeric:tabular-nums}'+
+    '#slDay{text-align:center;font-size:15px;opacity:.85;margin-bottom:12px}#slRange{width:100%;height:34px;accent-color:#c8461f}#slDur{text-align:center;font-size:14px;opacity:.75;margin:2px 0 10px}'+
+    '#slQuick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}#slQuick button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:7px 2px;font:600 12px inherit;font-family:inherit;line-height:1.1}#slQuick small{display:block;opacity:.7;font-weight:500;margin-top:2px}'+
+    '#slHint{min-height:18px;font-size:13px;color:#ffcf8a;text-align:center;margin-bottom:8px}.slRow{display:flex;gap:8px}.slRow button{flex:1;margin:0!important;min-height:50px}#slGo.off{opacity:.45}'+
+    '#slFadeT{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700;letter-spacing:.04em}#fade.sleep #slFadeT{display:flex}';document.head.appendChild(st)}
 
   // Wegpunkt-Knopf (im Fernglas) und Markierungen im Bild
   const wb=document.createElement('button');wb.className='btn ico';wb.id='wpBtn';try{wb.setAttribute('aria-label','Wegpunkt setzen')}catch(e){}
@@ -411,7 +443,7 @@ function isleTick(){
       if(!PL.onFoot&&!HS.ready&&!HS.loading&&time>8){PL.onFoot=true;const d=lodgeDoorWorld();PL.x=d.x;PL.z=d.z+.8}
       document.body.classList.toggle('wpOn',glassOn()&&!LODGE.in&&!ended);
       // Fensterfarbe in der Lodge
-      if(LODGE.in&&LODGE.winM){const t=Math.min(1,dayT);LODGE.winM.color.setRGB(.55-.47*t,.42-.33*t,.36-.18*t)}
+      if(LODGE.in&&LODGE.winM){const t=Math.max(0,Math.min(1,dayT));LODGE.winM.color.setRGB(.55-.47*t,.42-.33*t,.36-.18*t)}
     }else{document.body.classList.remove('wpOn')}
     // Wegpunkte im Bild
     const show=started&&isIsle()&&!LODGE.in;const seen=new Set();

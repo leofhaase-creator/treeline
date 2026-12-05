@@ -83,6 +83,7 @@ const kontoMailOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
 
 // ---------- Startfenster: zusätzlicher Knopf ----------
 {const _o=tlGateOpen;tlGateOpen=function(late){
+  if(window.TL_TESTORDNER){if(late){TL_LATE=false;return}TL_LATE=false;SAVE.guest=true;return tlFinish('Testordner: eigener Speicher, nichts geht auf den Server')}
   if(kontoOn&&TL_NUR_MAIL){TL_LATE=!!late;return kontoLogin()}
   const r=_o.apply(this,arguments);
   if(kontoOn){try{const g=tl$('tlGuest');const b=document.createElement('button');b.className='tlMailBtn';b.id='tlMail';
@@ -246,6 +247,7 @@ function kontoTakeCode(code,loaded){
 
 // ---------- Beim Start: gespeicherte Konto-Sitzung oder Link aus der Mail ----------
 {const _g=tlGateStart;tlGateStart=async function(){
+  if(window.TL_TESTORDNER){SAVE.guest=true;TL_LATE=false;return tlFinish('Testordner: eigener Speicher, nichts geht auf den Server')}
   if(!kontoOn)return _g.apply(this,arguments);
   if(tl$('tlGate').classList.contains('on'))return;
   if(KONTO.hash){const h=KONTO.hash;KONTO.hash=null;kontoFromAuth(h,true);
