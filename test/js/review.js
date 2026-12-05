@@ -66,7 +66,7 @@ function buildReview(){
   const g=r.g;revRoot.add(g);
   const f=r.path.f,H=f.yT-f.yB,L=f.zf-f.zr,wid=H*.3,P=(u,v)=>new THREE.Vector3(0,f.yB+v*H,f.zf-u*L);
   // Fell durchsichtig (Röntgen) oder normal
-  g.traverse(o=>{if(!o.isMesh||!o.material||o.material.visible===false)return;
+  g.traverse(o=>{if(!o.isMesh||!o.material||o.material.visible===false||(o.userData&&o.userData.ana))return;
     if(!o.userData.revOrig)o.userData.revOrig=o.material;
     if(revXray){const ms=Array.isArray(o.userData.revOrig)?o.userData.revOrig:[o.userData.revOrig];
       const cl=ms.map(m=>{const c=m.clone();c.transparent=true;c.opacity=.22;c.depthWrite=false;return c});o.material=Array.isArray(o.userData.revOrig)?cl:cl[0];o.renderOrder=3}
@@ -89,7 +89,8 @@ function buildReview(){
     m.scale.copy(s0).multiplyScalar(.25);m.position.copy(c0).lerp(mid,.5)};
   // Organe wie auf der Schusszeichen-Tafel
   const org=new THREE.Group();g.add(org);
-  if(r.o3&&r.o3.length){
+  if(r.ana&&typeof ANA!=='undefined'){ANA.review(g,r.ana,H)}
+  else if(r.o3&&r.o3.length){
     for(const o of r.o3){const b=g.getObjectByName(o.b);if(!b)continue;const k=o.n,hit=r.onPath.includes(k);
       const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),revMat(null,ORG_COL[k],hit?1:.85));if(hit)m.material.emissive=new THREE.Color(ORG_COL[k]).multiplyScalar(.35);
       m.matrixAutoUpdate=false;m.matrix.copy(o.rel);b.add(m)}
@@ -100,15 +101,15 @@ function buildReview(){
   // Wirbelsäule
   let spL=L*1.25,spV=.9;
   if(hull.length)try{for(let n=0;n<16;n++){let ok=true;for(let i=0;i<=8;i++){const q=P(.45,spV);q.z+=(i/8-.5)*spL;if(!inside(g.localToWorld(q),.6)){ok=false;break}}if(ok)break;spL*=.92;spV-=.015}}catch(e){spL=L*.9;spV=.85}
-  const sp=new THREE.Mesh(new THREE.CylinderGeometry(H*.03,H*.03,spL,10),revMat(null,0xeeeadf,1));sp.rotation.x=Math.PI/2;sp.position.copy(P(.45,spV));org.add(sp);
+  if(!r.ana){const sp=new THREE.Mesh(new THREE.CylinderGeometry(H*.03,H*.03,spL,10),revMat(null,0xeeeadf,1));sp.rotation.x=Math.PI/2;sp.position.copy(P(.45,spV));org.add(sp)}
   // Schusskanal
   const A=r.path.inL,B=r.path.outL,d=B.clone().sub(A),len=d.length(),dn=d.clone().normalize();
   const tube=(p,q,rad,col,op)=>{const v=q.clone().sub(p),l=v.length();const c=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,l,10),new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op,depthTest:op>=1}));
     c.position.copy(p).addScaledVector(v,.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());c.renderOrder=5;g.add(c);return c};
-  if(r.miss){tube(A,B,H*.012,0xffd27a,.9)}else{tube(A,B,H*.018,0xff2a1a,1);tube(A,B,H*.03,0xff6a3a,.35)}
+  if(r.miss){tube(A,B,H*.012,0xffd27a,.9)}else if(!r.ana){tube(A,B,H*.018,0xff2a1a,1);tube(A,B,H*.03,0xff6a3a,.35)}
   tube(A.clone().addScaledVector(dn,-H*1.4),A,H*.006,0xffe0a0,.7);tube(B,B.clone().addScaledVector(dn,H*1.4),H*.006,0xffe0a0,.7);
   const ring=(p,rad,col)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(rad,16,12),new THREE.MeshBasicMaterial({color:col,depthTest:false}));s.position.copy(p);s.renderOrder=6;g.add(s);return s};
-  if(!r.miss){ring(A,H*.035,0x5a0000);ring(B,H*.06,0x8a0000)}
+  if(!r.miss){ring(A,H*.035,0x5a0000);ring(B,H*.06,r.ana&&!r.ana.durch?0xffd27a:0x8a0000)}
   g.add(revBullet);revBullet.scale.setScalar(H*.03);revBullet.renderOrder=7;revBullet.material.depthTest=false;
   revObj={g,A,B,dn,H,len};
   // Kamera auf die Körpermitte
@@ -116,8 +117,9 @@ function buildReview(){
   // Text
   $('revTitle').textContent='Schuss '+(revI+1)+' von '+RL().length+' · '+r.name+' ('+r.age+', '+r.kg+' kg)';
   const names=r.onPath.map(o=>ZONE_NAME[o]||o).join(' → ');
-  $('revInfo').textContent=r.weapon+' · '+r.ammo+' · '+r.dist+' m · '+r.time+'\n'+(r.miss?'Vorbei: '+r.miss.cm+' cm an der Körpermitte vorbei, '+r.miss.txt:'Schusskanal: '+names+'\nEntscheidend: '+(ZONE_NAME[r.zone]||r.zone))+'\n'+r.result;
-  $('revIn').textContent=r.miss?'Kugel':'Einschuss';$('revOut').style.visibility=r.miss?'hidden':'visible';$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;
+  $('revInfo').textContent=r.ana&&typeof ANA!=='undefined'?r.time+' · Entscheidend: '+(ZONE_NAME[r.zone]||r.zone)+'\n'+ANA.infoText(r.ana)+'\n'+r.result:r.weapon+' · '+r.ammo+' · '+r.dist+' m · '+r.time+'\n'+(r.miss?'Vorbei: '+r.miss.cm+' cm an der Körpermitte vorbei, '+r.miss.txt:'Schusskanal: '+names+'\nEntscheidend: '+(ZONE_NAME[r.zone]||r.zone))+'\n'+r.result;
+  $('revIn').textContent=r.miss?'Kugel':'Einschuss';$('revOut').textContent=r.ana&&!r.ana.durch?'Geschoss steckt':'Ausschuss';$('revOut').style.visibility=r.miss?'hidden':'visible';
+  {const lg=$('revLeg');if(lg){if(!lg.dataset.alt)lg.dataset.alt=lg.innerHTML;lg.innerHTML=r.ana&&typeof ANA!=='undefined'?ANA.legendHTML(r.ana.src||''):lg.dataset.alt}}$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;
   $('revPrev').disabled=revI<=0;$('revNext').disabled=revI>=RL().length-1;$('revXray').classList.toggle('on',revXray);
   revLabels();
 }

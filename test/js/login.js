@@ -4,6 +4,12 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  {v:'2026-12-07',titel:'Organe, Knochen und echte Geschosswirkung',punkte:[
+    'Jedes Stück hat jetzt innen Herz, Lunge, Drossel, Zwerchfell, Leber, Nieren, Milz, Pansen bzw. Magen, Gescheide und Gehirn – und ein ganzes Skelett vom Schädel bis zur Keule. Alles passt zur Größe von Rehbock bis Keiler.',
+    'Die Kugel fliegt wirklich durch das Stück: Sie pilzt auf, Teilmantel und Zerlegung geben Splitter ab, an Knochen wird sie abgelenkt. Was sie trifft, entscheidet, wie das Stück reagiert. Auch Schüsse schräg, spitz oder von oben vom Hochsitz zählen genau.',
+    'Durchschuss oder Steckschuss: Kleine Kaliber bleiben in starken Stücken eher stecken – dann gibt es weniger Schweiß auf der Fährte.',
+    'Neu in der Röntgen-Auswertung: Organe und Knochen in natürlichen Farben, der Wundkanal und die Splitter. Dazu alle Schuss-Infos: Entfernung, Winkel, Auftreffenergie, Weg durch das Stück, Durchschuss oder Steckschuss, Ausschuss, Aufpilzung, Restgewicht.',
+    'Treffer in Keule, Becken oder Blatt kosten Wildbret – der Erlös beim Bergen sinkt dann etwas.']},
   {v:'2026-12-06',titel:'Tag und Nacht, Taschenlampe, Schießstand, zwei Waffen',punkte:[
     'Der Tag läuft jetzt durch: Abend, Nacht, Morgendämmerung, Tag. Oben links siehst du, welcher Tag es ist. Das Wild verteilt sich je nach Tageszeit anders.',
     'Schlafen: Am Bett stellst du die Aufwachzeit mit einem Regler ein – bis 24 Stunden später, immer 100 $.',

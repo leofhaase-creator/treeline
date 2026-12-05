@@ -357,7 +357,7 @@ function kammerVerdict(w,a,d){
 function deathRunSec(m){return clamp(.6+(3-m)*1.05,.6,6)}
 function bagIt(a,how,base){
   const fr=a.k.free(a),w=W(),lg=legalOn(w,a);let p=fr?Math.round(base+(a.known?5:0)):-40;if(!lg)p-=30;
-  const kind=Object.keys(KINDS).find(k=>KINDS[k]===a.k),usd=(fr?Math.round((BOUNTY[kind]||150)*(.85+.3*clamp((a.kg-a.k.kg[0])/(a.k.kg[1]-a.k.kg[0]),0,1))/10)*10:-FINE_NOT_FREE)-(lg?0:FINE_CALIBER);
+  const kind=Object.keys(KINDS).find(k=>KINDS[k]===a.k),usd=(fr?Math.round((BOUNTY[kind]||150)*(.85+.3*clamp((a.kg-a.k.kg[0])/(a.k.kg[1]-a.k.kg[0]),0,1))*(1-(a.wbLoss||0))/10)*10:-FINE_NOT_FREE)-(lg?0:FINE_CALIBER);
   const defer=(typeof isIsle==='function'&&isIsle())||(typeof hsActive==='function'&&hsActive()&&fr&&lg);
   if(!defer){earn(usd);score+=p}
   const r={name:a.k.name,age:a.ageLabel,kg:a.kg+' kg',how:how+(lg?'':' · unzulässiges Kaliber'),dist:a.shotDist,p,usd,bad:!fr||!lg,a,pend:defer};report.push(r);a.rep=r;renderHud();
@@ -377,10 +377,14 @@ function hitAnimal(a,h,w,dir){
   const lp=a.g.worldToLocal(h.point.clone());
   // Schusskanal durch das Stück: das wichtigste Organ auf dem Weg entscheidet
   const D=(dir||h.point.clone().sub(cam.position)).clone().normalize(),path=bulletPath(a,h,D);let onPath=[zone];
-  if(zone==='body'||zone==='vital'){onPath=organsOnPath(a,path);zone=bestOrgan(onPath)}
-  lastRec=recordShot(a,h,D,zone,path,onPath);if(lastRec)a.rec=lastRec;
-  const eff=shotEff(w,h.distance),m=eff-a.k.need,info=' ['+ZONE_NAME[zone]+' · Kaliber '+eff.toFixed(1)+' gegen Stück '+a.k.need+']';
-  {const d0=dir||h.point.clone().sub(cam.position);anschuss(a,h.point,new THREE.Vector3(d0.x,0,d0.z).normalize(),ORGAN_BLOOD[zone]||zone);if(a.anschuss)addAnschuss(a,a.anschuss.x,a.anschuss.z,zone)}
+  // Organe und Knochen (anatomie.js): Geschoss-Weg durch das Stück entscheidet die Trefferzone
+  let ana=null;if(typeof ANA!=='undefined'&&a.glb){try{ana=ANA.shot(a,h,D,w)}catch(e){console.warn('Geschoss-Weg',e);ana=null}}
+  if(ana){zone=ana.zone;onPath=ana.onPath.length?ana.onPath:[zone];if(ana.rec.inL)path.inL=ana.rec.inL;if(ana.rec.outL)path.outL=ana.rec.outL;a.wbLoss=Math.max(a.wbLoss||0,ana.wbLoss)}
+  else if(zone==='body'||zone==='vital'){onPath=organsOnPath(a,path);zone=bestOrgan(onPath)}
+  lastRec=recordShot(a,h,D,zone,path,onPath);if(lastRec){a.rec=lastRec;if(ana)lastRec.ana=ana.rec}
+  // Nicht aufgepilztes Geschoss wirkt schwächer, Steckschuss blutet weniger nach außen
+  const eff=shotEff(w,h.distance)-(ana&&ana.e<.15?1.5:0),m=eff-a.k.need,info=' ['+ZONE_NAME[zone]+' · Kaliber '+eff.toFixed(1)+' gegen Stück '+a.k.need+']';
+  {const d0=dir||h.point.clone().sub(cam.position);anschuss(a,h.point,new THREE.Vector3(d0.x,0,d0.z).normalize(),ORGAN_BLOOD[zone]||zone);if(ana&&ana.steck&&a.bleed)a.bleed.left*=.6;if(a.anschuss)addAnschuss(a,a.anschuss.x,a.anschuss.z,zone)}
   const down=(how,pts,txt)=>{hpDown(a);knockDown(a,'fold');a.v*=.3;shotMsg(txt+' – '+a.k.name+' liegt '+bagIt(a,how,pts)+info,3.6)};
   const wound=what=>{hpHit(a,zone,m);a.wounded=true;a.leader=null;a.startleIn=0;a.hitWhat=what;if(zone==='leg')a.limp=RI(0,3);
     a.state='flee';a.target=exitFor(a,true);a.v=Math.max(a.v,t.run*.5);a.react={type:'hunch',t:0,d:.8};
@@ -410,7 +414,7 @@ function hitAnimal(a,h,w,dir){
   if((zone==='pansen'||zone==='body')&&m>=6)return down('Weidwund (Kaliberwirkung)',a.k.pts*.8,'Weidwund, aber das starke Kaliber wirft das Stück um');
   if(zone==='keule'&&m>=7)return down('Keule (Kaliberwirkung)',a.k.pts*.7,'Keulenschuss, aber das starke Kaliber wirft das Stück um');
   if(zone==='leg'&&m>=7)return down('Lauf (Kaliberwirkung)',a.k.pts*.7,'Laufschuss, aber das starke Kaliber wirft das kleine Stück um');
-  wound(zone==='leg'?'Laufschuss':zone==='keule'?'Keulenschuss':zone==='muskel'?'Streifschuss an der Brustwand – Kammer verfehlt':zone==='krell'?'Krellschuss (über der Wirbelsäule)':'Weidwund (Pansen/Gescheide)');
+  wound(zone==='kiefer'?'Kieferschuss':zone==='leg'?'Laufschuss':zone==='keule'?'Keulenschuss':zone==='muskel'?'Streifschuss an der Brustwand – Kammer verfehlt':zone==='krell'?'Krellschuss (über der Wirbelsäule)':'Weidwund (Pansen/Gescheide)');
 }
 
 // ===================== Pirsch: Bewegung =====================

@@ -24,27 +24,27 @@ const GLB_VAR={
 
 // ---------- Teile: Name, Farbe, Gruppe ----------
 const PART={
-  herz:{n:'Herz',c:0xe11d48,g:'org'},
-  lungeL:{n:'Lunge links',c:0xfb7185,g:'org'},
-  lungeR:{n:'Lunge rechts',c:0xe879f9,g:'org'},
-  drossel:{n:'Luftröhre (Drossel)',c:0x38bdf8,g:'org'},
-  zwerch:{n:'Zwerchfell',c:0xfacc15,g:'org'},
-  gehirn:{n:'Gehirn',c:0x94a3b8,g:'org'},
-  leber:{n:'Leber',c:0x92400e,g:'org'},
-  niere:{n:'Niere',c:0x2563eb,g:'org',pair:1},
-  milz:{n:'Milz',c:0x6d28d9,g:'org'},
-  magen:{n:'Pansen',c:0x16a34a,g:'org'},
-  gescheide:{n:'Gescheide (Darm)',c:0xf97316,g:'org'},
-  schaedel:{n:'Schädel',c:0xfafaf9,g:'bone'},
-  hals:{n:'Halswirbel',c:0xfde047,g:'bone'},
-  brustw:{n:'Brustwirbel',c:0xfb923c,g:'bone'},
-  lende:{n:'Lendenwirbel',c:0xa3e635,g:'bone'},
-  rippen:{n:'Rippen',c:0xdbeafe,g:'bone',pair:1},
-  brustbein:{n:'Brustbein',c:0x22d3ee,g:'bone'},
-  schulter:{n:'Schulterblatt',c:0xc4b5fd,g:'bone',pair:1},
-  vlauf:{n:'Vorderlauf-Knochen',c:0x93c5fd,g:'bone',pair:1},
-  becken:{n:'Becken',c:0xfca5a5,g:'bone'},
-  keule:{n:'Keulenknochen',c:0x86efac,g:'bone',pair:1}};
+  gehirn:{n:'Gehirn',c:0xcfa79c,g:'org'},
+  herz:{n:'Herz',c:0x7a1a1d,g:'org'},
+  lungeL:{n:'Lunge links',c:0xd98d8a,g:'org'},
+  lungeR:{n:'Lunge rechts',c:0xc77b7c,g:'org'},
+  drossel:{n:'Luftröhre (Drossel)',c:0xe3d2c0,g:'org'},
+  zwerch:{n:'Zwerchfell',c:0x9a4434,g:'org'},
+  leber:{n:'Leber',c:0x4e1712,g:'org'},
+  niere:{n:'Niere',c:0x6a2a24,g:'org',pair:1},
+  milz:{n:'Milz',c:0x48202c,g:'org'},
+  magen:{n:'Pansen',c:0x9c9378,g:'org'},
+  gescheide:{n:'Gescheide (Darm)',c:0xd39a84,g:'org'},
+  schaedel:{n:'Schädel',c:0xf0e8d6,g:'bone'},
+  hals:{n:'Halswirbel',c:0xe9dcc0,g:'bone'},
+  brustw:{n:'Brustwirbel',c:0xe4d5b6,g:'bone'},
+  lende:{n:'Lendenwirbel',c:0xdccdab,g:'bone'},
+  rippen:{n:'Rippen',c:0xf2ecdf,g:'bone',pair:1},
+  brustbein:{n:'Brustbein',c:0xe6d9c6,g:'bone'},
+  schulter:{n:'Schulterblatt',c:0xeadfc8,g:'bone',pair:1},
+  vlauf:{n:'Vorderlauf-Knochen',c:0xe0d2b8,g:'bone',pair:1},
+  becken:{n:'Becken',c:0xe8dcc4,g:'bone'},
+  keule:{n:'Keulenknochen',c:0xddcfb2,g:'bone',pair:1}};
 const PART_ORDER=['gehirn','herz','lungeL','lungeR','drossel','zwerch','leber','niere','milz','magen','gescheide','schaedel','hals','brustw','lende','rippen','brustbein','schulter','vlauf','becken','keule'];
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 
@@ -362,7 +362,7 @@ function buildAnatomy(A){
   A.parts=parts.map(p=>p.m);
   A.land={S,E,Hh,Lb,zFirst,zLast,zXiph,cav};
 }
-const MAT={};for(const k in PART)MAT[k]=new THREE.MeshStandardMaterial({color:PART[k].c,roughness:.55,metalness:0,side:THREE.DoubleSide,emissive:new THREE.Color(PART[k].c).multiplyScalar(.12)});
+const MAT={};for(const k in PART)MAT[k]=new THREE.MeshStandardMaterial({color:PART[k].c,roughness:.55,metalness:0,side:THREE.DoubleSide,emissive:new THREE.Color(PART[k].c).multiplyScalar(.06)});
 // Schädel halb durchsichtig, damit das Gehirn zu sehen ist
 MAT.schaedel.transparent=true;MAT.schaedel.opacity=.55;MAT.schaedel.depthWrite=false;
 
@@ -415,7 +415,7 @@ function buildLegend(){const el=$('legList');el.innerHTML='';let last='';
 // Teil kurz aufleuchten lassen (aus der Legende)
 let flashT=null;
 function flash(k,el){if(!A)return;document.querySelectorAll('.it').forEach(x=>x.classList.remove('hl'));if(el)el.classList.add('hl');
-  const m=MAT[k];m.emissive.setHex(0xffffff).multiplyScalar(.55);clearTimeout(flashT);flashT=setTimeout(()=>{m.emissive.set(PART[k].c).multiplyScalar(.12);if(el)el.classList.remove('hl')},900);
+  const m=MAT[k];m.emissive.setHex(0xffffff).multiplyScalar(.55);clearTimeout(flashT);flashT=setTimeout(()=>{m.emissive.set(PART[k].c).multiplyScalar(.06);if(el)el.classList.remove('hl')},900);
   const ms=A.parts.filter(p=>p.userData.part===k);if(ms.length){const v=V3(0,0,0);ms[0].geometry.computeBoundingSphere();v.copy(ms[0].geometry.boundingSphere.center).applyMatrix4(ms[0].matrixWorld);showTag(partName(ms[0])+(ms.length>1&&!PART[k].pair?'':''),PART[k].c,v)}}
 
 // ---------- Ansicht und Bedienung ----------

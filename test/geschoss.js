@@ -34,7 +34,9 @@ function imKoerper(pw){const s=A.V.s,M=A.M,z=pw.z/s,y=pw.y/s,x=pw.x/s;if(z<M.z0|
 function strecken(o,dir){ray.set(o,dir);ray.far=4;const hs=ray.intersectObjects(A.parts,false);ray.far=Infinity;const by=new Map();
   for(const h of hs){if(!by.has(h.object))by.set(h.object,[]);by.get(h.object).push(h.distance)}
   const out=[];for(const [m,ts] of by){ts.sort((a,b)=>a-b);const k=m.userData.part,bone=PART[k].g==='bone';
-    for(let i=0;i<ts.length;i+=2){const a=ts[i],b=i+1<ts.length?ts[i+1]:ts[i]+.004;out.push({m,k,bone,a,b})}}return out}
+    for(let i=0;i<ts.length;i+=2){const a=ts[i],b=i+1<ts.length?ts[i+1]:ts[i]+.004,sc=A.V.s;
+      // Schädel ist eine Schale (ca. 1 cm Knochen), innen Gehirn bzw. Gewebe
+      if(k==='schaedel'&&b-a>.025*sc){const th=.012*sc;out.push({m,k,bone,a,b:a+th},{m,k,bone,a:b-th,b})}else out.push({m,k,bone,a,b})}}return out}
 function stoffAt(iv,t){let best=null;for(const s of iv){if(t<s.a||t>s.b)continue;if(!best||(s.bone&&!best.bone)||(s.bone===best.bone&&(STOFF[s.k]||KNOCHEN_D)[0]>(STOFF[best.k]||KNOCHEN_D)[0]))best=s}return best}
 function dreh(dir,deg,r){const ax=V3(r()-.5,r()-.5,r()-.5).cross(dir).normalize();return dir.clone().applyAxisAngle(ax,deg*Math.PI/180).normalize()}
 
