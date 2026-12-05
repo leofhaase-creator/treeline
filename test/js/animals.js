@@ -361,7 +361,7 @@ function senseUpdate(dt){
     if(['down','flee','deathrun','alert'].includes(a.state)){continue}
     const dx=e.x-a.g.position.x,dz=e.z-a.g.position.z,d=Math.hypot(dx,dz);
     if(d>260){a.aware=Math.max(0,a.aware-dt*.1);continue}
-    const seat=e.seat,hear=(8+PL.noise*80)*(seat?.5:1)*(.55+.45*nf),see=(PL.crouch?30:66)*(PL.moving?1.3:.5)*nf*(seat?.3:1)*(PL.prone?.6:1);
+    const seat=e.seat,hear=(8+PL.noise*80)*(seat?.5:1)*(.55+.45*nf),see=(PL.crouch?30:66)*(PL.moving?1.3:.5)*nf*(seat?.3:1)*(PL.prone?.6:1)*(typeof lampSee==='function'?lampSee(a):1);
     const fwd=Math.atan2(dx,dz)-a.g.rotation.y,inView=Math.cos(fwd)>-.35;
     let inc=0;
     if(d<hear)inc+=(1-d/hear)*1.3;

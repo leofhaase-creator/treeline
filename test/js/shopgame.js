@@ -19,7 +19,7 @@ let SH=null;
 function shopLoad(){
   try{SH=JSON.parse(localStorage.getItem(SHOP_KEY))}catch(e){SH=null}
   if(!SH||!SH.weapons||!SH.weapons.length)SH=shopFresh();
-  SH.supps=SH.supps||[];SH.ammo=SH.ammo||{};SH.fit=SH.fit||{};SH.binos=SH.binos||['g8'];if(!SH.binos.includes('g8'))SH.binos.unshift('g8');if(!SH.binos.includes(SH.bino))SH.bino='g8';
+  SH.supps=SH.supps||[];SH.ammo=SH.ammo||{};SH.fit=SH.fit||{};SH.binos=SH.binos||['g8'];SH.extras=Array.isArray(SH.extras)?SH.extras:[];if(!SH.binos.includes('g8'))SH.binos.unshift('g8');if(!SH.binos.includes(SH.bino))SH.bino='g8';
   if(!SH.weapons.includes(SH.active)||!WEAPONS[SH.active])SH.active=SH.weapons.find(k=>WEAPONS[k])||'r308';
   if(!SH.fit[SH.active])SH.fit[SH.active]={glass:null,ammo:null,stock:'holz',supp:null};
   return SH;

@@ -13,6 +13,15 @@ function bloodTex(){
 const BLOOD_TINT={liver:[.5,.22,.2],vital:[1.45,1.05,1.05],body:[.62,.6,.42],leg:[1,1,1],neck:[1.15,1,1],head:[1.1,1,1]};
 // Abstand der Tropfen auf der Fährte (m) und Menge am Anschuss
 const BLOOD_FX={liver:{gap:1.8,spray:22,size:.8},vital:{gap:1.3,spray:34,size:1},neck:{gap:1.6,spray:22,size:.8},head:{gap:2.2,spray:16,size:.6},body:{gap:3.2,spray:14,size:.55},leg:{gap:4.2,spray:9,size:.4}};
+// Taschenlampe (Teil 3): Schweiß leuchtet im Lichtkegel auf. Werte setzt lampe.js jedes Bild.
+const LAMPU={uLampPos:{value:new THREE.Vector3()},uLampDir:{value:new THREE.Vector3(0,0,-1)},uLampOn:{value:0}};
+function lampGlowShader(s){
+  Object.assign(s.uniforms,LAMPU);
+  s.vertexShader='varying vec3 vLampW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vLampW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  s.fragmentShader='uniform vec3 uLampPos;uniform vec3 uLampDir;uniform float uLampOn;varying vec3 vLampW;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',
+    '#include <emissivemap_fragment>\n if(uLampOn>0.0){vec3 lv=vLampW-uLampPos;float ld=length(lv);float lc=dot(lv/ld,uLampDir);'+
+    'float lg=uLampOn*smoothstep(0.90,0.965,lc)*(1.0-smoothstep(12.0,34.0,ld));totalEmissiveRadiance+=vec3(1.0,0.1,0.06)*lg*4.0;diffuseColor.a=max(diffuseColor.a,diffuseColor.a*(1.0+lg));}');
+}
 function mkBloodMat(atlas,tint,spread){
   const T=bloodTex();
   const m=new THREE.MeshStandardMaterial({map:atlas?T.drops:T.splat,normalMap:atlas?T.dropsN:T.splatN,transparent:true,depthWrite:false,
@@ -23,9 +32,9 @@ function mkBloodMat(atlas,tint,spread){
     m.userData.u={value:0};
     m.onBeforeCompile=s=>{s.uniforms.uSpread=m.userData.u;
       s.fragmentShader='uniform float uSpread;\n'+s.fragmentShader.replace('#include <map_fragment>',
-        '#include <map_fragment>\n float rr=length(vUv-0.5)*2.0+texelColor.r*0.9;\n if(rr>uSpread*2.0)discard;\n diffuseColor.a*=1.0-smoothstep(uSpread*2.0-0.12,uSpread*2.0,rr);');};
-    m.customProgramCacheKey=()=>'bloodspread';
-  }else m.alphaTest=.4;
+        '#include <map_fragment>\n float rr=length(vUv-0.5)*2.0+texelColor.r*0.9;\n if(rr>uSpread*2.0)discard;\n diffuseColor.a*=1.0-smoothstep(uSpread*2.0-0.12,uSpread*2.0,rr);');lampGlowShader(s)};
+    m.customProgramCacheKey=()=>'bloodspread_l';
+  }else{m.alphaTest=.4;m.onBeforeCompile=lampGlowShader;m.customProgramCacheKey=()=>'blooddrop_l'}
   return m;
 }
 const bloodMats={};
