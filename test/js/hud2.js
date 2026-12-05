@@ -110,7 +110,7 @@ function travel(k){
 // ---------- Sichtbarkeit: Haltung, Bewegung, Licht, Geräusch, und wie aufmerksam das Wild schon ist ----------
 function visibility(){
   if(MP.mode==='stand')return 0;
-  const lt=1-Math.min(1,dayT)*.45;
+  const lt=1-Math.max(0,Math.min(1,dayT))*.45;
   if(!PL.onFoot)return .1*lt+Math.min(.5,(typeof warnLvl!=='undefined'?warnLvl:0));
   const pose=PL.prone?.22:PL.crouch?.5:1,mov=PL.moving?(PL.speed>3?1:.72):.38;
   return clamp(Math.max(pose*mov*lt*.85+PL.noise*.25,typeof warnLvl!=='undefined'?warnLvl:0),0,1);

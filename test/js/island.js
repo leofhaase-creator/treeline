@@ -411,7 +411,7 @@ function isleTick(){
       if(!PL.onFoot&&!HS.ready&&!HS.loading&&time>8){PL.onFoot=true;const d=lodgeDoorWorld();PL.x=d.x;PL.z=d.z+.8}
       document.body.classList.toggle('wpOn',glassOn()&&!LODGE.in&&!ended);
       // Fensterfarbe in der Lodge
-      if(LODGE.in&&LODGE.winM){const t=Math.min(1,dayT);LODGE.winM.color.setRGB(.55-.47*t,.42-.33*t,.36-.18*t)}
+      if(LODGE.in&&LODGE.winM){const t=Math.max(0,Math.min(1,dayT));LODGE.winM.color.setRGB(.55-.47*t,.42-.33*t,.36-.18*t)}
     }else{document.body.classList.remove('wpOn')}
     // Wegpunkte im Bild
     const show=started&&isIsle()&&!LODGE.in;const seen=new Set();

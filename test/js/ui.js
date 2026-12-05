@@ -266,9 +266,9 @@ function loop(){
   const dt=Math.min(clock.getDelta(),.05);
   time+=dt;windU.value=time;skyU.time.value=time;
   if(started&&!ended&&!paused){
-    {const pv=dayT;dayT=Math.min(dayMax(),dayT+dt/MP.dur);if(pv<1&&dayT>=1&&hasThermal())msg('Büchsenlicht vorbei – mit Wärmebild jagst du weiter',4)}applyDay(Math.min(1,dayT));$('clock').textContent=clockText();
+    if(!(typeof tdTick==='function'&&tdTick(dt))){const pv=dayT;dayT=Math.min(dayMax(),dayT+dt/MP.dur);if(pv<1&&dayT>=1&&hasThermal())msg('Büchsenlicht vorbei – mit Wärmebild jagst du weiter',4)}applyDay(Math.min(1,dayT));$('clock').textContent=clockText();
     spawnT-=dt;const alive=animals.filter(a=>a.state!=='down').length;
-    if(spawnT<=0){const isl=typeof isIsle==='function'&&isIsle();if(alive<(isl?29:MP.mode==='pirsch'?18:11))spawnGroup(pickGroup());spawnT=(isl?R(2.6,5.2):MP.mode==='pirsch'?R(4,8):R(6,11))*(1-Math.min(1,dayT)*.3)}
+    if(spawnT<=0){const isl=typeof isIsle==='function'&&isIsle();if(alive<(isl?(typeof tdMaxWild==='function'?tdMaxWild():29):MP.mode==='pirsch'?18:11))spawnGroup(pickGroup());spawnT=(isl?R(2.6,5.2):MP.mode==='pirsch'?R(4,8):R(6,11))*(1-Math.min(1,dayT)*.3)}
     if(cool>0)cool-=dt;if(schreckT>0)schreckT-=dt;
     if(callCD>0&&(callCD-=dt)<=0)$('call').disabled=false;
     if(msgT>0&&(msgT-=dt)<=0)$('msg').classList.remove('show');
@@ -282,7 +282,7 @@ function loop(){
       $('warn').style.opacity=warnLvl>.3?Math.min(1,warnLvl).toFixed(2):'0'}
     if(aiming()&&joy.id!==null){joy.id=null;joy.x=joy.y=0;$('joy').classList.remove('on')}
     updateAnimals(dt);glbUpdateAll(dt);updateHealth(dt);updateSearch(dt);
-    if(dayT>=1&&!hasThermal())endHunt('Büchsenlicht vorbei');else if(dayT>=dayMax())endHunt('Morgengrauen – die Nacht ist vorbei');
+    if(typeof tdOn==='function'&&tdOn()){}else if(dayT>=1&&!hasThermal())endHunt('Büchsenlicht vorbei');else if(dayT>=dayMax())endHunt('Morgengrauen – die Nacht ist vorbei');
   }
   fov=updateOptic(dt);
   updateLook(dt);updateBreath(dt);
