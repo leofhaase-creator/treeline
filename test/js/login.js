@@ -4,6 +4,13 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  {v:'2026-12-06',titel:'Tag und Nacht, Taschenlampe, Schießstand, zwei Waffen',punkte:[
+    'Der Tag läuft jetzt durch: Abend, Nacht, Morgendämmerung, Tag. Oben links siehst du, welcher Tag es ist. Das Wild verteilt sich je nach Tageszeit anders.',
+    'Schlafen: Am Bett stellst du die Aufwachzeit mit einem Regler ein – bis 24 Stunden später, immer 100 $.',
+    'Neu im Waffenschrank unter „Zubehör“: Taschenlampe für die Nachsuche. Schweiß leuchtet im Licht auf – aber das Wild sieht dich auch früher.',
+    'Schießstand: Treffer sitzen genau wie auf der Jagd. Mit „Türme“ kannst du deine Waffe selbst einschießen und festlegen. In der „Ablage“ probierst du jede Waffe und jedes Glas kostenlos aus.',
+    'Wärmebild-Test am Schießstand: ein Fuchs auf 25 bis 400 m, Tag oder Nacht.',
+    'Zwei Waffen: Im Waffenschrank unter „Ausrüsten“ eine Zweitwaffe wählen, im Spiel mit dem Knopf neben den Patronen wechseln (Laptop: 1 und 2).']},
   {v:'2026-12-05',titel:'Neue Adresse und Anmeldung mit Mail',punkte:[
     'Neu: Du meldest dich mit Mail und Passwort an. Dein Spielstand liegt dann sicher im Konto und ist auf jedem Gerät da.',
     'Das Spiel hat einen neuen festen Link – bitte nur noch diesen benutzen und als Lesezeichen speichern.',
