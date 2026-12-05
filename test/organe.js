@@ -29,6 +29,7 @@ const PART={
   lungeR:{n:'Lunge rechts',c:0xe879f9,g:'org'},
   drossel:{n:'Luftröhre (Drossel)',c:0x38bdf8,g:'org'},
   zwerch:{n:'Zwerchfell',c:0xfacc15,g:'org'},
+  gehirn:{n:'Gehirn',c:0x94a3b8,g:'org'},
   leber:{n:'Leber',c:0x92400e,g:'org'},
   niere:{n:'Niere',c:0x2563eb,g:'org',pair:1},
   milz:{n:'Milz',c:0x6d28d9,g:'org'},
@@ -44,7 +45,7 @@ const PART={
   vlauf:{n:'Vorderlauf-Knochen',c:0x93c5fd,g:'bone',pair:1},
   becken:{n:'Becken',c:0xfca5a5,g:'bone'},
   keule:{n:'Keulenknochen',c:0x86efac,g:'bone',pair:1}};
-const PART_ORDER=['herz','lungeL','lungeR','drossel','zwerch','leber','niere','milz','magen','gescheide','schaedel','hals','brustw','lende','rippen','brustbein','schulter','vlauf','becken','keule'];
+const PART_ORDER=['gehirn','herz','lungeL','lungeR','drossel','zwerch','leber','niere','milz','magen','gescheide','schaedel','hals','brustw','lende','rippen','brustbein','schulter','vlauf','becken','keule'];
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 
 // ---------- Szene ----------
@@ -164,7 +165,8 @@ function measure(root,bonesW,Lb){
     for(let dx of [0,.01,-.01,.02,-.02]){const X=c+dx*Lb,ys=[];for(let i=0;i<S.length;i+=4){const x1=S[i],x2=S[i+2];if((x1-X)*(x2-X)>0||x1===x2)continue;ys.push(lerp(S[i+1],S[i+3],(X-x1)/(x2-x1)))}
       if(ys.length<2)continue;ys.sort((p,q)=>q-p);t=ys[0];b=ys[1];for(let k=2;k+1<ys.length;k+=2){if(b-ys[k]<.04*Lb)b=ys[k+1];else break}if(t>b)break}
     if(!(t>b))continue;top[j]=t;bot[j]=b;
-    for(let k=0;k<NB;k++){const Y=b+(k+.5)/NB*(t-b);let w=0;for(let i=0;i<S.length;i+=4){const y1=S[i+1],y2=S[i+3];if((y1-Y)*(y2-Y)>0||y1===y2)continue;w=Math.max(w,Math.abs(lerp(S[i],S[i+2],(Y-y1)/(y2-y1))-c))}W[j][k]=w}}
+    for(let k=0;k<NB;k++){const Y=b+(k+.5)/NB*(t-b);let wl=1e9,wr=1e9;for(let i=0;i<S.length;i+=4){const y1=S[i+1],y2=S[i+3];if((y1-Y)*(y2-Y)>0||y1===y2)continue;const dx=lerp(S[i],S[i+2],(Y-y1)/(y2-y1))-c;if(dx>0)wr=Math.min(wr,dx);else wl=Math.min(wl,-dx)}
+      W[j][k]=wl<1e9&&wr<1e9?(wl+wr)/2:Math.min(wl,wr)<1e9?Math.min(wl,wr):0}}
   for(let j=0;j<NS;j++)if(isNaN(top[j])){let a=j;while(a>0&&isNaN(top[a]))a--;let e=j;while(e<NS-1&&isNaN(top[e]))e++;const s=!isNaN(top[a])?a:e;top[j]=top[s];bot[j]=bot[s];W[j].set(W[s])}
   const at=(arr,z)=>{const f=clamp((z-z0)/dz-.5,0,NS-1.001),j=Math.floor(f);return lerp(arr[j],arr[j+1],f-j)};
   const T=z=>at(top,z),Bt=z=>at(bot,z);
@@ -223,7 +225,11 @@ function buildAnatomy(A){
   const AX=[V3(1,0,0),V3(0,1,0),V3(0,0,1)];
   const rotX=(ax,ang)=>ax.map(a=>a.clone().applyAxisAngle(V3(1,0,0),ang));
   const parts=[];
-  const add=(key,geo,bone,side)=>{if(!geo)return null;const m=new THREE.Mesh(geo,MAT[key]);m.userData={part:key,side:side||0};m.frustumCulled=false;parts.push({m,bone});return m};
+  // Jeden Punkt eines Teils innerhalb der Haut halten (Abstand m zur Haut)
+  const keepIn=(g,m)=>{if(!g)return g;const p=g.attributes.position,v=V3(0,0,0);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.z=clamp(v.z,M.z0+m,M.z1-m);
+      const t=T(v.z)-m,b=Bo(v.z)+m;v.y=t>b?clamp(v.y,b,t):(T(v.z)+Bo(v.z))/2;const c=cx(v.z),w=Math.max(0,hw(v.z,v.y)-m);v.x=clamp(v.x,c-w,c+w);p.setXYZ(i,v.x,v.y,v.z)}
+    p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();return g};
+  const add=(key,geo,bone,side)=>{if(!geo)return null;const m=new THREE.Mesh(geo,MAT[key]);m.userData={part:key,side:side||0};if(key==='schaedel')m.renderOrder=2;m.frustumCulled=false;parts.push({m,bone});return m};
 
   // ===== ORGANE =====
   const thorC=V3(cx(lerp(zFirst,Dd.z,.5)),0,lerp(zFirst,Dd.z,.5));
@@ -246,7 +252,7 @@ function buildAnatomy(A){
     const zb=zh+.05*Lb,bif=P(zb,.6,0);pts.push(bif);
     const gs=[tubeAlong(pts,Lb*(fox?.016:.013),40,8)];
     for(const s of [1,-1])gs.push(tubeAlong([bif,P(zb-.05*Lb,.64,.18*s),P(zb-.12*Lb,.66,.3*s)],Lb*.009,8,6));
-    add('drossel',mergeGeos(gs),B(J.chest))}
+    add('drossel',keepIn(mergeGeos(gs),.012*Lb),B(J.chest))}
   // Zwerchfell: dünne Kuppel
   {const g=sheet(10,16,(a,b)=>{const r=Math.sqrt(a)*1.05,th=b*Math.PI*2,u=Math.cos(th)*r,x=Math.sin(th)*r;return D0.clone().addScaledVector(du,u*Ru).add(V3(x*Rx,0,0)).addScaledVector(dn,bulge*Math.max(0,1-r*r)+.004*Lb)});
     {const p=g.attributes.position,v=V3(0,0,0);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const d=D(v.z);v.y=clamp(v.y,Bo(v.z)+.06*d,yV(v.z)-.02*d);const w=hw(v.z,v.y)*.82,c=cx(v.z);v.x=clamp(v.x,c-w,c+w);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals()}
@@ -283,12 +289,15 @@ function buildAnatomy(A){
     add('gescheide',tubeAlong(pts,Lb*(fox?.022:.02),pts.length*5,6,false),B(J.belly))}
 
   // ===== KNOCHEN =====
-  // Schädel: Hirnschale am Kopfknochen, Nasenbein bis kurz vor die Nase
-  {const hb=W(headB);let tip=null;for(let i=0;i<M.n;i++){const z=M.pts[i*3+2];if(z>hb.z&&(!tip||z>tip.z))tip=V3(M.pts[i*3],M.pts[i*3+1],z)}
-    const nb=tip?V3(cx(tip.z),tip.y,tip.z):W(noseB),ax=nb.clone().sub(hb),a=hb.clone().addScaledVector(ax,-.08),b=hb.clone().addScaledVector(ax,src==='boar'?.8:.86);
-    const rad=axisRadius(M,a,b,8).map(x=>x||.02*Lb);const pts=[];for(let i=0;i<=6;i++)pts.push(a.clone().lerp(b,i/6));
-    const kS=src==='boar'?.8:1,rr=[rad[0]*.4,rad[1]*.56,rad[2]*.54,rad[3]*.46,rad[4]*.4,rad[6]*.34,rad[7]*.22].map(x=>[x*.82*kS,x*kS]);
-    add('schaedel',tubeVar(pts,rr,24,10),headB)}
+  // Schädel: aus den Querschnitten des Kopfes (Hinterhaupt am Kopfknochen bis kurz vor die Nasen-/Rüsselspitze)
+  {const hb=W(headB),zA=hb.z-(src==='boar'?.02:.05)*Lb,zT=M.z1-(src==='boar'?.035:.03)*Lb,N=9,pts=[],rr=[];
+    for(let i=0;i<=N;i++){const t=i/N,z=lerp(zA,zT,t),d=D(z),yc=T(z)-lerp(src==='boar'?.5:.44,.5,t)*d;
+      pts.push(V3(cx(z),yc,z));const rv=lerp(src==='boar'?.4:.36,.28,t)*d,rl=hw(z,yc)*lerp(src==='boar'?.66:.8,.66,t);rr.push([Math.max(rl,.012*Lb),Math.max(rv,.012*Lb)])}
+    rr[N]=[rr[N][0]*.6,rr[N][1]*.6];
+    add('schaedel',keepIn(tubeVar(pts,rr,30,12),.012*Lb),headB);
+    // Gehirn: hinten oben in der Hirnschale
+    const zc=lerp(zA,zT,src==='boar'?.16:.14),d=D(zc),c=V3(cx(zc),T(zc)-(src==='boar'?.36:.33)*d,zc),r0=rr[1];
+    add('gehirn',keepIn(ellip(c,AX,[r0[0]*.58,r0[1]*.5,(zT-zA)*(src==='boar'?.09:.11)],16),.03*Lb),headB)}
   // Wirbel: Körper + Dornfortsatz (+ Querfortsätze bei den Lendenwirbeln)
   const vert=(p,q,r,spH,tr,back)=>{const gs=[rod(p.clone().lerp(q,.1),p.clone().lerp(q,.9),r,r,8,1.08)];const m=p.clone().lerp(q,.5);
     if(spH>0)gs.push(rod(m,m.clone().add(V3(0,spH,-spH*(back||.25))),r*.32,r*.22,5));
@@ -299,35 +308,46 @@ function buildAnatomy(A){
     const ctrlF=ctrl.filter((p,i)=>i===0||i===ctrl.length-1||(p.z<ctrl[0].z-.02*Lb&&p.z>zFirst+.06*Lb));
     const cv=new THREE.CatmullRomCurve3(ctrlF);
     for(let i=0;i<7;i++){const p=cv.getPointAt(i/7),q=cv.getPointAt((i+1)/7),m=p.clone().lerp(q,.5);let best=neckB[0]||headB,bd=1e9;for(const nbn of [...neckB,headB]){const d=W(nbn).distanceTo(m);if(d<bd){bd=d;best=nbn}}
-      add('hals',vert(p,q,Lb*.025,i===1?.03*Lb:.04*Lb*(i/7),.03*Lb*(i>1?1:0),.1),best)}}
+      add('hals',keepIn(vert(p,q,Lb*(src==='boar'?.042:.027),i===1?.03*Lb:.04*Lb*(i/7),.03*Lb*(i>1?1:0),.1),.015*Lb),best)}}
   // Brust- und Lendenwirbel
   {const spine=z=>V3(cx(z),yV(z),z),gsB=[],gsL=[];
     for(let i=0;i<sp.thor;i++){const z0=lerp(zFirst,zLast,i/sp.thor),z1=lerp(zFirst,zLast,(i+1)/sp.thor),zm=(z0+z1)/2,top=T(zm)-.03*D(zm);
       gsB.push(vert(spine(z0),spine(z1),Lb*.03,(top-yV(zm))*(i<5?1:lerp(.9,.55,(i-5)/(sp.thor-5))),0,lerp(.45,.15,i/sp.thor)))}
     for(let i=0;i<sp.lumb;i++){const z0=lerp(zLast,zSac,i/sp.lumb),z1=lerp(zLast,zSac,(i+1)/sp.lumb),zm=(z0+z1)/2;
       gsL.push(vert(spine(z0),spine(z1),Lb*.034,(T(zm)-.04*D(zm)-yV(zm))*.6,hw(zm,yV(zm))*.38,-.15))}
-    add('brustw',mergeGeos(gsB),B(J.chest));add('lende',mergeGeos(gsL),B(J.belly))}
+    add('brustw',keepIn(mergeGeos(gsB),.012*Lb),B(J.chest));add('lende',keepIn(mergeGeos(gsL),.012*Lb),B(J.belly))}
   // Rippen: vom Wirbel um die Brustwand; echte Rippen zum Brustbein, falsche zum Rippenbogen
   for(const s of [1,-1]){const gs=[];
     for(let i=0;i<sp.thor;i++){const u=i/(sp.thor-1),zd=lerp(zFirst,zLast,(i+.5)/sp.thor);let zv,yf,toSt=i<sp.trueR;
       if(toSt){zv=lerp(zMan,zXiph,i/(sp.trueR-1));yf=lerp(.14,.07,i/(sp.trueR-1))}else{const w=(i-sp.trueR+1)/(sp.thor-sp.trueR);zv=lerp(zXiph-.03*Lb,zLast-.1*Lb,w);yf=lerp(.12,.5,w)}
       const pts=[];for(let k=0;k<=8;k++){const t=k/8,z=lerp(zd,zv,Math.pow(t,1.2)),y0=yV(zd),y1=Bo(zv)+yf*D(zv),y=lerp(y0,y1,t<.12?t*.3:Math.pow((t-.03)/.97,1.15));
-        const wall=hw(z,y)*(.83-.04*u)+.0;let x=t<.14?lerp(.05*Lb,wall,sm(0,.14,t)+.0):wall;if(toSt&&t>.86)x=lerp(wall,.035*Lb,sm(.86,1,t));pts.push(V3(cx(z)+s*x,y,z))}
+        const wall=hw(z,y)*(.83-.04*u-.14*sm(.55,1,t));let x=t<.14?lerp(.05*Lb,wall,sm(0,.14,t)+.0):wall;if(toSt&&t>.86)x=lerp(wall,.035*Lb,sm(.86,1,t));pts.push(V3(cx(z)+s*x,y,z))}
       gs.push(tubeAlong(pts,Lb*(fox?.01:.012),22,5))}
-    add('rippen',mergeGeos(gs),B(J.chest),s)}
+    add('rippen',keepIn(mergeGeos(gs),.025*Lb),B(J.chest),s)}
   // Brustbein: Glieder vom Brustbeinanfang bis zum Schaufelknorpel
   {const gs=[];for(let i=0;i<6;i++){const za=lerp(zMan,zXiph,i/6),zb=lerp(zMan,zXiph,(i+.82)/6),ya=Bo(za)+lerp(.17,.06,i/6)*D(za),yb=Bo(zb)+lerp(.17,.06,(i+.82)/6)*D(zb);
       gs.push(rod(V3(cx(za),ya,za),V3(cx(zb),yb,zb),Lb*.022,Lb*.022,8))}
-    add('brustbein',mergeGeos(gs),B(J.chest))}
+    add('brustbein',keepIn(mergeGeos(gs),.015*Lb),B(J.chest))}
   // Schulterblatt: vom Buggelenk schräg nach hinten oben bis unter den Widerrist
   FL.forEach((leg,si)=>{const s=si===0?-1:1,G=W(leg[0]),zD=G.z-(fox?.2:.18)*Lb,Dc=V3(0,T(zD)-.16*D(zD),zD),axv=Dc.clone().sub(G);axv.x=0;const L=axv.length();axv.normalize();const pr=V3(0,axv.z,-axv.y);
     const g=plate(8,4,(a,b)=>{const w=lerp(.05,.2,Math.pow(a,.8))*Lb,p=G.clone().addScaledVector(axv,a*L*.98+.02*L).addScaledVector(pr,(b-.5)*w*(a<.15?1:1));const x=hw(p.z,p.y)*(.93-.06*a);p.x=lerp(G.x,cx(p.z)+s*x,sm(0,.25,a));return p},Lb*.012);
-    add('schulter',g,B(J.sc[si])||B(J.chest),s)});
+    add('schulter',keepIn(g,.016*Lb),B(J.sc[si])||B(J.chest),s)});
   // Vorderlauf: Oberarm, Unterarm, Röhrbein, Zehen
-  const legBones=(leg,key,s,rads)=>{for(let i=0;i<leg.length-1;i++){const a=leg[i],b=leg[i+1];if(!a||!b)continue;const pa=W(a),pb=W(b);
-      add(key,rod(pa,pb,rads[i]*Lb,rads[i]*Lb*.85,8),a,s)}};
+  // Fuchs: die Gelenk-Knochen des Modells liegen teils außerhalb der Läufe → Lauf-Linie aus der Mitte der Haut, die zu jedem Knochen gehört
+  const skinMid=bone=>{let sm0=null,off=0;const L=[];root.traverse(o=>{if(sm0||!o.isSkinnedMesh)return;const bi=o.skeleton.bones.indexOf(bone);if(bi<0){off+=o.geometry.attributes.position.count;return}
+      const si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight,c=V3(0,0,0);let n=0;
+      const SI=si.array,SW=sw.array,nw=sw.normalized?255:1;for(let i=0;i<si.count;i++)for(let k=0;k<4;k++)if(SI[i*4+k]===bi&&SW[i*4+k]/nw>.45){c.x+=M.pts[(off+i)*3];c.y+=M.pts[(off+i)*3+1];c.z+=M.pts[(off+i)*3+2];n++;L.push(V3(M.pts[(off+i)*3],M.pts[(off+i)*3+1],M.pts[(off+i)*3+2]))}
+      if(n){sm0=c.multiplyScalar(1/n);sm0.list=L}});return sm0};
+  // Linie durch das Fleisch eines Laufstücks (Hauptachse der zugehörigen Hautpunkte, 10–90 %)
+  const segLine=c=>{const L=c.list,ax=V3(0,-1,0);for(let it=0;it<12;it++){const nx=V3(0,0,0);for(const p of L){const d=p.clone().sub(c);nx.addScaledVector(d,d.dot(ax))}if(nx.lengthSq()<1e-12)break;ax.copy(nx.normalize())}
+    if(ax.y>0)ax.negate();const ts=L.map(p=>p.clone().sub(c).dot(ax)).sort((a,b)=>a-b);return [c.clone().addScaledVector(ax,ts[Math.floor(ts.length*.1)]),c.clone().addScaledVector(ax,ts[Math.floor(ts.length*.9)])]};
+  const legBones=(leg,key,s,rads)=>{let P0=leg.map(b=>b?W(b):null);
+    const lines=fox?leg.slice(0,-1).map((b,i)=>{if(!i)return null;const c=b&&skinMid(b);return c&&c.list.length>8?segLine(c):null}):[];
+    if(fox&&lines[1]){const j0=W(leg[0]),c0=skinMid(leg[0]);if(c0)j0.x=lerp(cx(j0.z),c0.x,.6);lines[0]=[j0,lines[1][0]]}
+    for(let i=0;i<leg.length-1;i++){const a=leg[i];let pa=P0[i],pb=P0[i+1];if(lines[i]){pa=lines[i][0];pb=lines[i][1]}if(!a||!pa||!pb)continue;
+      add(key,rod(pa,pb,rads[i]*Lb*.85,rads[i]*Lb*.72,8,1.15),a,s)}};
   FL.forEach((leg,si)=>legBones(leg,'vlauf',si===0?-1:1,fox?[.03,.022,.016,.012]:[.032,.025,.017,.013]));
-  HL.forEach((leg,si)=>legBones(leg,'keule',si===0?-1:1,fox?[.032,.024,.017,.013]:[.036,.027,.018,.014,.012]));
+  HL.forEach((leg,si)=>legBones(leg,'keule',si===0?-1:1,fox?[.022,.014,.009,.008]:[.03,.022,.016,.013,.011]));
   // Becken: Darmbein (Hüfthöcker → Hüftgelenk), Sitzbein, Schambein, Kreuzbein
   {const gs=[],zc=Hh.z;
     for(const leg of HL){const A0=W(leg[0]),s=Math.sign(A0.x-cx(A0.z))||1,zTC=zc+(fox?.2:.22)*Lb,TC=V3(cx(zTC)+s*hw(zTC,T(zTC)-.2*D(zTC))*.62,T(zTC)-.19*D(zTC),zTC);
@@ -335,13 +355,16 @@ function buildAnatomy(A){
       gs.push(plate(5,3,(a,b)=>{const e=TC.clone().lerp(SI,b*.85);return e.lerp(A0,a)},Lb*.016));
       gs.push(rod(A0,TI,Lb*.026,Lb*.03,8));gs.push(rod(A0,V3(cx(zc-.05*Lb),A0.y-.12*D(zc),zc-.05*Lb),Lb*.018,Lb*.014,6));gs.push(rod(TI,V3(cx(zTI),TI.y-.05*D(zTI),zTI),Lb*.016,Lb*.014,6))}
     gs.push(rod(V3(cx(zSac),yV(zSac)-.03*D(zSac),zSac),V3(cx(zTail),yV(zTail)-.04*D(zTail),zTail),Lb*.03,Lb*.02,8));
-    add('becken',mergeGeos(gs),B(J.pelvis))}
+    add('becken',keepIn(mergeGeos(gs),.015*Lb),B(J.pelvis))}
   // Teile an die Knochen hängen (bleiben so in Lage, wenn sich das Tier später bewegt)
-  for(const {m,bone} of parts){A.g.add(m);if(bone)bone.attach(m)}
+  // Geometrie in das Knochen-Koordinatensystem umrechnen (exakt, auch wenn Hals/Kopf ungleichmäßig skaliert sind – attach() würde dort verzerren)
+  for(const {m,bone} of parts){if(bone){m.geometry.applyMatrix4(bone.matrixWorld.clone().invert());m.geometry.computeBoundingSphere();bone.add(m)}else A.g.add(m)}
   A.parts=parts.map(p=>p.m);
   A.land={S,E,Hh,Lb,zFirst,zLast,zXiph,cav};
 }
 const MAT={};for(const k in PART)MAT[k]=new THREE.MeshStandardMaterial({color:PART[k].c,roughness:.55,metalness:0,side:THREE.DoubleSide,emissive:new THREE.Color(PART[k].c).multiplyScalar(.12)});
+// Schädel halb durchsichtig, damit das Gehirn zu sehen ist
+MAT.schaedel.transparent=true;MAT.schaedel.opacity=.55;MAT.schaedel.depthWrite=false;
 
 // ---------- Tier zusammenbauen ----------
 const POSE=new URLSearchParams(location.search).get('pose')||'';
@@ -370,7 +393,7 @@ async function select(kk){
     buildAnatomy(A);
     g.scale.setScalar(V.s);g.updateMatrixWorld(true);scene.add(g);
     const L=A.land;orb.c.set(A.M.cx((L.S.z+L.Hh.z)/2)*V.s,(A.M.B((L.S.z+L.Hh.z)/2)+A.M.D((L.S.z+L.Hh.z)/2)*.5)*V.s,((L.S.z+L.Hh.z)/2)*V.s);
-    orb.base=(A.M.z1-A.M.z0)*V.s;setView(curView||'links');
+    orb.base=(A.M.z1-A.M.z0)*V.s;orb.c.y-=orb.base*.13;setView(curView||'links');
     applyFur();applyShow();buildLegend();
     let tri=0,calls=0;g.traverse(o=>{if(o.isMesh&&o.visible){calls++;const gg=o.geometry;tri+=(gg.index?gg.index.count:gg.attributes.position.count)/3}});
     A.stats={tri:Math.round(tri),calls};
