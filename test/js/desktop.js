@@ -9,7 +9,7 @@ pcOn(pcLike());
 addEventListener('touchstart',()=>{if(PC.on)pcOn(false)},{passive:true});
 // --- Mausfang (Pointer Lock) ---
 const pcCanvas=()=>document.getElementById('game');
-const anyOverlay=()=>['shopOv','settings','revOv','report','trophy','start','mapOv','spekOv','turOv','sleepOv'].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none'})||PC.menu;
+const anyOverlay=()=>['shopOv','settings','revOv','report','trophy','start','mapOv','spekOv','turOv','sleepOv','ablOv'].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none'})||PC.menu;
 function pcLock(){if(!PC.on)return;const c=pcCanvas();if(c&&c.requestPointerLock&&document.pointerLockElement!==c){try{const p=c.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
 function pcUnlock(quiet){PC.quiet=!!quiet;if(document.pointerLockElement){try{document.exitPointerLock()}catch(e){}}}
 document.addEventListener('pointerlockchange',()=>{
@@ -24,7 +24,7 @@ document.addEventListener('pointerlockchange',()=>{
 addEventListener('mousemove',e=>{
   if(!PC.locked)return;
   const k=.0021*(fov/60)*SENS[cfg.sens].v;yaw-=e.movementX*k;pitch-=e.movementY*k;
-  if(MP.mode==='pirsch'||PL.onFoot){pitch=clamp(pitch,-1.2,1.2)}else if(hsActive()){pitch=clamp(pitch,-.9,.5)}else{yaw=clamp(yaw,-1.5,1.5);pitch=clamp(pitch,-.55,.3)}
+  if(MP.mode==='pirsch'||PL.onFoot||MP.mode==='stand'){pitch=clamp(pitch,-1.2,1.2)}else if(hsActive()){pitch=clamp(pitch,-.9,.5)}else{yaw=clamp(yaw,-1.5,1.5);pitch=clamp(pitch,-.55,.3)}
 });
 // Maus-Klicks auf das Spielfeld: die Touch-Steuerung (Joystick/Wischen) soll sie nicht sehen
 addEventListener('pointerdown',e=>{

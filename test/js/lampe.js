@@ -5,7 +5,7 @@
 // Kaufen: Shop → Ausrüstung (SH.extras enthält 'lampe'), 100 $.
 const LAMP={on:false,light:null,target:null,tipped:false};
 function lampOwned(){return !!(SH&&Array.isArray(SH.extras)&&SH.extras.includes('lampe'))||(typeof RANGE_FREE!=='undefined'&&RANGE_FREE.on)}
-function lampAllowed(){return started&&!ended&&PL.onFoot&&!(typeof LODGE!=='undefined'&&LODGE.in)&&!(typeof VEHG!=='undefined'&&VEHG.driving)}
+function lampAllowed(){return started&&!ended&&(PL.onFoot||(typeof isStand==='function'&&isStand()))&&!(typeof LODGE!=='undefined'&&LODGE.in)&&!(typeof VEHG!=='undefined'&&VEHG.driving)}
 function lampMake(){
   if(LAMP.light)return;
   const l=new THREE.SpotLight(0xfff0d8,0,48,.36,.5,1.3);l.castShadow=false;
@@ -60,7 +60,7 @@ function lampSee(a){
   document.body.appendChild(b);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();lampToggle()});
   const st=document.createElement('style');st.textContent=
     '#lampBtn{display:none;right:max(136px,calc(env(safe-area-inset-right) + 116px));bottom:184px;width:68px;height:68px}'+
-    'body.walk.hasLamp:not(.inLodge):not(.drive) #lampBtn{display:grid}body.pc #lampBtn{display:none!important}'+
+    'body.walk.hasLamp:not(.inLodge):not(.drive) #lampBtn,body.stand.hasLamp #lampBtn{display:grid}body.pc #lampBtn{display:none!important}'+
     'body.lampOn #lampBtn#lampBtn.btn{background:rgba(246,190,90,.92)!important;color:#241604!important;border-color:#ffe2a8!important;box-shadow:0 0 18px rgba(255,200,110,.55)}';
   document.head.appendChild(st);
   addEventListener('keydown',e=>{try{if(typeof isTyping==='function'&&isTyping(e))return}catch(x){}

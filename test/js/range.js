@@ -209,4 +209,4 @@ addEventListener('keydown',e=>{
   for(const id of ['startLoad','pts']){const e=document.getElementById(id);if(!e)continue;e.style.pointerEvents='auto';e.style.cursor='default';
     e.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];give()}})}})();
 // Sobald ein Menü offen ist (Jagdrevier, Shop, Bericht, Pause, Spektiv, Türme …), verschwinden die Anzeigen im Bild
-setInterval(()=>{const open=['settings','shopOv','report','start','pcMenu','trophy','mapOv','spekOv','turOv'].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('menu',open)},150);
+setInterval(()=>{const open=['settings','shopOv','report','start','pcMenu','trophy','mapOv','spekOv','turOv','ablOv'].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('menu',open)},150);

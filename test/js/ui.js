@@ -56,7 +56,7 @@ gameEl.addEventListener('pointermove',e=>{
   if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy);if(d>60){dx*=60/d;dy*=60/d}joy.x=dx/60;joy.y=dy/60;$('knob').style.transform='translate('+dx+'px,'+dy+'px)';return}
   if(e.pointerId!==drag.id)return;
   const k=.0042*(fov/60)*SENS[cfg.sens].v;yaw-=(e.clientX-drag.x)*k;pitch-=(e.clientY-drag.y)*k;drag.x=e.clientX;drag.y=e.clientY;
-  if(MP.mode==='pirsch'||PL.onFoot){pitch=clamp(pitch,-1.2,1.2)}else if(hsActive()){pitch=clamp(pitch,-.9,.5)}else{yaw=clamp(yaw,-1.5,1.5);pitch=clamp(pitch,-.55,.3)}
+  if(MP.mode==='pirsch'||PL.onFoot||MP.mode==='stand'){pitch=clamp(pitch,-1.2,1.2)}else if(hsActive()){pitch=clamp(pitch,-.9,.5)}else{yaw=clamp(yaw,-1.5,1.5);pitch=clamp(pitch,-.55,.3)}
 });
 const endDrag=e=>{if(e.pointerId===drag.id)drag.id=null;if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('joy').classList.remove('on')}};
 gameEl.addEventListener('pointerup',endDrag);gameEl.addEventListener('pointercancel',endDrag);
