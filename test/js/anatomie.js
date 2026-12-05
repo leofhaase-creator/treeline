@@ -305,10 +305,10 @@ const MATM={};for(const k of CUT_ORDER)MATM[k]=new THREE.MeshStandardMaterial({c
 const SHARE={deer:{traeger:.09,blatt:.085,ruecken:.17,filet:.015,rippen:.08,bauch:.05,keule:.175,haxen:.065},sau:{traeger:.11,blatt:.085,ruecken:.15,filet:.015,rippen:.09,bauch:.07,keule:.165,haxen:.055}};
 const KEULE_TEIL={ober:.3,unter:.25,nuss:.2,huefte:.25};
 const MEAT_FRAC=.58; // Wildbret ≈ 58 % vom Lebendgewicht
-// Preise in $ je kg (Teilstück mit Knochen, wie beim Direktverkauf)
-const PRICE={reh:{traeger:14,blatt:19,ruecken:46,filet:62,rippen:9,bauch:8,ober:34,unter:30,nuss:34,huefte:36,haxen:13},
-  rot:{traeger:12,blatt:16,ruecken:40,filet:55,rippen:8,bauch:7,ober:28,unter:25,nuss:28,huefte:30,haxen:11},
-  sau:{traeger:11,blatt:13,ruecken:28,filet:38,rippen:9,bauch:8,ober:20,unter:18,nuss:20,huefte:22,haxen:9}};
+// Preise in $ je kg (Teilstück mit Knochen). Leopold 06.12.: an die alten Erlöse angeglichen (Direktverkaufs-Preise × Reh 0,85 / Rot 0,48 / Sau 0,78)
+const PRICE={reh:{traeger:12,blatt:16,ruecken:39,filet:53,rippen:8,bauch:7,ober:29,unter:26,nuss:29,huefte:31,haxen:11},
+  rot:{traeger:6,blatt:8,ruecken:19,filet:26,rippen:4,bauch:3,ober:13,unter:12,nuss:13,huefte:14,haxen:5},
+  sau:{traeger:9,blatt:10,ruecken:22,filet:30,rippen:7,bauch:6,ober:16,unter:14,nuss:16,huefte:17,haxen:7}};
 const GROUP_OF={rehbock:'reh',ricke:'reh',kitz:'reh',hirsch:'rot',alttier:'rot',kalb:'rot',keiler:'sau',bache:'sau',ueberl:'sau',frischling:'sau',fuchs:'fuchs'};
 const KG_TYP={rehbock:18.5,ricke:15.5,kitz:9,hirsch:145,alttier:82,kalb:42,keiler:105,bache:67,ueberl:40,frischling:17,fuchs:6.5};
 const FOX_BALG=120;
