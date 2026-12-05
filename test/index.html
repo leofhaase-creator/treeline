@@ -74,6 +74,11 @@ body.pirsch #noise,body.pirsch #noiseL{display:block}
 #revTitle{flex:1 1 100%;order:-1;font-size:24px;font-weight:700;text-shadow:0 1px 3px #000}
 #revInfo{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:12px;max-width:min(560px,60vw);padding:10px 14px;white-space:pre-line;font-size:17px;line-height:1.3;pointer-events:none}
 #revLeg{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:12px;padding:8px 12px;font-size:15px;line-height:1.5;pointer-events:none}
+#revCuts{display:none;position:absolute;right:max(12px,env(safe-area-inset-right));top:100px;max-width:min(430px,44vw);max-height:calc(100% - 440px);min-height:120px;overflow-y:auto;padding:8px 12px;font-size:15px;line-height:1.25;-webkit-overflow-scrolling:touch}
+#revCuts .cutHd{font-size:16px;margin-bottom:3px}#revCuts .cutNote{font-size:13px;opacity:.7;margin-top:4px}
+#revCuts table{border-collapse:collapse;width:100%}#revCuts th{text-align:left;font-weight:500;opacity:.7;padding:1px 8px 1px 0}#revCuts td{padding:1px 8px 1px 0;white-space:nowrap}
+#revCuts td:nth-child(2),#revCuts td:nth-child(3),#revCuts th:nth-child(2),#revCuts th:nth-child(3){text-align:right}#revCuts i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#revCuts tr.nv td{color:#ff8a6a}#revCuts tr.rest td{opacity:.6;font-size:13px;white-space:normal}
 #revLeg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .revL{position:absolute;transform:translate(-50%,-150%);padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.65);font-size:15px;font-weight:700;pointer-events:none;white-space:nowrap}
 body.pirsch #mapBtn{display:block}
@@ -347,9 +352,10 @@ body.menu #mmBox,body.menu #wpn,body.menu #gearBtn{visibility:hidden}
 <div class="ov" id="mapOv"><canvas id="mapCv" width="400" height="400"></canvas><p>Weiß: du · Rot: Anschuss · Orange: krank geschossen · Grün: geborgen · Tippen zum Schließen</p></div>
 <div id="revOv"><div id="revDrag"></div>
   <div id="revBar"><div id="revTitle"></div><button class="panel" id="revClose">← Zurück zur Jagd</button><button class="panel" id="revPrev">◀ Schuss</button><button class="panel" id="revNext">Schuss ▶</button>
-    <button class="panel" id="revVIn">Einschuss</button><button class="panel" id="revVOut">Ausschuss</button><button class="panel" id="revVTop">Von oben</button><button class="panel" id="revXray">Röntgen</button></div>
+    <button class="panel" id="revVIn">Einschuss</button><button class="panel" id="revVOut">Ausschuss</button><button class="panel" id="revVTop">Von oben</button><button class="panel" id="revXray">Röntgen</button><button class="panel" id="revMus">Muskeln</button></div>
   <div class="revL" id="revIn">Einschuss</div><div class="revL" id="revOut">Ausschuss</div>
   <div id="revInfo" class="panel"></div>
+  <div id="revCuts" class="panel"></div>
   <div id="revLeg" class="panel"><div><i style="background:#3d86d6"></i>Lunge</div><div><i style="background:#e8524a"></i>Herz</div><div><i style="background:#8a4038"></i>Leber</div><div><i style="background:#1d4a66"></i>Niere</div><div><i style="background:#3f9a45"></i>Pansen/Gescheide</div><div><i style="background:#eeeadf"></i>Wirbelsäule</div><div><i style="background:#ff2a1a"></i>Schusskanal</div></div>
 </div>
 <div id="shopOv"><iframe id="shopFr" title="Waffenladen"></iframe></div>

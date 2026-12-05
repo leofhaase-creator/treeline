@@ -2,7 +2,7 @@
 <html lang="de"><head><base href="../">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>TEST – Treeline · Organe und Knochen</title>
+<title>TEST – Treeline · Organe, Knochen und Muskeln</title>
 <link rel="icon" type="image/png" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon180.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
@@ -47,6 +47,11 @@ button:active{transform:scale(.97)}
 #info{position:fixed;left:50%;transform:translateX(-50%);top:calc(62px + env(safe-area-inset-top));font-size:15px;opacity:.75;pointer-events:none;white-space:nowrap}
 #badge{position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85}
 @media (max-width:900px){#legend{width:170px}#side{width:170px}#hits{max-width:calc(100% - 370px)}}
+/* Teilstück-Liste (Muskeln) */
+.cutHd{margin-top:6px;font-size:16px}.cutNote{font-size:14px;opacity:.8}
+.cutT{border-collapse:collapse;margin-top:3px;font-size:15px;width:100%}.cutT th{text-align:left;font-weight:500;opacity:.7;padding:1px 6px 1px 0}.cutT td{padding:1px 8px 1px 0;white-space:nowrap}
+.cutT td:nth-child(2),.cutT td:nth-child(3),.cutT th:nth-child(2),.cutT th:nth-child(3){text-align:right}.cutT i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.cutT tr.nv td{color:#ff8a6a}.cutT tr.rest td{opacity:.6;font-size:14px}
 </style></head><body>
 <div id="view"></div>
 <div id="top" class="glass"></div>
@@ -54,7 +59,7 @@ button:active{transform:scale(.97)}
 <div id="legend" class="glass"><div class="hd">Legende <button id="legBtn">zu</button></div><div id="legList"></div></div>
 <div id="side" class="glass">
   <div><h3>Fell</h3><div class="row"><button data-fur="an">an</button><button data-fur="halb" class="on">halb</button><button data-fur="aus">aus</button></div></div>
-  <div><h3>Zeigen</h3><div class="row"><button id="orgBtn" class="on">Organe</button><button id="boneBtn" class="on">Knochen</button></div></div>
+  <div><h3>Zeigen</h3><div class="row"><button id="orgBtn" class="on">Organe</button><button id="boneBtn" class="on">Knochen</button></div><div class="row" style="margin-top:5px"><button id="musBtn">Muskeln</button></div></div>
   <div><h3>Ansicht</h3><div class="row"><button data-view="links">links</button><button data-view="rechts">rechts</button></div><div class="row" style="margin-top:5px"><button data-view="oben">oben</button><button data-view="vorne">vorne</button></div></div>
   <div><h3>Prüfen</h3><button id="shotBtn" style="width:100%">Testschuss</button><div class="row" style="margin-top:5px"><button id="clrBtn">Schuss löschen</button></div></div>
 </div>
@@ -66,6 +71,7 @@ button:active{transform:scale(.97)}
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
 <script src="lib/SkeletonUtils.js"></script>
+<script src="test/js/anatomie.js"></script>
 <script src="test/organe.js"></script>
 <script src="test/geschoss.js"></script>
 </body></html>

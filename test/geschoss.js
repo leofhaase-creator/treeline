@@ -53,7 +53,7 @@ function feuer(P0,dir){if(!A)return null;clearShot();
   // Schritt für Schritt
   let o=start.clone().addScaledVector(dir,tIn-.003),iv=strecken(o,dir),t=0,v=vImp,m=m0,d=d0,e=0,fragDone=false,drin=false,left=0,lastBone=null,cm=0;
   const ds=.002,pts=[o.clone()],rad=[d0/2],seen=new Set(),add=(n,k,bone)=>{if(!seen.has(n)){seen.add(n);res.weg.push({n,k,bone,cm:Math.round(cm*100)})}};
-  let pIn=null,pOut=null,stopIn=null,eAbg=0,frags=[];
+  let pIn=null,pOut=null,stopIn=null,eAbg=0,frags=[];const acc=(typeof ANA!=='undefined')?ANA.musAcc(vImp):null;
   for(let i=0;i<2000;i++){t+=ds;const p=o.clone().addScaledVector(dir,t),seg=stoffAt(iv,t),koerper=imKoerper(p);
     let rho=0,cd=0,bone=false,name=null;
     if(seg){bone=seg.bone;[rho,cd]=bone?KNOCHEN_D:STOFF[seg.k];name=partName(seg.m)}else if(koerper){[rho,cd]=STOFF.wild;name='Wildbret'}
@@ -65,7 +65,7 @@ function feuer(P0,dir){if(!A)return null;clearShot();
     if(T0.frag&&!fragDone&&e>.5){fragDone=true;frags=splitter(p,dir,v,T0,r,res)}
     m=Math.min(m,mNew);
     // Abbremsen (Staudruck) – Knochen bremsen stärker
-    const A2=Math.PI*d*d/4,Ev=.5*m*v*v,dv=rho*1000*cd*A2/(2*m)*v*ds;v=Math.max(0,v-dv);eAbg+=Ev-.5*m*v*v;
+    const A2=Math.PI*d*d/4,Ev=.5*m*v*v,dv=rho*1000*cd*A2/(2*m)*v*ds,v1=v;v=Math.max(0,v-dv);eAbg+=Ev-.5*m*v*v;if(acc)acc.step(p,Ev-.5*m*v*v,ds,bone?seg.k:null,v1);
     // Ablenkung beim Eintritt in einen Knochen
     if(bone&&seg.m!==lastBone){lastBone=seg.m;const ndir=dreh(dir,T0.defl*(.4+r()*.9)*(e>.5?1.3:1),r);dir=ndir;o=p.clone().addScaledVector(dir,-.05);t=.05;iv=strecken(o,dir)}
     if(!bone)lastBone=null;
@@ -73,6 +73,12 @@ function feuer(P0,dir){if(!A)return null;clearShot();
     if(v<55){stopIn=name;pOut=o.clone().addScaledVector(dir,t);break}}
   pts.push((pOut||o.clone().addScaledVector(dir,t)).clone());rad.push(d/2);
   Object.assign(res,{pIn,pOut,vEnd:v,mEnd:m,dEnd:d,e,stopIn,eAbg:res.durch?E0-.5*m*v*v:E0,cm:Math.round(cm*100),frags});
+  res.aus=res.durch?Math.max(d*1000*(1+.9*e)*(v>300?1.3:1),W0.d*1.1)/10:0;
+  // Muskeln: zerstörte Teilstücke und Wertverlust (gleiche Rechnung wie im Spiel)
+  if(acc&&A.mus){const t0=performance.now();for(const [a,b] of frags)acc.frag(a,b);const s=A.V.s;
+    res.musLoss=ANA.volKg(ANA.musEval(A.mus,acc.S.map(x=>({p:A.g.worldToLocal(x.p.clone()),rD:x.rD/s,rB:x.rB/s,f:x.f}))),s);
+    res.musV=ANA.musValue(A.kk,ANA.KG_TYP[A.kk],res.musLoss,A.src==='fox'?ANA.balgLossOf({durch:res.durch,aus:res.aus,spl:res.splitter}):0);
+    const mn=acc.S.filter(x=>!x.f);res.musDmg={P:mn.map(x=>x.p),rD:mn.map(x=>x.rD),rB:mn.map(x=>x.rB),F:frags.map(([a,b])=>({P:[a,b],rD:[.005,.005],rB:[.02,.02]}))};res.musMs=Math.round(performance.now()-t0)}
   GS.log.unshift(res);GS.log.length=Math.min(GS.log.length,4);zeichnen(res,pts,rad,start,dir);zeigen(res);return res}
 // Splitter: kleine Teile im Kegel, kurze Wege, was sie treffen
 function splitter(p,dir,v,T0,r,res){const out=[],n=T0.frag,Lmax=(GS.t==='kz'?.16:.11)*Math.pow(v/800,1.4)*Math.max(.6,A.V.s);
@@ -94,6 +100,7 @@ function zeichnen(res,pts,rad,start,dir){const g=new THREE.Group(),H=A.Lb*A.V.s;
   const dot=(p,r,col)=>{if(!p)return;const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),mat(col,1,false));m.position.copy(p);m.renderOrder=8;g.add(m)};
   dot(res.pIn,Math.max(res.w.d/2000,H*.012),0x5a0000);
   if(res.durch)dot(res.pOut,Math.max(res.dEnd*.8,H*.018),0x8a0000);else dot(res.pOut,H*.02,0xffd27a);
+  if(res.musDmg&&(typeof ANA!=='undefined')){const z=ANA.musDamageMesh(res.musDmg,H);z.userData.musZone=1;z.visible=showMus;g.add(z)}
   scene.add(g);gsObj=g;shotObj=g}
 // ---------- Anzeige ----------
 function zeigen(res){const el=$('hits');el.style.display='block';
@@ -108,10 +115,11 @@ function zeigen(res){const el=$('hits');el.style.display='block';
   const pilz=res.e<.15?'nicht aufgepilzt (zu langsam für '+res.t.n+')':'aufgepilzt auf '+dmm+' mm';
   el.innerHTML=kopf+' · Auftreffen '+fmt(res.vImp)+' m/s, '+fmt(res.E0)+' J'+
     '<div class="l">'+weg+'</div>'+(res.splitter.length?'<div style="margin-top:3px">Splitter treffen: '+res.splitter.join(', ')+'</div>':'')+
-    '<div style="margin-top:3px">'+erg+'</div><div>Im Stück abgegeben '+Math.round(res.eAbg/res.E0*100)+' % · '+pilz+' · Restgewicht '+fmt(res.mEnd*1000,1)+' g ('+mPct+' %)</div>'+vergleich()}
+    '<div style="margin-top:3px">'+erg+'</div><div>Im Stück abgegeben '+Math.round(res.eAbg/res.E0*100)+' % · '+pilz+' · Restgewicht '+fmt(res.mEnd*1000,1)+' g ('+mPct+' %)</div>'+
+    (res.musV?ANA.cutsHTML(res.musV)+'<div style="font-size:13px;opacity:.6">Gewicht wie ein mittleres Stück ('+fmt(ANA.KG_TYP[A.kk],1)+' kg). Dunkelrot = zerstört, rosa = Bluterguss – zu sehen mit „Muskeln“.</div>':'')+vergleich()}
 function richtName(k){const r=RICHTUNG.find(x=>x[0]===k);return r?r[1]:k}
 function vergleich(){const L=GS.log.filter(x=>!x.miss);if(L.length<1)return '';
-  return '<div style="margin-top:6px;opacity:.85;font-size:15px"><b>Letzte Schüsse:</b><br>'+L.map(x=>x.w.n+' '+x.t.n.split(' ')[0]+' · '+x.dist+' m · '+richtName(x.richt)+' → '+(x.durch?'Durchschuss':'Steckschuss')+', '+Math.round(x.eAbg/x.E0*100)+' % abgegeben').join('<br>')+'</div>'}
+  return '<div style="margin-top:6px;opacity:.85;font-size:15px"><b>Letzte Schüsse:</b><br>'+L.map(x=>x.w.n+' '+x.t.n.split(' ')[0]+' · '+x.dist+' m · '+richtName(x.richt)+' → '+(x.durch?'Durchschuss':'Steckschuss')+', '+Math.round(x.eAbg/x.E0*100)+' % abgegeben'+(x.musV?', Wildbret −'+Math.round(x.musV.lost)+' $':'')).join('<br>')+'</div>'}
 
 // ---------- Zielen ----------
 function richtungsVektor(){const sg=cam.position.x>=orb.c.x?1:-1;let d;
@@ -137,7 +145,7 @@ function nochmal(){if(GS.last)feuer(GS.last.clone(),richtungsVektor());else hint
     '<h3 style="margin-top:6px">Winkel</h3><select id="gsR">'+RICHTUNG.map(([k,n])=>'<option value="'+k+'"'+(k===GS.dir?' selected':'')+'>'+n+'</option>').join('')+'</select>'+
     '<div class="lab">von oben <b id="gsHl">'+GS.hoch+'°</b></div><input id="gsH" type="range" min="0" max="45" step="5" value="'+GS.hoch+'">';
   const side=$('side'),pr=$('shotBtn').parentElement;side.insertBefore(box,pr);
-  const css=document.createElement('style');css.textContent='#side select{width:100%;font:inherit;font-size:17px;color:var(--ink);background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:10px;padding:7px 8px}#side select option{color:#000}#side input[type=range]{width:100%;accent-color:#c8461f}#side .lab{font-size:15px;margin-top:6px;opacity:.85}#hits{max-height:31vh;overflow-y:auto;font-size:16px;line-height:1.25;padding:7px 12px}';document.head.appendChild(css);
+  const css=document.createElement('style');css.textContent='#side select{width:100%;font:inherit;font-size:17px;color:var(--ink);background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:10px;padding:7px 8px}#side select option{color:#000}#side input[type=range]{width:100%;accent-color:#c8461f}#side .lab{font-size:15px;margin-top:6px;opacity:.85}#hits{max-height:42vh;overflow-y:auto;font-size:16px;line-height:1.25;padding:7px 12px}';document.head.appendChild(css);
   const nb=document.createElement('button');nb.id='againBtn';nb.textContent='Nochmal (gleiche Stelle)';$('clrBtn').parentElement.insertBefore(nb,$('clrBtn'));$('clrBtn').parentElement.style.flexDirection='column';
   nb.onclick=nochmal;
   $('gsW').onchange=e=>GS.w=e.target.value;$('gsR').onchange=e=>GS.dir=e.target.value;

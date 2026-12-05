@@ -9,7 +9,9 @@ const TL_NEWS=[
     'Die Kugel fliegt wirklich durch das Stück: Sie pilzt auf, Teilmantel und Zerlegung geben Splitter ab, an Knochen wird sie abgelenkt. Was sie trifft, entscheidet, wie das Stück reagiert. Auch Schüsse schräg, spitz oder von oben vom Hochsitz zählen genau.',
     'Durchschuss oder Steckschuss: Kleine Kaliber bleiben in starken Stücken eher stecken – dann gibt es weniger Schweiß auf der Fährte.',
     'Neu in der Röntgen-Auswertung: Organe und Knochen in natürlichen Farben, der Wundkanal und die Splitter. Dazu alle Schuss-Infos: Entfernung, Winkel, Auftreffenergie, Weg durch das Stück, Durchschuss oder Steckschuss, Ausschuss, Aufpilzung, Restgewicht.',
-    'Treffer in Keule, Becken oder Blatt kosten Wildbret – der Erlös beim Bergen sinkt dann etwas.']},
+    'Wildbret nach Teilstücken: Träger, Blätter, Rücken, Filet, Rippen, Bauchlappen, Keulen (Oberschale, Unterschale, Nuss, Hüfte) und Haxen. Der Erlös beim Bergen ist die Summe der Teilstücke – je kg mit eigenem Preis.',
+    'Jeder Schuss zerstört Wildbret entlang des Schusskanals, dazu kommt ein Bluterguss. Schnelle, aufpilzende Geschosse und Knochensplitter machen mehr kaputt. Ein Keulenschuss kostet viel Geld, ein sauberer Kammerschuss kaum etwas.',
+    'Röntgen-Auswertung: neuer Knopf „Muskeln“ – zeigt die Teilstücke, zerschossene Bereiche dunkelrot und eine Liste mit verwertbar in % und Wertverlust in $.']},
   {v:'2026-12-06',titel:'Tag und Nacht, Taschenlampe, Schießstand, zwei Waffen',punkte:[
     'Der Tag läuft jetzt durch: Abend, Nacht, Morgendämmerung, Tag. Oben links siehst du, welcher Tag es ist. Das Wild verteilt sich je nach Tageszeit anders.',
     'Schlafen: Am Bett stellst du die Aufwachzeit mit einem Regler ein – bis 24 Stunden später, immer 100 $.',

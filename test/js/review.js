@@ -1,7 +1,7 @@
 'use strict';
 // ===================== Shot Review: Treffer am durchsichtigen Stück ansehen =====================
 // Beim Treffer wird das Stück in genau der Haltung kopiert, dazu Einschuss, Ausschuss und der Weg der Kugel (in Tierkoordinaten).
-const reviews=[];let revOpen=false,revI=0,revXray=true,revList=null;
+const reviews=[];let revOpen=false,revI=0,revXray=true,revList=null,revMus=false;try{revMus=localStorage.getItem('treeline-revmus')==='1'}catch(e){}
 const RL=()=>revList||reviews;
 const ORG_COL={lunge:0x3d86d6,herz:0xe8524a,leber:0x8a4038,niere:0x1d4a66,pansen:0x3f9a45};
 const ORG_SHAPE={lunge:[.21,.56,.25,.4],herz:[.17,.3,.13,.24],leber:[.5,.55,.11,.3],niere:[.62,.88,.075,.09],pansen:[.74,.45,.27,.42]};
@@ -89,7 +89,7 @@ function buildReview(){
     m.scale.copy(s0).multiplyScalar(.25);m.position.copy(c0).lerp(mid,.5)};
   // Organe wie auf der Schusszeichen-Tafel
   const org=new THREE.Group();g.add(org);
-  if(r.ana&&typeof ANA!=='undefined'){ANA.review(g,r.ana,H)}
+  if(r.ana&&typeof ANA!=='undefined'){ANA.review(g,r.ana,H,revMus)}
   else if(r.o3&&r.o3.length){
     for(const o of r.o3){const b=g.getObjectByName(o.b);if(!b)continue;const k=o.n,hit=r.onPath.includes(k);
       const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),revMat(null,ORG_COL[k],hit?1:.85));if(hit)m.material.emissive=new THREE.Color(ORG_COL[k]).multiplyScalar(.35);
@@ -119,7 +119,10 @@ function buildReview(){
   const names=r.onPath.map(o=>ZONE_NAME[o]||o).join(' → ');
   $('revInfo').textContent=r.ana&&typeof ANA!=='undefined'?r.time+' · Entscheidend: '+(ZONE_NAME[r.zone]||r.zone)+'\n'+ANA.infoText(r.ana)+'\n'+r.result:r.weapon+' · '+r.ammo+' · '+r.dist+' m · '+r.time+'\n'+(r.miss?'Vorbei: '+r.miss.cm+' cm an der Körpermitte vorbei, '+r.miss.txt:'Schusskanal: '+names+'\nEntscheidend: '+(ZONE_NAME[r.zone]||r.zone))+'\n'+r.result;
   $('revIn').textContent=r.miss?'Kugel':'Einschuss';$('revOut').textContent=r.ana&&!r.ana.durch?'Geschoss steckt':'Ausschuss';$('revOut').style.visibility=r.miss?'hidden':'visible';
-  {const lg=$('revLeg');if(lg){if(!lg.dataset.alt)lg.dataset.alt=lg.innerHTML;lg.innerHTML=r.ana&&typeof ANA!=='undefined'?ANA.legendHTML(r.ana.src||''):lg.dataset.alt}}$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;
+  {const lg=$('revLeg');if(lg){if(!lg.dataset.alt)lg.dataset.alt=lg.innerHTML;lg.innerHTML=r.ana&&typeof ANA!=='undefined'?(revMus&&r.ana.musV?ANA.musLegendHTML():ANA.legendHTML(r.ana.src||'')):lg.dataset.alt}}
+  // Schicht „Muskeln“: Liste Teilstück · verwertbar · Wertverlust
+  {const mb=$('revMus'),cl=$('revCuts'),has=!!(r.ana&&r.ana.musV&&typeof ANA!=='undefined');if(mb){mb.style.display=has?'':'none';mb.classList.toggle('on',revMus)}
+    if(cl){cl.style.display=has&&revMus?'block':'none';if(has&&revMus)cl.innerHTML=ANA.cutsHTML(r.ana.musV)+'<div class="cutNote">Stand nach diesem Schuss'+(r.kg?' · '+r.kg+' kg':'')+' · Preise je kg wie beim Direktverkauf</div>'}}$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;
   $('revPrev').disabled=revI<=0;$('revNext').disabled=revI>=RL().length-1;$('revXray').classList.toggle('on',revXray);
   revLabels();
 }
@@ -151,6 +154,7 @@ function closeReview(){revOpen=false;$('revOv').style.display='none';document.bo
     p.x=e.clientX;p.y=e.clientY};
   const up=e=>pts.delete(e.pointerId);
   addEventListener('DOMContentLoaded',()=>{});
-  setTimeout(()=>{const el=ov();if(!el)return;el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  setTimeout(()=>{const mb=$('revMus');if(mb)mb.addEventListener('click',()=>{revMus=!revMus;try{localStorage.setItem('treeline-revmus',revMus?'1':'0')}catch(e){}buildReview()});
+    const el=ov();if(!el)return;el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
     el.addEventListener('wheel',e=>{e.preventDefault();orb.dist=clamp(orb.dist*(e.deltaY>0?1.1:.9),.3,30)},{passive:false})},0);
 }

@@ -286,8 +286,171 @@ function buildAnatomy(A){
   // Teile an die Knochen hängen (bleiben so in Lage, wenn sich das Tier später bewegt)
   // Geometrie in das Knochen-Koordinatensystem umrechnen (exakt, auch wenn Hals/Kopf ungleichmäßig skaliert sind – attach() würde dort verzerren)
   A.entries=parts.map(({m,bone})=>{if(bone)m.geometry.applyMatrix4(bone.matrixWorld.clone().invert());m.geometry.computeBoundingSphere();return {key:m.userData.part,side:m.userData.side,bone:bone?bone.name:null,geo:m.geometry}});
-  A.land={S,E,Hh,Lb,zFirst,zLast,zXiph};
+  A.land={S,E,Hh,Lb,zFirst,zLast,zXiph,cav};
 }
+
+// ===================== MUSKELN (Teilstücke) =====================
+// Teilstücke als Bereiche im vermessenen Körper (Querschnitte) plus Läufe als Kapseln zwischen den Gelenken.
+// Eine Regel (cutAt) entscheidet für jeden Punkt, zu welchem Teilstück er gehört – daraus werden die sichtbaren Teile gebaut,
+// die Volumen gemessen und beim Treffer der zerstörte Anteil berechnet.
+const CUT_BASE={traeger:{n:'Träger (Hals)',c:0x7a2f2b},blatt:{n:'Blatt',c:0xa4433a},ruecken:{n:'Rücken (Rückenstrang)',c:0xc25a4c},filet:{n:'Filet',c:0xe08a7c},
+  rippen:{n:'Rippen/Brust',c:0x8f4f45},bauch:{n:'Bauchlappen',c:0xc9988a},ober:{n:'Oberschale',c:0x9b2f2c},unter:{n:'Unterschale',c:0x6a2420},nuss:{n:'Nuss',c:0xbd5a3e},huefte:{n:'Hüfte',c:0xa86a66},haxen:{n:'Haxen',c:0x7e5648}};
+const CUT_ORDER=['traeger','blattL','blattR','ruecken','filet','rippen','bauch','keuleL_ober','keuleL_unter','keuleL_nuss','keuleL_huefte','keuleR_ober','keuleR_unter','keuleR_nuss','keuleR_huefte','haxen'];
+const cutBase=k=>k.startsWith('blatt')?'blatt':k.startsWith('keule')?k.split('_')[1]:k;
+const cutSide=k=>/^(blattL|keuleL)/.test(k)?1:/^(blattR|keuleR)/.test(k)?-1:0;
+function cutName(k){const b=cutBase(k),s=cutSide(k);if(k.startsWith('keule'))return 'Keule '+(s>0?'links':'rechts')+' · '+CUT_BASE[b].n;return CUT_BASE[b].n+(s?(s>0?' links':' rechts'):'')}
+function cutColor(k){const c=new THREE.Color(CUT_BASE[cutBase(k)].c);if(cutSide(k)<0)c.multiplyScalar(.86);return c}
+const MATM={};for(const k of CUT_ORDER)MATM[k]=new THREE.MeshStandardMaterial({color:cutColor(k),roughness:.7,metalness:0,side:THREE.DoubleSide,transparent:true,opacity:.42,depthWrite:false});
+// Anteil am Wildbret (mit Knochen, ohne Decke/Haupt/Innereien); Keule: Anteil der Unterteile an der Keule
+const SHARE={deer:{traeger:.09,blatt:.085,ruecken:.17,filet:.015,rippen:.08,bauch:.05,keule:.175,haxen:.065},sau:{traeger:.11,blatt:.085,ruecken:.15,filet:.015,rippen:.09,bauch:.07,keule:.165,haxen:.055}};
+const KEULE_TEIL={ober:.3,unter:.25,nuss:.2,huefte:.25};
+const MEAT_FRAC=.58; // Wildbret ≈ 58 % vom Lebendgewicht
+// Preise in $ je kg (Teilstück mit Knochen, wie beim Direktverkauf)
+const PRICE={reh:{traeger:14,blatt:19,ruecken:46,filet:62,rippen:9,bauch:8,ober:34,unter:30,nuss:34,huefte:36,haxen:13},
+  rot:{traeger:12,blatt:16,ruecken:40,filet:55,rippen:8,bauch:7,ober:28,unter:25,nuss:28,huefte:30,haxen:11},
+  sau:{traeger:11,blatt:13,ruecken:28,filet:38,rippen:9,bauch:8,ober:20,unter:18,nuss:20,huefte:22,haxen:9}};
+const GROUP_OF={rehbock:'reh',ricke:'reh',kitz:'reh',hirsch:'rot',alttier:'rot',kalb:'rot',keiler:'sau',bache:'sau',ueberl:'sau',frischling:'sau',fuchs:'fuchs'};
+const KG_TYP={rehbock:18.5,ricke:15.5,kitz:9,hirsch:145,alttier:82,kalb:42,keiler:105,bache:67,ueberl:40,frischling:17,fuchs:6.5};
+const FOX_BALG=120;
+const NV_GRENZE=.4; // unter 40 % verwertbar → ganzes Teilstück nicht verwertbar
+function jointsOf(fox){return fox?{F:[['thigh_fR','leg_fR','shin_fR','claws_fR'],['thigh_fL','leg_fL','shin_fL','claws_fL']],H:[['thigh_bR','leg_bR','shin_bR','foot_bR','claws_bR'],['thigh_bL','leg_bL','shin_bL','foot_bL','claws_bL']],sc:['hip_fR','hip_fL'],
+      spine:['Spine_01','Spine_02','Spine_03','Spine_04','Spine_05'],chest:'Spine_05',belly:'Spine_02',liverB:'Spine_04',pelvis:'Spine_01',neck:['neck'],head:'head',nose:'mouth'}
+    :{F:[['LegFR1','LegFR2','LegFR3','LegFRAnkle','LegFRDigit11'],['LegFL1','LegFL2','LegFL3','LegFLAnkle','LegFLDigit11']],H:[['LegBR1','LegBR2','LegBR3','LegBRAnkle','LegBRDigit11'],['LegBL1','LegBL2','LegBL3','LegBLAnkle','LegBLDigit11']],sc:['LegFRCollarbone','LegFLCollarbone'],
+      spine:['Pelvis','Spine1','Spine2','Chest'],chest:'Chest_',belly:'Spine1',liverB:'Spine2',pelvis:'Pelvis',neck:['Neck1','Neck2','Neck3'],head:'Head',nose:'Nose'}}
+// Fläche/Körper aus Querschnitten: für jedes z ein Rechteck (u quer, v hoch) im Körper, u als Anteil der halben Breite
+function slabGeo(M,z0,z1,lo,hi,u0,u1,nz){const {cx,T,hw}=M,Bo=M.B,NU=6,NV=6,NZ=nz||10,ring=[];
+  for(let i=0;i<NU;i++)ring.push([lerp(u0,u1,i/NU),0]);for(let i=0;i<NV;i++)ring.push([u1,i/NV]);for(let i=0;i<NU;i++)ring.push([lerp(u1,u0,i/NU),1]);for(let i=0;i<NV;i++)ring.push([u0,1-i/NV]);
+  const R=ring.length,pos=[],ind=[];
+  const at=(z,u,v)=>{const b=Bo(z),t=T(z),y0=clamp(lo(z),b,t),y1=clamp(hi(z),b,t),y=lerp(y0,y1,v);return [cx(z)+u*.97*hw(z,y),y,z]};
+  for(let i=0;i<=NZ;i++){const z=lerp(z0,z1,i/NZ);for(const [u,v] of ring)pos.push(...at(z,u,v))}
+  for(let i=0;i<NZ;i++)for(let j=0;j<R;j++){const a=i*R+j,b=i*R+(j+1)%R,c=a+R,d=b+R;ind.push(a,b,c,b,d,c)}
+  const c0=pos.length/3;pos.push(...at(z0,(u0+u1)/2,.5));const c1=c0+1;pos.push(...at(z1,(u0+u1)/2,.5));
+  for(let j=0;j<R;j++){ind.push(c0,(j+1)%R,j);ind.push(c1,NZ*R+j,NZ*R+(j+1)%R)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ind);g.computeVertexNormals();return g}
+// Dreiecke einer Geometrie nach Schlüssel aufteilen (Schlüssel aus dem Dreiecks-Mittelpunkt)
+function splitTris(geo,keyOf){const g=geo.index?geo.toNonIndexed():geo,p=g.attributes.position.array,by={},c=V3(0,0,0);
+  for(let i=0;i<p.length;i+=9){c.set((p[i]+p[i+3]+p[i+6])/3,(p[i+1]+p[i+4]+p[i+7])/3,(p[i+2]+p[i+5]+p[i+8])/3);const k=keyOf(c);if(!k)continue;(by[k]=by[k]||[]).push(...p.subarray(i,i+9))}
+  const out={};for(const k in by){const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.Float32BufferAttribute(by[k],3));ng.computeVertexNormals();out[k]=ng}return out}
+function musBuild(A){
+  const {src,bones}=A,M=A.M,L=A.land,Lb=L.Lb,fox=src==='fox',boar=src==='boar',J=jointsOf(fox);
+  const B=(p,noEnd)=>{const k=Object.keys(bones).find(n=>n.startsWith(p)&&(!noEnd||!/_end/.test(n)));return k?bones[k]:null};
+  const W=b=>b.getWorldPosition(V3(0,0,0));
+  const {cx,T,D,hw}=M,Bo=M.B,S=L.S,Hh=L.Hh,zLast=L.zLast,zFirst=L.zFirst,cav=L.cav;
+  const yV=z=>T(z)-lerp(.21,.17,sm(zFirst,zLast,z))*D(z);
+  const headB=B(J.head),zHead=W(headB).z-(boar?.02:.05)*Lb;
+  const zK=Hh.z+.16*Lb,zTr=S.z-.2*Lb,zBl0=L.E.z-.06*Lb,zBl1=S.z+.07*Lb;
+  // Ende des Rumpfs hinten (Schwanz zählt nicht)
+  let zRear=M.z0;{const d0=D(Hh.z);for(let z=Hh.z;z>M.z0;z-=.01*Lb){if(D(z)<.45*d0){zRear=z;break}}}
+  const inT=(x,y,z)=>z>=zRear&&z<=M.z1&&y>=Bo(z)&&y<=T(z)&&Math.abs(x-cx(z))<hw(z,y);
+  // Läufe: Kapseln zwischen den Gelenken (oben Blatt bzw. Keule, unten Haxe)
+  const FL=J.F.map(l=>l.map(n=>B(n,true))),HL=J.H.map(l=>l.map(n=>B(n,true))),legs=[],kr=boar?1.12:fox?.95:1;
+  FL.forEach((l,i)=>{const s=i===0?-1:1;if(l[0]&&l[1])legs.push({a:W(l[0]),b:W(l[1]),r:.075*Lb*kr,kind:'blatt',side:s,bone:l[0]});if(l[1]&&l[2])legs.push({a:W(l[1]),b:W(l[2]),r:.04*Lb*kr,kind:'haxe',side:s,bone:l[1]})});
+  HL.forEach((l,i)=>{const s=i===0?-1:1;if(l[0]&&l[1])legs.push({a:W(l[0]),b:W(l[1]),r:.105*Lb*kr,kind:'keule',side:s,bone:l[0]});if(l[1]&&l[2])legs.push({a:W(l[1]),b:W(l[2]),r:.048*Lb*kr,kind:'haxe',side:s,bone:l[1]})});
+  for(const g of legs){g.ab=g.b.clone().sub(g.a);g.l2=g.ab.lengthSq()}
+  // Regel: zu welchem Teilstück gehört ein Punkt (Modell-Maße, Vermessungs-Haltung)?
+  const cutAt=(x,y,z)=>{
+    if(inT(x,y,z)){if(z>zHead)return null;const c=cx(z),w=hw(z,y),u=w>0?(x-c)/w:0,au=Math.abs(u),sd=x>=c?'L':'R',d=D(z),yv=yV(z);
+      if(z>Hh.z+.04*Lb&&z<zLast+.04*Lb&&y<yv-.05*d&&y>yv-.2*d&&au<.42)return 'filet';
+      if(cav){const p=V3(x,y,z);if(cav(p,'brust')||cav(p,'bauch'))return null}
+      if(z<zK){const v=(y-Bo(z))/d;return 'keule'+sd+'_'+(v>.66?'huefte':au<.45?'ober':z>Hh.z-.1*Lb?'nuss':'unter')}
+      const top=y>yv-.03*d&&au<=.62;
+      if(z>zBl1||(z>zTr&&top))return 'traeger';
+      if(top)return 'ruecken';
+      if(z>=zBl0&&au>=.5&&y>Bo(z)+.16*d&&y<T(z)-.06*d)return 'blatt'+sd;
+      if(z>=zLast-.04*Lb)return 'rippen';
+      return 'bauch'}
+    let best=null,bq=1e9,bt=0;for(const g of legs){const t=clamp(((x-g.a.x)*g.ab.x+(y-g.a.y)*g.ab.y+(z-g.a.z)*g.ab.z)/g.l2,0,1),qx=g.a.x+g.ab.x*t,qy=g.a.y+g.ab.y*t,qz=g.a.z+g.ab.z*t,dd=Math.hypot(x-qx,y-qy,z-qz)/g.r;if(dd<1&&dd<bq){bq=dd;best=g;bt=t}}
+    if(!best)return null;if(best.kind==='haxe')return 'haxen';const sd=best.side>0?'L':'R';if(best.kind==='blatt')return 'blatt'+sd;
+    const ax=best.a.x+best.ab.x*bt,az=best.a.z+best.ab.z*bt,c=cx(z);return 'keule'+sd+'_'+(Math.abs(x-c)<Math.abs(ax-c)?'ober':z>az?'nuss':'unter')};
+  // ---- sichtbare Teile ----
+  const parts=[],chest=B(J.chest),belly=B(J.belly),liverB=B(J.liverB),pelvis=B(J.pelvis),neckB=J.neck.map(n=>B(n)).filter(Boolean);
+  const put=(k,geo,bone)=>{if(geo&&geo.attributes.position.count)parts.push({k,geo,bone})};
+  const sl=(k,z0,z1,lo,hi,u0,u1,bone,nz)=>{if(z1-z0>.01*Lb)put(k,slabGeo(M,z0,z1,lo,hi,u0,u1,nz),bone)};
+  const yB=z=>Bo(z),yT=z=>T(z),vF=f=>z=>Bo(z)+f*D(z),yVo=f=>z=>yV(z)+f*D(z);
+  sl('filet',Hh.z+.04*Lb,zLast+.04*Lb,yVo(-.2),yVo(-.05),-.42,.42,belly,8);
+  for(const s of [1,-1]){const K='keule'+(s>0?'L':'R')+'_',U=(a,b)=>s>0?[a,b]:[-b,-a];
+    sl(K+'huefte',zRear,zK,vF(.66),yT,...U(0,1),pelvis);sl(K+'ober',zRear,zK,yB,vF(.66),...U(0,.45),pelvis);
+    sl(K+'nuss',Hh.z-.1*Lb,zK,yB,vF(.66),...U(.45,1),pelvis);sl(K+'unter',zRear,Hh.z-.1*Lb,yB,vF(.66),...U(.45,1),pelvis);
+    sl('blatt'+(s>0?'L':'R'),zBl0,zBl1,vF(.16),z=>T(z)-.06*D(z),...U(.5,1),B(J.sc[s>0?1:0])||chest,8);
+    sl('rippen',zLast-.04*Lb,zBl1,vF(.06),yVo(-.03),...U(.8,1),chest,10);sl('bauch',zK,zLast-.04*Lb,vF(.06),yVo(-.03),...U(.8,1),belly,8)}
+  sl('rippen',zLast-.04*Lb,zBl1,yB,vF(.07),-.8,.8,chest,10);sl('bauch',zK,zLast-.04*Lb,yB,vF(.07),-.8,.8,belly,8);
+  {const zm=(zK+zTr)/2;sl('ruecken',zK,zm,yVo(-.03),yT,-.62,.62,belly,8);sl('ruecken',zm,zTr,yVo(-.03),yT,-.62,.62,liverB,8)}
+  sl('traeger',zTr,zBl1,yVo(-.03),yT,-.62,.62,chest,5);
+  for(let i=0;i<3;i++){const z0=lerp(zBl1,zHead,i/3),z1=lerp(zBl1,zHead,(i+1)/3),zm=(z0+z1)/2,pm=V3(cx(zm),Bo(zm)+.5*D(zm),zm);let bb=chest,bd=1e9;
+    for(const nb of [chest,...neckB,headB]){if(!nb)continue;const d=W(nb).distanceTo(pm);if(d<bd){bd=d;bb=nb}}sl('traeger',z0,z1,yB,yT,-1,1,bb,5)}
+  for(const g of legs){const geo=rod(g.a,g.b,g.r,g.r*.9,12,1);if(!geo)continue;const by=splitTris(geo,c=>inT(c.x,c.y,c.z)?null:cutAt(c.x,c.y,c.z));for(const k in by)put(k,by[k],g.bone)}
+  // ---- Volumen je Teilstück (Raster) ----
+  const vol={},gs=Lb/26;let y0=1e9,y1=-1e9,xw=0;for(let z=M.z0;z<=M.z1;z+=gs){y1=Math.max(y1,T(z));y0=Math.min(y0,Bo(z));xw=Math.max(xw,hw(z,Bo(z)+.5*D(z))+Math.abs(cx(z)))}
+  for(const g of legs){y0=Math.min(y0,g.b.y-g.r);xw=Math.max(xw,Math.abs(g.b.x)+g.r,Math.abs(g.a.x)+g.r)}
+  for(let z=M.z0;z<=M.z1;z+=gs)for(let y=y0;y<=y1;y+=gs)for(let x=-xw;x<=xw;x+=gs){const k=cutAt(x,y,z);if(k)vol[k]=(vol[k]||0)+gs*gs*gs}
+  const entries=parts.map(({k,geo,bone})=>{if(bone)geo.applyMatrix4(bone.matrixWorld.clone().invert());geo.computeBoundingSphere();return {key:k,bone:bone?bone.name:null,geo}});
+  return {entries,cutAt,vol,Lb,zones:{zK,zTr,zBl0,zBl1,zHead,zRear}}}
+// Knochen, die Muskeln mitbewegen (Läufe als Strecken Gelenk → nächstes Gelenk)
+function musRefList(src,bones){const J=jointsOf(src==='fox'),Bn=p=>{const k=Object.keys(bones).find(n=>n.startsWith(p)&&!/_end/.test(n));return k?bones[k]:null},out=[];
+  for(const n of [...J.spine,J.chest])if(Bn(n))out.push({name:Bn(n).name,trunk:1});
+  for(const n of [...J.neck,J.head])if(Bn(n))out.push({name:Bn(n).name});
+  for(const l of [...J.F,...J.H])for(let i=0;i<3;i++){const b=Bn(l[i]),c=Bn(l[i+1]);if(b&&c)out.push({name:b.name,end:c.name})}
+  const seen=new Set();return out.filter(x=>!seen.has(x.name)&&seen.add(x.name))}
+// Lebendes Stück → Vermessungs-Haltung (für Punkte, die in Kopf, Hals oder Läufen liegen)
+function musMapper(a,D){if(!D.refM)return l=>l;const inv=new THREE.Matrix4().copy(a.g.matrixWorld).invert(),bones={};a.glb.root.traverse(o=>{if(o.isBone)bones[o.name]=o});
+  const L=[];for(const r of D.refM){const b=bones[r.name];if(!b)continue;const live=new THREE.Matrix4().multiplyMatrices(inv,b.matrixWorld),p=V3(0,0,0).setFromMatrixPosition(live);
+    let e=null;if(r.end&&bones[r.end])e=V3(0,0,0).setFromMatrixPosition(new THREE.Matrix4().multiplyMatrices(inv,bones[r.end].matrixWorld));
+    L.push({p,e,trunk:r.trunk,delta:new THREE.Matrix4().multiplyMatrices(r.mat,live.clone().invert())})}
+  const tmp=V3(0,0,0);
+  return l=>{let b=null,bd=1e9;for(const x of L){let d;if(x.e){const ab=tmp.copy(x.e).sub(x.p),t=clamp(l.clone().sub(x.p).dot(ab)/ab.lengthSq(),0,1);d=x.p.clone().addScaledVector(ab,t).distanceTo(l)}else d=x.p.distanceTo(l);if(d<bd){bd=d;b=x}}
+    return b&&!b.trunk?l.clone().applyMatrix4(b.delta):l.clone()}}
+// Zerstörung entlang des Schusskanals sammeln (Weltmaße): je Schritt abgegebene Energie → Radius zerstört / Bluterguss
+const BONE_BOOST={keule:1.9,becken:1.8,schulter:1.75,vlauf:1.8,hals:1.5,brustw:1.4,lende:1.5,rippen:1.15,brustbein:1.25,schaedel:1.2};
+function musAcc(vImp){const S=[];let n=0,E=0,len=0,boost=1,lastB=null;
+  return {S,step(p,dE,ds,bk,v){if(bk&&bk!==lastB&&BONE_BOOST[bk])boost=Math.max(boost,1+(BONE_BOOST[bk]-1)*clamp(v/550,.5,1));lastB=bk;
+      E+=Math.max(0,dE)*(bk?.4:1);len+=ds;n++; // Energie im Knochen zerstört kaum Wildbret – dafür Splitter (boost)boost=1+(boost-1)*Math.exp(-ds/.07);
+      // schnelles Geschoss im dichten Wildbret → größerer Bluterguss (Druckwelle)
+      if(n>=3){const dEds=E/len,kv=clamp((v/650)**2,.4,2.2),rD=clamp(1.5e-4*Math.sqrt(dEds)*boost,.003,.06),rB=Math.min(.16,(rD*2.6+.006)*kv*(1+(boost-1)*.8));S.push({p:p.clone(),rD,rB});n=0;E=0;len=0}},
+    frag(a,b){const v=b.clone().sub(a),l=v.length();for(let t=0;t<=l;t+=.006)S.push({p:a.clone().addScaledVector(v,t/Math.max(l,1e-6)),rD:.005,rB:.02,f:1})}}}
+// Auswerten: Zellen um den Kanal markieren (2 = zerstört, 1 = Bluterguss), Zellen den Teilstücken zuordnen → beschädigtes Volumen je Teilstück (Modell-Maße³)
+function musEval(MU,SL){// SL: [{p (Modell-Maße, Vermessungs-Haltung), rD, rB}]
+  if(!SL.length)return {};SL=SL.map(x=>({p:x.p,f:x.f,rD:Math.min(x.rD,MU.Lb*.12),rB:Math.min(x.rB,MU.Lb*.25)})); // kleine Stücke (Fuchs): Zone nicht größer als das Stück
+  let rMax=0;for(const x of SL)rMax=Math.max(rMax,x.rB);const h=clamp(rMax/4,MU.Lb*.008,MU.Lb*.03),cells=new Map();
+  const mark=(p,rD,rB)=>{const n=Math.ceil(rB/h),ix=Math.round(p.x/h),iy=Math.round(p.y/h),iz=Math.round(p.z/h);
+    for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(let k=-n;k<=n;k++){const cx=(ix+i)*h,cy=(iy+j)*h,cz=(iz+k)*h,d=Math.hypot(cx-p.x,cy-p.y,cz-p.z);if(d>rB)continue;
+      const key=(ix+i)+'|'+(iy+j)+'|'+(iz+k),lv=d<rD?2:1;if((cells.get(key)||0)<lv)cells.set(key,lv)}};
+  // Lücken zwischen den Punkten füllen
+  for(let i=0;i<SL.length;i++){const a=SL[i];mark(a.p,a.rD,a.rB);const b=SL[i+1];if(b&&!a.f&&!b.f){const dd=a.p.distanceTo(b.p),st=Math.ceil(dd/(h*.7));for(let s=1;s<st;s++){const t=s/st;mark(a.p.clone().lerp(b.p,t),lerp(a.rD,b.rD,t),lerp(a.rB,b.rB,t))}}}
+  const dm={},h3=h*h*h;for(const [key,lv] of cells){const [i,j,k]=key.split('|').map(Number),c=MU.cutAt(i*h,j*h,k*h);if(!c)continue;dm[c]=(dm[c]||0)+h3*(lv===2?1:.6)}
+  return dm}
+// Modell-Volumen → kg Wildbret (Maßstab s des Stücks, Dichte 1,05 kg/l)
+const volKg=(dm,s)=>{const o={};for(const k in dm)o[k]=dm[k]*s*s*s*1050;return o};
+// Wert eines Stücks: Summe der Teilstücke (Gewicht × Preis je kg × verwertbarer Anteil); Fuchs: Balg
+// dmgKg: zerstörtes/blutunterlaufenes Wildbret je Teilstück in kg (Bluterguss zählt 60 %)
+function musValue(kk,kg,dmgKg,balgLoss){const grp=GROUP_OF[kk]||'reh';dmgKg=dmgKg||{};
+  if(grp==='fuchs'){const val=FOX_BALG*clamp(kg/KG_TYP.fuchs,.8,1.2),u=1-clamp(balgLoss||0,0,1);return {grp,rows:[{k:'balg',n:'Balg (Fell)',kg:0,price:0,usable:u,nv:u<NV_GRENZE,val,lost:val*(1-u)}],total:val,got:val*u,lost:val*(1-u)}}
+  const sh=SHARE[grp==='sau'?'sau':'deer'],pr=PRICE[grp],meat=kg*MEAT_FRAC;let sum=0;for(const k in sh)sum+=sh[k]*(k==='keule'||k==='blatt'?2:1);
+  const rows=[];let total=0,got=0;
+  for(const k of CUT_ORDER){const b=cutBase(k),sk=k.startsWith('keule')?'keule':k.startsWith('blatt')?'blatt':b,kgC=meat*sh[sk]/sum*(k.startsWith('keule')?KEULE_TEIL[b]:1),price=pr[b];
+    let u=1-clamp((dmgKg[k]||0)/kgC,0,1);const nv=u<NV_GRENZE;if(nv)u=0;const val=kgC*price;total+=val;got+=val*u;rows.push({k,n:cutName(k),kg:kgC,price,usable:u,nv,val,lost:val*(1-u)})}
+  return {grp,rows,total,got,lost:total-got}}
+// Schäden mehrerer Schüsse zusammenzählen (kg)
+function musCombine(a,b){const o=Object.assign({},a||{});for(const k in b||{})o[k]=(o[k]||0)+b[k];return o}
+function balgLossOf(rec){if(!rec)return 0;return clamp((rec.durch?(rec.aus-1.2)/9:0)+(rec.spl&&rec.spl.length?.05:0),0,.7)}
+const usd=x=>Math.round(x).toLocaleString('de-DE')+' $';
+// Liste für Auswertung/Prüfseite: Teilstück · verwertbar % · Wertverlust $
+function cutsHTML(V,all){const hex=c=>'#'+c.getHexString();
+  const rows=V.rows.filter(r=>all||r.lost>.5).sort((a,b)=>b.lost-a.lost);
+  let h='<div class="cutHd"><b>'+(V.grp==='fuchs'?'Balg':'Wildbret')+'</b> · Wert '+usd(V.total)+' · Verlust <b style="color:#ff8a6a">'+usd(V.lost)+'</b> ('+Math.round(V.lost/Math.max(1,V.total)*100)+' %)</div>';
+  if(V.grp==='fuchs')h+='<div class="cutNote">Fuchs: Wildbret wird nicht verwertet – Wert ist der Balg (Ausschuss und Splitter beschädigen ihn).</div>';
+  h+='<table class="cutT"><tr><th>Teilstück</th><th>verwertbar</th><th>Verlust</th></tr>';
+  for(const r of rows){const col=r.k==='balg'?'#c9a27a':hex(cutColor(r.k));h+='<tr'+(r.nv?' class="nv"':'')+'><td><i style="background:'+col+'"></i>'+r.n+'</td><td>'+(r.nv?'nicht verwertbar':Math.round(r.usable*100)+' %')+'</td><td>−'+usd(r.lost)+'</td></tr>'}
+  if(!rows.length)h+='<tr><td colspan="3">Kein Teilstück beschädigt</td></tr>';
+  const rest=V.rows.length-rows.length;if(rest>0)h+='<tr class="rest"><td colspan="3">'+rest+' weitere Teilstücke unversehrt (100 %)</td></tr>';
+  return h+'</table>'}
+function musLegendHTML(){const hex=c=>'#'+c.getHexString();return Object.keys(CUT_BASE).map(b=>'<div><i style="background:#'+new THREE.Color(CUT_BASE[b].c).getHexString()+'"></i>'+CUT_BASE[b].n+'</div>').join('')+'<div><i style="background:#5a0a0c"></i>zerstört</div><div><i style="background:#9a2a40;opacity:.6"></i>Bluterguss</div>'}
+// Zerstörte Zone und Bluterguss als Röhren entlang des Kanals (Modell-Maße des lebenden Stücks)
+function musDamageMesh(dmg,H){const grp=new THREE.Group();if(!dmg)return grp;
+  const mat=(c,op)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,depthTest:false,depthWrite:false});
+  const run=(P,R1,R2)=>{if(P.length<2)return;const P2=[],A=[],B2=[];P.forEach((p,i)=>{if(!P2.length||p.distanceTo(P2[P2.length-1])>1e-4){P2.push(p);A.push(R1[i]);B2.push(R2[i])}});if(P2.length<2)return;
+    if(P2.length===2){P2.splice(1,0,P2[0].clone().lerp(P2[1],.5));A.splice(1,0,A[0]);B2.splice(1,0,B2[0])}
+    const n=Math.min(160,P2.length*2);const b=new THREE.Mesh(tubeVar(P2,B2,n,12),mat(0x9a2a40,.28));b.renderOrder=8;grp.add(b);const d=new THREE.Mesh(tubeVar(P2,A,n,10),mat(0x5a0a0c,.85));d.renderOrder=9;grp.add(d)};
+  run(dmg.P,dmg.rD,dmg.rB);for(const f of dmg.F||[])run(f.P,f.rD,f.rB);return grp}
 
 // ---------- Bau je Wildart, zwischengespeichert ----------
 const CACHE={};
@@ -300,14 +463,16 @@ function refPose(kk){const V=GLB_VAR[kk],G=V&&GLBA[V.src];if(!G)return null;
   const n1=V.src==='fox'?Bn('neck'):Bn('Neck1'),hd=V.src==='fox'?Bn('head'):Bn('Head');if(n1)n1.scale.set(V.neck,1,V.neck);if(hd)hd.scale.set(V.head/V.neck,V.head,V.head/V.neck);
   g.updateMatrixWorld(true);return {kk,V,src:V.src,g,root,bones}}
 function kindData(kk){if(kk in CACHE)return CACHE[kk];let A=null;
-  try{const t0=performance.now();A=refPose(kk);if(A){buildAnatomy(A);A.ref={};for(const n in A.bones)if(/^(Neck|Head|neck|head|Chest_|Spine_05)/.test(n))A.ref[n]=A.bones[n].matrixWorld.clone();A.ms=Math.round(performance.now()-t0);A.g=A.root=A.bones=null}}catch(e){console.warn('Anatomie '+kk,e);A=null}
+  try{const t0=performance.now();A=refPose(kk);if(A){buildAnatomy(A);try{const t1=performance.now();A.mus=musBuild(A);A.refM=musRefList(A.src,A.bones).map(r=>Object.assign(r,{mat:A.bones[r.name].matrixWorld.clone()}));A.musMs=Math.round(performance.now()-t1)}catch(e){console.warn('Muskeln '+kk,e);A.mus=null}A.ref={};for(const n in A.bones)if(/^(Neck|Head|neck|head|Chest_|Spine_05)/.test(n))A.ref[n]=A.bones[n].matrixWorld.clone();A.ms=Math.round(performance.now()-t0);A.g=A.root=A.bones=null}}catch(e){console.warn('Anatomie '+kk,e);A=null}
   CACHE[kk]=A;return A}
 // Teile an ein Stück hängen (erst beim Treffer): unsichtbar, nur auf Ebene 5
 function attach(a){if(a.anaParts)return a.anaParts;if(!a.glb||!a.kk)return null;const D=kindData(a.kk);if(!D)return null;
   const bones={};a.glb.root.traverse(o=>{if(o.isBone)bones[o.name]=o});const parts=[];
   for(const e of D.entries){const m=new THREE.Mesh(e.geo,MAT[e.key]);m.userData={part:e.key,side:e.side,ana:1};m.visible=false;m.layers.set(5);m.frustumCulled=false;
     if(e.key==='schaedel')m.renderOrder=2;(e.bone&&bones[e.bone]||a.g).add(m);parts.push(m)}
-  a.anaParts=parts;a.anaD=D;a.g.updateMatrixWorld(true);return parts}
+  // Muskeln (Teilstücke): ebenso unsichtbar auf Ebene 5, eigene Liste (zählen nicht beim Geschoss-Weg)
+  const mus=[];if(D.mus)for(const e of D.mus.entries){const m=new THREE.Mesh(e.geo,MATM[e.key]);m.userData={cut:e.key,ana:1,mus:1};m.visible=false;m.layers.set(5);m.frustumCulled=false;m.renderOrder=1;(e.bone&&bones[e.bone]||a.g).add(m);mus.push(m)}
+  a.musParts=mus;a.anaParts=parts;a.anaD=D;a.g.updateMatrixWorld(true);return parts}
 function partName(m,src){const P=PART[m.userData.part];let n=P.n;if(m.userData.part==='magen'&&src!=='deer')n='Magen';if(P.pair&&m.userData.side)n+=m.userData.side>0?' links':' rechts';return n}
 
 // Kopf und Hals bewegen sich (Äsen, Sichern): Punkte nahe Kopf/Hals in die Vermessungs-Haltung zurückrechnen
@@ -343,7 +508,7 @@ function shot(a,h,dir,w){
   for(let t=0;t<span;t+=.004){if(inBody(start.clone().addScaledVector(dir,t))){tIn=t;break}}
   if(tIn<0)return null;
   let o=start.clone().addScaledVector(dir,tIn-.003),iv=strecken(o,dir),t=0,v=vImp,m=m0,d=d0,e=0,fragDone=false,drin=false,left=0,lastBone=null,cm=0;
-  const ds=.002,pts=[o.clone()],rad=[d0/2],seen=new Set(),weg=[],spl=[],splK=[];let pIn=null,pOut=null,stopIn=null,frags=[],durch=false;
+  const ds=.002,pts=[o.clone()],rad=[d0/2],seen=new Set(),weg=[],spl=[],splK=[];let pIn=null,pOut=null,stopIn=null,frags=[],durch=false;const acc=musAcc(vImp);
   const splitter=(p,dd0)=>{const L0=(tk==='kz'?.16:.11)*Math.pow(v/800,1.4)*Math.max(.6,s);for(let i=0;i<T0.frag;i++){const dd=dreh(dd0,12+r()*28,r),L=L0*(.4+r()*.6);ray5.set(p,dd);ray5.far=L;const hs=ray5.intersectObjects(parts,false);
       let end=L;for(let q=.005;q<L;q+=.005){if(!inBody(p.clone().addScaledVector(dd,q))){end=q;break}}
       for(const x of hs){if(x.distance>end)break;const nm=partName(x.object,D.src);if(!spl.includes(nm)){spl.push(nm);splK.push(x.object.userData.part)}}frags.push([p.clone(),p.clone().addScaledVector(dd,end)])}};
@@ -353,7 +518,7 @@ function shot(a,h,dir,w){
     if(!drin){drin=true;pIn=p.clone()}left=0;cm+=ds;if(name&&!seen.has(name)){seen.add(name);weg.push({n:name,k:seg?seg.k:'wild'})}
     const rate=clamp((v-.6*T0.vmin)/(.4*T0.vmin),0,1);if(rate>0&&e<1)e=Math.min(1,e+ds/T0.lexp*rate*(bone?4:rho<.6?.45:1));
     d=d0*(1+(T0.dx-1)*e);m=Math.min(m,m0*(1-(1-T0.ret)*e));if(T0.frag&&!fragDone&&e>.5){fragDone=true;splitter(p,dir)}
-    const dv=rho*1000*cd*(Math.PI*d*d/4)/(2*m)*v*ds;v=Math.max(0,v-dv);
+    const dv=rho*1000*cd*(Math.PI*d*d/4)/(2*m)*v*ds,v1=v;v=Math.max(0,v-dv);acc.step(p,.5*m*(v1*v1-v*v),ds,bone?seg.k:null,v1);
     if(bone&&seg.m!==lastBone){lastBone=seg.m;dir=dreh(dir,T0.defl*(.4+r()*.9)*(e>.5?1.3:1),r);o=p.clone().addScaledVector(dir,-.05);t=.05;iv=strecken(o,dir)}
     if(!bone)lastBone=null;
     if(i%4===0){pts.push(o.clone().addScaledVector(dir,t));rad.push(Math.min(.03*s*Lb,(d/2)*(1.3+5*clamp(dv/(vImp*.004),0,2.5))))}
@@ -374,13 +539,26 @@ function shot(a,h,dir,w){
     vEnd:Math.round(v),eEnd:Math.round(.5*m*v*v),abg:Math.round((E0-(durch?.5*m*v*v:0))/E0*100),dEnd:+(d*1000).toFixed(1),e,mEnd:+(m*1000).toFixed(1),mPct:Math.round(m/m0*100),stopIn,
     aus:durch?+(Math.max(d*1000*(1+.9*e)*(v>300?1.3:1),W0.d*1.1)/10).toFixed(1):0,wb:Math.round(wb*100),zone,
     ptsL:pts.map(L),radL:rad.map(x=>x/s),fragsL:frags.map(([p,q2])=>[L(p),L(q2)]),inL:L(pIn),outL:L(pOut)};
+  // Muskeln: zerstörte Teilstücke und Wert
+  if(D.mus){try{const t0=performance.now();for(const [p1,q1] of frags)acc.frag(p1,q1);const toM=musMapper(a,D);
+      const SL=acc.S.map(x=>({p:toM(a.g.worldToLocal(x.p.clone())),rD:x.rD/s,rB:x.rB/s,f:x.f})),loss=volKg(musEval(D.mus,SL),s);
+      a.musLoss=musCombine(a.musLoss,loss);if(D.src==='fox')a.balgLoss=1-(1-(a.balgLoss||0))*(1-balgLossOf(rec));
+      const main=acc.S.filter(x=>!x.f),F=frags.map(([p1,q1])=>({P:[L(p1),L(q1)],rD:[.005/s,.005/s],rB:[.02/s,.02/s]}));
+      rec.musDmg={P:main.map(x=>L(x.p)),rD:main.map(x=>x.rD/s),rB:main.map(x=>x.rB/s),F};rec.musShot=loss;
+      rec.musV=musValue(a.kk,a.kg||KG_TYP[a.kk]||20,a.musLoss,a.balgLoss);rec.wb=Math.round(rec.musV.lost/Math.max(1,rec.musV.total)*100);wb=rec.musV.lost/Math.max(1,rec.musV.total);rec.musMs=Math.round(performance.now()-t0)}
+    catch(e){console.warn('Muskeln',e)}}
   return {zone,rec,durch,e,wbLoss:wb,steck:!durch,onPath:keys.map(k=>ZONE_OF[k]).filter((z,i,arr)=>arr.indexOf(z)===i)}}
 
 // ---------- Röntgen-Auswertung ----------
-function review(g,rec,H){
-  // Teile in der Kopie sichtbar machen
-  g.traverse(o=>{if(o.isMesh&&o.userData&&o.userData.ana){o.visible=true;o.layers.enable(0)}});
-  const grp=new THREE.Group();g.add(grp);const mat=(c,op,dt)=>new THREE.MeshBasicMaterial({color:c,transparent:op<1,opacity:op,depthTest:dt!==false});
+function review(g,rec,H,showMus){
+  // Teile in der Kopie sichtbar machen; Muskeln nur mit Schicht „Muskeln“, beschädigte Teilstücke dunkler
+  const V=rec.musV,byK={};if(V)for(const r of V.rows)byK[r.k]=r;const dark=new THREE.Color(0x3b0608);
+  g.traverse(o=>{if(!(o.isMesh&&o.userData&&o.userData.ana))return;o.layers.enable(0);
+    if(!o.userData.mus){o.visible=true;return}
+    o.visible=!!showMus;if(!showMus)return;const r=byK[o.userData.cut],mt=MATM[o.userData.cut].clone();
+    if(r&&r.usable<.999){mt.color.lerp(dark,r.nv?.85:(1-r.usable)*.8);mt.opacity=r.nv?.7:.55}o.material=mt});
+  const grp=new THREE.Group();g.add(grp);
+  if(showMus&&rec.musDmg)grp.add(musDamageMesh(rec.musDmg,H));const mat=(c,op,dt)=>new THREE.MeshBasicMaterial({color:c,transparent:op<1,opacity:op,depthTest:dt!==false});
   const P=[],R=[];rec.ptsL.forEach((p,i)=>{if(p&&(!P.length||p.distanceTo(P[P.length-1])>1e-4)){P.push(p);R.push(rec.radL[i])}});
   if(P.length>2){const core=new THREE.Mesh(tubeVar(P,R.map(x=>Math.max(x*.45,H*.006)),Math.min(160,P.length*2),8),mat(0xff2a1a,1,false));core.renderOrder=6;grp.add(core);
     const halo=new THREE.Mesh(tubeVar(P,R.map(x=>Math.max(x,H*.012)),Math.min(160,P.length*2),10),mat(0xff7a3a,.3,false));halo.renderOrder=5;grp.add(halo)}
@@ -394,7 +572,7 @@ function infoText(rec){const L=[];
   if(rec.spl.length)L.push('Splitter: '+rec.spl.join(', '));
   L.push(rec.durch?'Durchschuss nach '+rec.cm+' cm · Ausschuss ≈ '+fmt(rec.aus,1)+' cm · Rest '+fmt(rec.vEnd)+' m/s ('+fmt(rec.eEnd)+' J)':'Steckschuss – steckt nach '+rec.cm+' cm'+(rec.stopIn?' in '+rec.stopIn:''));
   L.push('Im Stück abgegeben '+rec.abg+' % · '+(rec.e<.15?'nicht aufgepilzt':'aufgepilzt auf '+fmt(rec.dEnd,1)+' mm')+' · Restgewicht '+fmt(rec.mEnd,1)+' g ('+rec.mPct+' %)');
-  if(rec.wb)L.push('Wildbret-Verlust ca. '+rec.wb+' %');
+  if(rec.musV)L.push((rec.musV.grp==='fuchs'?'Balg':'Wildbret')+': Wert '+usd(rec.musV.total)+' · Verlust '+usd(rec.musV.lost)+' ('+rec.wb+' %) – Liste unter „Muskeln“');else if(rec.wb)L.push('Wildbret-Verlust ca. '+rec.wb+' %');
   return L.join('\n')}
 function legendHTML(src){const hex=c=>'#'+c.toString(16).padStart(6,'0');
   return PART_ORDER.filter(k=>PART[k].g==='org').map(k=>'<div><i style="background:'+hex(PART[k].c)+'"></i>'+(k==='magen'&&src!=='deer'?'Magen':PART[k].n)+'</div>').join('')+'<div><i style="background:#e8dcc4"></i>Knochen</div><div><i style="background:#ff2a1a"></i>Schusskanal</div><div><i style="background:#ffb020"></i>Splitter</div>'}
@@ -408,7 +586,8 @@ function bodyHit(o,d,maxT){let best=null;const v=V3(0,0,0);
   return best}
 // Im Hintergrund vorbauen (je Wildart einmal), damit der erste Treffer nicht hakt
 function prebuild(){const ks=Object.keys(GLB_VAR).filter(k=>!(k in CACHE));if(!ks.length||!GLBA.ready)return;kindData(ks[0]);setTimeout(prebuild,1500)}
-return {PART,PART_ORDER,MAT,kindData,attach,shot,review,infoText,legendHTML,partName,CACHE,GT,bodyHit,prebuild};
+return {PART,PART_ORDER,MAT,kindData,attach,shot,review,infoText,legendHTML,partName,CACHE,GT,bodyHit,prebuild,
+  CUT_BASE,CUT_ORDER,MATM,PRICE,SHARE,KEULE_TEIL,MEAT_FRAC,GROUP_OF,KG_TYP,cutName,cutColor,musBuild,musRefList,musAcc,musEval,volKg,musValue,musCombine,balgLossOf,cutsHTML,musLegendHTML,musDamageMesh};
 })();
 // Neue Trefferzone „Kiefer“ (Schädel ohne Gehirn)
 if(typeof ZONE_NAME!=='undefined')ZONE_NAME.kiefer='Kiefer (Schädel ohne Gehirn)';

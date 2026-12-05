@@ -368,7 +368,7 @@ MAT.schaedel.transparent=true;MAT.schaedel.opacity=.55;MAT.schaedel.depthWrite=f
 
 // ---------- Tier zusammenbauen ----------
 const POSE=new URLSearchParams(location.search).get('pose')||'';
-let A=null,curKind='rehbock',furMode='halb',showOrg=true,showBone=true,shotMode=false,shotObj=null,busy=false;
+let A=null,curKind='rehbock',furMode='halb',showOrg=true,showBone=true,showMus=false,shotMode=false,shotObj=null,busy=false;
 async function select(kk){
   if(busy)return;busy=true;curKind=kk;$('load').style.display='flex';$('load').textContent='Lade '+ART.find(a=>a[0]===kk)[1]+' …';
   document.querySelectorAll('#top button').forEach(b=>b.classList.toggle('on',b.dataset.k===kk));
@@ -391,13 +391,16 @@ async function select(kk){
     g.updateMatrixWorld(true);
     A={kk,V,src:V.src,g,root,bones,fur};
     buildAnatomy(A);
+    // Muskeln (Teilstücke) aus js/anatomie.js – gleicher Bau wie im Spiel
+    A.musParts=[];if((typeof ANA!=='undefined')){try{const t1=performance.now();A.mus=ANA.musBuild(A);A.musMs=Math.round(performance.now()-t1);
+      A.musParts=A.mus.entries.map(e=>{const m=new THREE.Mesh(e.geo,ANA.MATM[e.key]);m.userData={cut:e.key};m.frustumCulled=false;m.renderOrder=1;(e.bone&&A.bones[e.bone]||A.g).add(m);return m})}catch(e){console.warn('Muskeln',e);A.mus=null}}
     g.scale.setScalar(V.s);g.updateMatrixWorld(true);scene.add(g);
     const L=A.land;orb.c.set(A.M.cx((L.S.z+L.Hh.z)/2)*V.s,(A.M.B((L.S.z+L.Hh.z)/2)+A.M.D((L.S.z+L.Hh.z)/2)*.5)*V.s,((L.S.z+L.Hh.z)/2)*V.s);
     orb.base=(A.M.z1-A.M.z0)*V.s;orb.c.y-=orb.base*.13;setView(curView||'links');
     applyFur();applyShow();buildLegend();
     let tri=0,calls=0;g.traverse(o=>{if(o.isMesh&&o.visible){calls++;const gg=o.geometry;tri+=(gg.index?gg.index.count:gg.attributes.position.count)/3}});
     A.stats={tri:Math.round(tri),calls};
-    $('info').textContent=ART.find(a=>a[0]===kk)[1]+' · '+A.parts.length+' Teile · '+Math.round(tri/1000)+' Tsd. Dreiecke';
+    $('info').textContent=ART.find(a=>a[0]===kk)[1]+' · '+A.parts.length+' Teile · '+(A.musParts||[]).length+' Muskel-Teile · '+Math.round(tri/1000)+' Tsd. Dreiecke';
   }catch(e){console.error(e);$('load').textContent='Fehler: '+e.message;busy=false;return}
   $('load').style.display='none';busy=false;window.OT.ready=kk;
 }
@@ -406,12 +409,23 @@ function applyFur(){if(!A)return;for(const o of A.fur){const ms=[].concat(o.mate
   o.visible=furMode!=='aus';o.renderOrder=furMode==='halb'?3:0}
   document.querySelectorAll('[data-fur]').forEach(b=>b.classList.toggle('on',b.dataset.fur===furMode))}
 function applyShow(){if(!A)return;for(const m of A.parts){const g=PART[m.userData.part].g;m.visible=g==='org'?showOrg:showBone}
-  $('orgBtn').classList.toggle('on',showOrg);$('boneBtn').classList.toggle('on',showBone);buildLegend()}
+  for(const m of A.musParts||[])m.visible=showMus;if(shotObj)shotObj.traverse(o=>{if(o.userData&&o.userData.musZone)o.visible=showMus});
+  $('orgBtn').classList.toggle('on',showOrg);$('boneBtn').classList.toggle('on',showBone);if($('musBtn'))$('musBtn').classList.toggle('on',showMus);buildLegend()}
+// Name und Farbe eines angetippten Teils (Organ, Knochen oder Teilstück)
+function nameCol(o){if(o.userData.cut)return [ANA.cutName(o.userData.cut),ANA.cutColor(o.userData.cut).getHex()];return [partName(o),PART[o.userData.part].c]}
 function partName(m){const P=PART[m.userData.part];let n=P.n;if(m.userData.part==='magen'&&A&&A.src!=='deer')n='Magen';if(P.pair&&m.userData.side)n+=m.userData.side>0?' links':' rechts';return n}
 function buildLegend(){const el=$('legList');el.innerHTML='';let last='';
   for(const k of PART_ORDER){const P=PART[k];if(P.g!==last){const s=document.createElement('div');s.className='sep';s.textContent=P.g==='org'?'Organe':'Knochen';el.appendChild(s);last=P.g}
     const d=document.createElement('div');d.className='it'+((P.g==='org'?showOrg:showBone)?'':' off');d.innerHTML='<i style="background:'+hex(P.c)+'"></i>'+(k==='magen'&&A&&A.src!=='deer'?'Magen':P.n);
-    d.onclick=()=>flash(k,d);el.appendChild(d)}}
+    d.onclick=()=>flash(k,d);el.appendChild(d)}
+  if((typeof ANA!=='undefined')){const s=document.createElement('div');s.className='sep';s.textContent='Muskeln (Teilstücke)';el.appendChild(s);
+    for(const b in ANA.CUT_BASE){const d=document.createElement('div');d.className='it'+(showMus?'':' off');d.innerHTML='<i style="background:'+hex(ANA.CUT_BASE[b].c)+'"></i>'+ANA.CUT_BASE[b].n;d.onclick=()=>flashCut(b,d);el.appendChild(d)}
+    const z=document.createElement('div');z.className='it'+(showMus?'':' off');z.innerHTML='<i style="background:#5a0a0c"></i>zerstört / <i style="background:#9a2a40;margin-left:4px"></i>Bluterguss';el.appendChild(z)}}
+function flashCut(b,el){if(!A||!A.musParts)return;if(!showMus){showMus=true;applyShow()}document.querySelectorAll('.it').forEach(x=>x.classList.remove('hl'));if(el)el.classList.add('hl');
+  const ms=A.musParts.filter(m=>ANA.CUT_ORDER.includes(m.userData.cut)&&(m.userData.cut===b||m.userData.cut.startsWith(b)||m.userData.cut.endsWith('_'+b)));
+  const keep=ms.map(m=>[m,m.material]);for(const m of ms){const mt=m.material.clone();mt.opacity=.95;mt.emissive=new THREE.Color(0xffffff).multiplyScalar(.35);m.material=mt}
+  clearTimeout(flashT);flashT=setTimeout(()=>{for(const [m,mt] of keep)m.material=mt;if(el)el.classList.remove('hl')},900);
+  if(ms.length){const v=V3(0,0,0);ms[0].geometry.computeBoundingSphere();v.copy(ms[0].geometry.boundingSphere.center).applyMatrix4(ms[0].matrixWorld);showTag(ANA.CUT_BASE[b].n,ANA.CUT_BASE[b].c,v)}}
 // Teil kurz aufleuchten lassen (aus der Legende)
 let flashT=null;
 function flash(k,el){if(!A)return;document.querySelectorAll('.it').forEach(x=>x.classList.remove('hl'));if(el)el.classList.add('hl');
@@ -425,7 +439,7 @@ let curView='links';
 function updCam(){const cp=Math.cos(orb.pitch);cam.position.set(orb.c.x+Math.sin(orb.yaw)*cp*orb.dist,orb.c.y+Math.sin(orb.pitch)*orb.dist,orb.c.z+Math.cos(orb.yaw)*cp*orb.dist);
   if(orb.pitch>1.45)cam.up.set(-1,0,0);else cam.up.set(0,1,0);cam.lookAt(orb.c)}
 const ray=new THREE.Raycaster();
-function pick(x,y){if(!A)return null;ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},cam);const hs=ray.intersectObjects(A.parts.filter(m=>m.visible),false);return hs[0]||null}
+function pick(x,y){if(!A)return null;ray.setFromCamera({x:x/innerWidth*2-1,y:-(y/innerHeight)*2+1},cam);const hs=ray.intersectObjects([...A.parts,...(A.musParts||[])].filter(m=>m.visible),false);return hs[0]||null}
 let tagT=null,tagW=null;
 function showTag(txt,col,world,x,y){const el=$('tag');el.innerHTML='<i style="background:'+hex(col)+'"></i>'+txt;el.style.display='block';tagW=world?world.clone():null;
   if(x!=null){el.style.left=x+'px';el.style.top=y+'px'}clearTimeout(tagT);tagT=setTimeout(()=>{el.style.display='none';tagW=null},2600)}
@@ -460,7 +474,7 @@ function tapShot(x,y){if(!A)return;
     if(pts.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;if(tap)tap.mv+=Math.abs(dx)+Math.abs(dy);orb.yaw-=dx*.008;orb.pitch=clamp(orb.pitch+dy*.006,-.3,1.5);if(tap&&tap.mv>8)curView=''}
     else{const o=[...pts.values()],d0=Math.hypot(o[0].x-o[1].x,o[0].y-o[1].y);p.x=e.clientX;p.y=e.clientY;const o2=[...pts.values()],d1=Math.hypot(o2[0].x-o2[1].x,o2[0].y-o2[1].y);if(d0>0&&d1>0)orb.dist=clamp(orb.dist*d0/d1,.15,orb.base*6||20);return}
     p.x=e.clientX;p.y=e.clientY});
-  const up=e=>{pts.delete(e.pointerId);if(tap&&e.type==='pointerup'&&tap.mv<9&&performance.now()-tap.t<500){if(shotMode)tapShot(tap.x,tap.y);else{const h=pick(tap.x,tap.y);if(h)showTag(partName(h.object),PART[h.object.userData.part].c,h.point);else $('tag').style.display='none'}}tap=null};
+  const up=e=>{pts.delete(e.pointerId);if(tap&&e.type==='pointerup'&&tap.mv<9&&performance.now()-tap.t<500){if(shotMode)tapShot(tap.x,tap.y);else{const h=pick(tap.x,tap.y);if(h){const [nm,cl]=nameCol(h.object);showTag(nm,cl,h.point)}else $('tag').style.display='none'}}tap=null};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('wheel',e=>{e.preventDefault();orb.dist=clamp(orb.dist*(e.deltaY>0?1.1:.9),.15,orb.base*6||20)},{passive:false})}
 // Knöpfe
@@ -468,7 +482,7 @@ $('top').innerHTML=ART.map(([k,n])=>'<button data-k="'+k+'">'+n+'</button>').joi
 document.querySelectorAll('#top button').forEach(b=>b.onclick=()=>select(b.dataset.k));
 document.querySelectorAll('[data-fur]').forEach(b=>b.onclick=()=>{furMode=b.dataset.fur;applyFur()});
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
-$('orgBtn').onclick=()=>{showOrg=!showOrg;applyShow()};$('boneBtn').onclick=()=>{showBone=!showBone;applyShow()};
+$('orgBtn').onclick=()=>{showOrg=!showOrg;applyShow()};if($('musBtn'))$('musBtn').onclick=()=>{showMus=!showMus;applyShow()};$('boneBtn').onclick=()=>{showBone=!showBone;applyShow()};
 $('shotBtn').onclick=()=>{shotMode=!shotMode;$('shotBtn').classList.toggle('on',shotMode);$('shotBtn').textContent=shotMode?'Testschuss aktiv':'Testschuss';
   if(shotMode){if(curView!=='links'&&curView!=='rechts')setView(cam.position.x>=orb.c.x?'links':'rechts');hint('Tippe auf das Tier – Schuss quer von der Seite',3)}else hint('')};
 $('clrBtn').onclick=clearShot;$('legBtn').onclick=()=>{const l=$('legend');l.classList.toggle('zu');$('legBtn').textContent=l.classList.contains('zu')?'auf':'zu'};
@@ -479,5 +493,5 @@ function loop(){requestAnimationFrame(loop);updCam();
   renderer.render(scene,cam)}
 // Für die Browsertests
 window.OT={ready:null,orb:()=>orb,proj:v=>{const p=v.clone().project(cam);return [(p.x*.5+.5)*innerWidth,(-p.y*.5+.5)*innerHeight]},select,setView,fur:m=>{furMode=m;applyFur()},show:(o,b)=>{showOrg=o;showBone=b;applyShow()},shootAt,tapShot,flash,
-  info:()=>A&&{kk:A.kk,stats:A.stats,parts:A.parts.map(m=>partName(m)),renderer:renderer.info.render},A:()=>A};
+  show3:(o,b,m)=>{showOrg=o;showBone=b;showMus=m;applyShow()},info:()=>A&&{kk:A.kk,stats:A.stats,musMs:A.musMs,vol:A.mus&&A.mus.vol,parts:A.parts.map(m=>partName(m)),renderer:renderer.info.render},A:()=>A};
 setView('links');loop();select(new URLSearchParams(location.search).get('art')||'rehbock');
