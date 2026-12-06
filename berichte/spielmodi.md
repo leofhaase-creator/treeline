@@ -1,4 +1,6 @@
-# Bericht: Spielmodi (Prompt 1) – Branch `feature/spielmodi`
+# Bericht: Spielmodi (Prompt 1 + 2) – Branch `feature/spielmodi`
+
+> Prompt 2 (Jagdschein-Tutorial) steht unten im Abschnitt **„Prompt 2: Story-Start mit Jagdschein-Tutorial“**.
 
 Test-Kanal: https://leofhaase-creator.github.io/treeline/test-modi/  (Gast, ohne Server, Schild „TEST MODI“, eigener Speicher `tlmodi:`)
 
@@ -7,7 +9,7 @@ Test-Kanal: https://leofhaase-creator.github.io/treeline/test-modi/  (Gast, ohne
 1. **Moduswahl** bei einem neuen Spielstand (Milchglas-Fenster im Anmelde-Tor): „Freie Jagd“ oder „Story-Modus“.
    - Wer das Spiel schon kennt (alter Spielstand, alte Browser-Schlüssel), landet ohne Frage in der **Freien Jagd** – wie bisher.
    - **Freie Jagd**: wie das Spiel jetzt, alles kaufbar, kein Tutorial (Tutorial-Schlüssel wird gesetzt).
-   - **Story-Modus**: 3.000 $, .308, Glas 2–8×42. Danach ein **Platzhalter-Fenster** für den Tutorial-Einstieg (`TLMODUS.storyEinstieg` – in Prompt 2 ersetzen).
+   - **Story-Modus**: 3.000 $, .308, Glas 2–8×42. Danach startet das Jagdschein-Tutorial (Prompt 2, `js/storytut.js`; das Platzhalter-Fenster ist weg).
    - Jeder Modus hat einen **eigenen Spielstand**. Der gerade nicht gespielte liegt im Feld `modusAblage`. Wechsel in den **Einstellungen → Spielmodus** (Rückfrage, dann Neuladen). Geprüft: Geld, Level, Forschung bleiben je Modus erhalten.
 2. **XP und Level** (nur Story), Level 1–20. XP gibt es beim **Bergen** (Insel: `collectAnimal`, sonst `harvest`), nie doppelt.
    - Grund-XP je Wildart: Kitz 30 · Frischling 30 · Fuchs 40 · Ricke 50 · Rehbock 60 · Überläufer 60 · Rotwildkalb 60 · Alttier 90 · Bache 90 · Keiler 120 · Rothirsch 150
@@ -73,7 +75,7 @@ Annahme: im Schnitt ca. 9 Stück pro Stunde à ca. 85 XP → Level 15 (Wärmebil
 | Feld | Inhalt |
 |---|---|
 | `spielmodus` | `'frei'` oder `'story'` (Migration v3→v4: `'frei'`) |
-| `story` | `{xp, fpExtra, erforscht:[Knoten-IDs], zeit (Sekunden Spielzeit), einstieg (1 = Platzhalter gesehen)}` oder `null` |
+| `story` | `{xp, fpExtra, erforscht:[Knoten-IDs], zeit (Sekunden Spielzeit), einstieg (alt, ungenutzt), tut (seit v5, siehe Prompt 2)}` oder `null` |
 | `modusAblage` | `{frei?: Spielstand, story?: Spielstand}` – kompletter Stand des gerade nicht gespielten Modus (ohne eigene Ablage) |
 
 Gäste (ohne Code) speichern diese drei Felder zusätzlich im Browser unter `treeline-modi`. Level und FP werden nicht gespeichert, sondern aus `xp` und `erforscht` berechnet.
@@ -90,7 +92,7 @@ Umhüllt (Wrapper) wurden: `saveCollect`, `saveApply`, `saveBegin`, `saveNow`, `
 - `TLPROG.knotenNeu({id:'tarnung', ast:'ausr', col:7, lv:6, fp:2, name:'Tarnung', text:'…', req:[…]})` hängt einen Knoten an.
 - Schlachterei freigeben: im Knoten `schlachterei` `bald:true` entfernen.
 - `TLPROG.vorteil('hand'|'puls'|'leise')`, `TLPROG.xpGeben(n, grund)`, `TLPROG.sperre(art, id)`, `TLPROG.level()`, `TLPROG.oeffnen()`.
-- `TLMODUS.storyEinstieg` = Platzhalter für den Tutorial-Einstieg (Prompt 2).
+- ~~`TLMODUS.storyEinstieg`~~ entfernt (Prompt 2) – Einstieg jetzt `STUT_start()`.
 
 ## Tests (Playwright + Chrome/SwiftShader, Skripte in `werkzeuge/browsertests/spielmodi/`)
 
@@ -108,8 +110,8 @@ Umhüllt (Wrapper) wurden: `saveCollect`, `saveApply`, `saveBegin`, `saveNow`, `
 ## Offene Punkte
 
 - XP-Kurve ist geschätzt – nach echten Spielstunden mit `story.zeit` prüfen.
-- Tutorial-Einstieg ist nur ein Platzhalter (Prompt 2).
-- Am Schießstand („Entdecken“) kann man im Story-Modus weiter alles kostenlos ausprobieren – gewollt?
+- ✓ Geklärt: Am Schießstand („Entdecken“) darf man im Story-Modus weiter alles kostenlos ausprobieren, auch Ungeforschtes. Kaufen geht erst nach dem Erforschen. (So ist es gebaut – nichts zu ändern.)
+- ✓ Geklärt: Neue Zielfernrohre aus dem Hauptchat sortiert der Hauptchat beim Zusammenführen in den Ast „Optik“ ein. Hier wurde nichts geändert.
 - Wenn man den Laden direkt (`shop.html` ohne Spiel) öffnet, gibt es keine Sperren.
 - `werkzeuge/spielstand_test.py` (Server-Test) kennt die Moduswahl noch nicht: neue Codes bleiben dort an der Moduswahl hängen (der Test erwartet außerdem noch v2).
 - Pinch-Zoom wurde mit der Maus geprüft, nicht mit echten Fingern – bitte am iPad ausprobieren.
@@ -127,3 +129,84 @@ Umhüllt (Wrapper) wurden: `saveCollect`, `saveApply`, `saveBegin`, `saveNow`, `
 - Im Story-Modus bringt jedes geborgene Stück XP. Saubere Kammerschüsse und weite Schüsse bringen mehr. Mit jedem Level bekommst du Forschungspunkte.
 - Tippe auf dein Level an der kleinen Karte: Im Forschungsbaum schaltest du Waffen, Gläser, Taschenlampe, Quad, Wärmebild und kleine Vorteile frei.
 - Wechseln kannst du in den Einstellungen unter „Spielmodus“ – beide Spielstände bleiben erhalten.
+
+
+---
+
+# Prompt 2: Story-Start mit Jagdschein-Tutorial
+
+## Was gebaut wurde
+
+Wer den Story-Modus wählt, startet direkt mit dem **Jagdschein**. Das Tutorial ist Pflicht, hat keinen Überspringen-Knopf und läuft nur im Story-Modus (Freie Jagd: nie). Jeder Schritt wartet, bis man ihn wirklich gemacht hat. Eine Hinweisblase (Milchglas) mit „Schritt X von 38“ zeigt mit Pfeil auf den richtigen Knopf, dazu ein pulsierender oranger Ring um den Knopf. Am Laptop stehen in der Blase die Tasten statt „Tippe…“. Geschaffte Schritte bekommen kurz ein grünes ✓.
+
+1. **Kanzel Waldwiese (Schritte 1–13):** Los geht’s · Fernglas · Entfernung messen (gelbe Zahl im Glas) · Wegpunkt setzen · Waffe in Anschlag (ZF) · Zoom · Fleck-Entfernung · Nachladen · Herzschlag · Sichtbarkeit · Wind · kleine Karte · große Karte schließen.
+2. **Prüfung (14–16):** Ricke und Kitz treten 62 m vor der Kanzel breit auf die Wiese. Im Fernglas erscheint die Auswahl **Ricke / Kitz / Bock** (Laptop: Tasten 1/2/3). Beide Stücke müssen richtig angesprochen werden. Dann zeigt ein **oranger Kreis die Kammer** am Kitz (bleibt auf dem Bildschirm gleich groß).
+   - Vorbei: beide flüchten, kommen nach ca. 9 s wieder.
+   - Ricke getroffen, falsch angesprochen oder Kitz nur krank: kurzer Hinweis, der Abschnitt wird wiederholt (Strafe, Punkte, Anschuss und Schweiß werden zurückgenommen).
+   - Während der Prüfung: kein anderes Wild, die Uhr steht auf 17:00, das Prüfungswild wird nicht vom Wind vertrieben, Abbaumen ist gesperrt.
+3. **Nachsuche (17–22):** Abbaumen · zum Anschuss (Markierung „Anschuss · N m“ im Bild) · Anschuss untersuchen · Schweiß folgen (Markierung am Stück, sobald man nah ist oder nach 40 s) · Stück bergen · Schuss-Auswertung erklärt. Beim Bergen gibt es +100 XP „Jagdschein-Prüfung bestanden“ (→ Level 2).
+4. **Weg zur Lodge (23–28):** große Karte öffnen · auf die Lodge tippen → **neuer Knopf „Wegpunkt hierher“** (auch bei Kanzeln, für alle Spieler) · Karte zu · zum Wegpunkt drehen · hinlaufen · Lodge betreten.
+5. **Lodge (29–38):** Waffenschrank öffnen/schließen (Blase zeigt auf „Zurück zur Jagd“ im Laden) · Bett → „Doch nicht“ · Fernseher an/aus · Tür zum Schießstand (wird erklärt, hinein erst nach dem Jagdschein) · Level-Abzeichen antippen · Taschenlampe erforschen · Baum schließen.
+6. **Urkunde:** Fenster „Jagdschein“ mit Datum, den geschafften Punkten, Schussentfernung, XP/Level/Forschungspunkten (+100 XP). Danach frei im Story-Modus.
+
+**Fortschritt gespeichert:** nach jedem Schritt (`saveSoon` + Gast-Ablage). Nach dem Neuladen geht es weiter: in Abschnitt 1 und 5 am genauen Schritt; in Prüfung, Nachsuche und Weg am Anfang des Abschnitts. In der Nachsuche liegt das Kitz wieder dort, wo es lag (mit Anschuss). Ist es schon geborgen, geht es mit dem Weg zur Lodge weiter.
+
+**Test-Hilfen (nur Test-Kanal):**
+- Grüner Knopf **„+XP“** neben „Test“: Tippen = +500 XP, lange drücken (0,6 s) = Fenster zum Eintippen einer XP-Zahl.
+- Im Test-Menü: **◀ Schritt / Schritt ▶**, **Tutorial neu**, **Tutorial fertig** und die Anzeige, bei welchem Schritt man ist.
+
+## Geänderte / neue Dateien (Prompt 2)
+
+- **neu** `js/storytut.js` – das ganze Tutorial (Schritte, Blase, Ring, Ziel-Markierung, Ansprech-Auswahl, Prüfungswild, Kammer-Kreis, Urkunde, Knopf „Wegpunkt hierher“).
+- `index.html` – Zeile `<script src="js/storytut.js"></script>` **nach** `js/modi.js` (muss die letzte sein, weil sie `doAct` als äußerste Hülle umschließt).
+- `js/modi.js` – Platzhalter `TLMODUS.storyEinstieg` entfernt, `TLMODUS_nachStart` startet `STUT_start`; neue Story-Stände bekommen `tut:{i:0,fertig:0}`; Moduswahl-Text erwähnt den Jagdschein; Test-Menü: +XP-Knopf und Tutorial-Knöpfe.
+- `js/save.js` – `SAVE_V` 4 → **5**, Migration 4→5, `saveNormalize` prüft `story.tut`.
+- `test-modi/` neu gebaut. `js/tutorial.js` selbst wurde **nicht** geändert (Idee übernommen: Schrittliste mit `done()`-Prüfung und Takt; am Ende wird `TUT_KEY` gesetzt, damit das alte Tutorial nie dazwischenkommt).
+- Tests: `werkzeuge/browsertests/spielmodi/s1–s6.js`, `full.js` (ganzer Durchlauf). Bilder: `berichte/bilder_spielmodi/p2_*.jpg`.
+
+## Neue Spielstand-Felder (SAVE_V 5)
+
+| Feld | Inhalt |
+|---|---|
+| `story.tut` | `{i: Schritt (0–38), fertig: 0/1, uhr, geborgen: 0/1, dist: Schussentfernung, kitz:{x,z}, anschuss:{x,z}}` |
+
+Migration 4→5: alte Story-Stände (auch in `modusAblage.story`) bekommen `tut:{i:0,fertig:1}` – wer schon im Story-Modus spielt, muss das Tutorial nicht nachholen. Neue Story-Stände starten mit `fertig:0`.
+
+## Neue globale Namen (vorher gesucht, frei)
+
+`STUT`, `STUT_STEPS`, `STUT_TOUCH_ID`, `stEl`, `stVis`, `stOv`, `stTut`, `STUT_K`, `STUT_examSpot`, `STUT_dist`, `STUT_ans`, `STUT_lodgeTuer`, `STUT_start`, `STUT_resume`, `STUT_go`, `STUT_next`, `STUT_setup`, `STUT_aufKanzel`, `STUT_zuFuss`, `STUT_inLodge`, `STUT_wildWeg`, `STUT_examWeg`, `STUT_examNeu`, `STUT_kitzLiegt`, `STUT_markAn`, `STUT_markAus`, `STUT_nachSchuss`, `STUT_fehler`, `STUT_antwort`, `STUT_lodgeWp`, `STUT_wpEl`, `STUT_inFrame`, `STUT_lodgePin`, `STUT_target`, `STUT_render`, `STUT_urkunde`, `STUT_fertig`.
+DOM-IDs: `#stBub` (`#stN`, `#stT`, `#stD`, `#stBtn`), `#stRing`, `#stZiel`, `#stAns`, `#mpWp`, `#tlmXpBtn`, `#tlmXpIn` (`#tlmXpN`, `#tlmXpOk`, `#tlmXpX`), `#tlmTestTut`. Body-Klassen: `stOn`, `stAnspr`, `stBergen`, `stLv`. CSS-Klassen der Urkunde: `.stUrk…`.
+
+**Umhüllte Funktionen** (Muster `{const _x=fn;fn=function(){…}}`): `resolveShot`, `senseUpdate`, `spawnGroup` (nur in Abschnitt 1–3 gesperrt), `tdTick` (Uhr steht), `wpMark`, `zeroStep`, `reload`, `openShop`, `openSleep`, `openReview`, `collectAnimal`, `doAct`, `mapPopShow`. Außerhalb des Tutorials (`STUT.on=false`) reichen alle Hüllen nur durch.
+Neue Tasten für alle (Laptop): **G** = Wegpunkt setzen (im Fernglas), **Z** = Fleck-Entfernung ändern.
+
+## Tests (Playwright + Chrome/SwiftShader, iPad-Querformat mit echten Fingertipps)
+
+- `full.js`: der ganze Jagdschein am Stück – alle 38 Schritte mit Tipps auf die echten Knöpfe; einmal falsch angesprochen (→ Wiederholung), einmal vorbei (→ beide flüchten, kommen wieder), dann Kitz in der Kammer; Nachsuche, Bergen (+80 $, 45 + 100 XP), Neuladen mitten im Weg zur Lodge (geht beim Weg weiter), Lodge, Forschen, Urkunde (245 XP, Level 2, 2 FP übrig, Taschenlampe erforscht). Nach Neuladen: Tutorial bleibt fertig, normales Wild kommt (13 Stück) ✓
+- `s2.js`: Ricke geschossen → Hinweis, Geld/Punkte zurück, Abschnitt neu ✓; Neuladen in der Nachsuche → Kitz liegt wieder da, Anschuss vorhanden ✓
+- `s1.js`: Neuladen in der Prüfung → Prüfung beginnt neu ✓
+- `s5.js`: Freie Jagd → kein Tutorial, +XP wirkt nicht ✓; +XP (+500), lange drücken → Eingabe 250 ✓; Schritt vor/zurück, Sprung zu Weg/Lodge, Tutorial fertig/neu ✓
+- `s6.js`: Laptop: Texte mit Tasten, Enter = „Los geht’s“/Anzeigen, F, G ✓
+- Gefundene und behobene Fehler beim Testen: Kammer-Kreis brachte das Treffer-Rechnen zum Absturz (Kreis jetzt „nicht treffbar“); Kreis auf 60 m zu klein (jetzt feste Bildschirmgröße); „Anschuss nochmal ansehen“ lag über „Stück bergen“ (im Schritt Bergen ausgeblendet); Blase verdeckte Fernglas-/Anschuss-Karte/Forschungs-Karte (Blase jetzt daneben bzw. oben); Prüfungswild kam nach Fehlschuss manchmal nicht wieder (eigene Platzierung statt Spawn-Suche); Uhr sprang nach Neuladen (Uhr wird beim Start auf 17:00 gesetzt).
+
+## Offene Punkte (Prompt 2)
+
+- Am echten iPad prüfen: Größe der Blase, ob der Kammer-Kreis gut passt, Lesbarkeit beim Schweiß-Folgen.
+- Das Laufen wurde im Test per Versetzen geprüft, nicht mit dem Stick über 200 m.
+- Beim Herzschlag/Sichtbarkeit/Wind „merkt“ das Tutorial das Antippen; die Anzeigen selbst haben (wie bisher) keine eigene Funktion beim Tippen.
+- Nach der Urkunde steht man in der Lodge vor der Schießstand-Tür (Blick auf die Wand) – evtl. beim Hauptchat einen schöneren Endpunkt wählen.
+- Die Test-Knöpfe unten links verdecken im Test-Kanal den grauen Lauf-Hinweis („links ziehen…“). Nur im Test-Kanal.
+
+## Mögliche Konflikte (Prompt 2)
+
+- `index.html`: `js/storytut.js` muss **nach** `modi.js` und nach allen Dateien kommen, die `doAct`, `resolveShot`, `collectAnimal` umhüllen.
+- `js/save.js`: v5 ist jetzt vergeben – falls der Hauptchat v5 schon nutzt, meine Migration als nächste Nummer einhängen.
+- Knopf „Wegpunkt hierher“ wird per Code in `#mapPop .mpR` eingefügt – ändert der Hauptchat das Karten-Popup, dort prüfen.
+- Neue Tasten **G** und **Z** am Laptop – vorher prüfen, ob sie im Hauptchat schon belegt sind.
+
+## Vorschlag „Was ist neu“ (Prompt 2)
+
+- Neu im Story-Modus: **Dein Jagdschein!** Du startest auf der Kanzel Waldwiese und lernst Schritt für Schritt alle Knöpfe kennen.
+- Die Prüfung: Ricke und Kitz richtig ansprechen und das Kitz sauber erlegen. Danach Anschuss, Nachsuche, Bergen, Weg zur Lodge – und am Ende gibt’s die Urkunde.
+- Auf der großen Karte gibt es jetzt **„Wegpunkt hierher“** – tippe auf die Lodge oder eine Kanzel.
+- Am Laptop: **G** setzt einen Wegpunkt, **Z** ändert die Fleck-Entfernung.

@@ -68,7 +68,7 @@ const TLPROG=(()=>{
   ];
   const byId=id=>K.find(k=>k.id===id);
 
-  const st=()=>TLMODUS.story||(TLMODUS.story={xp:0,fpExtra:0,erforscht:[],zeit:0,einstieg:0});
+  const st=()=>TLMODUS.story||(TLMODUS.story={xp:0,fpExtra:0,erforscht:[],zeit:0,einstieg:0,tut:{i:0,fertig:0}});
   const story=()=>TLMODUS.modus==='story';
   const xp=()=>story()?st().xp:0;
   const level=()=>levelVon(xp());
@@ -162,7 +162,7 @@ function TLMODUS_gast(){
 function TLMODUS_start(m){
   TLMODUS.modus=m;
   if(m==='story'){
-    TLMODUS.story={xp:0,fpExtra:0,erforscht:[],zeit:0,einstieg:0};
+    TLMODUS.story={xp:0,fpExtra:0,erforscht:[],zeit:0,einstieg:0,tut:{i:0,fertig:0}};
     // 3.000 $, .308 und einfaches Glas (2–8×42)
     SH=Object.assign(shopFresh(),{money:3000,pair:['r308',null],vehicles:[],extras:[]});shopSave();
     try{applyShop();buildRifle();buildReticle();renderAmmo();renderHud()}catch(e){}
@@ -172,24 +172,14 @@ function TLMODUS_start(m){
 function TLMODUS_nachStart(){
   TLMODUS_gast();TLMODUS_anzeige();
   if(TLMODUS.modus==='frei'){try{ls.set(typeof TUT_KEY!=='undefined'?TUT_KEY:'ansitz-tut1','1')}catch(e){}}   // Freie Jagd: kein Tutorial
-  if(TLMODUS.modus==='story'&&TLPROG.st().einstieg!==1)setTimeout(()=>TLMODUS.storyEinstieg(),1600);
+  if(TLMODUS.modus==='story'&&!(TLPROG.st().tut&&TLPROG.st().tut.fertig)&&typeof STUT_start==='function')setTimeout(STUT_start,1500);   // Jagdschein-Tutorial (js/storytut.js)
 }
-// Platzhalter: Der Einstieg ins Tutorial kommt mit Prompt 2 (diese Funktion dann ersetzen)
-TLMODUS.storyEinstieg=function(){
-  if(TLMODUS.modus!=='story'||tl$('tlGate').classList.contains('on'))return;
-  tlShow('<h2>Story-Modus</h2><p>Willkommen auf der Insel! Du startest mit 3.000 $, deiner .308 und einem einfachen Glas.</p>'+
-    '<div class="tlRule"><b>Bald:</b> Hier beginnt dein Tutorial – Schritt für Schritt vom ersten Ansitz bis zum Bergen. Es kommt mit dem nächsten Update.</div>'+
-    '<p>Bis dahin: Jedes geborgene Stück bringt Erfahrung (XP). Saubere Kammerschüsse und weite Schüsse bringen mehr. Mit jedem Level bekommst du Forschungspunkte – tippe dafür auf dein Level an der kleinen Karte.</p>'+
-    '<div class="tlRow"><button class="pri" id="tlGo">Los geht’s</button></div>');
-  tl$('tlGo').onclick=()=>{TLPROG.st().einstieg=1;tlHide();paused=false;try{saveSoon('einstieg')}catch(e){}TLMODUS_gast()};
-};
-
 // ===================== Fenster: Moduswahl =====================
 function TLMODUS_wahl(fertig,abbrechen){
   TLMODUS.wahlOffen=true;
   tlShow('<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>Wie willst du jagen?</h2><p>Jeder Modus hat seinen eigenen Spielstand. Wechseln kannst du später in den Einstellungen – nichts geht verloren.</p>'+
     '<div class="tlmPick"><button id="tlmFrei"><b>Freie Jagd</b><span>Alles ist offen: Waffen, Gläser, Wärmebild und Quad kannst du sofort kaufen. Kein Tutorial – einfach los.</span></button>'+
-    '<button id="tlmStory" class="pri"><b>Story-Modus</b><span>Start mit 3.000 $, der .308 und einem einfachen Glas. Für jedes Stück bekommst du Erfahrung, steigst im Level auf und erforschst neue Ausrüstung.</span></button></div>'+
+    '<button id="tlmStory" class="pri"><b>Story-Modus</b><span>Du beginnst mit dem Jagdschein (geführte Einführung). Start mit 3.000 $, der .308 und einem einfachen Glas. Für jedes Stück bekommst du Erfahrung, steigst im Level auf und erforschst neue Ausrüstung.</span></button></div>'+
     (abbrechen?'<button class="tlLink" id="tlmZurueck">Zurück zum Spiel</button>':''));
   const wahl=m=>{TLMODUS.wahlOffen=false;tlHide();fertig(m)};
   tl$('tlmFrei').onclick=()=>wahl('frei');tl$('tlmStory').onclick=()=>wahl('story');
@@ -202,7 +192,7 @@ function TLMODUS_neuerStand(m){
   const s=saveMigrate({v:1,keys:{}});
   s.einstellungen=Object.assign({},cfg,{weapon:'r308',glass:'g8',stock:'holz',map:'insel'});
   s.ausruestung=Object.assign(shopFresh(),{pair:['r308',null],vehicles:[],extras:[]});delete s.ausruestung.money;s.geld=3000;
-  s.spielmodus=m;s.story=m==='story'?{xp:0,fpExtra:0,erforscht:[],zeit:0,einstieg:0}:null;s.tutorial=m==='frei'?1:0;
+  s.spielmodus=m;s.story=m==='story'?{xp:0,fpExtra:0,erforscht:[],zeit:0,einstieg:0,tut:{i:0,fertig:0}}:null;s.tutorial=m==='frei'?1:0;
   return s;
 }
 async function TLMODUS_wechsel(m){
@@ -303,6 +293,10 @@ setInterval(()=>{try{const p=TLPROG.vorteil('puls');if(p>1&&started&&!paused&&!P
 .tlmCard button:disabled{opacity:.45;background:rgba(255,255,255,.06)}
 #tlmSet{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)}#tlmSetT{font-size:15px;opacity:.85;margin:2px 0 8px}
 #tlmTestBtn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:12px;z-index:8;display:block;padding:6px 12px;border-radius:10px;background:rgba(47,111,176,.55);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:700 14px 'Barlow Condensed',sans-serif;cursor:pointer}
+#tlmXpBtn{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 62px);bottom:12px;z-index:8;display:block;padding:6px 14px;border-radius:10px;background:rgba(60,150,70,.6);border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:700 15px 'Barlow Condensed',sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#tlmXpIn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:54px;z-index:62;display:none;flex-direction:column;gap:8px;width:280px;padding:12px;border-radius:14px;background:rgba(12,14,12,.62);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif}
+#tlmXpIn .r{display:flex;gap:6px}#tlmXpIn input,#tlmXpIn button{min-height:42px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif}
+#tlmXpIn input{flex:1;width:0;text-align:center;background:rgba(0,0,0,.35)}#tlmXpIn button{padding:0 12px}#tlmXpOk{background:rgba(60,150,70,.55)!important}
 #tlmTest{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:54px;z-index:61;display:none;flex-direction:column;gap:8px;width:280px;padding:12px;border-radius:14px;background:rgba(12,14,12,.62);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff6ea;font:400 14px 'Barlow Condensed',sans-serif}
 #tlmTest h3{margin:0;font-size:18px;font-weight:600}#tlmTest .st{opacity:.8;font-size:14px}
 #tlmTest .r{display:flex;gap:6px}
@@ -432,6 +426,7 @@ function TLMODUS_setRender(){
 function TLMODUS_testRender(){
   const s=document.getElementById('tlmTestSt');if(!s)return;
   s.textContent=(TLMODUS.modus==='story'?'Story · Lv '+TLPROG.level()+' · '+TLPROG.xp()+' XP · '+TLPROG.fp()+' FP':'Freie Jagd')+' · '+(typeof SH!=='undefined'&&SH?fmtD(SH.money):'');
+  const t=document.getElementById('tlmTestTut');if(t&&typeof STUT!=='undefined'){const T=TLMODUS.story&&TLMODUS.story.tut;t.textContent=T&&T.fertig?'· fertig':STUT.on?'· Schritt '+(STUT.i+1)+' ('+STUT_STEPS[STUT.i].id+')':'· aus'}
 }
 if(window.TL_TESTKANAL==='modi')(()=>{try{
   const btn=document.createElement('button');btn.id='tlmTestBtn';btn.textContent='Test';document.body.appendChild(btn);
@@ -442,9 +437,24 @@ if(window.TL_TESTKANAL==='modi')(()=>{try{
     '<div class="r"><button data-t="fp">Forschungspunkte +5</button></div>'+
     '<div class="r"><button data-t="alles">Alles erforschen</button><button data-t="null">Forschung zurücksetzen</button></div>'+
     '<div class="r"><button data-t="geld">Geld +10.000 $</button></div>'+
+    '<div class="st">Jagdschein-Tutorial <span id="tlmTestTut"></span></div>'+
+    '<div class="r"><button data-t="tutZ">◀ Schritt</button><button data-t="tutV">Schritt ▶</button></div>'+
+    '<div class="r"><button data-t="tutNeu">Tutorial neu</button><button data-t="tutFertig">Tutorial fertig</button></div>'+
     '<div class="r"><button data-t="wahl">Moduswahl neu</button></div>'+
     '<div class="r"><button data-t="reset" class="warn">Spielstand zurücksetzen</button></div>';
   document.body.appendChild(p);
+  // +XP: Tippen = +500 XP, lange drücken = Zahl eingeben
+  const xb=document.createElement('button');xb.id='tlmXpBtn';xb.textContent='+XP';document.body.appendChild(xb);
+  const xi=document.createElement('div');xi.id='tlmXpIn';xi.innerHTML='<b>XP eingeben</b><div class="r"><input id="tlmXpN" type="number" min="1" step="50" value="1000"><button id="tlmXpOk">Geben</button><button id="tlmXpX">✕</button></div>';document.body.appendChild(xi);
+  ['pointerdown','touchstart','click'].forEach(ev=>xi.addEventListener(ev,e=>e.stopPropagation()));
+  let xT=0,xLang=false;
+  xb.addEventListener('pointerdown',e=>{e.stopPropagation();xLang=false;clearTimeout(xT);xT=setTimeout(()=>{xLang=true;xi.style.display='flex';const n=document.getElementById('tlmXpN');n.focus();n.select()},600)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>xb.addEventListener(ev,()=>clearTimeout(xT)));
+  xb.addEventListener('click',e=>{e.stopPropagation();if(xLang){xLang=false;return}if(TLMODUS.modus!=='story'){TLMODUS_toast('Nur im Story-Modus');return}TLPROG.xpGeben(500,'Test');TLMODUS_anzeige()});
+  xb.addEventListener('contextmenu',e=>e.preventDefault());
+  const xGo=()=>{const n=Math.round(+document.getElementById('tlmXpN').value||0);xi.style.display='none';if(TLMODUS.modus!=='story'){TLMODUS_toast('Nur im Story-Modus');return}if(n>0){TLPROG.xpGeben(n,'Test');TLMODUS_anzeige()}};
+  document.getElementById('tlmXpOk').addEventListener('click',xGo);document.getElementById('tlmXpX').addEventListener('click',()=>{xi.style.display='none'});
+  document.getElementById('tlmXpN').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')xGo();if(e.key==='Escape')xi.style.display='none'});
   ['pointerdown','touchstart'].forEach(ev=>{btn.addEventListener(ev,e=>e.stopPropagation());p.addEventListener(ev,e=>e.stopPropagation())});
   btn.addEventListener('click',e=>{e.stopPropagation();p.style.display=p.style.display==='flex'?'none':'flex';TLMODUS_testRender()});
   const nurStory=()=>{if(TLMODUS.modus!=='story'){TLMODUS_toast('Nur im Story-Modus');return false}return true};
@@ -455,6 +465,9 @@ if(window.TL_TESTKANAL==='modi')(()=>{try{
     if(t==='fp'&&nurStory()){P.st().fpExtra=(P.st().fpExtra||0)+5;saveSoon('test');TLMODUS_toast('+5 Forschungspunkte')}
     if(t==='alles'&&nurStory()){P.st().erforscht=P.knoten.filter(k=>!k.bald).map(k=>k.id);saveSoon('test');TLMODUS_toast('Alles erforscht')}
     if(t==='null'&&nurStory()){P.st().erforscht=[];P.st().fpExtra=0;saveSoon('test');TLMODUS_toast('Forschung zurückgesetzt')}
+    if(t==='tutZ'||t==='tutV'){if(nurStory()){if(!STUT.on){TLMODUS_toast('Tutorial läuft nicht – „Tutorial neu“');return}STUT_go(STUT.i+(t==='tutV'?1:-1),{setup:true})}}
+    if(t==='tutNeu'&&nurStory()){p.style.display='none';P.st().tut={i:0,fertig:0};STUT.on=false;STUT_start();TLMODUS_toast('Tutorial beginnt neu')}
+    if(t==='tutFertig'&&nurStory()){p.style.display='none';if(!STUT.on&&P.st().tut&&P.st().tut.fertig){TLMODUS_toast('Tutorial ist schon fertig');return}STUT_fertig();if(!P.st().tut.geborgen&&P.level()<2)P.levelSetzen(2);TLMODUS_toast('Tutorial übersprungen (nur Test)')}
     if(t==='geld'){earn(10000);saveSoon('test');TLMODUS_toast('+10.000 $')}
     if(t==='wahl'){p.style.display='none';TLMODUS_wahl(m=>{if(m===TLMODUS.modus){paused=false;TLMODUS_toast('Modus bleibt: '+(m==='story'?'Story':'Freie Jagd'));return}TLMODUS_wechsel(m)},()=>{})}
     if(t==='reset'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich? Nochmal tippen';return}
