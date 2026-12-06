@@ -305,10 +305,11 @@ const MATM={};for(const k of CUT_ORDER)MATM[k]=new THREE.MeshStandardMaterial({c
 const SHARE={deer:{traeger:.09,blatt:.085,ruecken:.17,filet:.015,rippen:.08,bauch:.05,keule:.175,haxen:.065},sau:{traeger:.11,blatt:.085,ruecken:.15,filet:.015,rippen:.09,bauch:.07,keule:.165,haxen:.055}};
 const KEULE_TEIL={ober:.3,unter:.25,nuss:.2,huefte:.25};
 const MEAT_FRAC=.58; // Wildbret ≈ 58 % vom Lebendgewicht
-// Preise in $ je kg (Teilstück mit Knochen). Leopold 06.12.: an die alten Erlöse angeglichen (Direktverkaufs-Preise × Reh 0,85 / Rot 0,48 / Sau 0,78)
-const PRICE={reh:{traeger:12,blatt:16,ruecken:39,filet:53,rippen:8,bauch:7,ober:29,unter:26,nuss:29,huefte:31,haxen:11},
-  rot:{traeger:6,blatt:8,ruecken:19,filet:26,rippen:4,bauch:3,ober:13,unter:12,nuss:13,huefte:14,haxen:5},
-  sau:{traeger:9,blatt:10,ruecken:22,filet:30,rippen:7,bauch:6,ober:16,unter:14,nuss:16,huefte:17,haxen:7}};
+// Preise in $ je kg (Teilstück mit Knochen, zerwirkt verkauft). 06.12.: an alte Erlöse angeglichen (Direktverkauf × Reh 0,85 / Rot 0,48 / Sau 0,78), dann ×2 – ganzes Stück = WHOLE × Wert = alter Erlös
+const PRICE={reh:{traeger:24,blatt:32,ruecken:78,filet:106,rippen:16,bauch:14,ober:58,unter:52,nuss:58,huefte:62,haxen:22},
+  rot:{traeger:12,blatt:16,ruecken:38,filet:52,rippen:8,bauch:6,ober:26,unter:24,nuss:26,huefte:28,haxen:10},
+  sau:{traeger:18,blatt:20,ruecken:44,filet:60,rippen:14,bauch:12,ober:32,unter:28,nuss:32,huefte:34,haxen:14}};
+const WHOLE=.5; // ganzes Stück (in der Decke) bringt die Hälfte von zerwirkt (Leopold 06.12.: zerwirkt ≈ doppelt)
 const GROUP_OF={rehbock:'reh',ricke:'reh',kitz:'reh',hirsch:'rot',alttier:'rot',kalb:'rot',keiler:'sau',bache:'sau',ueberl:'sau',frischling:'sau',fuchs:'fuchs'};
 const KG_TYP={rehbock:18.5,ricke:15.5,kitz:9,hirsch:145,alttier:82,kalb:42,keiler:105,bache:67,ueberl:40,frischling:17,fuchs:6.5};
 const FOX_BALG=120;
@@ -484,6 +485,9 @@ function refMapper(a,D){const inv=new THREE.Matrix4().copy(a.g.matrixWorld).inve
 const GT={tm:{n:'Teilmantel',dx:1.9,ret:.68,vmin:430,lexp:.025,frag:7,defl:7},bf:{n:'Bleifrei',dx:2,ret:.97,vmin:560,lexp:.04,frag:0,defl:3},kz:{n:'Kupfer-Zerlegung',dx:1.3,ret:.6,vmin:520,lexp:.012,frag:10,defl:5}};
 const STOFF={wild:[1.05,.38],herz:[1.06,.38],lungeL:[.45,.38],lungeR:[.45,.38],drossel:[.5,.38],zwerch:[1.05,.38],leber:[1.06,.38],niere:[1.05,.38],milz:[1.05,.38],magen:[1,.38],gescheide:[1,.38],gehirn:[1.04,.38]};
 const KNOCHEN=[1.9,1.1];
+// .222 Rem (leicht, schnell): pilzt/zerlegt früher, verliert mehr Masse, bleibt öfter stecken (Leopold 06.12.: zu selten Steckschuss)
+const T222={tm:{ret:.5,lexp:.014,dx:2.0},bf:{lexp:.024,dx:2.3,ret:.9},kz:{ret:.3,lexp:.006,dx:1.7,frag:12}};
+const vStop=m0=>m0<.005?110:55; // leichte Geschosse: Restenergie reicht früher nicht mehr für den Ausschuss
 const ray5=new THREE.Raycaster();ray5.layers.set(5);
 function rng(seed){let a=seed>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dreh(dir,deg,r){const ax=V3(r()-.5,r()-.5,r()-.5).cross(dir).normalize();return dir.clone().applyAxisAngle(ax,deg*Math.PI/180).normalize()}
@@ -495,7 +499,7 @@ const ZONE_OF={gehirn:'head',hals:'neck',brustw:'wirbel',lende:'wirbel',herz:'he
 const PRIO=['gehirn','hals','brustw','lende','herz','lungeL','lungeR','niere','drossel','leber','milz','becken','magen','gescheide','keule','vlauf','schaedel','schulter','rippen','brustbein','zwerch'];
 function shot(a,h,dir,w){
   const parts=attach(a);if(!parts)return null;const D=a.anaD,M=D.M,Lb=D.land.Lb,s=a.g.scale.x;a.g.updateMatrixWorld(true);
-  const W0=wInfo(w),tk=ammoType(),T0=Object.assign({},GT[tk]);if(W0.id==='r222'&&tk==='tm'){T0.ret=.45;T0.lexp=.015}
+  const W0=wInfo(w),tk=ammoType(),T0=Object.assign({},GT[tk],W0.id==='r222'?T222[tk]||{}:{});
   const dist=h.distance,vImp=W0.v0*(1-Math.min(.6,W0.k*dist)),m0=W0.m/1000,d0=W0.d/1000,E0=.5*m0*vImp*vImp;
   const P0=h.point,r=rng(Math.round(P0.x*1e3)*73856093^Math.round(P0.y*1e3)*19349663^Math.round(P0.z*1e3)*83492791);
   const toRef=refMapper(a,D),inBody=p=>{const l=toRef(a.g.worldToLocal(p.clone()));if(l.z<M.z0||l.z>M.z1||l.y<M.B(l.z)||l.y>M.T(l.z))return false;return Math.abs(l.x-M.cx(l.z))<M.hw(l.z,l.y)};
@@ -522,7 +526,7 @@ function shot(a,h,dir,w){
     if(bone&&seg.m!==lastBone){lastBone=seg.m;dir=dreh(dir,T0.defl*(.4+r()*.9)*(e>.5?1.3:1),r);o=p.clone().addScaledVector(dir,-.05);t=.05;iv=strecken(o,dir)}
     if(!bone)lastBone=null;
     if(i%4===0){pts.push(o.clone().addScaledVector(dir,t));rad.push(Math.min(.03*s*Lb,(d/2)*(1.3+5*clamp(dv/(vImp*.004),0,2.5))))}
-    if(v<55){stopIn=name;pOut=o.clone().addScaledVector(dir,t);break}}
+    if(v<vStop(m0)){stopIn=name;pOut=o.clone().addScaledVector(dir,t);break}}
   if(!pIn)return null;pts.push((pOut||o.clone().addScaledVector(dir,t)).clone());rad.push(d/2);
   // Trefferzone
   const keys=weg.map(x=>x.k).filter(k=>k!=='wild');let best=null;for(const k of keys)if(!best||PRIO.indexOf(k)<PRIO.indexOf(best))best=k;
@@ -586,7 +590,7 @@ function bodyHit(o,d,maxT){let best=null;const v=V3(0,0,0);
   return best}
 // Im Hintergrund vorbauen (je Wildart einmal), damit der erste Treffer nicht hakt
 function prebuild(){const ks=Object.keys(GLB_VAR).filter(k=>!(k in CACHE));if(!ks.length||!GLBA.ready)return;kindData(ks[0]);setTimeout(prebuild,1500)}
-return {PART,PART_ORDER,MAT,kindData,attach,shot,review,infoText,legendHTML,partName,CACHE,GT,bodyHit,prebuild,
+return {WHOLE,T222,vStop,PART,PART_ORDER,MAT,kindData,attach,shot,review,infoText,legendHTML,partName,CACHE,GT,bodyHit,prebuild,
   CUT_BASE,CUT_ORDER,MATM,PRICE,SHARE,KEULE_TEIL,MEAT_FRAC,GROUP_OF,KG_TYP,cutName,cutColor,musBuild,musRefList,musAcc,musEval,volKg,musValue,musCombine,balgLossOf,cutsHTML,musLegendHTML,musDamageMesh};
 })();
 // Neue Trefferzone „Kiefer“ (Schädel ohne Gehirn)

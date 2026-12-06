@@ -42,7 +42,7 @@ function dreh(dir,deg,r){const ax=V3(r()-.5,r()-.5,r()-.5).cross(dir).normalize(
 
 // ---------- Schuss berechnen ----------
 function feuer(P0,dir){if(!A)return null;clearShot();
-  const W0=GW[GS.w],T0=Object.assign({},GT[GS.t]);if(GS.w==='r222'&&GS.t==='tm'){T0.ret=.45;T0.lexp=.015}
+  const W0=GW[GS.w],T0=Object.assign({},GT[GS.t],GS.w==='r222'&&typeof ANA!=='undefined'?ANA.T222[GS.t]||{}:{});
   const r=rng(Math.round(P0.x*1e4)*73856093^Math.round(P0.y*1e4)*19349663^Math.round(P0.z*1e4)*83492791^GS.w.length*977^GS.t.charCodeAt(0)*31^GS.dist);
   const vImp=W0.v0*(1-Math.min(.6,W0.k*GS.dist)),m0=W0.m/1000,d0=W0.d/1000,E0=.5*m0*vImp*vImp;
   // Eintritt suchen: von weit vorn entlang der Flugbahn
@@ -70,7 +70,7 @@ function feuer(P0,dir){if(!A)return null;clearShot();
     if(bone&&seg.m!==lastBone){lastBone=seg.m;const ndir=dreh(dir,T0.defl*(.4+r()*.9)*(e>.5?1.3:1),r);dir=ndir;o=p.clone().addScaledVector(dir,-.05);t=.05;iv=strecken(o,dir)}
     if(!bone)lastBone=null;
     if(i%4===0){pts.push(o.clone().addScaledVector(dir,t));rad.push(Math.min(.03*A.V.s*A.Lb,(d/2)*(1.3+5*clamp(dv/(vImp*.004),0,2.5))))}
-    if(v<55){stopIn=name;pOut=o.clone().addScaledVector(dir,t);break}}
+    if(v<(typeof ANA!=='undefined'?ANA.vStop(m0):55)){stopIn=name;pOut=o.clone().addScaledVector(dir,t);break}}
   pts.push((pOut||o.clone().addScaledVector(dir,t)).clone());rad.push(d/2);
   Object.assign(res,{pIn,pOut,vEnd:v,mEnd:m,dEnd:d,e,stopIn,eAbg:res.durch?E0-.5*m*v*v:E0,cm:Math.round(cm*100),frags});
   res.aus=res.durch?Math.max(d*1000*(1+.9*e)*(v>300?1.3:1),W0.d*1.1)/10:0;

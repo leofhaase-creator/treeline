@@ -39,7 +39,8 @@ function cloneAnimal(a){
 }
 function recordShot(a,h,dir,zone,path,onPath,miss){
   const g=cloneAnimal(a);if(!g)return null;
-  const r={g,o3:(a.organs3d||[]).map(o=>({n:o.n,b:o.bone.name,rel:o.rel})),miss:miss||null,name:a.k.name,age:a.ageLabel,kg:a.kg,zone,onPath,path,dist:Math.round(h.distance),weapon:W().name,ammo:ammoName(),result:'',time:clockText()};
+  const r={g,o3:(a.organs3d||[]).map(o=>({n:o.n,b:o.bone.name,rel:o.rel})),miss:miss||null,name:a.k.name,age:a.ageLabel,kg:a.kg,zone,onPath,path,dist:Math.round(h.distance),weapon:W().name,ammo:ammoName(),result:'',time:clockText(),
+    ax:a.g.position.x,az:a.g.position.z,tag:typeof tdTag==='function'?tdTag():null,kk:Object.keys(KINDS).find(k=>KINDS[k]===a.k)||a.kk};
   Object.defineProperty(r,'animal',{value:a,enumerable:false,writable:true});reviews.push(r);if(reviews.length>20)reviews.shift();revI=reviews.length-1;return r;
 }
 function recordMiss(o,dir,dist){
@@ -116,17 +117,18 @@ function buildReview(){
   if(!r.miss){ring(A,H*.035,0x5a0000);ring(B,H*.06,r.ana&&!r.ana.durch?0xffd27a:0x8a0000)}
   g.add(revBullet);revBullet.scale.setScalar(H*.03);revBullet.renderOrder=7;revBullet.material.depthTest=false;
   revObj={g,A,B,dn,H,len};
-  // Kamera auf die Körpermitte
-  g.updateMatrixWorld(true);orb.c.copy(g.localToWorld(P(.5,.5)));orb.dist=L*g.scale.x*3.2;revFloor.position.y=0;
-  // Text
-  $('revTitle').textContent='Schuss '+(revI+1)+' von '+RL().length+' · '+r.name+' ('+r.age+', '+r.kg+' kg)';
+  // Kamera auf die Körpermitte (Platz zwischen den Seitenfenstern)
+  g.updateMatrixWorld(true);orb.c.copy(g.localToWorld(P(.5,.5)));orb.dist=L*g.scale.x*(innerWidth/innerHeight<1.5?7:6.2);revFloor.position.y=0;
+  // Text (links Daten, rechts Treffer/Wildbret/Legende, unten Aktionen)
+  revPanels(r);
+  $('revTitle').textContent=r.name;
   const names=r.onPath.map(o=>ZONE_NAME[o]||o).join(' → ');
-  $('revInfo').textContent=r.ana&&typeof ANA!=='undefined'?r.time+' · Entscheidend: '+(ZONE_NAME[r.zone]||r.zone)+'\n'+ANA.infoText(r.ana)+'\n'+r.result:r.weapon+' · '+r.ammo+' · '+r.dist+' m · '+r.time+'\n'+(r.miss?'Vorbei: '+r.miss.cm+' cm an der Körpermitte vorbei, '+r.miss.txt:'Schusskanal: '+names+'\nEntscheidend: '+(ZONE_NAME[r.zone]||r.zone))+'\n'+r.result;
+  if(!r.ana)$('revInfo').textContent=(r.miss?'Vorbei: '+r.miss.cm+' cm an der Körpermitte vorbei, '+r.miss.txt:'Schusskanal: '+names)+'\n'+r.result;
   $('revIn').textContent=r.miss?'Kugel':'Einschuss';$('revOut').textContent=r.ana&&!r.ana.durch?'Geschoss steckt':'Ausschuss';$('revOut').style.visibility=r.miss?'hidden':'visible';
   {const lg=$('revLeg');if(lg){if(!lg.dataset.alt)lg.dataset.alt=lg.innerHTML;lg.innerHTML=r.ana&&typeof ANA!=='undefined'?(revMus&&r.ana.musV?ANA.musLegendHTML():ANA.legendHTML(r.ana.src||'')):lg.dataset.alt}}
-  // Schicht „Muskeln“: Liste Teilstück · verwertbar · Wertverlust
+  // Schicht „Muskeln“ und Reiter „Wildbret“: Liste Teilstück · verwertbar · Wertverlust
   {const mb=$('revMus'),cl=$('revCuts'),has=!!(r.ana&&r.ana.musV&&typeof ANA!=='undefined');if(mb){mb.style.display=has?'':'none';mb.classList.toggle('on',revMus)}
-    if(cl){cl.style.display=has&&revMus?'block':'none';if(has&&revMus)cl.innerHTML=ANA.cutsHTML(r.ana.musV)+'<div class="cutNote">Stand nach diesem Schuss'+(r.kg?' · '+r.kg+' kg':'')+' · Preise je kg wie beim Direktverkauf</div>'}}$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;
+    if(cl)cl.innerHTML=has?ANA.cutsHTML(r.ana.musV)+'<div class="cutNote">Stand nach diesem Schuss'+(r.kg?' · '+r.kg+' kg':'')+' · Werte = zerwirkt verkauft. Mit „Muskeln“ siehst du die Teilstücke am Stück.</div>':'<div class="cutNote">Für dieses Stück gibt es keine Teilstück-Liste.</div>'}$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;
   $('revPrev').disabled=revI<=0;$('revNext').disabled=revI>=RL().length-1;$('revXray').classList.toggle('on',revFur!=='an');$('revXray').textContent='Fell: '+revFur;
   {const ob=$('revOrg'),bb=$('revBone'),has=!!(r.ana&&typeof ANA!=='undefined');if(ob){ob.style.display=has?'':'none';ob.classList.toggle('on',revOrg)}if(bb){bb.style.display=has?'':'none';bb.classList.toggle('on',revBone)}}
   revLabels();
@@ -139,11 +141,55 @@ function updateReview(dt){
   if(!revObj)return;
   const t=(time*.45)%1,p=revObj.A.clone().addScaledVector(revObj.dn,-revObj.H*1.4+t*(revObj.len+revObj.H*2.8));revBullet.position.copy(p);
   const cp=Math.cos(orb.pitch);revCam.position.set(orb.c.x+Math.sin(orb.yaw)*cp*orb.dist,orb.c.y+Math.sin(orb.pitch)*orb.dist,orb.c.z+Math.cos(orb.yaw)*cp*orb.dist);revCam.lookAt(orb.c);
-  revCam.aspect=innerWidth/innerHeight;revCam.updateProjectionMatrix();revLabels();
+  revCam.aspect=innerWidth/innerHeight;revViewOffset();revLabels();
 }
+// Bildmitte zwischen die Fenster schieben (links Daten, rechts Treffer, unten Knöpfe)
+function revViewOffset(){const W=innerWidth,H=innerHeight,l=$('revLP'),r=$('revRP'),b=$('revBot');const lw=l?l.offsetWidth+10:0,rw=r?r.offsetWidth+10:0,bh=b?b.offsetHeight+10:0;
+  revCam.setViewOffset(W,H,(rw-lw)/2,bh/2,W,H);revCam.updateProjectionMatrix()}
+// Linke und rechte Seite füllen
+const KK_SEX={rehbock:'männlich',hirsch:'männlich',keiler:'männlich',ricke:'weiblich',alttier:'weiblich',bache:'weiblich'};
+function revPanels(r){const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');const row=(k,v)=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>';
+  const a=r.animal,A=r.ana,hasA=!!(A&&typeof ANA!=='undefined');
+  $('revSub').textContent='Insel Treeline'+(r.tag?' · Tag '+r.tag:'')+' · '+r.time+' · Schuss '+(revI+1)+' von '+RL().length;
+  let f=row('Alter',r.age)+row('Gewicht',r.kg+' kg');const sx=KK_SEX[r.kk];if(sx)f+=row('Geschlecht',sx);
+  f+=row('Entfernung',r.dist+' m');
+  if(a&&a.g&&r.ax!=null){const d=Math.hypot(a.g.position.x-r.ax,a.g.position.z-r.az);if(d>1.5)f+=row('Nachsuche',Math.round(d)+' m')}
+  if(!r.miss){f+=row('Trefferzone',ZONE_NAME[r.zone]||r.zone);if(hasA)f+=row('Schuss',A.durch?'Durchschuss':'Steckschuss')}else f+=row('Ergebnis','vorbei');
+  if(a&&a.state)f+=row('Zustand',a.state==='down'?(a.harvested?'geborgen':'liegt'):'lebt / flüchtig');
+  if(a&&a.trophy)f+=row('Trophäe',a.trophy.name);
+  $('revFacts').innerHTML=f;
+  // Zusammenfassung unten links
+  let sm='';const rp=a&&a.rep;
+  if(rp)sm+='<div class="big"><span>Punkte</span><b class="'+(rp.p<0?'neg':'')+'">'+(rp.p>=0?'+':'')+rp.p+'</b></div>';
+  if(hasA&&A.musV){const V=A.musV,wh=typeof ANA.WHOLE==='number'?ANA.WHOLE:1;
+    if(V.grp==='fuchs')sm+='<div class="big"><span>Balg</span><b>'+Math.round(V.got*wh)+' $</b></div>';
+    else sm+='<div class="big"><span>Wert ganz</span><b>'+Math.round(V.got*wh)+' $</b></div><div class="big"><span>zerwirkt</span><b>'+Math.round(V.got)+' $</b></div>';
+    if(V.lost>.5)sm+='<div class="big"><span>Wildbret zerschossen</span><b class="neg">−'+Math.round(V.lost)+' $</b></div>'}
+  if(rp&&rp.bad)sm+='<div class="big"><span>Fehlabschuss</span><b class="neg">Strafe</b></div>';
+  $('revSum').innerHTML=sm;
+  // Treffer-Reiter
+  let h='';
+  if(r.miss)h='<div class="zb"><span>Vorbei</span><span>'+r.miss.cm+' cm</span></div>';
+  else h='<div class="zb"><span>'+esc(ZONE_NAME[r.zone]||r.zone)+'</span><span>entscheidend</span></div>';
+  if(hasA){h+='<div class="weg">'+esc(A.weg.map(x=>x.n).join(' → '))+'</div><table>'+row('Waffe',A.w)+row('Munition',A.ammo+' · '+String(A.gm).replace('.',',')+' g')+row('Entfernung',A.dist+' m')+row('Winkel',A.winkel)+row('Einschuss',A.seite)
+      +row('Auftreffen',A.vImp+' m/s · '+A.E0+' J')+(A.durch?row('Durchschuss','nach '+A.cm+' cm')+row('Ausschuss','≈ '+String(Math.round(A.aus*10)/10).replace('.',',')+' cm')+row('Rest',Math.round(A.vEnd)+' m/s'):row('Steckschuss','nach '+A.cm+' cm'+(A.stopIn?' · '+A.stopIn:'')))
+      +row('Abgegeben',A.abg+' %')+row('Aufpilzung',A.e<.15?'nicht aufgepilzt':'auf '+String(Math.round(A.dEnd*10)/10).replace('.',',')+' mm')+row('Restgewicht',A.mPct+' %')+(A.spl.length?row('Splitter',A.spl.join(', ')):'')+'</table>';
+    $('revInfo').textContent=r.result||''}
+  else h+='<table>'+row('Waffe',r.weapon)+row('Munition',r.ammo)+row('Entfernung',r.dist+' m')+'</table>';
+  $('revHit').innerHTML=h;
+  // Aktionen (Bergen, Verkaufen …) kommen aus wildkammer.js
+  const ax=$('revActX');ax.innerHTML='';const acts=typeof window.revActions==='function'?window.revActions(r)||[]:[];
+  for(const x of acts){const b=document.createElement('button');b.className='panel '+(x.cls||'');b.innerHTML=esc(x.label)+(x.sub?'<small>'+esc(x.sub)+'</small>':'');b.disabled=!!x.off;b.addEventListener('click',e=>{e.stopPropagation();x.fn&&x.fn()});ax.appendChild(b)}
+  $('revClose').textContent=acts.length?'Zurück':'← Zurück zur Jagd';
+  // Höhe der Knopfleiste → Abstand der Fenster
+  requestAnimationFrame(()=>{const b=$('revBot');if(b)$('revOv').style.setProperty('--rb',b.offsetHeight+'px');revViewOffset()})}
+function revTab(t){for(const b of document.querySelectorAll('#revTabs button'))b.classList.toggle('on',b.dataset.t===t);for(const k of ['T','W','L'])$('revTab'+k).classList.toggle('on',k===t);try{localStorage.setItem('treeline-revtab',t)}catch(e){}}
 function revLabels(){if(!revObj)return;const r=RL()[revI];
   for(const [id,pt] of [['revIn',revObj.A],['revOut',revObj.B]]){const v=revObj.g.localToWorld(pt.clone()).project(revCam),el=$(id);
-    el.style.left=((v.x*.5+.5)*innerWidth)+'px';el.style.top=((-v.y*.5+.5)*innerHeight)+'px';el.style.display=v.z<1?'block':'none'}}
+    el.style.left=((v.x*.5+.5)*innerWidth)+'px';el.style.top=((-v.y*.5+.5)*innerHeight)+'px';el.style.display=v.z<1?'block':'none'}
+  // Beschriftungen nicht übereinander: liegen Ein- und Ausschuss nah beieinander, steht „Ausschuss“ unter dem Punkt
+  const a=$('revIn'),b=$('revOut'),dx=Math.abs(parseFloat(a.style.left)-parseFloat(b.style.left)),dy=Math.abs(parseFloat(a.style.top)-parseFloat(b.style.top));
+  b.style.transform=dx<130&&dy<40?'translate(-50%,60%)':''}
 function openReview(rec,list){
   revList=list&&list.length?list:null;
   if(!RL().length){msg('Noch kein Schuss auf Wild – danach kannst du ihn hier ansehen',3);return}
@@ -160,6 +206,7 @@ function closeReview(){revOpen=false;$('revOv').style.display='none';document.bo
   const up=e=>pts.delete(e.pointerId);
   addEventListener('DOMContentLoaded',()=>{});
   setTimeout(()=>{for(const [id,f] of [['revOrg',()=>{revOrg=!revOrg}],['revBone',()=>{revBone=!revBone}]]){const b=$(id);if(b)b.addEventListener('click',()=>{f();revShowSave();buildReview()})}
+    for(const b of document.querySelectorAll('#revTabs button'))b.addEventListener('click',()=>revTab(b.dataset.t));let t0='T';try{t0=localStorage.getItem('treeline-revtab')||'T'}catch(e){}revTab(['T','W','L'].includes(t0)?t0:'T');
     const mb=$('revMus');if(mb)mb.addEventListener('click',()=>{revMus=!revMus;try{localStorage.setItem('treeline-revmus',revMus?'1':'0')}catch(e){}buildReview()});
     const el=ov();if(!el)return;el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
     el.addEventListener('wheel',e=>{e.preventDefault();orb.dist=clamp(orb.dist*(e.deltaY>0?1.1:.9),.3,30)},{passive:false})},0);

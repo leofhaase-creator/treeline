@@ -35,7 +35,7 @@ canvas{display:block}
 #glassOv{background:radial-gradient(ellipse 64vmin 40vmin at 50% 50%,transparent 0 90%,#000 100%)}
 #glassOv::before,#glassOv::after{content:"";position:absolute;left:50%;width:22vmin;height:22vmin;margin-left:-11vmin;border-radius:50%;background:#000}
 #glassOv::before{top:calc(50% - 50vmin)}#glassOv::after{top:calc(50% + 28vmin)}
-#range{position:fixed;left:50%;top:calc(50% + 31vmin);transform:translateX(-50%);font-size:18px;color:var(--sand);text-shadow:0 1px 2px #000;pointer-events:none;display:none;white-space:nowrap}
+#range{position:fixed;left:50%;top:min(calc(50% + 31vmin),calc(100% - 152px));transform:translateX(-50%);font-size:18px;color:var(--sand);text-shadow:0 1px 2px #000;pointer-events:none;display:none;white-space:nowrap}
 #dot{position:fixed;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border:1.5px solid rgba(255,255,255,.7);border-radius:50%;pointer-events:none;box-shadow:0 0 3px #000}
 #flash{position:fixed;inset:0;background:radial-gradient(circle,#ffe1a0,rgba(255,170,80,0) 70%);opacity:0;pointer-events:none}
 .panel{background:rgba(26,18,11,.62);border:1px solid rgba(255,220,170,.18);border-radius:10px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -68,17 +68,33 @@ body.pirsch #noise,body.pirsch #noiseL{display:block}
 #mapBtn{right:max(410px,calc(env(safe-area-inset-right) + 398px));display:none}
 #revOv{display:none;position:fixed;inset:0;z-index:7;color:var(--ink);font-family:'Barlow Condensed',sans-serif}
 #revDrag{position:absolute;inset:0;touch-action:none;cursor:grab}
-#revBar{position:absolute;top:10px;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
-#revBar>*{pointer-events:auto}#revBar button{min-height:42px;padding:0 14px;font:500 17px 'Barlow Condensed',sans-serif;color:var(--ink)}
-#revBar button.on{background:#5a3a1c;border-color:#e0a060}#revBar button:disabled{opacity:.35}
-#revTitle{flex:1 1 100%;order:-1;font-size:24px;font-weight:700;text-shadow:0 1px 3px #000}
-#revInfo{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:12px;max-width:min(560px,60vw);padding:10px 14px;white-space:pre-line;font-size:17px;line-height:1.3;pointer-events:none}
-#revLeg{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:12px;padding:8px 12px;font-size:15px;line-height:1.5;pointer-events:none}
-#revCuts{display:none;position:absolute;right:max(12px,env(safe-area-inset-right));top:100px;max-width:min(430px,44vw);max-height:calc(100% - 440px);min-height:120px;overflow-y:auto;padding:8px 12px;font-size:15px;line-height:1.25;-webkit-overflow-scrolling:touch}
+/* Auswertung nach dem Schuss (06.12.): links Daten, Mitte Stück, rechts Treffer/Wildbret/Legende, unten Ansicht + Aktionen */
+#revOv .revP{position:absolute;top:max(10px,env(safe-area-inset-top));bottom:calc(var(--rb,62px) + 18px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;line-height:1.25}
+#revLP{left:max(10px,env(safe-area-inset-left));width:min(270px,25vw)}
+#revRP{right:max(10px,env(safe-area-inset-right));width:min(340px,31vw);display:flex;flex-direction:column;padding:8px 10px}
+#revTitle{font-size:26px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.05}
+#revSub{font-size:14px;opacity:.7;margin:2px 0 10px}
+#revFacts{width:100%;border-collapse:collapse;font-size:16px}#revFacts td{padding:2px 0;vertical-align:top}#revFacts td:last-child{text-align:right;color:#b8e07a;padding-left:8px}
+#revSum{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,236,210,.18);font-size:15px}
+#revSum .big{display:flex;justify-content:space-between;gap:8px}#revSum .big b{font-size:20px;color:#b8e07a}#revSum .neg{color:#ff8a6a!important}
+#revTabs{display:flex;gap:4px;margin-bottom:6px;flex:0 0 auto}#revTabs button{flex:1;min-height:34px;font:600 15px 'Barlow Condensed',sans-serif;color:var(--ink);background:rgba(255,246,234,.06);border:1px solid rgba(255,236,210,.18);border-radius:9px}
+#revTabs button.on{background:#5a3a1c;border-color:#e0a060}
+.revTab{display:none;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:15px}.revTab.on{display:block}
+#revHit .zb{background:#e8a92a;color:#1a1408;font-weight:700;padding:5px 8px;border-radius:5px;display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+#revHit .weg{font-size:14px;opacity:.85;margin:2px 0 6px}
+#revHit table{width:100%;border-collapse:collapse}#revHit td{padding:2px 0;vertical-align:top}#revHit td:last-child{text-align:right;color:#b8e07a;padding-left:8px}
+#revInfo{margin-top:8px;font-size:14px;opacity:.85;white-space:pre-line}
 #revCuts .cutHd{font-size:16px;margin-bottom:3px}#revCuts .cutNote{font-size:13px;opacity:.7;margin-top:4px}
-#revCuts table{border-collapse:collapse;width:100%}#revCuts th{text-align:left;font-weight:500;opacity:.7;padding:1px 8px 1px 0}#revCuts td{padding:1px 8px 1px 0;white-space:nowrap}
-#revCuts td:nth-child(2),#revCuts td:nth-child(3),#revCuts th:nth-child(2),#revCuts th:nth-child(3){text-align:right}#revCuts i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-#revCuts tr.nv td{color:#ff8a6a}#revCuts tr.rest td{opacity:.6;font-size:13px;white-space:normal}
+#revCuts table{border-collapse:collapse;width:100%}#revCuts th{text-align:left;font-weight:500;opacity:.7;padding:1px 6px 1px 0}#revCuts td{padding:1px 6px 1px 0}
+#revCuts td:nth-child(2),#revCuts td:nth-child(3),#revCuts th:nth-child(2),#revCuts th:nth-child(3){text-align:right;white-space:nowrap}#revCuts i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#revCuts tr.nv td{color:#ff8a6a}#revCuts tr.rest td{opacity:.6;font-size:13px}
+#revLeg{font-size:15px;line-height:1.55}
+#revBot{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap;pointer-events:none}
+.revGrp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:auto}#revAct{margin-left:auto;justify-content:flex-end}
+#revBot button{min-height:40px;padding:0 12px;font:500 16px 'Barlow Condensed',sans-serif;color:var(--ink);white-space:nowrap}
+#revBot button.on{background:#5a3a1c;border-color:#e0a060}#revBot button:disabled{opacity:.35}
+#revAct button.prim{background:rgba(200,70,31,.75);border-color:#ff9a6a;font-weight:700}#revAct button.sell{background:rgba(70,110,40,.6);border-color:#a8d070}
+#revAct button small{display:block;font-size:12px;opacity:.8;line-height:1;margin-top:-2px}
 #revLeg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .revL{position:absolute;transform:translate(-50%,-150%);padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.65);font-size:15px;font-weight:700;pointer-events:none;white-space:nowrap}
 body.pirsch #mapBtn{display:block}
@@ -218,7 +234,7 @@ body.therm #thermOv{display:block}
 body.therm #scope svg.ret,body.therm #scope i,body.therm #scope b{display:none!important}
 #thermOv .tbar{position:absolute;left:0;right:0;top:11%;display:flex;justify-content:center;align-items:center;gap:3.2vmin;font-size:2.6vmin;letter-spacing:.04em}
 #thermOv .tbar svg{width:3.1vmin;height:3.1vmin}#thermOv .tbar svg:last-child{width:4.2vmin}
-#thermOv .tfoot{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:2.4vmin;opacity:.75;white-space:pre}
+#thermOv .tfoot{position:absolute;left:16%;right:auto;bottom:20%;text-align:left;font-size:2.4vmin;opacity:.75;white-space:pre}
 #thermOv .tzoom{position:absolute;right:16%;bottom:20%;font-size:2.4vmin;opacity:.75}
 #thermOv .tbrand{position:fixed;left:2vmin;bottom:2vmin;font:700 3vmin sans-serif;color:#fff;opacity:.9}#thermOv .tbrand span{color:#c0392b;margin-right:.6vmin}
 #thermOv .tcross{display:none;position:absolute;left:50%;top:50%}body.thscope #thermOv .tcross{display:block}
@@ -279,6 +295,9 @@ body.menu #mmBox,body.menu #wpn,body.menu #gearBtn{visibility:hidden}
 #ldFoot{position:absolute;z-index:2;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,60vw);text-align:center}
 #ldT{font-size:15px;color:#f3ece2;opacity:.8;margin-bottom:8px;text-shadow:0 1px 3px #000;letter-spacing:.03em}
 #ldBar{height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}#ldBar i{display:block;height:100%;width:5%;background:#e08a3a;transition:width .5s}
+/* 06.12.: nichts darf sich überlappen (iPad quer mit Safari-Leisten ≈ 1180×664) */
+body.therm #joyHint{display:none!important}
+body.optic #harvest,body.optic #act{display:none!important}
 </style></head><body>
 <div id="game"></div>
 <div id="scope" class="mask"></div>
@@ -351,12 +370,15 @@ body.menu #mmBox,body.menu #wpn,body.menu #gearBtn{visibility:hidden}
 </div></div>
 <div class="ov" id="mapOv"><canvas id="mapCv" width="400" height="400"></canvas><p>Weiß: du · Rot: Anschuss · Orange: krank geschossen · Grün: geborgen · Tippen zum Schließen</p></div>
 <div id="revOv"><div id="revDrag"></div>
-  <div id="revBar"><div id="revTitle"></div><button class="panel" id="revClose">← Zurück zur Jagd</button><button class="panel" id="revPrev">◀ Schuss</button><button class="panel" id="revNext">Schuss ▶</button>
-    <button class="panel" id="revVIn">Einschuss</button><button class="panel" id="revVOut">Ausschuss</button><button class="panel" id="revVTop">Von oben</button><button class="panel" id="revXray">Röntgen</button><button class="panel" id="revOrg">Organe</button><button class="panel" id="revBone">Knochen</button><button class="panel" id="revMus">Muskeln</button></div>
+  <div id="revLP" class="panel revP"><div id="revTitle"></div><div id="revSub"></div><table id="revFacts"></table><div id="revSum"></div></div>
+  <div id="revRP" class="panel revP"><div id="revTabs"><button data-t="T" class="on">Treffer</button><button data-t="W">Wildbret</button><button data-t="L">Legende</button></div>
+    <div class="revTab" id="revTabT"><div id="revHit"></div><div id="revInfo"></div></div>
+    <div class="revTab" id="revTabW"><div id="revCuts"></div></div>
+    <div class="revTab" id="revTabL"><div id="revLeg"><div><i style="background:#3d86d6"></i>Lunge</div><div><i style="background:#e8524a"></i>Herz</div><div><i style="background:#8a4038"></i>Leber</div><div><i style="background:#1d4a66"></i>Niere</div><div><i style="background:#3f9a45"></i>Pansen/Gescheide</div><div><i style="background:#eeeadf"></i>Wirbelsäule</div><div><i style="background:#ff2a1a"></i>Schusskanal</div></div></div></div>
   <div class="revL" id="revIn">Einschuss</div><div class="revL" id="revOut">Ausschuss</div>
-  <div id="revInfo" class="panel"></div>
-  <div id="revCuts" class="panel"></div>
-  <div id="revLeg" class="panel"><div><i style="background:#3d86d6"></i>Lunge</div><div><i style="background:#e8524a"></i>Herz</div><div><i style="background:#8a4038"></i>Leber</div><div><i style="background:#1d4a66"></i>Niere</div><div><i style="background:#3f9a45"></i>Pansen/Gescheide</div><div><i style="background:#eeeadf"></i>Wirbelsäule</div><div><i style="background:#ff2a1a"></i>Schusskanal</div></div>
+  <div id="revBot"><div id="revBar" class="revGrp"><button class="panel" id="revPrev">◀</button><button class="panel" id="revNext">▶</button>
+    <button class="panel" id="revVIn">Einschuss</button><button class="panel" id="revVOut">Ausschuss</button><button class="panel" id="revVTop">Oben</button><button class="panel" id="revXray">Röntgen</button><button class="panel" id="revOrg">Organe</button><button class="panel" id="revBone">Knochen</button><button class="panel" id="revMus">Muskeln</button></div>
+    <div id="revAct" class="revGrp"><span id="revActX"></span><button class="panel" id="revClose">Zurück</button></div></div>
 </div>
 <div id="shopOv"><iframe id="shopFr" title="Waffenladen"></iframe></div>
 <div class="ov" id="rotate"><h1>Bitte quer halten</h1><p>Das Spiel läuft im Querformat.</p></div>

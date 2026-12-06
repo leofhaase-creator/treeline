@@ -7,7 +7,7 @@
 const WK={X:0,Z:0,in:false,ext:null,int:null,built:false,hooks:[null,null,null,null],items:[],lager:[],abfallKg:0,carry:null,ql:[],
   ov:false,sel:-1,save:null,restored:false,qlG:null,next:1};
 const WK_SMALL={rehbock:1,ricke:1,kitz:1,fuchs:1,frischling:1};
-const WK_HOOK_X=[-2.4,-.8,.8,2.4],WK_HOOK_Y=2.62,WK_HOOK_Z=-1.6;
+const WK_HOOK_X=[-2.7,-1.35,0,1.35],WK_HOOK_Y=2.62,WK_HOOK_Z=-1.6;
 const WK_FOOT={x0:5.6,x1:9.6,z0:-1.8,z1:2.2,doorX:7.6};      // Anbau, Lodge-Koordinaten (lx, lz)
 const WK_ABHOL=.25;                                           // Wildhändler ohne Quad: Abzug
 const wkSmall=kk=>!!WK_SMALL[kk];
@@ -31,25 +31,40 @@ function wkMakeItem(a){
     erlegt:a.wkErlegt!=null?a.wkErlegt:wkNow(),kuehl:null,abzug:0,skinned:false,cuts:{},ort:'feld',haken:-1,x:a.g.position.x,z:a.g.position.z,ry:a.g.rotation.y}}
 // Erlegt-Zeit merken
 {const _b=bagIt;bagIt=function(a){if(a&&a.wkErlegt==null)a.wkErlegt=wkNow();let r=_b.apply(this,arguments);
-  if(typeof r==='string'&&isIsle()&&a&&a.musVal&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Wildbret-Wert ca. '+fmtD(Math.round(a.musVal.got/10)*10)+' (Erlös in der Wildkammer)');return r}}
+  if(typeof r==='string'&&isIsle()&&a&&a.musVal&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Wert ganz ca. '+fmtD(Math.round(a.musVal.got*(a.musVal.grp==='fuchs'?1:ANA.WHOLE)/10)*10)+(a.musVal.grp==='fuchs'?'':', zerwirkt bis '+fmtD(Math.round(a.musVal.got/10)*10)));return r}}
 // Bergen auf der Insel: Punkte, Strecke, Trophäe, Röntgen wie bisher – Geld erst beim Verkauf (Strafen sofort)
 {const _c=collectAnimal;collectAnimal=function(a){
   if(typeof isIsle!=='function'||!isIsle()||!a||a.harvested||typeof ANA==='undefined')return _c.apply(this,arguments);
-  const r=a.rep;let fine=0;if(r&&r.pend){const val=a.musVal?Math.round(a.musVal.got/10)*10:0;fine=Math.min(0,r.usd-val);r.usdWert=r.usd-fine;r.usd=fine}
+  const r=a.rep;let fine=0;if(r&&r.pend){const V=a.musVal,val=V?Math.round(V.got*(V.grp==='fuchs'?1:ANA.WHOLE)/10)*10:0;fine=Math.min(0,r.usd-val);r.usdWert=r.usd-fine;r.usd=fine}
   const res=_c.apply(this,arguments);
-  if(r){r.wk=1;const t='Wildbret-Erlös erst in der Wildkammer (zerwirken und verkaufen)';if(a.rec)a.rec.result=(a.rec.result||'').replace(/ · \+0[\s\u00a0]*\$/,'')+'\n'+t}
+  if(r){r.wk=1;const t=WK.soldNote||'Wildbret-Erlös erst beim Verkauf (Revier, Wildkammer oder zerwirkt)';if(a.rec)a.rec.result=(a.rec.result||'').replace(/ · \+0[\s ]*\$/,'')+'\n'+t}
   return res}}
-// ---------- Bergen-Knopf ----------
+// Nach dem Ansehen nicht noch einmal die Auswertung öffnen
+{const _o=openReview;openReview=function(){if(WK.noRev)return;return _o.apply(this,arguments)}}
+// ---------- Quad: hinten 1 großes oder 2 kleine, vorne 1 Stück jeder Größe ----------
 function wkQuadNear(x,z,d){return typeof VEHG!=='undefined'&&VEHG.ready&&VEHG.owned&&!VEHG.driving&&Math.hypot(VEHG.x-x,VEHG.z-z)<=d}
-function wkQuadFree(){let n=0;for(const it of WK.ql)n+=wkSlots(it);return 2-n}
+function wkQuadFit(kk){let h=0,v=0;for(const it of WK.ql){if(it.qpos==='v')v++;else h+=wkSlots(it)}if(h+(wkSmall(kk)?1:2)<=2)return 'h';if(!v)return 'v';return null}
 function wkHookFree(){return WK.hooks.findIndex(h=>!h)}
-function wkHarvestLabel(a){
-  if(WK.carry)return null;
-  const it=a.wkItem,kk=it?it.kk:a.kk;
-  if(wkSmall(kk)){if(wkQuadNear(a.g.position.x,a.g.position.z,6)&&wkQuadFree()>=1)return 'Aufs Quad laden';return (it?it.kg:a.kg)<=13?'Aufnehmen (tragen)':'Aufnehmen (ziehen)'}
-  if(wkQuadNear(a.g.position.x,a.g.position.z,8))return wkQuadFree()>=2?'Aufs Quad laden':'Quad ist voll';
-  if(typeof VEHG!=='undefined'&&VEHG.owned)return 'Zu schwer – Quad holen';
-  return 'Wildhändler rufen (−25 %)'}
+// Preise je Stufe (Anteil vom Wert zerwirkt): Revier an den Wildhändler, ganz in der Decke, abgezogen, Teilstücke
+const WK_F={revier:.45,decke:.5,abgezogen:.65};
+function wkStageVal(it,f){let s=0;for(const r of wkRows(it))if((it.cuts[r.k]||'dran')==='dran')s+=wkCutVal(it,r);return s*f}
+// ---------- Ansehen nach dem Schuss: Knöpfe in der Auswertung ----------
+function wkAnimalRecs(a){return reviews.filter(r=>r.animal===a||(a.wkItem&&r.animal&&r.animal.wkItemRef===a.wkItem))}
+function wkFieldItem(a){return a.wkItem||{kk:a.kk,kg:a.kg,name:a.k.name,musLoss:a.musLoss||{},balgLoss:a.balgLoss||0,erlegt:a.wkErlegt!=null?a.wkErlegt:wkNow(),kuehl:null,abzug:0,cuts:{}}}
+window.revActions=function(r){const a=WK.revA;if(!a||!revOpen||typeof ANA==='undefined'||!isIsle())return [];if(r.animal!==a&&!(a.wkItem&&r.animal&&r.animal.wkItemRef===a.wkItem))return [];
+  const it=wkFieldItem(a),kk=it.kk,small=wkSmall(kk),x=a.g.position.x,z=a.g.position.z,L=[],q=wkQuadFit(kk);
+  const go=f=>()=>{closeReview();WK.revA=null;f()};
+  if(small){if(wkQuadNear(x,z,6)&&q)L.push({label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))});
+    else if(WK.carry)L.push({label:'Aufnehmen',sub:'du trägst schon ein Stück',off:1});
+    else L.push({label:it.kg<=13?'Aufnehmen (tragen)':'Aufnehmen (ziehen)',cls:'prim',sub:it.kg+' kg',fn:go(()=>wkPickup(a,'trag'))})}
+  else if(wkQuadNear(x,z,8))L.push(q?{label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))}:{label:'Aufladen',sub:'Quad ist voll',off:1});
+  else if(typeof VEHG!=='undefined'&&VEHG.owned)L.push({label:'Aufladen',sub:'Quad fehlt – bis 8 m heranfahren',off:1});
+  else L.push({label:'Wildhändler bringt es',cls:'prim',sub:'in die Wildkammer · −25 %',fn:go(()=>wkPickup(a,'haendler'))});
+  const sv=Math.round(wkStageVal(it,WK_F.revier));L.push({label:'An Wildhändler verkaufen',cls:'sell',sub:sv+' $ sofort',fn:go(()=>wkSellField(a))});
+  return L};
+// Bergen-Knopf öffnet immer zuerst die Ansicht (auch ohne Quad in der Nähe)
+function wkView(a){const mine=wkAnimalRecs(a);if(!mine.length)return false;WK.revA=a;openReview(mine[mine.length-1],mine);return true}
+{const _cr=closeReview;closeReview=function(){WK.revA=null;return _cr.apply(this,arguments)}}
 {const _u=updatePirsch;updatePirsch=function(dt){
   const px=PL.x,pz=PL.z;const r=_u.apply(this,arguments);
   if(!isIsle()||typeof ANA==='undefined')return r;
@@ -58,36 +73,36 @@ function wkHarvestLabel(a){
     PL.x=px+(PL.x-px)*f;PL.z=pz+(PL.z-pz)*f;cam.position.x=PL.x;cam.position.z=PL.z;if(PL.moving)PL.hr=Math.min(1,PL.hr+dt*(WK.carry.kg<=13?.035:.06))}
   // Anbau: nicht hineinlaufen
   if(!LODGE.in&&wkFootW(PL.x,PL.z,.35)){if(!wkFootW(PL.x,pz,.35))PL.z=pz;else if(!wkFootW(px,PL.z,.35))PL.x=px;else{PL.x=px;PL.z=pz}cam.position.x=PL.x;cam.position.z=PL.z}
-  // Overlay offen: Spieler bleibt vor dem Haken stehen
+  // Fenster offen: Spieler bleibt vor dem Haken stehen
   if(WK.ov&&WK.in&&WK.view){PL.x=WK.view.x;PL.z=WK.view.z;cam.position.x=PL.x;cam.position.z=PL.z}
-  // Bergen-Knopf: auch abgelegte Stücke wieder aufnehmen, Beschriftung je nach Lage
+  // Bergen-Knopf: auch abgelegte Stücke, Beschriftung je nach Lage
   if(!harvestA&&PL.onFoot&&!LODGE.in&&!WK.carry){for(const a of animals)if(a.wkDropped&&a.g.visible&&Math.hypot(a.g.position.x-PL.x,a.g.position.z-PL.z)<4.5){harvestA=a;break}}
-  const b=$('harvest');
-  if(WK.carry&&PL.onFoot&&!LODGE.in&&!(typeof VEHG!=='undefined'&&VEHG.driving)){harvestA=null;
-    if(wkQuadNear(PL.x,PL.z,3.6)&&wkQuadFree()>=wkSlots(WK.carry)){if(b.textContent!=='Aufs Quad legen')b.textContent='Aufs Quad legen';b.style.display='grid';WK.hb='quad'}
-    else{b.style.display='none';WK.hb=null}}
-  else if(harvestA){const l=wkHarvestLabel(harvestA);if(l){if(b.textContent!==l)b.textContent=l;b.style.display='grid'}else b.style.display='none';WK.hb=null}
-  else WK.hb=null;
+  const b=$('harvest');let lab=null;WK.hb=null;
+  if(WK.carry&&PL.onFoot&&!LODGE.in&&!(typeof VEHG!=='undefined'&&VEHG.driving)){harvestA=null;if(wkQuadNear(PL.x,PL.z,3.6)&&wkQuadFit(WK.carry.kk)){lab='Aufs Quad legen';WK.hb='quad'}}
+  else if(harvestA)lab=wkAnimalRecs(harvestA).length?'Stück ansehen':'Aufnehmen';
+  if(lab){if(b.textContent!==lab)b.textContent=lab;b.style.display='grid'}else if(WK.carry||harvestA===null)b.style.display='none';
   return r}}
-function wkPickup(a){
-  const it0=a.wkItem,kk=it0?it0.kk:a.kk;
-  if(wkSmall(kk)){
-    if(wkQuadNear(a.g.position.x,a.g.position.z,6)&&wkQuadFree()>=1){const it=wkTake(a);wkToQuad(it);msg(it.name+' aufs Quad geladen',2.4);return}
-    const it=wkTake(a);it.ort='trag';WK.carry=it;wkHud();msg(it.name+(it.kg<=13?' aufgenommen – du trägst ':' am Haken – du ziehst ')+it.kg+' kg. Bring es zur Wildkammer an der Lodge.',3.6);saveSoon('bergen');return}
-  if(wkQuadNear(a.g.position.x,a.g.position.z,8)){if(wkQuadFree()<2){msg('Das Quad ist voll – erst an der Wildkammer abladen',2.6);return}const it=wkTake(a);wkToQuad(it);msg(it.name+' aufs Quad geladen ('+it.kg+' kg) – das Quad fährt jetzt schwerer',3);return}
-  if(typeof VEHG!=='undefined'&&VEHG.owned){msg('Zu schwer zum Tragen – fahr mit dem Quad bis an das Stück heran (unter 8 m)',3.2);return}
-  const h=wkHookFree();if(h<0){msg('Alle Haken in der Wildkammer sind belegt – erst zerwirken',3);return}
-  const it=wkTake(a);it.abzug=WK_ABHOL;wkToHook(it,h,true);msg('Der Wildhändler bringt '+it.name+' in deine Wildkammer (−25 % für die Abholung)',3.6)}
-// Stück aus dem Revier nehmen: beim ersten Mal bergen (Punkte, Röntgen), danach nur wieder aufnehmen
-function wkTake(a){let it=a.wkItem;
-  if(!it){collectAnimal(a);it=wkMakeItem(a);WK.items.push(it)}
+function wkPickup(a,how){
+  const it0=a.wkItem,kk=it0?it0.kk:a.kk;how=how||(wkSmall(kk)?'trag':'quad');
+  if(how==='quad'){const q=wkQuadFit(kk);if(!q||!wkQuadNear(a.g.position.x,a.g.position.z,wkSmall(kk)?6:8)){msg(q?'Fahr mit dem Quad bis an das Stück heran (unter 8 m)':'Das Quad ist voll – erst an der Wildkammer abladen',2.8);return}
+    const it=wkTake(a);wkToQuad(it);msg(it.name+' '+(it.qpos==='v'?'vorne':'hinten')+' aufs Quad geladen ('+it.kg+' kg)',2.8);return}
+  if(how==='trag'){if(!wkSmall(kk)){msg('Zu schwer zum Tragen – nur mit dem Quad',2.6);return}if(WK.carry){msg('Du trägst schon ein Stück',2);return}
+    const it=wkTake(a);it.ort='trag';WK.carry=it;wkHud();msg(it.name+(it.kg<=13?' aufgenommen – du trägst ':' – du ziehst ')+it.kg+' kg. Bring es zur Wildkammer östlich der Lodge.',3.6);saveSoon('bergen');return}
+  if(how==='haendler'){const h=wkHookFree();if(h<0){msg('Alle Haken in der Wildkammer sind belegt – erst zerwirken oder verkaufen',3);return}
+    const it=wkTake(a);it.abzug=WK_ABHOL;wkToHook(it,h,true);msg('Der Wildhändler bringt '+it.name+' in deine Wildkammer (−25 % für die Abholung)',3.6)}}
+// Stück aus dem Revier nehmen: beim ersten Mal bergen (Punkte, Strafen), danach nur wieder aufnehmen
+function wkTake(a,noItem){let it=a.wkItem;
+  if(!it){WK.noRev=true;try{collectAnimal(a)}finally{WK.noRev=false}it=wkMakeItem(a);Object.defineProperty(a,'wkItemRef',{value:it,configurable:true,writable:true});if(!noItem)WK.items.push(it)}
   a.wkItem=null;a.wkDropped=false;a.g.visible=false;a.harvested=true;if(!a.removed){scene.remove(a.g);a.removed=true}
   const i=animals.indexOf(a);if(i>=0)animals.splice(i,1);
   harvestA=null;$('harvest').style.display='none';return it}
+// Gleich im Revier an den Wildhändler verkaufen
+function wkSellField(a){const it0=wkFieldItem(a),v=Math.round(wkStageVal(it0,WK_F.revier));WK.soldNote='An den Wildhändler verkauft: +'+fmtD(v);
+  const it=wkTake(a,true);WK.soldNote=null;const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);earn(v);msg(it.name+' an den Wildhändler verkauft · +'+fmtD(v),3);saveSoon('verkauf')}
 {const _h=harvest;harvest=function(){
   if(typeof isIsle!=='function'||!isIsle()||typeof ANA==='undefined')return _h.apply(this,arguments);
-  if(WK.carry&&WK.hb==='quad'){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' aufs Quad gelegt',2);return}
-  const a=harvestA;if(!a)return;wkPickup(a)}}
+  if(WK.carry&&WK.hb==='quad'){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' '+(it.qpos==='v'?'vorne':'hinten')+' aufs Quad gelegt',2);return}
+  const a=harvestA;if(!a)return;if(wkView(a))return;wkPickup(a)}}
 // Ablegen (getragenes Stück): liegt dann im Revier, kann wieder aufgenommen werden
 function wkDrop(){const it=WK.carry;if(!it)return;WK.carry=null;
   const x=PL.x-Math.sin(yaw)*1.3,z=PL.z-Math.cos(yaw)*1.3;it.ort='feld';it.x=x;it.z=z;it.ry=yaw;wkSpawnField(it);wkHud();msg(it.name+' abgelegt',1.6);saveSoon('ablegen')}
@@ -95,23 +110,27 @@ function wkSpawnField(it){if(typeof makeAnimal!=='function')return null;let a=nu
   a.g.scale.setScalar(it.s||a.s);a.s=it.s||a.s;a.kg=it.kg;a.g.position.set(it.x,heightAt(it.x,it.z),it.z);a.g.rotation.y=it.ry||0;a.g.userData.animal=a;
   scene.add(a.g);animals.push(a);knockDown(a,'fold');a.fall=1;a.harvested=true;a.wkItem=it;a.wkDropped=true;a.v=0;return a}
 // ---------- Quad-Ladung ----------
-function wkToQuad(it){it.ort='quad';WK.ql.push(it);wkQuadLook();saveSoon('quad laden')}
+function wkToQuad(it){it.ort='quad';it.qpos=wkQuadFit(it.kk)||'h';WK.ql.push(it);wkQuadLook();saveSoon('quad laden')}
 function wkQuadLook(){
   if(typeof VEHG==='undefined')return;VEHG.load=WK.ql.reduce((s,it)=>s+it.kg,0);
   if(!VEHG.g)return;
   if(!WK.qlG){WK.qlG=new THREE.Group();VEHG.g.add(WK.qlG);
-    // Gepäckträger hinten: Gitter aus Rohren
+    // Gepäckträger hinten und vorn: Gitter aus Rohren (vorn = −z)
     const m=new THREE.MeshStandardMaterial({color:0x22262a,roughness:.6,metalness:.4}),bx=(w,h,d,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);WK.qlG.add(b)};
     bx(.96,.03,.03,0,.93,.42);bx(.96,.03,.03,0,.93,1.0);bx(.03,.03,.6,-.47,.93,.71);bx(.03,.03,.6,.47,.93,.71);for(const x of [-.24,0,.24])bx(.02,.02,.58,x,.925,.71);
-    bx(.03,.12,.03,-.47,.98,1.0);bx(.03,.12,.03,.47,.98,1.0);bx(.96,.03,.03,0,1.04,1.0);WK.cargo=new THREE.Group();WK.qlG.add(WK.cargo)}
+    bx(.03,.12,.03,-.47,.98,1.0);bx(.03,.12,.03,.47,.98,1.0);bx(.96,.03,.03,0,1.04,1.0);
+    bx(.86,.03,.03,0,.86,-.58);bx(.86,.03,.03,0,.86,-.98);bx(.03,.03,.42,-.42,.86,-.78);bx(.03,.03,.42,.42,.86,-.78);for(const x of [-.2,0,.2])bx(.02,.02,.4,x,.855,-.78);
+    bx(.03,.1,.03,-.42,.9,-.98);bx(.03,.1,.03,.42,.9,-.98);bx(.86,.03,.03,0,.95,-.98);
+    WK.cargo=new THREE.Group();WK.qlG.add(WK.cargo)}
   if(WK.qlG.parent!==VEHG.g)VEHG.g.add(WK.qlG);
   while(WK.cargo.children.length)WK.cargo.remove(WK.cargo.children[0]);
-  let zc=WK.ql.length>1?.5:.71;
-  for(const it of WK.ql){const m=wkModel(it,'quer');if(!m)continue;WK.cargo.add(m.g);
-    const bb=wkBox(m.g);m.g.position.set(-(bb.min.x+bb.max.x)/2,.95-bb.min.y,zc-(bb.min.z+bb.max.z)/2);zc+=.42}
+  const hin=WK.ql.filter(x=>x.qpos!=='v');let zc=hin.length>1?.5:.71;
+  for(const it of WK.ql){const m=wkModel(it,'quer');if(!m)continue;WK.cargo.add(m.g);const bb=wkBox(m.g);
+    if(it.qpos==='v')m.g.position.set(-(bb.min.x+bb.max.x)/2,.88-bb.min.y,-.8-(bb.min.z+bb.max.z)/2);
+    else{m.g.position.set(-(bb.min.x+bb.max.x)/2,.95-bb.min.y,zc-(bb.min.z+bb.max.z)/2);zc+=.42}}
   VEHG.g.updateMatrixWorld(true)}
 // Fahren: Ladung fährt mit; getragenes Stück beim Aufsitzen aufs Quad
-{const _m=vehMount;vehMount=function(){if(WK.carry){if(wkQuadFree()>=wkSlots(WK.carry)){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' aufs Quad gelegt',1.8)}else{msg('Erst das Stück ablegen – auf dem Quad ist kein Platz mehr',2.6);return}}
+{const _m=vehMount;vehMount=function(){if(WK.carry){if(wkQuadFit(WK.carry.kk)){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' aufs Quad gelegt',1.8)}else{msg('Erst das Stück ablegen – auf dem Quad ist kein Platz mehr',2.6);return}}
   return _m.apply(this,arguments)}}
 // ---------- Statisches Modell (Haken, Quad) ----------
 function wkModel(it,how){if(typeof GLBA==='undefined'||!GLBA.ready||typeof makeGLBAnimal!=='function'||!GLB_VAR[it.kk]||!GLBA[GLB_VAR[it.kk].src])return null;let a;
@@ -242,8 +261,10 @@ function wkUnloadQuad(){let n=0;for(const it of WK.ql.slice()){const h=wkHookFre
 #wkOv th{font-weight:500;opacity:.65;font-size:14px}#wkOv tr.nv td{color:#ff8a6a}#wkOv tr.off td{opacity:.45}#wkOv td button{min-height:30px;padding:3px 8px;font-size:15px}
 #wkOv i.c{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 #wkOv .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin:4px 0}#wkOv .bar b{display:block;height:100%}
+#wkOv .job{display:flex;align-items:center;gap:6px;min-width:90px}#wkOv .job .bar{flex:1;margin:0}#wkOv .job b{background:#e8a92a;transition:width .15s linear}#wkOv .job span{font-size:13px;opacity:.8;min-width:28px;text-align:right}
+#wkOv button.big.sell{background:rgba(70,110,40,.6);border-color:#a8d070}
 #wkOv h3{margin:12px 0 2px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#ffd9a8;opacity:.85}
-body.wkov #act,body.wkov #harvest,body.wkov #fire,body.wkov #joy,body.wkov #joyHint,body.wkov #stance,body.wkov #glass,body.wkov #zoom,body.wkov #wpn,body.wkov #ammo,body.wkov #prone,body.wkov #lampBtn,body.wkov #swBtn{display:none!important}
+body.wkov #act,body.wkov #harvest,body.wkov #fire,body.wkov #joy,body.wkov #joyHint,body.wkov #stance,body.wkov #glass,body.wkov #zoom,body.wkov #wpn,body.wkov #ammo,body.wkov #prone,body.wkov #lampBtn,body.wkov #swBtn,body.wkov #call,body.wkov #stick,body.wkov #gearBtn,body.wkov #breath,body.wkov #wpBtn,body.wkov #mapCard,body.wkov #hud{display:none!important}
 #wkCarry{display:none;position:fixed;left:50%;top:calc(46px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;padding:6px 8px 6px 14px;font:500 16px 'Barlow Condensed',sans-serif;color:#fff6ea;align-items:center;gap:10px;border-radius:14px}
 #wkCarry button{font:600 15px 'Barlow Condensed',sans-serif;color:#fff6ea;background:rgba(255,246,234,.12);border:1px solid rgba(255,236,210,.3);border-radius:10px;padding:5px 10px}
 body.drive #wkCarry,body.rev #wkCarry,body.inLodge #wkCarry{display:none!important}`;document.head.appendChild(c);
@@ -260,52 +281,76 @@ function wkOvOpen(i){WK.ov=true;WK.sel=i;document.body.classList.add('wkov');$('
     WK.view={x:WK.X+WK_HOOK_X[i]+1.05,z:WK.Z+WK_HOOK_Z+dist};yaw=Math.atan2(1.05,dist)-.06;pitch=Math.atan2(cy-1.68,dist)}else WK.view={x:PL.x,z:PL.z};
   wkOvRender()}
 function wkOvClose(quiet){WK.ov=false;WK.view=null;document.body.classList.remove('wkov');const o=$('wkOv');if(o)o.style.display='none'}
-function wkOvRender(soft){const o=$('wkOv');if(!o||!WK.ov)return;if(soft&&WK.busy)return;
-  const it=WK.sel>=0?WK.hooks[WK.sel]:null,hex=c=>'#'+c.getHexString();let h='';
-  const nH=WK.hooks.filter(Boolean).length;
+// ---------- Arbeitsschritte mit Zeit (wie beim Anschuss): Aus der Decke schlagen 10 s, Zerlegen zusammen 30 s ----------
+const WK_T_SKIN=10000,WK_T_CUTS=30000;
+WK.jobs=[];WK.job=null;
+function wkCutMs(it,k){const rows=wkRows(it),tot=rows.reduce((a,r)=>a+r.kg,0)||1,r=rows.find(x=>x.k===k);return Math.max(800,WK_T_CUTS*(r?r.kg:0)/tot)}
+function wkJobOf(it,k){if(WK.job&&WK.job.it===it&&WK.job.k===k)return WK.job;return WK.jobs.find(j=>j.it===it&&j.k===k)||null}
+function wkQueue(it,k){if(wkJobOf(it,k))return;if(k==='__skin'){if(it.skinned)return;WK.jobs.push({it,k,dur:WK_T_SKIN})}
+  else{if((it.cuts[k]||'dran')!=='dran')return;if(it.kk!=='fuchs'&&!it.skinned&&!wkJobOf(it,'__skin'))wkQueue(it,'__skin');WK.jobs.push({it,k,dur:it.kk==='fuchs'?WK_T_SKIN:wkCutMs(it,k)})}wkJobTick()}
+function wkCancel(it){WK.jobs=WK.jobs.filter(j=>j.it!==it);if(WK.job&&WK.job.it===it)WK.job=null}
+function wkJobTick(){const now=performance.now();
+  if(WK.job&&now-WK.job.t0>=WK.job.dur){const j=WK.job;WK.job=null;
+    if(WK.hooks.includes(j.it)){if(j.k==='__skin'){j.it.skinned=true;wkRefreshHook(j.it.haken);saveSoon('zerwirken')}else{wkCut(j.it,j.k);wkAfterCut(j.it,true)}}
+    if(WK.ov)wkOvRender()}
+  if(!WK.job&&WK.jobs.length){WK.job=WK.jobs.shift();WK.job.t0=now;if(WK.ov)wkOvRender()}
+  // Fortschritt nur anzeigen (nicht neu bauen, damit Knöpfe antippbar bleiben)
+  if(WK.ov&&WK.job){const p=clamp((now-WK.job.t0)/WK.job.dur,0,1),el=document.getElementById('wkp_'+WK.job.k);if(el)el.style.width=Math.round(p*100)+'%';const t=document.getElementById('wkpt_'+WK.job.k);if(t)t.textContent=Math.ceil((WK.job.dur-(now-WK.job.t0))/1000)+' s'}}
+setInterval(wkJobTick,150);
+function wkOvRender(soft){const o=$('wkOv');if(!o||!WK.ov)return;if(soft)return;
+  const it=WK.sel>=0?WK.hooks[WK.sel]:null,hex=c=>'#'+c.getHexString(),sc=o.scrollTop;let h='';
+  const nH=WK.hooks.filter(Boolean).length,bar=(k,lab)=>'<div class="job"><div class="bar"><b id="wkp_'+k+'" style="width:0%"></b></div><span id="wkpt_'+k+'">'+lab+'</span></div>';
   h+='<div class="row"><button data-a="prev"'+(nH?'':' disabled')+'>◀</button><button data-a="next"'+(nH?'':' disabled')+'>▶</button><b style="font-size:18px">'+(it?'Haken '+(WK.sel+1):'Kühlhaus')+'</b><button class="x" data-a="close">✕ Schließen</button></div>';
-  if(it){const q=wkFresh(it),un=(it.kuehl!=null?it.kuehl:wkNow())-it.erlegt,bad=q<WK_VERDORBEN;
+  if(it){const q=wkFresh(it),un=(it.kuehl!=null?it.kuehl:wkNow())-it.erlegt,bad=q<WK_VERDORBEN,fox=it.kk==='fuchs';
     h+='<h2>'+it.name+' <span class="sub">('+it.age+', '+it.kg+' kg)</span></h2>';
     h+='<div class="sub">Erlegt '+wkClock(it.erlegt)+' · ungekühlt '+wkDur(un)+(it.kuehl!=null?' · im Kühlraum seit '+wkClock(it.kuehl):'')+(it.abzug?' · Wildhändler −'+Math.round(it.abzug*100)+' %':'')+'</div>';
     const col=q>.85?'#7fc46a':q>.6?'#e2a43a':'#e2553a';
     h+='<div class="row"><span>Frische '+Math.round(q*100)+' %</span><div class="bar" style="flex:1"><b style="width:'+Math.round(q*100)+'%;background:'+col+'"></b></div></div>';
     if(bad)h+='<div style="color:#ff8a6a">Zu lange ungekühlt – das Wildbret ist verdorben und geht in den Abfall.</div>';
-    const rows=wkRows(it);
-    if(it.kk==='fuchs'){const r=rows[0],st=it.cuts.balg||'dran';
-      h+=st==='dran'?'<button class="big" data-a="cut" data-k="balg">Abbalgen (Balg ins Kühlhaus)</button>':'<div>Balg ist im Kühlhaus.</div>'}
-    else if(!it.skinned)h+='<button class="big" data-a="skin">Aus der Decke schlagen</button><div class="sub">Danach siehst du die Teilstücke am Haken – zerschossene dunkelrot.</div>';
-    else{h+='<table><tr><th>Teilstück</th><th>kg</th><th>verwertbar</th><th>Wert</th><th></th></tr>';let left=0,leftV=0;
-      for(const r of rows){const st=it.cuts[r.k]||'dran',v=wkCutVal(it,r),nv=r.nv||bad;if(st==='dran'){left++;leftV+=v}
+    const rows=wkRows(it),anyOff=rows.some(r=>(it.cuts[r.k]||'dran')!=='dran'),busy=!!(wkJobOf(it,'__skin')||rows.some(r=>wkJobOf(it,r.k)));
+    // Verkaufen in jeder Stufe
+    if(!anyOff&&!it.skinned){const v=Math.round(wkStageVal(it,WK_F.decke));h+='<button class="big sell" data-a="sellw"'+(busy?' disabled':'')+'>Ganz verkaufen (in der '+(fox?'Balg':'Decke')+') · '+v+' $</button>'}
+    else if(it.skinned&&!fox&&rows.some(r=>(it.cuts[r.k]||'dran')==='dran')){const v=Math.round(wkStageVal(it,WK_F.abgezogen));h+='<button class="big sell" data-a="sella"'+(busy?' disabled':'')+'>'+(anyOff?'Rest':'Abgezogen')+' verkaufen · '+v+' $</button>'}
+    if(fox){const st=it.cuts.balg||'dran',j=wkJobOf(it,'balg');
+      h+=st!=='dran'?'<div>Balg ist im Kühlhaus.</div>':j?(WK.job===j?bar('balg','Abbalgen …'):'<div class="sub">Abbalgen wartet …</div>'):'<button class="big" data-a="cut" data-k="balg">Abbalgen (10 s)</button>'}
+    else{if(!it.skinned){const j=wkJobOf(it,'__skin');h+=j?(WK.job===j?bar('__skin','Aus der Decke schlagen …'):'<div class="sub">Aus der Decke schlagen wartet …</div>'):'<button class="big" data-a="skin">Aus der Decke schlagen (10 s)</button>';
+        h+='<div class="sub">Danach siehst du die Teilstücke am Haken – zerschossene dunkelrot. Teilstücke kannst du schon jetzt einreihen.</div>'}
+      h+='<table><tr><th>Teilstück</th><th>kg</th><th>verwertbar</th><th>Wert</th><th></th></tr>';let left=0,leftV=0;
+      for(const r of rows){const st=it.cuts[r.k]||'dran',v=wkCutVal(it,r),nv=r.nv||bad,j=wkJobOf(it,r.k);if(st==='dran'&&!j){left++;leftV+=v}
         h+='<tr class="'+(nv?'nv ':'')+(st!=='dran'?'off':'')+'"><td><i class="c" style="background:'+hex(ANA.cutColor(r.k))+'"></i>'+r.n+'</td><td>'+(r.kg*(nv?1:r.usable)).toFixed(1)+'</td><td>'+(nv?'nicht verwertbar':Math.round(r.usable*100)+' %')+'</td><td>'+(nv?'–':Math.round(v)+' $')+'</td><td>'+
-          (st==='dran'?'<button data-a="cut" data-k="'+r.k+'">'+(nv?'→ Abfall':'Abnehmen')+'</button>':st==='abfall'?'Abfall':'Kühlhaus')+'</td></tr>'}
-      h+='</table>';if(left)h+='<button class="big" data-a="all">Alle '+left+' Teilstücke abnehmen ('+Math.round(leftV)+' $)</button>'}}
+          (st==='dran'?(j?(WK.job===j?bar(r.k,'…'):'wartet'):'<button data-a="cut" data-k="'+r.k+'">'+(nv?'→ Abfall':'Abnehmen')+'</button>'):st==='abfall'?'Abfall':'Kühlhaus')+'</td></tr>'}
+      h+='</table>';if(left)h+='<button class="big" data-a="all">Alle '+left+' Teilstücke abnehmen ('+Math.round(leftV)+' $ · '+Math.round(rows.filter(r=>(it.cuts[r.k]||'dran')==='dran'&&!wkJobOf(it,r.k)).reduce((a,r)=>a+wkCutMs(it,r.k),0)/1000)+' s)</button>'}}
   else h+='<div class="sub">'+(nH?nH+' Stück'+(nH>1?'e':'')+' am Haken – mit ◀ ▶ wählen':'Keine Stücke am Haken.')+'</div>';
   // Kühlhaus
   const L=WK.lager;let sum=0;for(const x of L)sum+=x.wert;
   h+='<h3>Kühlhaus · '+L.length+' Teile · '+Math.round(sum)+' $</h3>';
   if(L.length){h+='<table><tr><th>Teil</th><th>kg</th><th>Wert</th><th></th></tr>';
     for(const x of L.slice().reverse())h+='<tr><td><i class="c" style="background:'+(x.k==='balg'?'#c9a27a':hex(ANA.cutColor(x.k)))+'"></i>'+x.n+' <span class="sub">· '+x.von+'</span></td><td>'+x.kg.toFixed(1)+'</td><td>'+Math.round(x.wert)+' $</td><td><button data-a="sell" data-id="'+x.id+'">Verkaufen</button></td></tr>';
-    h+='</table><button class="big" data-a="sellall">Alles verkaufen ('+Math.round(sum)+' $)</button>'}
+    h+='</table><button class="big sell" data-a="sellall">Alles verkaufen ('+Math.round(sum)+' $)</button>'}
   else h+='<div class="sub">Leer. Abgenommene Teilstücke liegen hier gekühlt, bis du sie verkaufst.</div>';
   if(WK.abfallKg>0)h+='<div class="sub" style="margin-top:8px">Abfall bisher: '+WK.abfallKg.toFixed(1)+' kg (wird entsorgt)</div>';
-  o.innerHTML=h}
-function wkOvClick(e){const b=e.target.closest('button');if(!b)return;e.stopPropagation();const a=b.dataset.a;
+  h+='<div class="sub" style="margin-top:8px">Preise: zerwirkt 100 % · abgezogen 65 % · in der Decke 50 % · gleich im Revier 45 %</div>';
+  o.innerHTML=h;o.scrollTop=sc;wkJobTick()}
+function wkOvClick(e){const b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();const a=b.dataset.a;
   if(a==='close'){wkOvClose();return}
   if(a==='prev'||a==='next'){const L=WK.hooks.map((x,i)=>x?i:-1).filter(i=>i>=0);if(!L.length)return;let j=L.indexOf(WK.sel);j=j<0?0:(j+(a==='next'?1:-1)+L.length)%L.length;wkOvOpen(L[j]);return}
   const it=WK.hooks[WK.sel];
-  if(a==='skin'&&it){it.skinned=true;wkRefreshHook(WK.sel);saveSoon('zerwirken');wkOvRender();return}
-  if(a==='cut'&&it){wkCut(it,b.dataset.k);wkAfterCut(it);return}
-  if(a==='all'&&it){for(const r of wkRows(it))if((it.cuts[r.k]||'dran')==='dran')wkCut(it,r.k);wkAfterCut(it);return}
+  if(a==='skin'&&it){wkQueue(it,'__skin');wkOvRender();return}
+  if(a==='cut'&&it){wkQueue(it,b.dataset.k);wkOvRender();return}
+  if(a==='all'&&it){for(const r of wkRows(it))wkQueue(it,r.k);wkOvRender();return}
+  if((a==='sellw'||a==='sella')&&it){const v=Math.round(wkStageVal(it,a==='sellw'?WK_F.decke:WK_F.abgezogen));wkCancel(it);for(const r of wkRows(it))if((it.cuts[r.k]||'dran')==='dran')it.cuts[r.k]='verkauft';
+    earn(v);msg(it.name+(a==='sellw'?' ganz':' abgezogen')+' verkauft · +'+fmtD(v),2.6);wkAfterCut(it);return}
   if(a==='sell'){const i=WK.lager.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const x=WK.lager.splice(i,1)[0];wkSell([x]);return}
   if(a==='sellall'){const L=WK.lager.splice(0);wkSell(L);return}}
 function wkCut(it,k){const r=wkRows(it).find(x=>x.k===k);if(!r)return;const v=wkCutVal(it,r);
   if(v<=0){it.cuts[k]='abfall';WK.abfallKg+=r.kg}else{it.cuts[k]='ab';WK.lager.push({id:'l'+Date.now().toString(36)+(WK.next++),k,n:r.n,von:it.name,kg:r.kg*r.usable,wert:v});WK.abfallKg+=r.kg*(1-r.usable)}}
-function wkAfterCut(it){const rows=wkRows(it),done=rows.every(r=>(it.cuts[r.k]||'dran')!=='dran');
-  if(done){const i=WK.hooks.indexOf(it);WK.hooks[i]=null;const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);wkHooksBuild();msg(it.name+' ist zerwirkt – Haken '+(i+1)+' ist frei',2.6);WK.sel=WK.hooks.findIndex(Boolean);if(WK.sel>=0)wkOvOpen(WK.sel);else{WK.view={x:PL.x,z:PL.z};wkOvRender()}}
-  else{wkRefreshHook(it.haken);wkOvRender()}saveSoon('zerwirken')}
+function wkAfterCut(it,quiet){const rows=wkRows(it),done=rows.every(r=>(it.cuts[r.k]||'dran')!=='dran');
+  if(done){const i=WK.hooks.indexOf(it);if(i<0)return;WK.hooks[i]=null;wkCancel(it);const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);wkHooksBuild();msg(it.name+' ist fertig – Haken '+(i+1)+' ist frei',2.6);
+    if(WK.ov&&WK.sel===i){WK.sel=WK.hooks.findIndex(Boolean);if(WK.sel>=0)wkOvOpen(WK.sel);else{WK.view={x:PL.x,z:PL.z};wkOvRender()}}else if(WK.ov)wkOvRender()}
+  else{wkRefreshHook(it.haken);if(WK.ov&&!quiet)wkOvRender()}saveSoon('zerwirken')}
 function wkSell(L){if(!L.length)return;const s=Math.round(L.reduce((a,x)=>a+x.wert,0));earn(s);msg((L.length>1?L.length+' Teile':L[0].n)+' verkauft · +'+fmtD(s),2.6);wkOvRender();saveSoon('verkauf')}
 // ---------- Spielstand ----------
-function wkCollect(){const pick=it=>({id:it.id,kk:it.kk,name:it.name,age:it.age,kg:it.kg,s:it.s,musLoss:it.musLoss,balgLoss:it.balgLoss,erlegt:it.erlegt,kuehl:it.kuehl,abzug:it.abzug,skinned:it.skinned,cuts:it.cuts,ort:it.ort,haken:it.haken,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),ry:+(+it.ry||0).toFixed(3)});
+function wkCollect(){const pick=it=>({id:it.id,kk:it.kk,name:it.name,age:it.age,kg:it.kg,s:it.s,musLoss:it.musLoss,balgLoss:it.balgLoss,erlegt:it.erlegt,kuehl:it.kuehl,abzug:it.abzug,skinned:it.skinned,cuts:it.cuts,ort:it.ort,haken:it.haken,qpos:it.qpos||null,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),ry:+(+it.ry||0).toFixed(3)});
   const items=[];for(const it of WK.hooks)if(it)items.push(pick(it));for(const it of WK.ql)items.push(pick(it));if(WK.carry)items.push(pick(WK.carry));
   for(const a of animals)if(a.wkDropped&&a.wkItem){const it=a.wkItem;it.x=a.g.position.x;it.z=a.g.position.z;items.push(pick(it))}
   return {v:1,items,lager:WK.lager.map(x=>({k:x.k,n:x.n,von:x.von,kg:+x.kg.toFixed(3),wert:+x.wert.toFixed(2)})),abfallKg:+WK.abfallKg.toFixed(2)}}
@@ -318,7 +363,7 @@ function wkTryRestore(){if(WK.restored)return;
   WK.hooks=[null,null,null,null];WK.items=[];WK.ql=[];WK.carry=null;WK.lager=[];WK.abfallKg=0;
   if(d&&Array.isArray(d.items))for(const x of d.items){if(!x||!GLB_VAR[x.kk]||!ANA.GROUP_OF[x.kk])continue;const it=Object.assign({cuts:{},musLoss:{}},x);WK.items.push(it);
     if(it.ort==='haken'&&it.haken>=0&&it.haken<4&&!WK.hooks[it.haken])WK.hooks[it.haken]=it;
-    else if(it.ort==='quad'&&wkQuadFree()>=wkSlots(it))WK.ql.push(it);
+    else if(it.ort==='quad'&&(it.qpos||wkQuadFit(it.kk))){it.qpos=it.qpos||wkQuadFit(it.kk);WK.ql.push(it)}
     else if(it.ort==='trag'&&!WK.carry)WK.carry=it;
     else{it.ort='feld';wkSpawnField(it)}}
   if(d&&Array.isArray(d.lager))WK.lager=d.lager.map(x=>Object.assign({id:'l'+(WK.next++)},x));WK.abfallKg=d&&+d.abfallKg||0;
@@ -328,3 +373,6 @@ setTimeout(function wkStart(){if(typeof started!=='undefined'&&started&&typeof i
 {const _s=vehSync;vehSync=function(){const r=_s.apply(this,arguments);try{if(VEHG.ready&&WK.ql.length&&(!WK.qlG||WK.qlG.parent!==VEHG.g||WK.cargo.children.length!==WK.ql.length))wkQuadLook()}catch(e){}return r}}
 // Neuer Bau der Welt (Reisen): Anbau wieder in die Szene
 {const _b=buildWorld;buildWorld=function(){const r=_b.apply(this,arguments);try{if(WK.ext&&WK.ext.parent!==isleG)isleG.add(WK.ext);if(WK.int&&WK.int.parent!==isleG)isleG.add(WK.int)}catch(e){}return r}}
+
+// Zielfernrohr/Fernglas offen: Körperklasse „optic“ (Bergen-/Antipp-Knopf ausblenden, damit nichts den Zieltext verdeckt)
+(function wkOptic(){try{document.body.classList.toggle('optic',typeof optP!=='undefined'&&optP>.5)}catch(e){}requestAnimationFrame(wkOptic)})();

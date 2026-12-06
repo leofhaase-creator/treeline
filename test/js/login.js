@@ -5,11 +5,13 @@
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
   {v:'2026-12-08',titel:'Bergen, Quad-Ladung und Wildkammer',punkte:[
-    'Bergen wie in echt: Reh, Fuchs und Frischling trägst oder ziehst du selbst – du wirst langsamer und dein Puls steigt. Rotwild und Sauen ab Überläufer gehen nur aufs Quad. Ohne Quad holt der Wildhändler das Stück (25 % Abzug).',
-    'Das Quad hat hinten einen Gepäckträger: 1 großes oder 2 kleine Stücke. Mit Ladung fährt es langsamer, bremst später und zieht am Hang stärker.',
-    'Neu neben der Lodge: die Wildkammer mit 4 Haken und Kühlung. Je länger ein Stück ungekühlt liegt, desto mehr Wert geht verloren – am warmen Tag schneller als in der Nacht.',
-    'Zerwirken am Haken: aus der Decke schlagen, dann Träger, Blätter, Rücken, Filet, Rippen, Bauchlappen, Keulen (Oberschale, Unterschale, Nuss, Hüfte) und Haxen abnehmen. Zerschossene Teile sind dunkelrot und landen im Abfall. Geld gibt es erst beim Verkauf aus dem Kühlhaus.',
-    'Röntgen-Auswertung: Fell an, halb oder aus, Organe, Knochen und Muskeln einzeln ein- und ausschalten.']},
+    'Neue Ansicht nach dem Schuss: links die Daten zum Stück, in der Mitte das Stück, rechts Treffer, Wildbret und Legende. Fell, Organe, Knochen und Muskeln einzeln schaltbar. Unten: Aufnehmen, Aufs Quad laden, An Wildhändler verkaufen oder Zurück – auch ohne Quad in der Nähe.',
+    'Bergen wie in echt: Reh, Fuchs und Frischling trägst oder ziehst du selbst – du wirst langsamer und dein Puls steigt. Rotwild und Sauen ab Überläufer gehen nur aufs Quad. Ohne Quad bringt der Wildhändler das Stück in die Wildkammer (25 % Abzug).',
+    'Das Quad hat hinten Platz für 1 großes oder 2 kleine Stücke und vorne für 1 weiteres. Mit Ladung fährt es langsamer, bremst später und zieht am Hang stärker.',
+    'Neu neben der Lodge: die Wildkammer mit 4 Haken und Kühlung. Ungekühlt verliert das Wildbret an Wert – am warmen Tag schneller als in der Nacht.',
+    'Zerwirken braucht Zeit: aus der Decke schlagen 10 s, alle Teilstücke zusammen 30 s. Du kannst einzelne Teile antippen oder alle auf einmal. Zerschossene Teile sind dunkelrot und landen im Abfall.',
+    'Verkaufen geht in jeder Stufe: gleich im Revier, ganz in der Decke, abgezogen oder als Teilstücke – zerwirkt bekommst du etwa das Doppelte.',
+    '.222 Rem bleibt jetzt öfter im Stück stecken (Steckschuss), vor allem mit Zerlegungsgeschoss.']},
   {v:'2026-12-07',titel:'Organe, Knochen und echte Geschosswirkung',punkte:[
     'Jedes Stück hat jetzt innen Herz, Lunge, Drossel, Zwerchfell, Leber, Nieren, Milz, Pansen bzw. Magen, Gescheide und Gehirn – und ein ganzes Skelett vom Schädel bis zur Keule. Alles passt zur Größe von Rehbock bis Keiler.',
     'Die Kugel fliegt wirklich durch das Stück: Sie pilzt auf, Teilmantel und Zerlegung geben Splitter ab, an Knochen wird sie abgelenkt. Was sie trifft, entscheidet, wie das Stück reagiert. Auch Schüsse schräg, spitz oder von oben vom Hochsitz zählen genau.',

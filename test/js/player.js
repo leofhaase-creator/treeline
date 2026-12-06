@@ -359,7 +359,7 @@ function bagIt(a,how,base){
   const fr=a.k.free(a),w=W(),lg=legalOn(w,a);let p=fr?Math.round(base+(a.known?5:0)):-40;if(!lg)p-=30;
   const kind=Object.keys(KINDS).find(k=>KINDS[k]===a.k);
   // Wert nach Teilstücken (anatomie.js): Gewicht × Preis je kg × verwertbarer Anteil, beim Fuchs der Balg
-  let usdW=null;if(fr&&typeof ANA!=='undefined'&&a.glb&&ANA.GROUP_OF[kind]){try{const V=ANA.musValue(kind,a.kg,a.musLoss,a.balgLoss);a.musVal=V;usdW=Math.round(V.got/10)*10}catch(e){usdW=null}}
+  let usdW=null;if(fr&&typeof ANA!=='undefined'&&a.glb&&ANA.GROUP_OF[kind]){try{const V=ANA.musValue(kind,a.kg,a.musLoss,a.balgLoss);a.musVal=V;usdW=Math.round(V.got*(V.grp==='fuchs'?1:ANA.WHOLE)/10)*10}catch(e){usdW=null}}
   const usd=(fr?(usdW!=null?usdW:Math.round((BOUNTY[kind]||150)*(.85+.3*clamp((a.kg-a.k.kg[0])/(a.k.kg[1]-a.k.kg[0]),0,1))*(1-(a.wbLoss||0))/10)*10):-FINE_NOT_FREE)-(lg?0:FINE_CALIBER);
   const defer=(typeof isIsle==='function'&&isIsle())||(typeof hsActive==='function'&&hsActive()&&fr&&lg);
   if(!defer){earn(usd);score+=p}
