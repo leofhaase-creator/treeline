@@ -3,14 +3,15 @@
 // Ein Spielstand = ein Objekt mit Versionsnummer (SAVE_V). Ältere Fassungen werden über SAVE_MIGR schrittweise hochgezogen.
 //   v1 = die alten Einzel-Schlüssel im Browser (bis 04.12.2026: ansitz-shop1, ansitz-cfg5, treeline-wp, treeline-zero, treeline-quad)
 //   v2 = dieses Objekt (Geld, Punkte, Ausrüstung, Modus, Wegpunkte, Strecke, Schüsse, Uhrzeit, Tag, Einstellungen, Nullung)
+//   v4 = + spielmodus ('frei'|'story'), story (XP, Forschung), modusAblage (Spielstand des gerade nicht gespielten Modus) – siehe js/modi.js
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=3;
+const SAVE_V=4;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
 // Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
-  if(window.TL_TESTORDNER)return {url:'',key:''};
+  if(window.TL_TESTORDNER||window.TL_TESTKANAL)return {url:'',key:''};
   try{const q=new URLSearchParams(location.search).get('server');if(q==='aus')return {url:'',key:''};if(q&&/^https?:\/\//.test(q))return {url:q.replace(/\/$/,''),key:d.key}}catch(e){}return d})();
 const SAVE_LEGACY=['ansitz-shop1','ansitz-cfg5','treeline-wp','treeline-zero','treeline-quad','ansitz-tut1'];
 const SAVE={code:null,token:null,konto:false,remember:false,guest:false,gateDone:false,base:null,cur:null,lastBody:'',pending:false,uploading:false,
@@ -86,7 +87,9 @@ const SAVE_MIGR={
       strecke:[],schuesse:{gesamt:0,liste:[]},uhrzeit:0,tag:1,einstellungen:p(k['ansitz-cfg5'])||null,
       nullung:p(k['treeline-zero'])||{},quad:p(k['treeline-quad']),tutorial:k['ansitz-tut1']?1:0}},
   // v3 (05.12.): Uhrzeit rund um die Uhr in Minuten seit Mitternacht (Tageslauf)
-  2:o=>Object.assign({},o,{v:3,uhrzeitMin:Math.round((1170+Math.min(+o.uhrzeit||0,4.5)*120)%1440)})
+  2:o=>Object.assign({},o,{v:3,uhrzeitMin:Math.round((1170+Math.min(+o.uhrzeit||0,4.5)*120)%1440)}),
+  // v4 (06.12., Spielmodi): wer schon spielt, ist in der Freien Jagd (wie bisher)
+  3:o=>Object.assign({},o,{v:4,spielmodus:'frei',story:null,modusAblage:{}})
 };
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}
@@ -108,6 +111,9 @@ function saveNormalize(s){
   if(!s.schuesse||typeof s.schuesse!=='object')s.schuesse={gesamt:0,liste:[]};s.schuesse.gesamt=num(s.schuesse.gesamt,0);if(!Array.isArray(s.schuesse.liste))s.schuesse.liste=[];
   s.uhrzeit=Math.max(-2,num(s.uhrzeit,0));if(s.uhrzeitMin!=null)s.uhrzeitMin=((num(s.uhrzeitMin,1170)%1440)+1440)%1440;s.tag=Math.max(1,Math.floor(num(s.tag,1)));
   if(!s.nullung||typeof s.nullung!=='object')s.nullung={};
+  s.spielmodus=s.spielmodus==='story'?'story':'frei';
+  if(!s.story||typeof s.story!=='object')s.story=null;else{s.story.xp=Math.max(0,num(s.story.xp,0));s.story.fpExtra=num(s.story.fpExtra,0);if(!Array.isArray(s.story.erforscht))s.story.erforscht=[];s.story.zeit=num(s.story.zeit,0)}
+  if(!s.modusAblage||typeof s.modusAblage!=='object'||Array.isArray(s.modusAblage))s.modusAblage={};
   s.t=num(s.t,0);return s;
 }
 

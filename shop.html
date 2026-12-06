@@ -46,6 +46,10 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px max(18
 .btn:disabled{background:rgba(255,246,234,.15);color:var(--mute)}
 .btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .owned{margin-left:auto;color:var(--ok);font-weight:700;font-size:18px}
+/* Story-Modus (js/modi.js): noch nicht erforscht */
+.lock{margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1px dashed rgba(255,217,168,.55);color:#ffd9a8;font-weight:600;font-size:16px;text-align:right}
+.card:has(.lock) .pic,.card:has(.lock) h3,.card:has(.lock) .stats{opacity:.5}
+.card:has(.lock) .buy{flex-wrap:wrap;row-gap:6px}.card:has(.lock) .price{white-space:nowrap}.lock{white-space:nowrap;font-size:15px}
 button:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px}
 h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 .qty{display:flex;align-items:center;gap:8px;font-size:17px}
@@ -197,6 +201,11 @@ function tabs(){
   for(const [k,l,c] of [['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['extras','Zubehör',S.extras.length+'/'+EXTRAS.length],['bench','Ausrüsten','']]){
     const b=el('button',tab===k?'sel':null,l);if(c){b.appendChild(el('span','n',c))}b.addEventListener('click',()=>{tab=k;render()});n.appendChild(b)}
 }
+// Story-Modus: gesperrte Dinge (TLPROG im Spiel, siehe js/modi.js). Laden allein geöffnet oder Freie Jagd → nichts gesperrt.
+const TLP=(()=>{try{const p=window.parent;return p&&p!==window&&p.TLPROG?p.TLPROG:null}catch(e){return null}})();
+const LOCK=(art,id)=>{try{return TLP&&TLP.story()?TLP.sperre(art,id):null}catch(e){return null}};
+function lockEl(lk){return el('span','lock',lk.bald?'🔒 kommt bald':'🔒 erforschen ab Level '+lk.lv)}
+function buyBtnL(lk,price,owned,onBuy){if(!lk||owned)return buyBtn(price,owned,onBuy);const r=el('div','buy');r.appendChild(el('span','price',fmt(price)));r.appendChild(lockEl(lk));return r}
 function buyBtn(price,owned,onBuy){const r=el('div','buy');r.appendChild(el('span','price',fmt(price)));
   if(owned){r.appendChild(el('span','owned','✓ Gehört dir'))}
   else{const b=el('button','btn','Kaufen');b.disabled=S.money<price;b.addEventListener('click',onBuy);r.appendChild(b)}return r}
@@ -213,7 +222,7 @@ function viewWeapons(m){
     c.appendChild(el('h3',null,w.name));c.appendChild(el('div','cal',w.kind+' · '+w.cal+' · '+w.mag+' Schuss'));
     const st=el('div','stats');st.appendChild(bar('Kaliber',w.kal,10,w.kal+'/10'));st.appendChild(bar('Reichweite',w.reach,10,w.reach+'/10'));st.appendChild(bar('Rückstoß',w.recoil,10,w.recoil+'/10'));c.appendChild(st);
     c.appendChild(el('p','desc',w.desc));
-    c.appendChild(buyBtn(w.price,own,()=>{S.money-=w.price;S.weapons.push(w.id);S.fit[w.id]={glass:null,ammo:null,stock:'holz'};save();toast(w.name+' gekauft – jetzt in „Ausrüsten“ ein Glas montieren');render()}));
+    c.appendChild(buyBtnL(LOCK('weapons',w.id),w.price,own,()=>{S.money-=w.price;S.weapons.push(w.id);S.fit[w.id]={glass:null,ammo:null,stock:'holz'};save();toast(w.name+' gekauft – jetzt in „Ausrüsten“ ein Glas montieren');render()}));
     g.appendChild(c)}
   m.appendChild(g);
 }
@@ -224,7 +233,7 @@ function viewGlasses(m){
     c.appendChild(el('h3',null,z.name));
     const t=el('div','tags');t.appendChild(el('span','tag','Vergrößerung '+z.zoom));if(z.obj)t.appendChild(el('span','tag','Objektiv '+z.obj+' mm'));t.appendChild(el('span','tag'+(z.ill?' ill':''),z.ill?'beleuchtet':'unbeleuchtet'));c.appendChild(t);
     c.appendChild(el('p','desc',z.desc));
-    c.appendChild(buyBtn(z.price,own,()=>{S.money-=z.price;S.glasses.push(z.id);save();toast(z.name+' gekauft');render()}));
+    c.appendChild(buyBtnL(LOCK('glasses',z.id),z.price,own,()=>{S.money-=z.price;S.glasses.push(z.id);save();toast(z.name+' gekauft');render()}));
     g.appendChild(c)}
   m.appendChild(g);
 }
@@ -238,7 +247,7 @@ function viewBinos(m){
     c.appendChild(el('p','desc',z.desc));
     if(own){const r=el('div','buy');r.appendChild(el('span','price',use?'In Benutzung':'Im Besitz'));const b=el('button','btn',use?'Ausgewählt':'Benutzen');b.disabled=use;
       b.addEventListener('click',()=>{S.bino=z.id;save();toast(z.name+' ausgewählt');render()});r.appendChild(b);c.appendChild(r)}
-    else c.appendChild(buyBtn(z.price,false,()=>{S.money-=z.price;S.binos.push(z.id);S.bino=z.id;save();toast(z.name+' gekauft');render()}));
+    else c.appendChild(buyBtnL(LOCK('binos',z.id),z.price,false,()=>{S.money-=z.price;S.binos.push(z.id);S.bino=z.id;save();toast(z.name+' gekauft');render()}));
     g.appendChild(c)}
   m.appendChild(g);
 }
@@ -249,7 +258,7 @@ function viewAmmo(m){
       c.appendChild(el('h3',null,a.type.name));c.appendChild(el('div','cal',w.cal+' · Packung à 20 Schuss'));c.appendChild(el('p','desc',a.type.fx));
       c.appendChild(el('div','qty','Im Bestand: '+(S.ammo[a.id]||0)+' Schuss'));
       const r=el('div','buy');r.appendChild(el('span','price',fmt(a.price)));const b=el('button','btn','20 Schuss kaufen');b.disabled=S.money<a.price;
-      b.addEventListener('click',()=>{S.money-=a.price;S.ammo[a.id]=(S.ammo[a.id]||0)+20;save();toast('20 Schuss '+a.name+' gekauft');render()});r.appendChild(b);c.appendChild(r);g.appendChild(c)}
+      b.addEventListener('click',()=>{S.money-=a.price;S.ammo[a.id]=(S.ammo[a.id]||0)+20;save();toast('20 Schuss '+a.name+' gekauft');render()});{const lk=LOCK('ammo',a.id)||LOCK('weapons',w.id);r.appendChild(lk?lockEl(lk):b)}c.appendChild(r);g.appendChild(c)}
     m.appendChild(g)}
 }
 function glassOn(id){for(const w in S.fit)if(S.fit[w].glass===id)return w;return null}
@@ -266,7 +275,7 @@ function viewSupps(m){
     c.appendChild(el('h3',null,sp.name));c.appendChild(el('div','cal',sp.kind+' · '+(sp.big?'für 9,3 mm':'bis 7,8 mm')));
     const st=el('div','stats');st.appendChild(bar('Leiser',sp.db,35,'−'+sp.db+' dB'));st.appendChild(bar('Länge',sp.len,220,sp.len/10+' cm'));st.appendChild(bar('Rückstoß',sp.recoil,35,'−'+sp.recoil+' %'));c.appendChild(st);
     c.appendChild(el('p','desc',sp.desc));
-    c.appendChild(buyBtn(sp.price,own,()=>{S.money-=sp.price;S.supps.push(sp.id);save();toast(sp.name+' gekauft – in „Ausrüsten“ aufschrauben');render()}));g.appendChild(c)}
+    c.appendChild(buyBtnL(LOCK('supps',sp.id),sp.price,own,()=>{S.money-=sp.price;S.supps.push(sp.id);save();toast(sp.name+' gekauft – in „Ausrüsten“ aufschrauben');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
 function viewExtras(m){
@@ -277,7 +286,7 @@ function viewExtras(m){
     c.appendChild(el('h3',null,x.name));c.appendChild(el('div','cal',x.kind));
     const st=el('div','stats');st.appendChild(bar('Reichweite',40,60,'ca. 40 m'));st.appendChild(bar('Auffällig',8,10,'sehr'));c.appendChild(st);
     c.appendChild(el('p','desc',x.desc));
-    c.appendChild(buyBtn(x.price,own,()=>{S.money-=x.price;S.extras.push(x.id);save();toast(x.name+' gekauft – zu Fuß mit dem Lampen-Knopf einschalten');render()}));g.appendChild(c)}
+    c.appendChild(buyBtnL(LOCK('extras',x.id),x.price,own,()=>{S.money-=x.price;S.extras.push(x.id);save();toast(x.name+' gekauft – zu Fuß mit dem Lampen-Knopf einschalten');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
 function viewVehicles(m){
@@ -287,7 +296,7 @@ function viewVehicles(m){
     c.appendChild(el('h3',null,v.name));c.appendChild(el('div','cal','Fahrzeug · '+v.seats+' Sitz · bis '+v.vmax+' km/h'));
     const st=el('div','stats');st.appendChild(bar('Tempo',v.vmax,60,v.vmax+' km/h'));st.appendChild(bar('Gelände',8,10,'gut'));st.appendChild(bar('Lautstärke',v.noise,100,'laut'));c.appendChild(st);
     c.appendChild(el('p','desc',v.desc));
-    c.appendChild(buyBtn(v.price,own,()=>{S.money-=v.price;S.vehicles.push(v.id);save();toast(v.name+' gekauft – fahren kannst du es bald an der Lodge');render()}));g.appendChild(c)}
+    c.appendChild(buyBtnL(LOCK('vehicles',v.id),v.price,own,()=>{S.money-=v.price;S.vehicles.push(v.id);save();toast(v.name+' gekauft – fahren kannst du es bald an der Lodge');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
 // Versteckt (nur mit ?test=1): 5× schnell auf den Kontostand tippen → +100.000 $ zum Ausprobieren
@@ -405,6 +414,7 @@ function viewBench(m){
   const act=el('div','buy');const isM=S.pair[0]===w.id,isS=S.pair[1]===w.id;
   const ab=el('button',isM?'btn sec':'btn',isM?'★ Hauptwaffe':'Als Hauptwaffe');ab.disabled=isM;ab.addEventListener('click',()=>{if(S.pair[1]===w.id)S.pair[1]=S.pair[0];S.pair[0]=w.id;S.active=w.id;save();toast(w.name+' ist jetzt deine Hauptwaffe');render()});act.appendChild(ab);
   const sb=el('button',isS?'btn sec':'btn',isS?'② Zweitwaffe entfernen':'Als Zweitwaffe mitnehmen');sb.style.marginLeft='12px';sb.disabled=isM;
+  {const zl=TLP&&TLP.story()&&!TLP.frei('zweitwaffe')?TLP.byId('zweitwaffe'):null;if(zl&&!isS){sb.disabled=true;sb.textContent='🔒 Zweitwaffe: erforschen ab Level '+zl.lv}}
   sb.addEventListener('click',()=>{if(isS){S.pair[1]=null;if(S.active===w.id)S.active=S.pair[0];toast('Nur noch die Hauptwaffe dabei')}else{S.pair[1]=w.id;toast(w.name+' kommt als Zweitwaffe mit – im Spiel mit dem Wechsel-Knopf neben den Patronen')}save();render()});act.appendChild(sb);
   const rs=el('button','btn sec','Neu anfangen');rs.style.marginLeft='12px';rs.addEventListener('click',()=>{if(rs.dataset.c){S=fresh();save();benchW=null;toast('Laden zurückgesetzt');render()}else{rs.dataset.c=1;rs.textContent='Wirklich? Nochmal tippen'}});act.appendChild(rs);
   panel.appendChild(act);m.appendChild(panel);

@@ -160,7 +160,7 @@ function renderGear(){const box=$('sGear');box.textContent='';for(const [k,v] of
   const b=document.createElement('button');b.className='sec';b.textContent='Im Waffenladen ändern';b.addEventListener('click',openShop);box.appendChild(b)}
 // Waffenladen als Fenster über dem Spiel (gleicher Spielstand im Browser)
 let shopWasPaused=false;
-function openShop(){shopWasPaused=paused;paused=true;optWant=null;$('shopFr').src=(window.TL_TESTORDNER?'test/':'')+'shop.html?embed=1&t='+Date.now();$('shopOv').style.display='block'}
+function openShop(){shopWasPaused=paused;paused=true;optWant=null;$('shopFr').src=(window.TL_TESTKANAL?'test-'+window.TL_TESTKANAL+'/':window.TL_TESTORDNER?'test/':'')+'shop.html?embed=1&t='+Date.now();$('shopOv').style.display='block'}
 function closeShop(){$('shopOv').style.display='none';$('shopFr').src='about:blank';paused=shopWasPaused;
   applyShop();buildRifle();buildReticle();renderAmmo();renderHud();updateStartInfo();
   if(draft){draft.weapon=cfg.weapon;draft.ret=cfg.ret;draft.stock=cfg.stock;renderSettings()}
