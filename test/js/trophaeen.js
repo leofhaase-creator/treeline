@@ -86,7 +86,7 @@ function measureHirsch(i,R,sp){
   const L0=lerp(LR[0],LR[1],R());m.L=[L0*(1+(R()-.5)*.06),L0*(1+(R()-.5)*.06)];
   const has={aug:ti>=1,eis:ti>=4,mit:ti>=2};const tl=(a,b)=>lerp(a,b,q)*(.85+.3*R());
   m.aug=has.aug?[tl(14,40),tl(14,40)]:[0,0];m.eis=has.eis?[tl(10,30),tl(10,30)]:[0,0];m.mit=has.mit?[tl(12,36),tl(12,36)]:[0,0];
-  if(has.eis&&ti<=5&&R()<.25)m.eis[R()<.5?0:1]=0;
+  if(ti===4&&!sp){if(R()<.5){m.eis=[0,0];m.typ='kronenzehner'}else m.typ='eiszehner'}else if(has.eis&&ti<=5&&R()<.25)m.eis[R()<.5?0:1]=0;
   m.roseC=[lerp(11,27.5,q)+R()*1.5,0];m.roseC[1]=m.roseC[0]*(.96+.08*R());m.uU=lerp(7.5,17.5,q)*(.95+.1*R());m.oU=lerp(6.5,16.5,q)*(.95+.1*R());
   const E=[1,2,3,4,5,6,7,8][ti]+(ti===7&&R()<.25?1:0);m.E=[E,E];if(ti>=3&&!sp&&R()<.25)m.E[R()<.5?0:1]--;
   if(sp===2){m.E=[Math.round(lerp(10,14,R())),Math.round(lerp(10,14,R()))]}
@@ -129,7 +129,7 @@ function cicKeiler(m,sp){
   return {pts:rows.reduce((a,r)=>a+r[3],0),rows,ends:0,size:(m.L[0]+m.L[1])/2};
 }
 const MEAS={rehbock:[measureReh,cicReh],hirsch:[measureHirsch,cicHirsch],keiler:[measureKeiler,cicKeiler]};
-const TYP_NAME={drei:'Dreistangen',widder:'Widder',korken:'Korkenzieher',peruecke:'Perücke',krumm:'Krummstange',becher:'Becherkrone',doppel:'Doppelkrone',saebel:'Säbel',ring:'Ring'};
+const TYP_NAME={kronenzehner:'Kronenzehner',eiszehner:'Eissprossenzehner',drei:'Dreistangen',widder:'Widder',korken:'Korkenzieher',peruecke:'Perücke',krumm:'Krummstange',becher:'Becherkrone',doppel:'Doppelkrone',saebel:'Säbel',ring:'Ring'};
 
 // Trophäe eines Stücks erzeugen: tier = Stufe (0–9), seed = Zufall des Stücks
 function make(kk,tier,seed,info){
@@ -146,22 +146,24 @@ function roll(kk,age,kgFrac,seed){
 // Röhre entlang einer Kurve: radF(t) Radius, bump(p,t,dir) Faktor, col(t,cmBisSpitze,bumpH) Farbe [r,g,b]
 function tube(pts,radF,o){
   o=o||{};const closed=!!o.closed,curve=new THREE.CatmullRomCurve3(pts,closed,'centripetal'),L=curve.getLength();
-  const N=Math.max(4,Math.min(o.maxSeg||90,Math.round(L/(o.step||1.1)))),RS=o.rs||10,fr=curve.computeFrenetFrames(N,closed);
-  const pos=[],col=[],idx=[],p=V3(0,0,0),d=V3(0,0,0);let vol=0,prevA=0;
-  const rows=closed?N:N+1;
-  for(let i=0;i<rows;i++){const t=i/N;curve.getPointAt(Math.min(t,1),p);const r=radF(t),n=fr.normals[i],b=fr.binormals[i];let area=0;
-    for(let j=0;j<RS;j++){const a=j/RS*Math.PI*2;d.copy(n).multiplyScalar(Math.cos(a)).addScaledVector(b,Math.sin(a));const k=o.bump?o.bump(p,t,d):1,rr=r*k;
-      pos.push(p.x+d.x*rr,p.y+d.y*rr,p.z+d.z*rr);const c=o.col?o.col(t,(1-t)*L,k-1,d):[.5,.4,.3];col.push(c[0],c[1],c[2]);area+=rr*rr}
+  const N=Math.max(4,Math.min(o.maxSeg||160,Math.round(L/(o.step||1.1)))),RS=o.rs||10,R1=RS+1,fr=curve.computeFrenetFrames(N,closed);
+  const pos=[],col=[],uv=[],idx=[],p=V3(0,0,0),d=V3(0,0,0),vs=o.vScale||7;let vol=0,prevA=0;
+  const rows=N+1;
+  for(let i=0;i<rows;i++){const t=i/N;curve.getPointAt(closed?t%1:Math.min(t,1),p);const r=radF(t),n=fr.normals[i%fr.normals.length],b=fr.binormals[i%fr.binormals.length];let area=0;
+    for(let j=0;j<=RS;j++){const a=(j%RS)/RS*Math.PI*2;d.copy(n).multiplyScalar(Math.cos(a)).addScaledVector(b,Math.sin(a));const k=o.bump?o.bump(p,t,d):1,rr=r*k;
+      pos.push(p.x+d.x*rr,p.y+d.y*rr,p.z+d.z*rr);const c=o.col?o.col(t,(1-t)*L,k-1,d):[.5,.4,.3];col.push(c[0],c[1],c[2]);uv.push(j/RS*(o.uRep||1),t*L/vs+(o.vOff||0));if(j<RS)area+=rr*rr}
     area=Math.PI*area/RS;if(i>0)vol+=(area+prevA)/2*(L/N);prevA=area}
-  for(let i=0;i<(closed?N:N);i++){const i2=closed?(i+1)%N:i+1;for(let j=0;j<RS;j++){const j2=(j+1)%RS,a=i*RS+j,b=i*RS+j2,c=i2*RS+j,e=i2*RS+j2;idx.push(a,c,b,b,c,e)}}
+  for(let i=0;i<N;i++)for(let j=0;j<RS;j++){const a=i*R1+j,b=a+1,c=a+R1,e=c+1;idx.push(a,c,b,b,c,e)}
+  let tipI=-1;
   if(!closed){
-    // Spitze
-    const tp=curve.getPointAt(1),tg=curve.getTangentAt(1),rEnd=radF(1);const ti=pos.length/3;tp.addScaledVector(tg,Math.max(.15,rEnd*(o.tipLen||1.4)));
-    pos.push(tp.x,tp.y,tp.z);const ct=o.col?o.col(1,0,0,tg):[.5,.4,.3];col.push(ct[0],ct[1],ct[2]);for(let j=0;j<RS;j++){const j2=(j+1)%RS;idx.push(N*RS+j,ti,N*RS+j2)}
-    // Boden
-    if(o.cap!==false){const bp=curve.getPointAt(0),bi=pos.length/3;pos.push(bp.x,bp.y,bp.z);const cb=o.col?o.col(0,L,0,tg):[.5,.4,.3];col.push(cb[0],cb[1],cb[2]);for(let j=0;j<RS;j++){const j2=(j+1)%RS;idx.push(j2,bi,j)}}
+    const tp=curve.getPointAt(1),tg=curve.getTangentAt(1),rEnd=radF(1);tipI=pos.length/3;tp.addScaledVector(tg,Math.max(.15,rEnd*(o.tipLen||1.4)));
+    pos.push(tp.x,tp.y,tp.z);const ct=o.col?o.col(1,0,0,tg):[.5,.4,.3];col.push(ct[0],ct[1],ct[2]);uv.push(.5,L/vs+.2);for(let j=0;j<RS;j++)idx.push(N*R1+j,tipI,N*R1+j+1);
+    if(o.cap!==false){const bp=curve.getPointAt(0),bi=pos.length/3;pos.push(bp.x,bp.y,bp.z);const cb=o.col?o.col(0,L,0,tg):[.5,.4,.3];col.push(cb[0],cb[1],cb[2]);uv.push(.5,0);for(let j=0;j<RS;j++)idx.push(j+1,bi,j)}
   }
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  // Naht glätten (erster und letzter Punkt jedes Rings sind gleich)
+  const nr=g.attributes.normal;for(let i=0;i<rows;i++){const a=i*R1,b=a+RS;const x=nr.getX(a)+nr.getX(b),y=nr.getY(a)+nr.getY(b),z=nr.getZ(a)+nr.getZ(b),l=Math.hypot(x,y,z)||1;nr.setXYZ(a,x/l,y/l,z/l);nr.setXYZ(b,x/l,y/l,z/l)}
+  if(closed){for(let j=0;j<=RS;j++){const a=j,b=N*R1+j;const x=nr.getX(a)+nr.getX(b),y=nr.getY(a)+nr.getY(b),z=nr.getZ(a)+nr.getZ(b),l=Math.hypot(x,y,z)||1;nr.setXYZ(a,x/l,y/l,z/l);nr.setXYZ(b,x/l,y/l,z/l)}}
   g.userData={vol,L,curve};return g;
 }
 function blob(c,rx,ry,rz,seed,amp,colF,seg){
@@ -170,24 +172,46 @@ function blob(c,rx,ry,rz,seed,amp,colF,seg){
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();return g;
 }
 function merge(list){list=list.filter(Boolean);if(!list.length)return null;let nv=0,ni=0;for(const g of list){if(!g.index)g.setIndex([...Array(g.attributes.position.count).keys()]);nv+=g.attributes.position.count;ni+=g.index.count}
-  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),C=new Float32Array(nv*3),I=new Uint32Array(ni);let ov=0,oi=0,vol=0;
+  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),C=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let ov=0,oi=0,vol=0;
   for(const g of list){const n=g.attributes.position.count;P.set(g.attributes.position.array,ov*3);N.set(g.attributes.normal.array,ov*3);
-    if(g.attributes.color)C.set(g.attributes.color.array,ov*3);else C.fill(.8,ov*3,(ov+n)*3);const ix=g.index.array;for(let k=0;k<ix.length;k++)I[oi+k]=ix[k]+ov;ov+=n;oi+=ix.length;vol+=(g.userData&&g.userData.vol)||0;g.dispose()}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setIndex(new THREE.BufferAttribute(I,1));g.userData={vol};return g;
+    if(g.attributes.color)C.set(g.attributes.color.array,ov*3);else C.fill(.8,ov*3,(ov+n)*3);if(g.attributes.uv)U.set(g.attributes.uv.array,ov*2);const ix=g.index.array;for(let k=0;k<ix.length;k++)I[oi+k]=ix[k]+ov;ov+=n;oi+=ix.length;vol+=(g.userData&&g.userData.vol)||0;g.dispose()}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));g.userData={vol};return g;
 }
 const hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],mixc=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 const IVORY=hex(0xd9cdb0),BONE=hex(0xcfc6b2);
 // Geweih-Farben: dunkel (Perlen/Rinnen), mittel, helle Enden
 function antlerCol(dark,mid,tipCm,colPts){const D=hex(dark),M=hex(mid);return(t,cm,bh)=>{let c=mixc(M,D,clamp(bh*3.2+.25+colPts*.08,0,1));if(cm<tipCm)c=mixc(c,IVORY,sstep(tipCm,tipCm*.15,cm));return c}}
-// Spross: von start in Richtung dir, biegt nach oben
-function tine(start,dir,len,r0,o){o=o||{};const d=dir.clone().normalize(),up=(o.bendDir||UP).clone(),bend=o.bend==null?.45:o.bend;
-  const p1=start.clone().addScaledVector(d,len*.38),p2=start.clone().addScaledVector(d,len*.7).addScaledVector(up,len*bend*.2),
+// Spross: von start in Richtung dir, biegt nach oben; Ansatz verdickt und in der Stange versenkt → weicher Übergang
+function tine(start,dir,len,r0,o){o=o||{};const d=dir.clone().normalize(),up=(o.bendDir||UP).clone(),bend=o.bend==null?.45:o.bend,sink=o.sink==null?r0*.9:o.sink;
+  const s0=start.clone().addScaledVector(d,-sink),p1=start.clone().addScaledVector(d,len*.3),p2=start.clone().addScaledVector(d,len*.62).addScaledVector(up,len*bend*.18),
     p3=start.clone().addScaledVector(d.clone().addScaledVector(up,bend).normalize(),len);
-  const s0=start.clone().addScaledVector(d,-r0*.6);
-  return tube([s0,p1,p2,p3],t=>lerp(r0,o.rt||.25,Math.pow(t,.85)),{rs:o.rs||8,step:o.step||1,bump:o.bump,col:o.col,cap:false,tipLen:1.6})}
+  const Lt=len+sink,fl=o.flare==null?.75:o.flare;
+  return tube([s0,start.clone().addScaledVector(d,r0*.4),p1,p2,p3],t=>{const cm=t*Lt-sink;const base=lerp(r0,o.rt||.25,Math.pow(clamp(t,0,1),o.taper||.9));return base*(1+fl*Math.exp(-Math.max(0,cm)/(r0*1.3)))},
+    {rs:o.rs||12,step:o.step||.8,bump:o.bump,col:o.col,cap:false,tipLen:1.8,vScale:o.vScale})}
 // Kurve mit Länge L: Form in Einheiten, y/z werden so gestreckt, dass die Kurvenlänge L ergibt
 function fitLen(base,shape,L){let k=L;for(let it=0;it<4;it++){const pts=shape.map(s=>V3(base.x+s[0],base.y+s[1]*k,base.z+s[2]*k));const len=new THREE.CatmullRomCurve3(pts,false,'centripetal').getLength();k*=L/Math.max(1e-3,len)}
   return shape.map(s=>V3(base.x+s[0],base.y+s[1]*k,base.z+s[2]*k))}
+
+
+// Oberfläche für Geweih/Gehörn: Längsrillen (Rinnen) und feine Perlung als Farb- und Normalen-Karte, einmal im Code gemalt
+let TEX=null;
+function antlerTex(){if(TEX)return TEX;const W=128,H=512,hgt=new Float32Array(W*H),R=rng(77);
+  const n2=(x,y,s)=>noise3(x,y,0,s);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=x/W,v=y/H;
+    // Rinnen: wellige Längslinien, kachelbar in x (u) und y (v)
+    let h=0;for(let k=0;k<3;k++){const f=[9,17,31][k],a=[.5,.3,.2][k];const wob=n2(Math.cos(v*Math.PI*2)*2+k*5,Math.sin(v*Math.PI*2)*2,11+k)*1.8;h+=a*Math.pow(Math.abs(Math.sin((u*f+wob)*Math.PI)),.6)}
+    // Perlen: kleine Knoten
+    const pr=n2(Math.cos(u*Math.PI*2)*6+Math.sin(v*Math.PI*8)*.5,Math.sin(u*Math.PI*2)*6+v*64,3);h+=Math.max(0,pr-.62)*2.2;
+    h+=(n2(u*40,v*160,9)-.5)*.25;hgt[y*W+x]=h}
+  let mn=1e9,mx=-1e9;for(const h of hgt){mn=Math.min(mn,h);mx=Math.max(mx,h)}
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};const cc=mk(),cn=mk(),xc=cc.getContext('2d'),xn=cn.getContext('2d'),ic=xc.createImageData(W,H),inn=xn.createImageData(W,H);
+  const Hh=(x,y)=>(hgt[((y+H)%H)*W+((x+W)%W)]-mn)/(mx-mn);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,h=Hh(x,y),l=Math.round(150+105*h);ic.data[i]=l;ic.data[i+1]=Math.round(l*.97);ic.data[i+2]=Math.round(l*.92);ic.data[i+3]=255;
+    const dx=(Hh(x+1,y)-Hh(x-1,y))*3.2,dy=(Hh(x,y+1)-Hh(x,y-1))*3.2,l2=Math.hypot(dx,dy,1);inn.data[i]=Math.round((-dx/l2*.5+.5)*255);inn.data[i+1]=Math.round((-dy/l2*.5+.5)*255);inn.data[i+2]=Math.round(1/l2*255);inn.data[i+3]=255}
+  xc.putImageData(ic,0,0);xn.putImageData(inn,0,0);
+  const t1=new THREE.CanvasTexture(cc),t2=new THREE.CanvasTexture(cn);for(const t of [t1,t2]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4}
+  return TEX={map:t1,nrm:t2};
+}
 
 // ----- Rehgehörn -----
 function buildReh(T,mount){
@@ -216,45 +240,62 @@ function buildReh(T,mount){
 }
 function ring(c,r,y,n){const pts=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2;pts.push(V3(c.x+Math.cos(a)*r,c.y+y,c.z+Math.sin(a)*r))}return pts}
 
-// ----- Rothirschgeweih -----
+// ----- Rothirschgeweih (nach Schaubild und Scan: Rose, Aug-, Eis-, Mittelspross, Gabel/Krone) -----
 function buildHirsch(T,mount){
   const m=T.m,R=rng(T.seed^0x7f4a7c15),parts=[],perl=m.perl,ns=T.seed&1023;
-  const col=antlerCol(m.col>=2?0x2e2015:0x3a281a,m.col>=2?0x5b412b:0x6e5034,3.5,m.col*2);
-  const bump=(w0,w1)=>(p,t,d)=>{const w=1-sstep(w0,w1,t);if(w<=0)return 1;const n=noise3(p.x*.9,p.y*.9,p.z*.9,ns)-.42;return 1+perl*.32*Math.max(-.3,n)*w};
-  const rB=m.uU/(2*Math.PI),rU=m.oU/(2*Math.PI);
-  for(let si=0;si<2;si++){const s=si?1:-1,L=m.L[si],b=V3(s*m.bh,0,0),ax=Math.max(1,m.A*.5-m.bh);
+  // Farben wie beim präparierten Geweih: dunkelbraun, Rinnen heller, Enden elfenbein
+  const D=hex(m.col>=2?0x3a291c:0x473425),M=hex(m.col>=2?0x7a5c42:0x8a6c50),tipCm=lerp(3,7,m.q);
+  const col=(t,cm,bh)=>{let c=mixc(M,D,clamp(.35+bh*2.5+m.col*.08,0,1));if(cm<tipCm)c=mixc(c,IVORY,Math.pow(sstep(tipCm,tipCm*.1,cm),.8));return c};
+  const bump=(w0,w1)=>(p,t,d)=>{const w=1-sstep(w0,w1,t);if(w<=0)return 1;const n=noise3(p.x*1.1,p.y*1.1,p.z*1.1,ns)-.45;return 1+perl*.16*Math.max(-.25,n)*w};
+  const rB=m.uU/(2*Math.PI),rU=m.oU/(2*Math.PI),weak=T.tier<=1&&!T.sp;
+  for(let si=0;si<2;si++){const s=si?1:-1,L=m.L[si],b=V3(s*m.bh,0,0),ax=Math.max(1,m.A*.5-m.bh)*(.95+.1*R());
+    // Stangenform (Seite: zuerst leicht nach hinten, oben wieder nach vorn; vorne: Lyra nach außen, oben leicht nach innen)
     let shape;
-    if(T.tier<=1&&!T.sp)shape=[[0,0,0],[s*ax*.3,.35,-.08],[s*ax*.75,.7,-.12],[s*ax,1,-.04]];
-    else if(m.typ==='widder')shape=[[0,0,0],[s*ax*.3,.25,-.18],[s*ax*.75,.35,-.42],[s*ax*1.05,.15,-.55],[s*ax*1.1,-.12,-.4],[s*ax*.9,-.2,-.2]];
-    else if(m.typ==='krumm'&&si===0)shape=[[0,0,0],[s*ax*.12,.22,-.1],[s*ax*.45,.42,-.2],[s*ax*.95,.38,-.22],[s*ax*1.35,.18,-.08],[s*ax*1.5,.02,.08]];
-    else shape=[[0,0,0],[s*ax*.07,.2,-.11],[s*ax*.42,.44,-.22],[s*ax*.82,.66,-.2],[s*ax,.83,-.08],[s*ax*.86,.97,.08]];
+    if(weak)shape=[[0,0,0],[s*ax*.18,.3,-.2],[s*ax*.6,.64,-.36],[s*ax*.92,1,-.3]];
+    else if(m.typ==='widder')shape=[[0,0,0],[s*ax*.25,.22,-.2],[s*ax*.7,.32,-.45],[s*ax*1.05,.12,-.58],[s*ax*1.12,-.14,-.42],[s*ax*.92,-.22,-.2]];
+    else if(m.typ==='krumm'&&si===0)shape=[[0,0,0],[s*ax*.1,.2,-.12],[s*ax*.42,.4,-.22],[s*ax*.95,.36,-.24],[s*ax*1.35,.16,-.1],[s*ax*1.5,0,.06]];
+    else shape=[[0,0,0],[s*ax*.1,.15,-.2],[s*ax*.38,.36,-.4],[s*ax*.72,.57,-.46],[s*ax*.95,.77,-.38],[s*ax*.97,.9,-.26],[s*ax*.86,1,-.12]];
     const pts=fitLen(b,shape,L);
-    const rad=t=>t<.06?rB*1.06:t<.5?lerp(rB,rU,(t-.06)/.44):lerp(rU,Math.max(1.1,rU*.7),Math.pow((t-.5)/.5,1.6));
-    const beam=tube(pts,rad,{rs:12,bump:bump(.35,.75),col,step:1.1});parts.push(beam);const C=beam.userData.curve;
-    const P=t=>C.getPointAt(t),tl=x=>x;
-    if(m.aug[si]>0)parts.push(tine(P(.035),V3(s*.12,.22,1),tl(m.aug[si]),rB*.72,{bend:.55,col,bump:bump(.1,.5),rt:.55,rs:9,step:1.4}));
-    if(m.eis[si]>0)parts.push(tine(P(.1),V3(s*.2,.3,.95),m.eis[si],rB*.6,{bend:.5,col,rt:.5,rs:8,step:1.4}));
-    if(m.mit[si]>0)parts.push(tine(P(.42),V3(s*.28,.15,.95),m.mit[si],rad(.42)*.72,{bend:.5,col,rt:.5,rs:8,step:1.4}));
+    const rad=t=>{const r=t<.5?lerp(rB,rU,t/.5):lerp(rU,Math.max(1.1,rU*.72),Math.pow((t-.5)/.5,1.4));return r*(1+.18*Math.exp(-t*L/4))};
+    const beam=tube(pts,rad,{rs:18,step:.7,maxSeg:200,bump:bump(.4,.8),col,cap:false,tipLen:weak?2.2:1.6});parts.push(beam);const C=beam.userData.curve,P=t=>C.getPointAt(t);
+    const side=(x,y,z)=>V3(s*x,y,z),tc=(t,len,r,dir,bend,o)=>parts.push(tine(P(t),dir,len,r,Object.assign({bend,col,rt:.55,rs:13,bump:bump(.15,.55)},o||{})));
+    // Augspross: dicht über der Rose, weit nach vorn, Spitze nach oben
+    if(m.aug[si]>0)tc(.035,m.aug[si],rB*.78,side(.22,.08,1),.62,{taper:.8});
+    // Eisspross: direkt darüber, kürzer
+    if(m.eis[si]>0)tc(.1,m.eis[si],rB*.66,side(.28,.2,.95),.55);
+    // Mittelspross: etwa auf 40 %, nach vorn und außen
+    if(m.mit[si]>0)tc(.4,m.mit[si],rad(.4)*.75,side(.38,.18,.9),.55);
+    // Gabel oder Krone am Ende
     const c=m.crown[si];
-    if(c===1)parts.push(tine(P(.8),V3(s*.15,.65,.75),L*.17*(.85+.3*R()),rad(.8)*.75,{bend:.35,col,rt:.5,rs:8,step:1.4}));
-    else if(c>=2){const dirs=[V3(0,.7,.72),V3(s*.15,.75,-.65),V3(s*.7,.7,.15),V3(s*-.3,.85,.4),V3(s*.5,.8,-.35),V3(0,.9,.0)];
-      for(let k=0;k<c;k++){const t=.78+.16*k/Math.max(1,c-1)*(c>3?1:.8);parts.push(tine(P(Math.min(.95,t)),dirs[k%dirs.length],lerp(10,25,m.q)*(.75+.5*R()),Math.max(1.35,rad(t)*1.0),{bend:.3,col,rt:.55,rs:9,step:1.3}))}}
-    // Becher-/Doppelkrone
-    if(m.typ==='becher'&&si>=0){const n=6+Math.floor(R()*3),t0=.86;for(let k=0;k<n;k++){const a=k/n*Math.PI*2;parts.push(tine(P(t0),V3(Math.cos(a)*.6,.8,Math.sin(a)*.6),lerp(14,24,R()),rad(t0)*.62,{bend:.4,col,rt:.4,rs:7,step:1.5}))}}
-    if(m.typ==='doppel'){for(let k=0;k<3;k++){const t=.6+.05*k;parts.push(tine(P(t),[V3(0,.6,.8),V3(s*.6,.6,.3),V3(0,.6,-.8)][k],lerp(10,18,R()),rad(t)*.6,{bend:.4,col,rt:.4,rs:7,step:1.5}))}}
-    // abnorme Zusatz-Enden
-    for(let k=0;k<Math.ceil((m.xE||0)/2);k++){const t=lerp(.15,.9,R());const d=V3((R()-.5)*1.4,R()-.3,(R()-.5)*1.4);parts.push(tine(P(t),d,lerp(5,13,R()),rad(t)*.5,{bend:.2+R()*.5,col,rt:.35,rs:7,step:1.4}))}
-    // Rose
-    const rr=m.roseC[si]/(2*Math.PI);parts.push(tube(ring(b,rr-.6,.3,16),()=>.95+.5*m.q,{closed:true,rs:8,step:.6,col,bump:(p)=>1+.8*perl*Math.max(0,noise3(p.x*1.6,p.y*1.6,p.z*1.6,ns+9)-.35)}));
+    if(c===1)tc(.83,L*.16*(.85+.3*R()),rad(.83)*.85,side(.12,.62,.78),.3);
+    else if(c>=2){const dirs=[side(.05,.62,.8),side(.15,.7,-.7),side(.6,.75,.1),side(-.25,.85,.45),side(.45,.8,-.4),side(0,.95,.05)];
+      for(let k=0;k<c;k++){const t=lerp(.8,.93,c>1?k/(c-1):0);tc(t,lerp(11,26,m.q)*(.8+.4*R())*(k===0?1.1:1),Math.max(1.2,rad(t)*.92),dirs[k%dirs.length],.32)}}
+    if(m.typ==='becher'){const n=6+Math.floor(R()*3),t0=.86;for(let k=0;k<n;k++){const a=k/n*Math.PI*2;tc(t0,lerp(13,22,R()),rad(t0)*.7,V3(Math.cos(a)*.6,.8,Math.sin(a)*.6),.4)}}
+    if(m.typ==='doppel'){for(let k=0;k<3;k++){const t=.6+.05*k;tc(t,lerp(10,18,R()),rad(t)*.7,[side(0,.6,.8),side(.6,.6,.3),side(0,.6,-.8)][k],.4)}}
+    for(let k=0;k<Math.ceil((m.xE||0)/2);k++){const t=lerp(.15,.9,R());tc(t,lerp(5,12,R()),rad(t)*.55,V3((R()-.5)*1.4,R()-.3,(R()-.5)*1.4),.2+R()*.5)}
+    // Rose: dicker, gekörnter Ring (Perlen)
+    const rr=m.roseC[si]/(2*Math.PI);
+    if(!weak||m.roseC[si]>13)parts.push(tube(ring(V3(b.x,b.y+.35,b.z),Math.max(rB*1.05,rr-.7),0,24),()=>.75+.55*m.q,{closed:true,rs:10,step:.35,col:(t,cm,bh)=>mixc(M,D,clamp(.5+bh*1.5,0,1)),
+      bump:(p)=>1+.9*Math.max(0,noise3(p.x*2.2,p.y*2.2,p.z*2.2,ns+9)-.38)}));
   }
-  return {geo:merge(parts),skull:mount==='brett'?skullDeer(m.bh,1.55):null,size:Math.max(m.L[0],m.L[1])};
+  return {geo:merge(parts),skull:mount==='brett'?skullLoft(m.bh,1,R):null,size:Math.max(m.L[0],m.L[1])};
 }
-// Oberschädel (abgekocht) für das Brett: Schädelkappe, Rosenstöcke, Nasenbein
-function skullDeer(bh,k){const g=[];const W=(c)=>(v,n)=>mixc(hex(0xb3a993),hex(0xd6cebd),clamp(.6+n*2+v.y*.25,0,1));
-  g.push(blob(V3(0,-3.2*k,.5*k),5*k,3*k,6.3*k,11,.12,W()));g.push(blob(V3(0,-4.6*k,7*k),2.6*k,1.6*k,6*k,13,.1,W()));
-  for(let s=-1;s<=1;s+=2)g.push(tube([V3(s*bh*.82,-2.4*k,.3*k),V3(s*bh*.95,-.9*k,0),V3(s*bh,-.1,0)],()=>1.3*k,{rs:10,cap:false,tipLen:.2,col:()=>BONE}));
-  return merge(g)}
-
+// Oberschädel (abgekocht) für das Brett: Querschnitte von hinten bis zur Nase, Augenhöhlen/Nase dunkel, Rosenstöcke. k = Größe (Hirsch 1, Reh ~.45)
+function skullLoft(bh,k,R){
+  const prof=[[-7,.55,2.2],[-4,.8,3.3],[0,.9,3.8],[5,1,3.9],[9,1.08,3.4],[13,.86,2.6],[18,.66,2.1],[24,.52,1.8],[30,.42,1.5],[35,.33,1.2],[39,.22,.8]];
+  const NS=prof.length,RS=20,pos=[],col=[],idx=[],W=bh*1.25;
+  const B1=hex(0x9a907b),B2=hex(0xc9c1ae),DK=hex(0x3a3128);
+  for(let i=0;i<NS;i++){const [z,w,h]=prof[i];const y0=-1.8-z*.05;
+    for(let j=0;j<=RS;j++){const a=j/RS*Math.PI;const x=-Math.cos(a)*w*W,y=y0-(1-Math.sin(a))*0+Math.sin(a)*h*.55-h*.75;
+      const P=V3(x*k,(y)*k,z*k);pos.push(P.x,P.y,P.z);
+      let c=mixc(B1,B2,clamp(.4+noise3(x*.4,y*.4,z*.4,5)*.8,0,1));
+      const eye=Math.hypot(Math.abs(x)-w*W*.82,z-9.5)/2.4,nose=Math.hypot(x*1.6,z-37)/2.6,fis=Math.hypot(Math.abs(x)-w*W*.55,z-20)/1.4;
+      c=mixc(c,DK,Math.max(sstep(1,.45,eye),sstep(1,.4,nose),sstep(1,.5,fis)*.8));col.push(c[0],c[1],c[2])}}
+  for(let i=0;i<NS-1;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+1,c=a+RS+1,e=c+1;idx.push(a,b,c,b,e,c)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+  const parts=[g];for(let s=-1;s<=1;s+=2)parts.push(tube([V3(s*bh*.86*k*0+s*bh*.85,-2.6*k,-.6*k),V3(s*bh*.95,-1.2*k,-.2*k),V3(s*bh,-.05,0)],t=>lerp(1.9,1.5,t)*k,{rs:14,cap:false,tipLen:.1,col:()=>mixc(B1,B2,.6)}));
+  return merge(parts)}
+function skullDeer(bh,k){return skullLoft(bh,k/1.55)}
 // ----- Keilergewaff -----
 // Bogen in der Ebene (a,b) mit seitlicher Drift: p(θ) = Rc·(sin θ, 1 − cos θ, drift·θ/Θ·… )
 function tuskPts(Lt,Th,drift,n,f0,f1){const Rc=Lt/Th,pts=[];for(let k=0;k<=n;k++){const th=Th*lerp(f0,f1,k/n);pts.push(V3(Rc*Math.sin(th),Rc*(1-Math.cos(th)),drift*th))}return {pts,Rc}}
@@ -294,8 +335,8 @@ function buildKeiler(T,mount){
 const BUILD={rehbock:buildReh,hirsch:buildHirsch,keiler:buildKeiler};
 
 // Materialien (gemeinsam für alle Trophäen)
-let MAT=null;function mats(){if(!MAT)MAT={ant:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:0}),bone:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0}),
-  wood:new THREE.MeshStandardMaterial({color:0x4a2e1a,roughness:.55,metalness:.05}),woodE:new THREE.MeshStandardMaterial({color:0x2c1a0e,roughness:.6,metalness:.05}),plate:new THREE.MeshStandardMaterial({color:0xcfb67a,roughness:.35,metalness:.7})};return MAT}
+let MAT=null;function mats(){if(!MAT){const tx=typeof document!=='undefined'?antlerTex():null;MAT={ant:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0,map:tx&&tx.map,normalMap:tx&&tx.nrm,normalScale:new THREE.Vector2(.9,.9)}),bone:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0,side:THREE.DoubleSide}),
+  wood:new THREE.MeshStandardMaterial({color:0x4a2e1a,roughness:.55,metalness:.05}),woodE:new THREE.MeshStandardMaterial({color:0x2c1a0e,roughness:.6,metalness:.05}),plate:new THREE.MeshStandardMaterial({color:0xcfb67a,roughness:.35,metalness:.7})}}return MAT}
 // Brett (Schild) hinter der Trophäe
 function shield(kk,size){const M=mats(),g=new THREE.Group();let sh;
   if(kk==='keiler'){sh=new THREE.Shape();sh.absellipse(0,0,size*.95,size*1.15,0,Math.PI*2,false,0)}
@@ -310,10 +351,11 @@ function build(T,mount){
   if(mount==='brett'){
     const S=shield(T.kk,T.kk==='keiler'?15.5:0);
     if(T.kk==='keiler'){S.g.position.set(0,0,-S.depth*1.4);inner.position.set(0,0,0)}
-    else{const k=T.kk==='hirsch'?1.55:.6;inner.rotation.x=T.kk==='hirsch'?.18:.32;inner.position.set(0,2*k,S.depth*1.35+7.5*k);S.g.position.set(0,-6*k,0)}
+    else if(T.kk==='hirsch'){inner.rotation.x=.95;inner.position.set(0,14,S.depth*1.35+6);S.g.position.set(0,-8,0)}
+    else{const k=.6;inner.rotation.x=.32;inner.position.set(0,2*k,S.depth*1.35+7.5*k);S.g.position.set(0,-6*k,0)}
     out.add(S.g);
     const pl=new THREE.Mesh(new THREE.BoxGeometry(T.kk==='hirsch'?9:T.kk==='keiler'?6:4,T.kk==='hirsch'?2.2:1.1,.25),M.plate);
-    pl.position.set(0,T.kk==='hirsch'?-30:T.kk==='keiler'?-15:-11,(T.kk==='hirsch'?3:1.6)*.4+.2);out.add(pl);
+    pl.position.set(0,T.kk==='hirsch'?-37:T.kk==='keiler'?-15:-11,(T.kk==='hirsch'?3:1.6)*.4+.2);out.add(pl);
   }
   out.add(inner);out.userData={size:B.size,tris:ant.geometry.index.count/3};return out;
 }

@@ -71,7 +71,7 @@ async function show(){
       labs.push({el,p:V3((col-2)*dx,(.5-row)*dy-dy*.36,0)})});
     T=TRO.make(kk,tier,seed+tier*101);panel(T);frame(root,0,.05,1.0);{const lw=$('left').getBoundingClientRect().right,rw=innerWidth-$('right').getBoundingClientRect().left,free=Math.max(200,innerWidth-lw-rw-20);orb.dist*=Math.max(1,innerWidth/innerHeight*innerHeight/free*.62)}cam.updateProjectionMatrix();updCam();return}
   T=TRO.make(kk,tier,seed+tier*101);
-  if(mode==='brett'){const g=TRO.build(T,'brett');T._tris=g.userData.tris;root.add(g);panel(T);const F={rehbock:[10,100],hirsch:[38,340],keiler:[0,80]}[kk];orb.c.set(0,F[0],0);orb.dist=F[1];if(Math.abs(orb.yaw)>1.7)orb.yaw=.3;orb.pitch=.1}
+  if(mode==='brett'){const g=TRO.build(T,'brett');T._tris=g.userData.tris;root.add(g);panel(T);const F={rehbock:[10,100],hirsch:[25,360],keiler:[0,80]}[kk];orb.c.set(0,F[0],0);orb.dist=F[1];if(Math.abs(orb.yaw)>1.7)orb.yaw=.3;orb.pitch=.1}
   else{$('load').style.display='block';const A=await animal(kk);$('load').style.display='none';if(my!==busy)return;
     root.add(A.g);ground.visible=true;scene.background.set(0x8fa3b0);ground.position.y=0;
     const w=TRO.mountOnHead(T,A.head,A.s);T._tris=w.children[0].userData.tris;A.g.updateMatrixWorld(true);panel(T);
@@ -107,7 +107,7 @@ $('bStats').onclick=()=>{const K=TRO.KINDS[kk],N=1000,el=$('stats');let h='<div 
   for(const m of ['bronze','silber','gold','diamant']){h+='<tr><td>'+TRO.MEDAL[m].i+' '+TRO.MEDAL[m].n+'</td>';for(const age of TRO.AGES){const v=res[age].md[m]||0;h+='<td>'+(v?(v/10).toFixed(1)+' %':'–')+'</td>'}h+='</tr>'}
   el.innerHTML=h+'</table><div class="info">Schwere Stücke haben eher starke Trophäen. Besondere Stufen: 1 von 60 bzw. 1 von 150 bei passendem Alter.</div>';el.style.display='block';$('sClose').onclick=()=>el.style.display='none'};
 function loop(){requestAnimationFrame(loop);if(orb.auto){orb.yaw+=.006;updCam()}
-  for(const l of labs){const v=l.p.clone().project(cam);l.el.style.left=((v.x+1)/2*innerWidth)+'px';l.el.style.top=((1-v.y)/2*innerHeight)+'px'}
+  if(labs.length){const lw=$('left').getBoundingClientRect().right,rl=$('right').getBoundingClientRect().left,bt=$('bot').getBoundingClientRect().top;for(const l of labs){const v=l.p.clone().project(cam),x=(v.x+1)/2*innerWidth,y=(1-v.y)/2*innerHeight;l.el.style.left=x+'px';l.el.style.top=y+'px';l.el.style.display=(x-55<lw||x+55>rl||y+34>bt||v.z>1)?'none':'block'}}
   renderer.render(scene,cam)}
 buildUI();show();loop();
 window.TROSEITE={set:(k,i,m,s)=>{kk=k;tier=i;mode=m||'brett';if(s)seed=s;buildUI();return show()},get T(){return T},orb,updCam,show};
