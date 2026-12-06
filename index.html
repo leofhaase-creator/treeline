@@ -143,6 +143,7 @@ body.pirsch #joyHint{display:block}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .opt{min-height:64px;padding:10px 12px;text-align:left;border-radius:10px;border:1px solid rgba(255,220,170,.2);background:rgba(255,240,220,.05);color:var(--ink);font:500 15px/1.25 'Barlow Condensed',sans-serif}
 .opt b{display:block;font-size:19px;font-weight:700}
+.opt .optPic{height:96px;margin:-2px -4px 6px;border-radius:8px;background:radial-gradient(ellipse at 50% 55%,#2c2c2e 0%,#151516 70%);display:grid;place-items:center;overflow:hidden}.opt .optPic img{width:100%;height:100%;object-fit:contain}
 .opt.sel{border-color:var(--sand);background:rgba(255,217,168,.16);box-shadow:inset 0 0 0 1px var(--sand)}
 .opt.rec::after{content:"empfohlen";display:block;margin-top:4px;font-size:13px;color:var(--ok)}
 #sFoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-bottom:20px}
@@ -367,6 +368,8 @@ body.menu #mmBox,body.menu #wpn,body.menu #gearBtn{visibility:hidden}
 <script src="js/blood.js"></script>
 <script src="js/player.js"></script>
 <script src="js/arms.js"></script>
+<script src="js/shopobj.js"></script>
+<script src="js/zielfernrohr.js"></script>
 <script src="js/review.js"></script>
 <script src="js/hochsitzscan.js"></script>
 <script src="js/health.js"></script>
