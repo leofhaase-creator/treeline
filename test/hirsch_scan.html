@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de"><head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>TEST – Treeline · Hirsch aus dem Scan</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<style>
+:root{color-scheme:dark;--ink:#fff6ea;--acc:#c8461f;--glass:rgba(20,16,13,.66);--line:rgba(255,236,210,.22)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1714;color:var(--ink);font-family:'Barlow Condensed',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0;touch-action:none}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button{font:inherit;color:var(--ink);background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px;cursor:pointer;touch-action:manipulation}
+button.on{background:var(--acc);border-color:#ff9a6a;color:#fff}
+#info{position:fixed;left:8px;top:8px;width:250px;padding:10px 12px;font-size:15px;line-height:1.35}
+#info h1{margin:0 0 4px;font-size:22px}
+#bot{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;width:max-content;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px;max-width:calc(100vw - 16px)}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;font-size:18px}
+.q{opacity:.6;font-size:13px}
+</style>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/SkeletonUtils.js"></script>
+</head><body>
+<div id="view"></div>
+<div id="info" class="glass"><h1>Rothirsch · Achter</h1>Geweih direkt aus deinem 3D-Scan („Geweih / Abwurfstange“): rechte Stange echt, linke gespiegelt. Augspross, Mittelspross und Gabel wie im Scan.<div class="q" id="tech"></div><div class="q">Scan: Johann Erhard (virtual.tirol), CC-BY-4.0</div></div>
+<div id="bot" class="glass">
+ <button id="mB" class="on">Präpariert</button><button id="mS">Am Stück</button><button id="mG">Fernglas 80 m</button>
+ <span style="width:6px"></span><button id="cV">Vorne</button><button id="cSe">Seite</button><button id="cO">Oben</button><button id="cD">Drehen</button>
+</div>
+<div id="load" class="glass">Geweih wird geladen…</div>
+<script src="test/js/trophaeen.js"></script>
+<script src="test/hirsch_scan.js"></script>
+</body></html>

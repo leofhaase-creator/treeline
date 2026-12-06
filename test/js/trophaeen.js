@@ -281,8 +281,9 @@ function buildHirsch(T,mount){
   return {geo:merge(parts),skull:mount==='brett'?skullLoft(m.bh,1,R):null,size:Math.max(m.L[0],m.L[1])};
 }
 // Oberschädel (abgekocht) für das Brett: Querschnitte von hinten bis zur Nase, Augenhöhlen/Nase dunkel, Rosenstöcke. k = Größe (Hirsch 1, Reh ~.45)
-function skullLoft(bh,k,R){
-  const prof=[[-7,.55,2.2],[-4,.8,3.3],[0,.9,3.8],[5,1,3.9],[9,1.08,3.4],[13,.86,2.6],[18,.66,2.1],[24,.52,1.8],[30,.42,1.5],[35,.33,1.2],[39,.22,.8]];
+function skullLoft(bh,k,R,kurz){
+  let prof=[[-7,.55,2.2],[-4,.8,3.3],[0,.9,3.8],[5,1,3.9],[9,1.08,3.4],[13,.86,2.6],[18,.66,2.1],[24,.52,1.8],[30,.42,1.5],[35,.33,1.2],[39,.22,.8]];
+  if(kurz)prof=[[-7,.5,1.6],[-5,.78,3],[-2,.9,3.7],[2,.97,3.9],[6,1,3.6],[9,.96,2.8],[10.5,.8,1.4],[11,.5,.3]];
   const NS=prof.length,RS=20,pos=[],col=[],idx=[],W=bh*1.25;
   const B1=hex(0x9a907b),B2=hex(0xc9c1ae),DK=hex(0x3a3128);
   for(let i=0;i<NS;i++){const [z,w,h]=prof[i];const y0=-1.8-z*.05;
@@ -365,5 +366,5 @@ function mountOnHead(T,headBone,s){const g=build(T,'kopf'),w=new THREE.Group(),M
   w.position.fromArray(M.at);w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3(1,0,0),V3(0,0,-1),V3(0,1,0)));w.scale.setScalar(M.unit(s));w.add(g);
   g.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.raycast=()=>{}}});headBone.add(w);return w}
 
-return {KINDS,MEDAL,AGES,SP_P,pickTier,make,roll,build,mountOnHead,medalOf,MOUNT,rng};
+return {KINDS,MEDAL,AGES,SP_P,pickTier,make,roll,build,mountOnHead,medalOf,MOUNT,rng,skullLoft,shield,mats};
 })();
