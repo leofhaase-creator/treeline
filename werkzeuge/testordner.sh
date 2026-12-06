@@ -4,7 +4,8 @@
 # Modelle, Bilder und three.js kommen aus dem Hauptordner (<base href="../">).
 set -e
 cd "$(dirname "$0")/.."
-rm -rf test && mkdir -p test/js
+# Nur die Spiel-Kopie ersetzen – Prüfseiten anderer Aufträge (test/organe.html, test/trophaeen.html …) bleiben.
+rm -rf test/js test/index.html test/shop.html && mkdir -p test/js
 cp js/*.js test/js/
 SHIM='<base href="../"><script>window.TL_TESTORDNER=true;(function(){var P="tltest:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent="TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script>'
 for f in index.html shop.html; do

@@ -32,8 +32,8 @@ const RETS={
  bdc:{name:'Ballistik (BDC)',sub:'Haltepunkte für weite Schüsse, passend zur Waffe'}
 };
 const STOCKS={holz:{name:'Holzschaft',sub:'Nussbaum, geölt – klassisch, warm im Licht'},kunst:{name:'Kunststoffschaft',sub:'Schwarz, genarbt – wetterfest und griffig'}};
-const GLASSES={g8:{name:'Fernglas 8×42',sub:'Hell, weites Sehfeld – für nah und mittel',mag:8},g12:{name:'Fernglas 12×50',sub:'Stark vergrößernd – für weite Felder',mag:12},
- th:{name:'Nachtauge TB-50 Wärmebild',sub:'Wärmebild-Fernglas 5× – sieht Wild auch nachts',mag:5,thermal:true}};
+const GLASSES={g8:{name:'Fernglas 8×42',sub:'8-fach, hell, weites Sehfeld – für Dickung und Waldwiese bis ca. 150 m. Entfernungsmesser und Wegpunkte.',mag:8},g12:{name:'Fernglas 12×50',sub:'12-fach – für weite Felder (120–350 m) und genaues Ansprechen. Kleineres Sehfeld. Entfernungsmesser und Wegpunkte.',mag:12},
+ th:{name:'Nachtauge TB-50 Wärmebild',sub:'Wärmebild 5-fach – Wild leuchtet hell, auch nachts. Kein Farbbild. Entfernungsmesser und Wegpunkte.',mag:5,thermal:true}};
 const SENS={s07:{name:'Ruhig',sub:'Langsames Umschauen, sehr genaues Zielen',v:.7},s10:{name:'Normal',sub:'Ausgewogen',v:1},s14:{name:'Schnell',sub:'Schnelles Umschauen',v:1.4}};
 const MAPS={
  nah:{name:'Kirrung im Altholz',sub:'Ansitz · nah · 15–50 m',desc:'Dichter Wald, kleine Lichtung mit Kirrung. Kurze, schnelle Schüsse – hier kommen oft Sauen.',mode:'ansitz',

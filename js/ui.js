@@ -74,7 +74,7 @@ $('ammo').addEventListener('pointerdown',()=>reload());
 $('endBtn').addEventListener('click',()=>{if(started&&!ended)endHunt('Jagd beendet')});
 $('gearBtn').addEventListener('click',openSettings);$('startShop').addEventListener('click',openShop);$('shopBtn').addEventListener('click',openShop);$('revBtn').addEventListener('click',openReview);
 $('revClose').addEventListener('click',closeReview);$('revPrev').addEventListener('click',()=>{if(revI>0){revI--;buildReview()}});$('revNext').addEventListener('click',()=>{if(revI<RL().length-1){revI++;buildReview()}});
-$('revVIn').addEventListener('click',()=>revView('in'));$('revVOut').addEventListener('click',()=>revView('out'));$('revVTop').addEventListener('click',()=>revView('top'));$('revXray').addEventListener('click',()=>{revXray=!revXray;buildReview()});$('repShop').addEventListener('click',openShop);$('startGear').addEventListener('click',openSettings);$('repGear').addEventListener('click',openSettings);
+$('revVIn').addEventListener('click',()=>revView('in'));$('revVOut').addEventListener('click',()=>revView('out'));$('revVTop').addEventListener('click',()=>revView('top'));$('revXray').addEventListener('click',()=>{revFur=revFur==='halb'?'aus':revFur==='aus'?'an':'halb';revXray=revFur==='halb';if(typeof revShowSave==='function')revShowSave();buildReview()});$('repShop').addEventListener('click',openShop);$('startGear').addEventListener('click',openSettings);$('repGear').addEventListener('click',openSettings);
 $('mapOv').addEventListener('click',()=>toggleMap(false));
 $('trophyOk').addEventListener('click',()=>{$('trophy').style.display='none';paused=false});
 const keys={};
@@ -146,6 +146,8 @@ function optList(id,obj,key){
   const box=$(id);box.textContent='';
   for(const k of Object.keys(obj)){
     const o=obj[k],b=document.createElement('button');b.className='opt'+(draft[key]===k?' sel':'')+(key==='glass'&&MAPS[draft.map].rec[key]===k?' rec':'');
+    // Fernglas: Bild des Modells (shopobj.js)
+    if(key==='glass'&&typeof SHOPOBJ!=='undefined'&&SHOPOBJ.has(k)){const p=document.createElement('div');p.className='optPic';b.appendChild(p);SHOPOBJ.picInto(p,k,360,200,o.name);b.classList.add('withPic')}
     const tt=document.createElement('b');tt.textContent=o.name;b.appendChild(tt);b.appendChild(document.createTextNode(o.sub));
     b.addEventListener('click',()=>{draft[key]=k;if(key==='glass'&&SH){SH.bino=k;shopSave()}renderSettings()});
     box.appendChild(b)}
