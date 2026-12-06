@@ -419,7 +419,7 @@ toggleMap=function(show){
 #mapPop b{font-size:17px;display:block;margin-bottom:3px}#mpD{opacity:.7;font-size:13px}.mpR{display:flex;gap:6px;margin-top:8px}.mpR .sec{flex:1;margin:0!important;min-height:38px;padding:6px 10px}
 #mpDel{border-color:rgba(226,85,58,.7)!important;color:#ffb3a3}
 #sleepBox{max-width:560px}.sleepP{opacity:.8;margin:4px 0 12px}
-#wpBtn{display:none;right:calc(max(20px,env(safe-area-inset-right)) + 92px);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 186px);width:64px;height:64px}
+#wpBtn{display:none;right:max(138px,calc(env(safe-area-inset-right) + 118px));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 246px);width:64px;height:64px}
 body.wpOn #wpBtn{display:grid}
 #wpLayer{position:fixed;inset:0;pointer-events:none;z-index:1}
 #wpLayer .wpm{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;font:600 13px 'Barlow Condensed',sans-serif;color:#d8f3ff;text-shadow:0 1px 3px #000;white-space:nowrap}

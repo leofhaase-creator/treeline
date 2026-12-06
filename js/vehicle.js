@@ -77,10 +77,12 @@ function vehStep(dt){
   if(QIN.wheelTouch==null&&!(kb.a||kb.d||kb.arrowleft||kb.arrowright))QIN.wheel*=Math.pow(.02,dt);
   const want=-QIN.wheel/2.4;VEHG.steer+=(want-VEHG.steer)*Math.min(1,dt*8);
   let v=VEHG.v;
-  if(brk&&!gas){if(v>.15){v=Math.max(0,v-8.5*dt);vehRev=0}else{vehRev+=dt;if(vehRev>.35)v=Math.max(-QV.VREV,v-2.6*dt)}}else{vehRev=0;if(brk&&v>0)v=Math.max(0,v-8.5*dt)}
-  if(gas&&!brk){if(v<-.05)v=Math.min(0,v+8.5*dt);else v+=3.6*(1-Math.pow(Math.max(0,v)/QV.VMAX,2))*dt}
+  // Ladung (Wildkammer, VEHG.load in kg): langsamer, träger, längerer Bremsweg, Hang zieht stärker
+  const lf=clamp((VEHG.load||0)/300,0,1),VMX=QV.VMAX*(1-.35*lf),BR=8.5*(1-.42*lf),AC=3.6*(1-.45*lf);
+  if(brk&&!gas){if(v>.15){v=Math.max(0,v-BR*dt);vehRev=0}else{vehRev+=dt;if(vehRev>.35)v=Math.max(-QV.VREV,v-2.6*dt)}}else{vehRev=0;if(brk&&v>0)v=Math.max(0,v-BR*dt)}
+  if(gas&&!brk){if(v<-.05)v=Math.min(0,v+BR*dt);else v+=AC*(1-Math.pow(Math.max(0,v)/VMX,2))*dt}
   if(!gas&&!brk){const d=(.45+.018*v*v)*dt;v=Math.abs(v)<d?0:v-Math.sign(v)*d}
-  v-=9.81*Math.sin(VEHG.pitch)*.55*dt;v=clamp(v,-QV.VREV,QV.VMAX);
+  v-=9.81*Math.sin(VEHG.pitch)*.55*(1+.7*lf)*dt;v=clamp(v,-QV.VREV,QV.VMAX);
   const sa=VEHG.steer*QV.STEER*(1-.4*Math.abs(v)/QV.VMAX),dh=v/QV.WB*Math.tan(sa)*dt;
   VEHG.h+=dh;yaw+=dh;   // Blick dreht mit dem Quad
   let nx=VEHG.x-Math.sin(VEHG.h)*v*dt,nz=VEHG.z-Math.cos(VEHG.h)*v*dt;
