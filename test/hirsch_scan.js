@@ -10,41 +10,51 @@ const root=new THREE.Group();scene.add(root);
 const orb={yaw:.35,pitch:.12,dist:300,c:V3(0,20,0),auto:false};let mode='brett';
 // Einstellungen der Stange (Lage am Schädel)
 const CFG={S:1.55,bh:6.5,beam:[.3,.72,-.62],fwd:[.12,.25,1],flipZ:1,tint:1};
-let STG=null,GEW=null;
-const GCFG={tilt:.3,S:1,up:0};
-async function loadGeweih(){const [buf,tex]=await Promise.all([fetch('test/hirsch_geweih.bin').then(r=>{if(!r.ok)throw new Error('hirsch_geweih.bin');return r.arrayBuffer()}),new Promise((res,rej)=>new THREE.TextureLoader().load('test/hirsch_geweih.jpg',res,undefined,()=>rej(new Error('hirsch_geweih.jpg'))))]);
-  const dv=new DataView(buf),nV=dv.getUint32(4,true),nT=dv.getUint32(8,true);let o=12;
-  const q=new Int16Array(buf,o,nV*3);o+=nV*6;const nn=new Int8Array(buf,o,nV*3);o+=nV*3;if(o%2)o++;const uu=new Uint16Array(buf,o,nV*2);o+=nV*4;const ix=new Uint16Array(buf,o,nT*3);
-  const pos=new Float32Array(nV*3),nor=new Float32Array(nV*3),uv=new Float32Array(nV*2);for(let i=0;i<nV*3;i++){pos[i]=q[i]/300;nor[i]=nn[i]/127}for(let i=0;i<nV*2;i++)uv[i]=uu[i]/65535;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(ix),1));
+let STG=null,GEW=null,STUFE=0;
+const STUFEN=[{n:'ungerader Zwölfer',k:'Kronenhirsch, reif',e:'6 + 6 Enden: Aug-, Eis-, Mittelspross, Krone'},{n:'Zehner',k:'leicht schwächer',e:'Eisspross weg, Kronen bleiben'},
+  {n:'Achter',k:'mittelalter Hirsch',e:'Krone wird zur Gabel'},{n:'Sechser',k:'junger Hirsch',e:'Aug-, Mittelspross, Stangenende'},{n:'Spießer',k:'Jährling',e:'eine Stange je Seite'}];
+const HELL=[1,1.03,1.07,1.13,1.22];
+const GCFG={tilt:.35};
+async function loadGeweih(){const [buf,tex]=await Promise.all([fetch('test/hirsch_stufen.bin').then(r=>{if(!r.ok)throw new Error('hirsch_stufen.bin');return r.arrayBuffer()}),new Promise((res,rej)=>new THREE.TextureLoader().load('test/hirsch_geweih.jpg',res,undefined,()=>rej(new Error('hirsch_geweih.jpg'))))]);
+  const dv=new DataView(buf),nV=dv.getUint32(4,true),nT=dv.getUint32(8,true),nS=dv.getUint32(12,true);let o=16;
+  const uu=new Uint16Array(buf,o,nV*2);o+=nV*4;const ix=new Uint16Array(buf,o,nT*3);o+=nT*6;const side=new Uint8Array(buf,o,nV);o+=nV;if(o%2)o++;
+  const st=[];for(let k=0;k<nS;k++){const q=new Int16Array(buf,o,nV*3);o+=nV*6;const nn=new Int8Array(buf,o,nV*3);o+=nV*3;if(o%2)o++;st.push({q,nn})}
+  const fb=new Float32Array(buf.slice(o,o+24));const bases=[V3(fb[0],fb[1],fb[2]),V3(fb[3],fb[4],fb[5])];
+  const uv=new Float32Array(nV*2);for(let i=0;i<nV*2;i++)uv[i]=uu[i]/65535;
   tex.flipY=false;tex.anisotropy=4;tex.encoding=THREE.LinearEncoding;
-  GEW={g,mat:new THREE.MeshStandardMaterial({map:tex,roughness:.6,metalness:0,side:THREE.DoubleSide}),nT};$('tech').textContent=nT.toLocaleString('de-DE')+' Dreiecke, Textur 2048 px';return GEW}
-// Geweih im Anzeige-Raum (wie präpariert an der Wand: X rechts, Y oben, Z zum Betrachter), Ursprung zwischen den Rosen
-function geweihAllein(){const m=new THREE.Mesh(GEW.g,GEW.mat);m.frustumCulled=false;m.raycast=()=>{};return m}
-// Im Trophäen-Raum (Tier: x rechts, y oben, z vorne): Tier-oben = Z der Wand-Ansicht, Tier-vorne = −Y, dazu Neigung
-function geweihTier(){const g=new THREE.Group(),m=geweihAllein();m.rotation.x=-Math.PI/2+GCFG.tilt;m.position.y=GCFG.up;m.scale.setScalar(GCFG.S);g.add(m);return g}
-// Geweih (beide Stangen) im Trophäen-Raum: x rechts, y oben, z vorne, Ursprung zwischen den Rosenstöcken
-function geweih(){const G=new THREE.Group();
-  for(const s of [1,-1]){const b=V3(...CFG.beam).normalize(),f0=V3(...CFG.fwd),f=f0.addScaledVector(b,-f0.dot(b)).normalize(),c=b.clone().cross(f).multiplyScalar(CFG.flipZ);
-    const m=new THREE.Matrix4().makeBasis(b,f,c);const holder=new THREE.Group();const mesh=new THREE.Mesh(STG.g,STG.mat);mesh.castShadow=true;mesh.frustumCulled=false;mesh.raycast=()=>{};
-    mesh.matrixAutoUpdate=false;mesh.matrix.copy(m).multiply(new THREE.Matrix4().makeScale(CFG.S,CFG.S,CFG.S));holder.add(mesh);holder.position.set(CFG.bh,0,0);
-    const side=new THREE.Group();side.add(holder);if(s<0)side.scale.x=-1;G.add(side)}
-  return G}
-function brett(){const M=TRO.mats(),out=new THREE.Group(),S=TRO.shield('hirsch',0);out.add(S.g);S.g.position.set(0,-8,0);
-  const inner=new THREE.Group();inner.add(geweih());const sk=new THREE.Mesh(TRO.skullLoft(CFG.bh,1,null,true),M.bone);inner.add(sk);inner.rotation.x=.95;inner.position.set(0,2,S.depth*1.35+6);out.add(inner);
-  const pl=new THREE.Mesh(new THREE.BoxGeometry(9,2.2,.25),M.plate);pl.position.set(0,-37,S.depth*.4+.2);out.add(pl);return out}
+  GEW={nV,nT,uv,ix:new Uint16Array(ix),side:new Uint8Array(side),st,bases,mat:new THREE.MeshStandardMaterial({map:tex,roughness:.6,metalness:0,side:THREE.DoubleSide})};
+  $('tech').textContent=nT.toLocaleString('de-DE')+' Dreiecke, Textur 2048 px';return GEW}
+// Geometrie einer Stufe; off[0]/off[1] = Lage der Rosenböden (Anzeige-Raum: X rechts, Y oben, Z zum Betrachter)
+function geoStufe(k,off){const S=GEW.st[k],n=GEW.nV,pos=new Float32Array(n*3),nor=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const O=off[GEW.side[i]];pos[i*3]=S.q[i*3]/300+O.x;pos[i*3+1]=S.q[i*3+1]/300+O.y;pos[i*3+2]=S.q[i*3+2]/300+O.z;nor[i*3]=S.nn[i*3]/127;nor[i*3+1]=S.nn[i*3+1]/127;nor[i*3+2]=S.nn[i*3+2]/127}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(GEW.uv,2));g.setIndex(new THREE.BufferAttribute(GEW.ix,1));return g}
+function matStufe(k){const m=GEW.mat.clone();m.color.setScalar(HELL[k]);return m}
+function geweihAllein(){const m=new THREE.Mesh(geoStufe(STUFE,GEW.bases),matStufe(STUFE));m.frustumCulled=false;m.raycast=()=>{};return m}
+// Am Kopf: Rosenböden genau auf die Rosenstöcke (oben auf dem Schädel), Trophäen-Raum → Anzeige-Raum
+function geweihTier(ped){const g=new THREE.Group(),off=ped.map(p=>p.clone().applyAxisAngle(V3(1,0,0),Math.PI/2-GCFG.tilt));
+  const m=new THREE.Mesh(geoStufe(STUFE,off),matStufe(STUFE));m.frustumCulled=false;m.raycast=()=>{};m.rotation.x=-Math.PI/2+GCFG.tilt;g.add(m);return g}
 // Hirsch-Modell wie im Spiel
 function b64buf(t){const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 let DEER=null;async function deer(){if(!DEER){const t=await fetch('models/deer.glb.b64.txt').then(r=>r.text());DEER=await new Promise((res,rej)=>new THREE.GLTFLoader().parse(b64buf(t),'',res,rej));DEER.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.map){m.map.encoding=THREE.LinearEncoding;m.needsUpdate=true}})}
   const g=new THREE.Group(),s=1.1;g.scale.setScalar(s);const r=THREE.SkeletonUtils.clone(DEER.scene);r.scale.setScalar(.01);r.rotation.y=-Math.PI/2;g.add(r);let head=null;
   r.traverse(o=>{if(o.isBone&&/^Head/.test(o.name))head=o;if(o.isMesh){o.frustumCulled=false;if(o.isSkinnedMesh){o.material=o.material.clone();o.material.color.setRGB(1.22,.86,.66)}else o.visible=false}});
   if(DEER.animations.length){const mx=new THREE.AnimationMixer(r);mx.clipAction(DEER.animations[0]).play();mx.update(0)}
-  const w=new THREE.Group();w.position.set(0,9,-10);w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3(1,0,0),V3(0,0,-1),V3(0,1,0)));w.scale.setScalar(1/s);w.add(geweihTier());head.add(w);g.updateMatrixWorld(true);return {g,head}}
+  const ped=pedicles(r,head,s);
+  const w=new THREE.Group();w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3(1,0,0),V3(0,0,-1),V3(0,1,0)));w.scale.setScalar(1/s);w.add(geweihTier(ped));head.add(w);g.updateMatrixWorld(true);return {g,head}}
+// Oberseite des Schädels an den Rosenstöcken (Kopf-Raum), daraus Lage im Trophäen-Raum (cm): x quer, y oben, z vorne
+let PED=null;
+function pedicles(root,head,s){if(PED)return PED;root.updateMatrixWorld(true);let sk=null;root.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});
+  const inv=new THREE.Matrix4().copy(head.matrixWorld).invert(),p=V3(0,0,0),pa=sk.geometry.attributes.position,top=[1e9,1e9];
+  for(let i=0;i<pa.count;i+=1){p.fromBufferAttribute(pa,i);sk.boneTransform(i,p);p.applyMatrix4(sk.matrixWorld).applyMatrix4(inv);
+    for(let k=0;k<2;k++){const sx=k?1:-1;if(Math.abs(p.x-sx*4.2)<1.6&&p.y>5&&p.y<13&&p.z<top[k])top[k]=p.z}}
+  // Kopf-Raum → Trophäen-Raum: x = X, y = −Z, z = Y (1 Einheit = s cm); Rosenstock 0,8 cm über der Haut
+  PED=[0,1].map(k=>V3((k?1:-1)*4.2*s,(-top[k]+.8)*s,9*s));if(PED[0].x>0)PED.reverse();return PED}
 async function show(){while(root.children.length)root.remove(root.children[0]);ground.visible=false;scene.background.set(0x1a1714);cam.fov=35;
-  if(mode==='brett'){root.add(geweihAllein());orb.c.set(0,26,8);orb.dist=260;orb.pitch=.1}
+  if(mode==='brett'){const m=geweihAllein();root.add(m);const bb=new THREE.Box3().setFromObject(m),c=bb.getCenter(V3(0,0,0)),sz=bb.getSize(V3(0,0,0));orb.c.copy(c);orb.dist=Math.max(sz.x,sz.y)*1.9+20;orb.pitch=.1}
   else{const A=await deer();root.add(A.g);ground.visible=true;scene.background.set(0x8fa3b0);const hp=A.head.getWorldPosition(V3(0,0,0));
     if(mode==='glas'){cam.fov=35/8;orb.c.set(0,hp.y*.75,0);orb.dist=80;orb.pitch=.02;orb.yaw=Math.PI/2}else{orb.c.copy(hp).add(V3(0,.4,0));orb.dist=3.6;orb.pitch=.12;orb.yaw=Math.PI*.36}}
   for(const [id,m] of [['mB','brett'],['mS','stueck'],['mG','glas']])$(id).className=mode===m?'on':'';updCam()}
+function stufenUI(){const el=$('stufen');el.innerHTML='';STUFEN.forEach((t,i)=>{const b=document.createElement('button');b.className='st'+(i===STUFE?' on':'');b.innerHTML='<b>'+t.n+'</b><span>'+t.k+' · '+t.e+'</span>';b.onclick=()=>{STUFE=i;stufenUI();show()};el.appendChild(b)})}
 function updCam(){const cp=Math.cos(orb.pitch);cam.position.set(orb.c.x+Math.sin(orb.yaw)*cp*orb.dist,orb.c.y+Math.sin(orb.pitch)*orb.dist,orb.c.z+Math.cos(orb.yaw)*cp*orb.dist);cam.lookAt(orb.c);cam.near=Math.max(.01,orb.dist/300);cam.far=orb.dist*60+100;
   cam.clearViewOffset();cam.updateProjectionMatrix()}
 const P=new Map();let pinch=0;const el=renderer.domElement;
@@ -57,5 +67,5 @@ addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);cam.aspe
 $('mB').onclick=()=>{mode='brett';show()};$('mS').onclick=()=>{mode='stueck';show()};$('mG').onclick=()=>{mode='glas';show()};
 $('cV').onclick=()=>{orb.yaw=0;orb.pitch=.1;updCam()};$('cSe').onclick=()=>{orb.yaw=Math.PI/2;orb.pitch=.08;updCam()};$('cO').onclick=()=>{orb.pitch=1.45;updCam()};$('cD').onclick=()=>{orb.auto=!orb.auto;$('cD').className=orb.auto?'on':''};
 function loop(){requestAnimationFrame(loop);if(orb.auto){orb.yaw+=.006;updCam()}renderer.render(scene,cam)}
-loadGeweih().then(()=>{$('load').style.display='none';show()}).catch(e=>{$('load').textContent='Fehler: '+e.message});loop();
-window.HS={CFG,GCFG,orb,updCam,show,set:m=>{mode=m;return show()}};
+loadGeweih().then(()=>{stufenUI();$('load').style.display='none';show()}).catch(e=>{$('load').textContent='Fehler: '+e.message});loop();
+window.HS={setStufe:i=>{STUFE=i;stufenUI();return show()},CFG,GCFG,orb,updCam,show,set:m=>{mode=m;return show()}};
