@@ -81,6 +81,22 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 .opt b{font-size:19px}.opt span{font-size:14px;color:var(--mute);line-height:1.2}
 .opt.sel{border:2px solid var(--ok);background:#2f3a24}.opt:disabled{opacity:.45}
 .opt.more{justify-content:center;border-style:dashed}
+#optOv{position:fixed;inset:0;z-index:60;background:rgba(8,6,4,.9);display:grid;place-items:center;padding:10px}
+.obox{width:min(1160px,100%);height:min(100%,640px);background:var(--wood,#2b2017);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;padding:12px 14px;gap:8px;overflow:hidden}
+.ohead{display:flex;align-items:center;gap:12px}.ohead h2{margin:0;flex:1;font-size:24px;color:#ffd9a8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ohead .btn{margin:0;flex:0 0 auto}
+.obody{flex:1;display:flex;gap:14px;min-height:0}
+.oleft{flex:0 0 36%;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-y:auto}
+.om3{position:relative;height:clamp(150px,34vh,240px);flex:0 0 auto;border-radius:12px;background:radial-gradient(ellipse at 50% 55%,#2c2c2e 0%,#151516 70%);overflow:hidden}
+.om3 canvas{display:block;cursor:grab}.om3 .oload{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}.om3.real .oload{display:none}
+.om3 .ohint{position:absolute;left:10px;bottom:6px;font-size:12px;color:rgba(255,255,255,.45);pointer-events:none}
+.onote{margin:0;color:#b8e08a;font-size:16px}
+.oright{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.oview{flex:1;width:100%;min-height:0;display:block}
+.octl{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.orow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.orow .btn{margin:0;min-width:46px;font-size:22px;min-height:42px}.orow b{font:700 19px 'Barlow Condensed',sans-serif;min-width:74px}
+.orow input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}.olab{color:var(--mute);font-size:15px;min-width:76px}.osub{color:var(--mute);font-size:13px;flex:1 1 200px}
+.odist{min-width:76px;font-size:18px}.ofix{color:var(--mute);font-size:15px}
+.card.tap{cursor:pointer}.more1{font-size:14px;color:#ffc7a8}
 #lookOv{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,.88);display:grid;place-items:center;padding:12px}
 .lbox{display:flex;gap:22px;align-items:center;max-width:960px;width:100%}
 .lsvg{width:min(62vh,58vw);height:auto;flex:0 0 auto}
@@ -100,6 +116,7 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 <script src="test/js/shopobj.js"></script>
 <script src="test/js/zielfernrohr.js"></script>
 <script src="test/js/shop3d.js"></script>
+<script src="test/js/optik.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
@@ -190,6 +207,9 @@ function reticle(type){
     add('circle',{cx:100,cy:100,r:2.4,fill:red})}
   return s;
 }
+// Karte antippbar (nicht auf Knöpfen) → Optik-Fenster
+function cardOpen(c,fn){if(typeof OPTIK==='undefined')return;c.classList.add('tap');c.setAttribute('role','button');c.tabIndex=0;
+  c.addEventListener('click',e=>{if(e.target.closest('button'))return;fn()});c.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();fn()}})}
 // Bild eines Glases für die Auswahl (3D-Modell, sonst Absehen)
 function glassPic(q){const d=el('div','gp');if(typeof ZF!=='undefined'&&ZF.picInto(d,q.id,300,150,q.name))return d;return reticle(q.ret)}
 // Durch das Glas schauen: Absehen über einer Abendwiese, Vergrößerung verstellbar (Absehen bleibt gleich groß wie im Spiel)
@@ -264,7 +284,9 @@ function viewGlasses(m){
     c.appendChild(el('h3',null,z.name));
     const t=el('div','tags');t.appendChild(el('span','tag','Vergrößerung '+z.zoom));if(z.obj)t.appendChild(el('span','tag','Objektiv '+z.obj+' mm'));t.appendChild(el('span','tag'+(z.ill?' ill':''),z.ill?'beleuchtet':'unbeleuchtet'));c.appendChild(t);
     c.appendChild(el('p','desc',z.desc));
+    c.appendChild(el('div','more1','Antippen: ansehen und durchschauen ›'));
     c.appendChild(buyBtn(z.price,own,()=>{S.money-=z.price;S.glasses.push(z.id);save();toast(z.name+' gekauft');render()}));
+    cardOpen(c,()=>OPTIK.open({kind:'zf',item:z,reticle:reticle(z.ret==='th'?'a6':z.ret)}));
     g.appendChild(c)}
   m.appendChild(g);
 }
@@ -280,6 +302,7 @@ function viewBinos(m){
     if(own){const r=el('div','buy');r.appendChild(el('span','price',use?'In Benutzung':'Im Besitz'));const b=el('button','btn',use?'Ausgewählt':'Benutzen');b.disabled=use;
       b.addEventListener('click',()=>{S.bino=z.id;save();toast(z.name+' ausgewählt');render()});r.appendChild(b);c.appendChild(r)}
     else c.appendChild(buyBtn(z.price,false,()=>{S.money-=z.price;S.binos.push(z.id);S.bino=z.id;save();toast(z.name+' gekauft');render()}));
+    c.insertBefore(el('div','more1','Antippen: ansehen und durchschauen ›'),c.lastChild);cardOpen(c,()=>OPTIK.open({kind:'bino',item:z}));
     g.appendChild(c)}
   m.appendChild(g);
 }
@@ -433,7 +456,7 @@ function viewBench(m){
     for(const id of S.glasses){const q=GLASSES.find(x=>x.id===id),on=glassOn(id);opts.appendChild(optCard(q.zoom.replace('×','')+(q.obj?'×'+q.obj:'×'),(q.ret==='rp'?'Rotpunkt':'Absehen '+q.ret.slice(1))+(on&&on!==w.id?' · sitzt auf '+WEAPONS.find(x=>x.id===on).name:''),f.glass===id,()=>{if(on&&on!==w.id)S.fit[on].glass=null;f.glass=id;save();render()},glassPic(q)))}
     opts.appendChild(shopLink('Weitere Gläser','glasses'));
     if(z){const lk=el('div','look');const t=el('div','lt');t.appendChild(el('b',null,z.name));t.appendChild(el('span',null,'sitzt jetzt auf der '+w.name.split(' · ')[0]+' – schau durch, um das Absehen zu sehen'));lk.appendChild(t);
-      const lb=el('button','btn','Durchschauen');lb.addEventListener('click',()=>lookThrough(z));lk.appendChild(lb);panel.appendChild(lk)}}
+      const lb=el('button','btn','Durchschauen');lb.addEventListener('click',()=>{if(typeof OPTIK!=='undefined')OPTIK.open({kind:'zf',item:z,reticle:reticle(z.ret==='th'?'a6':z.ret),note:'Sitzt auf der '+w.name.split(' · ')[0]+'.'});else lookThrough(z)});lk.appendChild(lb);panel.appendChild(lk)}}
   if(pick==='supp'){panel.appendChild(el('h2',null,'Schalldämpfer wählen'));
     opts.appendChild(optCard('Ohne','offene Mündung, laut',!f.supp,()=>{f.supp=null;save();render()}));
     for(const id of S.supps){const q=SUPPS.find(x=>x.id===id),on=suppOn(id),ok=w.id==='r93'?q.big:!q.big;const b=optCard(q.name,ok?('−'+q.db+' dB · '+q.len/10+' cm'+(on&&on!==w.id?' · auf '+WEAPONS.find(x=>x.id===on).name:'')):(q.big?'nur für 9,3 mm':'zu klein für 9,3 mm'),f.supp===id,()=>{if(!ok)return;if(on&&on!==w.id)S.fit[on].supp=null;f.supp=id;save();render()},suppSvg(q));b.disabled=!ok;opts.appendChild(b)}
