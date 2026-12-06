@@ -10,10 +10,13 @@ const root=new THREE.Group();scene.add(root);
 const orb={yaw:.35,pitch:.12,dist:300,c:V3(0,20,0),auto:false};let mode='brett';
 // Einstellungen der Stange (Lage am Schädel)
 const CFG={S:1.55,bh:6.5,beam:[.3,.72,-.62],fwd:[.12,.25,1],flipZ:1,tint:1};
-let STG=null,GEW=null,STUFE=0;
-const STUFEN=[{n:'ungerader Zwölfer',k:'Kronenhirsch, reif',e:'6 + 6 Enden: Aug-, Eis-, Mittelspross, Krone'},{n:'Zehner',k:'leicht schwächer',e:'Eisspross weg, Kronen bleiben'},
-  {n:'Achter',k:'mittelalter Hirsch',e:'Krone wird zur Gabel'},{n:'Sechser',k:'junger Hirsch',e:'Aug-, Mittelspross, Stangenende'},{n:'Spießer',k:'Jährling',e:'eine Stange je Seite'}];
-const HELL=[1,1.03,1.07,1.13,1.22];
+let STG=null,GEW=null,STUFE=4;
+// Reihenfolge in der Datei: Spießer, Sechser, Achter, Zehner, Zwölfer, Vierzehner, Sechzehnender
+const STUFEN=[{n:'Spießer',k:'Jährling',e:'eine Stange je Seite'},{n:'Sechser',k:'junger Hirsch',e:'Aug-, Mittelspross, Stangenende'},
+  {n:'Achter',k:'mittelalter Hirsch',e:'Krone wird zur Gabel'},{n:'Zehner',k:'leicht schwächer',e:'Eisspross weg, Kronen bleiben'},
+  {n:'ungerader Zwölfer',k:'Kronenhirsch, reif',e:'das echte Geweih'},{n:'Vierzehner',k:'stark',e:'Eisspross links, Kronenende rechts dazu'},
+  {n:'Sechzehnender',k:'kapital',e:'je Seite ein Kronenende mehr'}];
+const HELL=[1.22,1.13,1.07,1.03,1,.98,.96];
 const GCFG={tilt:.35};
 async function loadGeweih(){const [buf,tex]=await Promise.all([fetch('test/hirsch_stufen.bin').then(r=>{if(!r.ok)throw new Error('hirsch_stufen.bin');return r.arrayBuffer()}),new Promise((res,rej)=>new THREE.TextureLoader().load('test/hirsch_geweih.jpg',res,undefined,()=>rej(new Error('hirsch_geweih.jpg'))))]);
   const dv=new DataView(buf),nV=dv.getUint32(4,true),nT=dv.getUint32(8,true),nS=dv.getUint32(12,true);let o=16;
@@ -54,7 +57,7 @@ async function show(){while(root.children.length)root.remove(root.children[0]);g
   else{const A=await deer();root.add(A.g);ground.visible=true;scene.background.set(0x8fa3b0);const hp=A.head.getWorldPosition(V3(0,0,0));
     if(mode==='glas'){cam.fov=35/8;orb.c.set(0,hp.y*.75,0);orb.dist=80;orb.pitch=.02;orb.yaw=Math.PI/2}else{orb.c.copy(hp).add(V3(0,.4,0));orb.dist=3.6;orb.pitch=.12;orb.yaw=Math.PI*.36}}
   for(const [id,m] of [['mB','brett'],['mS','stueck'],['mG','glas']])$(id).className=mode===m?'on':'';updCam()}
-function stufenUI(){const el=$('stufen');el.innerHTML='';STUFEN.forEach((t,i)=>{const b=document.createElement('button');b.className='st'+(i===STUFE?' on':'');b.innerHTML='<b>'+t.n+'</b><span>'+t.k+' · '+t.e+'</span>';b.onclick=()=>{STUFE=i;stufenUI();show()};el.appendChild(b)})}
+function stufenUI(){const el=$('stufen');el.innerHTML='';STUFEN.map((t,i)=>[t,i]).reverse().forEach(([t,i])=>{const b=document.createElement('button');b.className='st'+(i===STUFE?' on':'');b.innerHTML='<b>'+t.n+'</b><span>'+t.k+' · '+t.e+'</span>';b.onclick=()=>{STUFE=i;stufenUI();show()};el.appendChild(b)})}
 function updCam(){const cp=Math.cos(orb.pitch);cam.position.set(orb.c.x+Math.sin(orb.yaw)*cp*orb.dist,orb.c.y+Math.sin(orb.pitch)*orb.dist,orb.c.z+Math.cos(orb.yaw)*cp*orb.dist);cam.lookAt(orb.c);cam.near=Math.max(.01,orb.dist/300);cam.far=orb.dist*60+100;
   cam.clearViewOffset();cam.updateProjectionMatrix()}
 const P=new Map();let pinch=0;const el=renderer.domElement;
