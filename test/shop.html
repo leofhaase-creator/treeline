@@ -19,7 +19,7 @@ h1{margin:0;font-size:30px;line-height:1;letter-spacing:.3px}
 #money{margin-left:auto;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:#ffd9a8;white-space:nowrap}
 #money small{font-size:15px;font-weight:500;color:var(--mute);display:block;text-align:right}
 nav{display:flex;gap:6px;padding:10px max(18px,env(safe-area-inset-left));background:var(--wood);border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{min-height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 19px 'Barlow Condensed',sans-serif;white-space:nowrap}
+nav button{flex:0 0 auto;min-height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 19px 'Barlow Condensed',sans-serif;white-space:nowrap}
 nav button.sel{background:var(--acc);border-color:var(--acc)}
 nav button .n{opacity:.7;font-weight:500;margin-left:6px}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-area-inset-left))}
@@ -31,7 +31,8 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px max(18
 .pic{background:var(--paper);border-radius:10px;display:grid;place-items:center;height:130px}
 .pic svg{height:90%;max-height:118px;width:auto}
 .pic.gun svg{height:70px;width:92%}
-.pic.real{background:radial-gradient(ellipse at 50% 55%,#2c2c2e 0%,#151516 70%)}.gunimg{width:96%;height:auto;max-height:122px;object-fit:contain}
+.pic.real{background:radial-gradient(ellipse at 50% 55%,#2c2c2e 0%,#151516 70%)}.can{margin:6px 0 2px;padding-left:18px;font-size:14px;line-height:1.3;opacity:.92}.can li{margin:2px 0}
+.objimg{width:100%;height:100%;max-height:130px;object-fit:contain;display:block}.gunimg{width:96%;height:auto;max-height:122px;object-fit:contain}
 .wrap3d{position:relative;width:100%}.wrap3d canvas{display:block;width:100%;height:auto;cursor:grab}
 .ov3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .2s}.ov3d .call{pointer-events:auto}
 .hint3d{position:absolute;left:14px;bottom:10px;font-size:13px;color:rgba(255,255,255,.45);pointer-events:none}
@@ -71,7 +72,7 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 .art{display:block;width:100%;height:auto}
 .stitle{position:absolute;right:22px;top:14px;text-align:right;line-height:.95;pointer-events:none}
 .stitle .o{font:700 34px 'Barlow Condensed',sans-serif;color:transparent;-webkit-text-stroke:1.2px #e9e9e9;letter-spacing:1px}
-.stitle .b{font:700 40px 'Barlow Condensed',sans-serif;color:#fff;letter-spacing:.5px}.stitle .b span{color:#e0413a}
+.stitle .b{font:700 clamp(24px,3.2vw,40px) 'Barlow Condensed',sans-serif;max-width:52vw;margin-left:auto;color:#fff;letter-spacing:.5px}.stitle .b span{color:#e0413a}
 .call{cursor:pointer}.call .ct{font:700 21px 'Barlow Condensed',sans-serif;fill:#f2f2f2;letter-spacing:.6px}.call .cv{font:500 15px 'Barlow Condensed',sans-serif;fill:#a9a9ad;letter-spacing:.5px}
 .call.on .ct{fill:#ff7a4a}.call.on .cv{fill:#ffc7a8}.call.on polyline{stroke:#ff7a4a}
 .call:focus{outline:none}.call:focus-visible .ct{text-decoration:underline}
@@ -87,6 +88,8 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 <main id="main"></main>
 <div id="toast"></div>
 <script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="test/js/shopobj.js"></script>
 <script src="test/js/shop3d.js"></script>
 <script>
 {
@@ -115,9 +118,12 @@ const GLASSES=[
  {id:'th15',name:'Nachtauge TH-15 Wärmebild',zoom:'4–15×',min:4,max:15,obj:35,ret:'th',ill:1,thermal:true,price:3000,desc:'Wärmebild-Zielfernrohr: Wild leuchtet weiß, auch in der Nacht. Erlaubt nur auf Schwarzwild – Schüsse auf anderes Wild kosten Strafe.'}];
 // Ferngläser
 const BINOS=[
- {id:'g8',name:'Fernglas 8×42',zoom:'8×',price:0,desc:'Hell und mit weitem Sehfeld – das Standardglas für nah und mittel.'},
- {id:'g12',name:'Fernglas 12×50',zoom:'12×',price:600,desc:'Stärkere Vergrößerung, ideal für weite Felder und zum genauen Ansprechen.'},
- {id:'th',name:'Nachtauge TB-50 Wärmebild',zoom:'5×',price:1500,thermal:true,desc:'Wärmebild-Fernglas: zeigt Wild als helle Wärmequelle – in der Dämmerung und die ganze Nacht.'}];
+ {id:'g8',name:'Fernglas 8×42',zoom:'8×',obj:42,fov:128,price:0,desc:'Das Standardglas: hell, ruhig in der Hand und mit weitem Sehfeld – findet Wild schnell, auch in der Dämmerung.',
+  can:['8-fach, Dämmerungszahl 18,3 – noch hell bis kurz nach Sonnenuntergang','Weites Sehfeld: gut für Dickung und Waldwiese (bis ca. 150 m)','Entfernungsmesser: gelbes Kreuz in der Mitte, Entfernung auf 2 Nachkommastellen','Wegpunkte setzen – sie erscheinen im Bild und auf beiden Karten']},
+ {id:'g12',name:'Fernglas 12×50',zoom:'12×',obj:50,fov:96,price:600,desc:'Stärkere Vergrößerung für weite Felder – zum genauen Ansprechen von Alter, Geschlecht und Trophäe.',
+  can:['12-fach, Dämmerungszahl 24,5 – mehr Details auf große Entfernung','Ideal für die Feldwiese (120–350 m)','Kleineres Sehfeld und etwas unruhiger in der Hand','Entfernungsmesser und Wegpunkte wie beim 8×42']},
+ {id:'th',name:'Nachtauge TB-50 Wärmebild',zoom:'5×',price:1500,thermal:true,desc:'Wärmebild-Fernglas: zeigt Wild als helle Wärmequelle – in der Dämmerung und in völliger Dunkelheit.',
+  can:['Wild leuchtet hell, auch nachts ohne Licht','Findet Stücke im hohen Gras und am Waldrand schneller','Kein Farbbild: Alter und Trophäe schwerer anzusprechen','Entfernungsmesser und Wegpunkte']}];
 // Munition: Geschosssorten je Kaliber, Packung à 20 Schuss
 const AMMO_TYPES=[
  {t:'tm',name:'Teilmantel',fx:'Wirkung normal',mul:1},
@@ -233,8 +239,9 @@ function viewBinos(m){
   m.appendChild(el('p','desc','Das Fernglas nimmst du mit „Glas“ (am PC Taste F). Gekaufte Ferngläser wählst du hier oder in den Einstellungen.'));
   const g=el('div','grid');
   for(const z of BINOS){const own=S.binos.includes(z.id),use=S.bino===z.id,c=el('div','card'+(own?' own':''));
-    const p=el('div','pic');p.appendChild(binoPic(z));c.appendChild(p);c.appendChild(el('h3',null,z.name));
-    const t=el('div','tags');t.appendChild(el('span','tag','Vergrößerung '+z.zoom));if(z.thermal)t.appendChild(el('span','tag ill','Wärmebild'));c.appendChild(t);
+    const p=el('div','pic');p.appendChild(binoPic(z));if(typeof SHOPOBJ!=='undefined')SHOPOBJ.picInto(p,z.id,480,260,z.name);c.appendChild(p);c.appendChild(el('h3',null,z.name));
+    const t=el('div','tags');t.appendChild(el('span','tag','Vergrößerung '+z.zoom));if(z.obj)t.appendChild(el('span','tag','Objektiv '+z.obj+' mm'));if(z.fov)t.appendChild(el('span','tag','Sehfeld '+z.fov+' m/1000 m'));if(z.thermal)t.appendChild(el('span','tag ill','Wärmebild'));c.appendChild(t);
+    if(z.can){const ul=el('ul','can');for(const x of z.can)ul.appendChild(el('li',null,x));c.appendChild(ul)}
     c.appendChild(el('p','desc',z.desc));
     if(own){const r=el('div','buy');r.appendChild(el('span','price',use?'In Benutzung':'Im Besitz'));const b=el('button','btn',use?'Ausgewählt':'Benutzen');b.disabled=use;
       b.addEventListener('click',()=>{S.bino=z.id;save();toast(z.name+' ausgewählt');render()});r.appendChild(b);c.appendChild(r)}
@@ -262,7 +269,7 @@ function suppSvg(sp){const NS='http://www.w3.org/2000/svg',s=document.createElem
 function viewSupps(m){
   const g=el('div','grid');
   for(const sp of SUPPS){const own=S.supps.includes(sp.id),c=el('div','card'+(own?' own':''));
-    const p=el('div','pic');p.style.background='#d9d3c8';p.appendChild(suppSvg(sp));c.appendChild(p);
+    const p=el('div','pic');p.style.background='#d9d3c8';p.appendChild(suppSvg(sp));if(typeof SHOPOBJ!=='undefined')SHOPOBJ.picInto(p,sp.id,480,200,sp.name);c.appendChild(p);
     c.appendChild(el('h3',null,sp.name));c.appendChild(el('div','cal',sp.kind+' · '+(sp.big?'für 9,3 mm':'bis 7,8 mm')));
     const st=el('div','stats');st.appendChild(bar('Leiser',sp.db,35,'−'+sp.db+' dB'));st.appendChild(bar('Länge',sp.len,220,sp.len/10+' cm'));st.appendChild(bar('Rückstoß',sp.recoil,35,'−'+sp.recoil+' %'));c.appendChild(st);
     c.appendChild(el('p','desc',sp.desc));
@@ -273,7 +280,7 @@ function viewExtras(m){
   const g=el('div','grid');
   for(const x of EXTRAS){const own=S.extras.includes(x.id),c=el('div','card'+(own?' own':''));
     const p=el('div','pic');p.style.background='radial-gradient(ellipse at 70% 50%,#fff3c4 0,#f0c060 18%,#2b2520 60%)';p.style.display='grid';p.style.placeItems='center';
-    p.innerHTML='<svg viewBox="0 0 24 24" width="38%" fill="#1d1a17" stroke="#e9e1d2" stroke-width=".9" stroke-linejoin="round" style="transform:rotate(90deg)"><path d="M8 3h8l-1 5H9z"/><path d="M9 8h6v11a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/><path d="M12 12v3"/></svg>';c.appendChild(p);
+    p.innerHTML='<svg viewBox="0 0 24 24" width="38%" fill="#1d1a17" stroke="#e9e1d2" stroke-width=".9" stroke-linejoin="round" style="transform:rotate(90deg)"><path d="M8 3h8l-1 5H9z"/><path d="M9 8h6v11a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/><path d="M12 12v3"/></svg>';if(typeof SHOPOBJ!=='undefined')SHOPOBJ.picInto(p,x.id,480,260,x.name);c.appendChild(p);
     c.appendChild(el('h3',null,x.name));c.appendChild(el('div','cal',x.kind));
     const st=el('div','stats');st.appendChild(bar('Reichweite',40,60,'ca. 40 m'));st.appendChild(bar('Auffällig',8,10,'sehr'));c.appendChild(st);
     c.appendChild(el('p','desc',x.desc));
@@ -354,6 +361,7 @@ function viewBench(m){
   // Echtes 3D-Modell, sobald es geladen ist (sonst Zeichnung)
   const real=SHOP3D.has(w.id)&&SHOP3D.loaded(w.id);
   if(SHOP3D.has(w.id)&&!SHOP3D.loaded(w.id))SHOP3D.load(w.id).then(ok=>{if(ok&&tab==='bench')render()});
+  if(sp&&typeof SHOPOBJ!=='undefined'&&SHOPOBJ.has(sp.id)&&!SHOPOBJ.suppGet(sp.id))SHOPOBJ.load(sp.id).then(o=>{setTimeout(()=>{if(o&&tab==='bench')render()},50)});
   if(!viewBench.th&&typeof SHOP3D!=='undefined'){viewBench.th=1;SHOP3D.load('__th').then(ok=>{if(ok&&tab==='bench')render()})}
   let A,svg,add;
   if(real){

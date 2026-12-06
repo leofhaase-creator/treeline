@@ -146,6 +146,8 @@ function optList(id,obj,key){
   const box=$(id);box.textContent='';
   for(const k of Object.keys(obj)){
     const o=obj[k],b=document.createElement('button');b.className='opt'+(draft[key]===k?' sel':'')+(key==='glass'&&MAPS[draft.map].rec[key]===k?' rec':'');
+    // Fernglas: Bild des Modells (shopobj.js)
+    if(key==='glass'&&typeof SHOPOBJ!=='undefined'&&SHOPOBJ.has(k)){const p=document.createElement('div');p.className='optPic';b.appendChild(p);SHOPOBJ.picInto(p,k,360,200,o.name);b.classList.add('withPic')}
     const tt=document.createElement('b');tt.textContent=o.name;b.appendChild(tt);b.appendChild(document.createTextNode(o.sub));
     b.addEventListener('click',()=>{draft[key]=k;if(key==='glass'&&SH){SH.bino=k;shopSave()}renderSettings()});
     box.appendChild(b)}

@@ -45,7 +45,9 @@ const SHOP3D=(()=>{
       if(p.role==='scope'&&!scopeOn)continue;if(p.role==='supp'&&!sp)continue;
       let m=p.mat;if(p.role==='stock'&&stock==='kunst'){m=plastic.clone();if(p.mat.normalMap)m.normalMap=p.mat.normalMap}
       g.add(new THREE.Mesh(p.g,m))}
-    if(sp&&!M.ownSupp){const s=new THREE.Group();s.position.set(0,M.bore,M.muzzle+(sp.over||0)/1000);g.add(s);const r=(sp.dia||46)/2000,L=(sp.len||150)/1000;
+    const real=sp&&!M.ownSupp&&typeof SHOPOBJ!=='undefined'&&SHOPOBJ.suppBuild(sp.id,(sp.len||150)/1000,(sp.dia||46)/1000);
+    if(real){real.position.set(0,M.bore,M.muzzle+(sp.over||0)/1000);g.add(real)}
+    else if(sp&&!M.ownSupp){const s=new THREE.Group();s.position.set(0,M.bore,M.muzzle+(sp.over||0)/1000);g.add(s);const r=(sp.dia||46)/2000,L=(sp.len||150)/1000;
       cyl(black,r,L,-L/2,s);cyl(steel,r*1.02,.006,-L+.004,s);for(let i=1;i<5;i++)cyl(steel,r*1.03,.003,-L*i/5,s)}
     if(gl&&gl.thermal){const T=models.__th;if(T)for(const p of T.parts)g.add(new THREE.Mesh(p.g,p.mat));else load('__th')}
     if(gl&&gl.ret==='rp'){const s=new THREE.Group();s.position.set(0,.0775,-.03);g.add(s);cyl(black,.017,.065,0,s);const b=new THREE.Mesh(new THREE.BoxGeometry(.022,.03,.05),black);b.position.y=-.024;s.add(b)}
@@ -65,7 +67,7 @@ const SHOP3D=(()=>{
   }
   // Bühne in „Ausrüsten“: Canvas wird wiederverwendet (nur ein WebGL-Kontext)
   function stage(container,id,gl,sp,stock,changed){
-    init();const key=id+'|'+(gl?gl.id:'-')+'|'+(sp?sp.id:'-')+'|'+stock;
+    init();const key=id+'|'+(gl?gl.id:'-')+'|'+(sp?sp.id+(typeof SHOPOBJ!=='undefined'&&SHOPOBJ.suppGet(sp.id)?'R':''):'-')+'|'+stock;
     if(key!==cfgKey){setModel(build(id,gl,sp,stock));cfgKey=key}
     stageEl=container;container.appendChild(R.domElement);onChange=changed;
     const resize=()=>{const w=container.clientWidth||900,h=w*430/1200;R.setSize(w,h,false);R.domElement.style.width='100%';R.domElement.style.height='auto'};resize();
