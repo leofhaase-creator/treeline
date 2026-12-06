@@ -6,7 +6,7 @@
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=3;
+const SAVE_V=4;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
 // Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
@@ -86,7 +86,9 @@ const SAVE_MIGR={
       strecke:[],schuesse:{gesamt:0,liste:[]},uhrzeit:0,tag:1,einstellungen:p(k['ansitz-cfg5'])||null,
       nullung:p(k['treeline-zero'])||{},quad:p(k['treeline-quad']),tutorial:k['ansitz-tut1']?1:0}},
   // v3 (05.12.): Uhrzeit rund um die Uhr in Minuten seit Mitternacht (Tageslauf)
-  2:o=>Object.assign({},o,{v:3,uhrzeitMin:Math.round((1170+Math.min(+o.uhrzeit||0,4.5)*120)%1440)})
+  2:o=>Object.assign({},o,{v:3,uhrzeitMin:Math.round((1170+Math.min(+o.uhrzeit||0,4.5)*120)%1440)}),
+  // v4 (06.12.): Wildkammer, Quad-Ladung, getragenes Stück (wildkammer.js)
+  3:o=>Object.assign({},o,{v:4,wildkammer:o.wildkammer||null})
 };
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}

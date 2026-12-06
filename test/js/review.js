@@ -1,7 +1,9 @@
 'use strict';
 // ===================== Shot Review: Treffer am durchsichtigen Stück ansehen =====================
 // Beim Treffer wird das Stück in genau der Haltung kopiert, dazu Einschuss, Ausschuss und der Weg der Kugel (in Tierkoordinaten).
-const reviews=[];let revOpen=false,revI=0,revXray=true,revList=null,revMus=false;try{revMus=localStorage.getItem('treeline-revmus')==='1'}catch(e){}
+const reviews=[];let revOpen=false,revI=0,revXray=true,revList=null,revMus=false,revFur='halb',revOrg=true,revBone=true;
+try{revMus=localStorage.getItem('treeline-revmus')==='1';const v=JSON.parse(localStorage.getItem('treeline-revshow')||'null');if(v){revFur=['halb','an','aus'].includes(v.f)?v.f:'halb';revOrg=v.o!==0;revBone=v.b!==0}}catch(e){}
+function revShowSave(){try{localStorage.setItem('treeline-revshow',JSON.stringify({f:revFur,o:revOrg?1:0,b:revBone?1:0}))}catch(e){}}
 const RL=()=>revList||reviews;
 const ORG_COL={lunge:0x3d86d6,herz:0xe8524a,leber:0x8a4038,niere:0x1d4a66,pansen:0x3f9a45};
 const ORG_SHAPE={lunge:[.21,.56,.25,.4],herz:[.17,.3,.13,.24],leber:[.5,.55,.11,.3],niere:[.62,.88,.075,.09],pansen:[.74,.45,.27,.42]};
@@ -66,6 +68,8 @@ function buildReview(){
   const g=r.g;revRoot.add(g);
   const f=r.path.f,H=f.yT-f.yB,L=f.zf-f.zr,wid=H*.3,P=(u,v)=>new THREE.Vector3(0,f.yB+v*H,f.zf-u*L);
   // Fell durchsichtig (Röntgen) oder normal
+  revXray=revFur==='halb';
+  g.traverse(o=>{if(o.isMesh&&o.userData&&!o.userData.ana&&!o.userData.zone){if(o.userData.revVis==null)o.userData.revVis=o.visible;o.visible=o.userData.revVis&&revFur!=='aus'}});
   g.traverse(o=>{if(!o.isMesh||!o.material||o.material.visible===false||(o.userData&&o.userData.ana))return;
     if(!o.userData.revOrig)o.userData.revOrig=o.material;
     if(revXray){const ms=Array.isArray(o.userData.revOrig)?o.userData.revOrig:[o.userData.revOrig];
@@ -89,7 +93,7 @@ function buildReview(){
     m.scale.copy(s0).multiplyScalar(.25);m.position.copy(c0).lerp(mid,.5)};
   // Organe wie auf der Schusszeichen-Tafel
   const org=new THREE.Group();g.add(org);
-  if(r.ana&&typeof ANA!=='undefined'){ANA.review(g,r.ana,H,revMus)}
+  if(r.ana&&typeof ANA!=='undefined'){ANA.review(g,r.ana,H,{mus:revMus,org:revOrg,bone:revBone})}
   else if(r.o3&&r.o3.length){
     for(const o of r.o3){const b=g.getObjectByName(o.b);if(!b)continue;const k=o.n,hit=r.onPath.includes(k);
       const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),revMat(null,ORG_COL[k],hit?1:.85));if(hit)m.material.emissive=new THREE.Color(ORG_COL[k]).multiplyScalar(.35);
@@ -123,7 +127,8 @@ function buildReview(){
   // Schicht „Muskeln“: Liste Teilstück · verwertbar · Wertverlust
   {const mb=$('revMus'),cl=$('revCuts'),has=!!(r.ana&&r.ana.musV&&typeof ANA!=='undefined');if(mb){mb.style.display=has?'':'none';mb.classList.toggle('on',revMus)}
     if(cl){cl.style.display=has&&revMus?'block':'none';if(has&&revMus)cl.innerHTML=ANA.cutsHTML(r.ana.musV)+'<div class="cutNote">Stand nach diesem Schuss'+(r.kg?' · '+r.kg+' kg':'')+' · Preise je kg wie beim Direktverkauf</div>'}}$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;
-  $('revPrev').disabled=revI<=0;$('revNext').disabled=revI>=RL().length-1;$('revXray').classList.toggle('on',revXray);
+  $('revPrev').disabled=revI<=0;$('revNext').disabled=revI>=RL().length-1;$('revXray').classList.toggle('on',revFur!=='an');$('revXray').textContent='Fell: '+revFur;
+  {const ob=$('revOrg'),bb=$('revBone'),has=!!(r.ana&&typeof ANA!=='undefined');if(ob){ob.style.display=has?'':'none';ob.classList.toggle('on',revOrg)}if(bb){bb.style.display=has?'':'none';bb.classList.toggle('on',revBone)}}
   revLabels();
 }
 function revView(k){const r=RL()[revI];if(!r||!revObj)return;
@@ -154,7 +159,8 @@ function closeReview(){revOpen=false;$('revOv').style.display='none';document.bo
     p.x=e.clientX;p.y=e.clientY};
   const up=e=>pts.delete(e.pointerId);
   addEventListener('DOMContentLoaded',()=>{});
-  setTimeout(()=>{const mb=$('revMus');if(mb)mb.addEventListener('click',()=>{revMus=!revMus;try{localStorage.setItem('treeline-revmus',revMus?'1':'0')}catch(e){}buildReview()});
+  setTimeout(()=>{for(const [id,f] of [['revOrg',()=>{revOrg=!revOrg}],['revBone',()=>{revBone=!revBone}]]){const b=$(id);if(b)b.addEventListener('click',()=>{f();revShowSave();buildReview()})}
+    const mb=$('revMus');if(mb)mb.addEventListener('click',()=>{revMus=!revMus;try{localStorage.setItem('treeline-revmus',revMus?'1':'0')}catch(e){}buildReview()});
     const el=ov();if(!el)return;el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
     el.addEventListener('wheel',e=>{e.preventDefault();orb.dist=clamp(orb.dist*(e.deltaY>0?1.1:.9),.3,30)},{passive:false})},0);
 }

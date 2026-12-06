@@ -74,7 +74,7 @@ $('ammo').addEventListener('pointerdown',()=>reload());
 $('endBtn').addEventListener('click',()=>{if(started&&!ended)endHunt('Jagd beendet')});
 $('gearBtn').addEventListener('click',openSettings);$('startShop').addEventListener('click',openShop);$('shopBtn').addEventListener('click',openShop);$('revBtn').addEventListener('click',openReview);
 $('revClose').addEventListener('click',closeReview);$('revPrev').addEventListener('click',()=>{if(revI>0){revI--;buildReview()}});$('revNext').addEventListener('click',()=>{if(revI<RL().length-1){revI++;buildReview()}});
-$('revVIn').addEventListener('click',()=>revView('in'));$('revVOut').addEventListener('click',()=>revView('out'));$('revVTop').addEventListener('click',()=>revView('top'));$('revXray').addEventListener('click',()=>{revXray=!revXray;buildReview()});$('repShop').addEventListener('click',openShop);$('startGear').addEventListener('click',openSettings);$('repGear').addEventListener('click',openSettings);
+$('revVIn').addEventListener('click',()=>revView('in'));$('revVOut').addEventListener('click',()=>revView('out'));$('revVTop').addEventListener('click',()=>revView('top'));$('revXray').addEventListener('click',()=>{revFur=revFur==='halb'?'aus':revFur==='aus'?'an':'halb';revXray=revFur==='halb';if(typeof revShowSave==='function')revShowSave();buildReview()});$('repShop').addEventListener('click',openShop);$('startGear').addEventListener('click',openSettings);$('repGear').addEventListener('click',openSettings);
 $('mapOv').addEventListener('click',()=>toggleMap(false));
 $('trophyOk').addEventListener('click',()=>{$('trophy').style.display='none';paused=false});
 const keys={};

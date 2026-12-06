@@ -550,11 +550,11 @@ function shot(a,h,dir,w){
   return {zone,rec,durch,e,wbLoss:wb,steck:!durch,onPath:keys.map(k=>ZONE_OF[k]).filter((z,i,arr)=>arr.indexOf(z)===i)}}
 
 // ---------- Röntgen-Auswertung ----------
-function review(g,rec,H,showMus){
+function review(g,rec,H,opt){const O=typeof opt==='object'&&opt?opt:{mus:!!opt,org:true,bone:true},showMus=!!O.mus;
   // Teile in der Kopie sichtbar machen; Muskeln nur mit Schicht „Muskeln“, beschädigte Teilstücke dunkler
   const V=rec.musV,byK={};if(V)for(const r of V.rows)byK[r.k]=r;const dark=new THREE.Color(0x3b0608);
   g.traverse(o=>{if(!(o.isMesh&&o.userData&&o.userData.ana))return;o.layers.enable(0);
-    if(!o.userData.mus){o.visible=true;return}
+    if(!o.userData.mus){const P=PART[o.userData.part];o.visible=P?(P.g==='org'?O.org!==false:O.bone!==false):true;return}
     o.visible=!!showMus;if(!showMus)return;const r=byK[o.userData.cut],mt=MATM[o.userData.cut].clone();
     if(r&&r.usable<.999){mt.color.lerp(dark,r.nv?.85:(1-r.usable)*.8);mt.opacity=r.nv?.7:.55}o.material=mt});
   const grp=new THREE.Group();g.add(grp);
