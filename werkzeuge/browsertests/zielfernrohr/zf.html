@@ -1,0 +1,32 @@
+<!doctype html><body style="margin:0;background:#888;font:12px sans-serif"><div id="o"></div>
+<script src="../treeline/lib/three.min.js"></script><script src="../treeline/lib/GLTFLoader.js"></script>
+<script>const _f=window.fetch;window.fetch=(u,...a)=>_f(typeof u==='string'&&u.startsWith('models/')?'../treeline/'+u:u,...a);
+const _L=THREE.FileLoader.prototype.load;THREE.FileLoader.prototype.load=function(u,...a){if(typeof u==='string'&&u.startsWith('models/'))u='../treeline/'+u;return _L.call(this,u,...a)};
+const _T=THREE.ImageLoader.prototype.load;THREE.ImageLoader.prototype.load=function(u,...a){if(typeof u==='string'&&u.startsWith('models/'))u='../treeline/'+u;return _T.call(this,u,...a)};</script>
+<script src="../treeline/js/shopobj.js"></script><script src="../treeline/js/zielfernrohr.js"></script><script src="../treeline/js/shop3d.js"></script>
+<script>
+window.run=async(guns,gls)=>{await Promise.all(guns.map(g=>SHOP3D.load(g)));await Promise.all(['z28','rd1'].map(i=>ZF.load(i)));
+ const o=document.getElementById('o');
+ for(const gid of guns){const row=document.createElement('div');o.appendChild(row);
+  for(const gl of gls){const im=document.createElement('img');im.src=SHOP3D.snapshot(gid,gl?{id:gl,ret:gl==='rd1'?'rp':'a4'}:null,'holz');im.width=320;im.title=gid+gl;row.appendChild(im)}}
+ return 1}
+</script>
+<script>
+window.close3=async(gid,gl,W,H,box)=>{await SHOP3D.load(gid);if(gl)await ZF.load(gl);
+ const R=window._R||(window._R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}));R.outputEncoding=THREE.sRGBEncoding;R.setSize(W,H);
+ const S=new THREE.Scene();S.background=new THREE.Color(0x9a9a9a);S.add(new THREE.HemisphereLight(0xfff4e6,0x2a2622,.9));const k=new THREE.DirectionalLight(0xffffff,1.2);k.position.set(1.2,1.6,.4);S.add(k);const r=new THREE.DirectionalLight(0xbfd6ff,.6);r.position.set(-1,.6,-1.2);S.add(r);
+ const g=SHOP3D.build(gid,gl?{id:gl,ret:gl==='rd1'?'rp':'a4'}:null,null,'holz');S.add(g);
+ const [z0,z1,y0,y1]=box;const cam=new THREE.OrthographicCamera(z0,z1,y1,y0,.01,10);cam.position.set(1,( y0+y1)/2,0);cam.up.set(0,1,0);cam.lookAt(0,(y0+y1)/2,0);
+ // Kamera von +x: rechts = −z → Objektiv rechts
+ cam.left=-z1;cam.right=-z0;cam.updateProjectionMatrix();
+ R.render(S,cam);const im=document.createElement('img');im.src=R.domElement.toDataURL();im.title=gid+' '+gl+' axis '+g.userData.axis.toFixed(4);document.getElementById('o').appendChild(im);return g.userData.axis}
+</script>
+<script>
+window.dbg=async(gid,gl)=>{await SHOP3D.load(gid);await ZF.load(gl);const g=SHOP3D.build(gid,{id:gl,ret:'a4'},null,'holz');
+ // Ringunterkanten messen: tiefste Punkte des Glases je z
+ const zf=g.children[g.children.length-1];zf.updateMatrixWorld(true);const out={};
+ zf.traverse(o=>{if(!o.isMesh)return;const pa=o.geometry.attributes.position,v=new THREE.Vector3();for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);const k=Math.round(v.z/.01);if(out[k]==null||v.y<out[k])out[k]=+v.y.toFixed(4)}});
+ // Waffe: höchste Punkte |x|<.012 je z
+ const gun={};
+ return JSON.stringify(ZF_LAST)+'\n'+Object.keys(out).map(Number).sort((a,b)=>b-a).map(k=>k/100+': zf '+out[k]+' gun '+gun[k]).join('\n')}
+</script>

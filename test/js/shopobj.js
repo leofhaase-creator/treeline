@@ -27,11 +27,18 @@ const SHOPOBJ=(()=>{
       scene.add(piv);piv.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(piv),c=bb.getCenter(new THREE.Vector3()),s=bb.getSize(new THREE.Vector3());g.position.sub(c);
       cam.aspect=W/H;const fov=THREE.MathUtils.degToRad(cam.fov),fit=Math.max(s.y,s.x/cam.aspect)*(d.sc?1/d.sc:1)*1.25;cam.position.set(0,0,fit/2/Math.tan(fov/2)+s.z/2);cam.near=cam.position.z/50;cam.far=cam.position.z*5;cam.lookAt(0,0,0);cam.updateProjectionMatrix();
       R.setSize(W,H,false);R.render(scene,cam);const u=R.domElement.toDataURL('image/png');scene.remove(piv);snaps[key]=u;return u})}
+  // Bild eines beliebigen 3D-Objekts (z. B. Zielfernrohr aus zielfernrohr.js), gleiche Bühne wie oben
+  function snapObj(key,g,W,H,ry,rx){W=W||480;H=H||300;const k2='o|'+key+'|'+W+'x'+H;if(snaps[k2])return snaps[k2];if(!ok||!g)return null;init();
+    const piv=new THREE.Group(),inner=new THREE.Group();inner.add(g);inner.rotation.order='YXZ';inner.rotation.set(THREE.MathUtils.degToRad(rx||0),THREE.MathUtils.degToRad(ry||0),0);piv.add(inner);
+    scene.add(piv);piv.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(piv),c=bb.getCenter(new THREE.Vector3()),s=bb.getSize(new THREE.Vector3());piv.position.sub(c);
+    cam.aspect=W/H;const fov=THREE.MathUtils.degToRad(cam.fov),fit=Math.max(s.y,s.x/cam.aspect)*1.18;cam.position.set(0,0,fit/2/Math.tan(fov/2)+s.z/2);cam.near=cam.position.z/50;cam.far=cam.position.z*5;cam.lookAt(0,0,0);cam.updateProjectionMatrix();
+    R.setSize(W,H,false);R.render(scene,cam);const u=R.domElement.toDataURL('image/png');scene.remove(piv);snaps[k2]=u;return u}
+  function imgInto(el,u,alt){if(!u||!el.isConnected)return;el.textContent='';const im=document.createElement('img');im.src=u;im.alt=alt||'';im.className='objimg';el.appendChild(im);el.classList.add('real')}
   // Bild in ein Element setzen (erst Zeichnung, dann Modell)
   function picInto(el,id,W,H,alt){if(!ok||!DEF[id])return false;snapshot(id,W,H).then(u=>{if(!u||!el.isConnected)return;el.textContent='';const im=document.createElement('img');im.src=u;im.alt=alt||'';im.className='objimg';el.appendChild(im);el.classList.add('real')});return true}
   // Echter Schalldämpfer an der Waffe (Ausrüsten): Länge L und Durchmesser dia in m, Mündung bei z=0, nach −z
   const ready={};function suppGet(id){const d=DEF[id];if(!ok||!d||!d.sup)return null;if(!ready[d.f]){load(id).then(sc=>{ready[d.f]=sc||0});return null}return ready[d.f]||null}
   function suppBuild(id,L,dia){const src=suppGet(id);if(!src)return null;const g=src.clone(true),bb=new THREE.Box3().setFromObject(g),s=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
     const p=new THREE.Group();g.position.sub(c);const k=new THREE.Group();k.add(g);k.scale.set(dia/s.x,dia/s.y,L/s.z);k.position.z=-L/2;p.add(k);return p}
-  return {ok,DEF,load,snapshot,picInto,suppGet,suppBuild,has:id=>ok&&!!DEF[id]};
+  return {ok,DEF,load,snapshot,snapObj,imgInto,picInto,suppGet,suppBuild,has:id=>ok&&!!DEF[id]};
 })();

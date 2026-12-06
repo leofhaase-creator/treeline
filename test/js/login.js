@@ -4,6 +4,11 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  {v:'2026-12-09',titel:'Echte Zielfernrohre und Ausrüstung in 3D',punkte:[
+    'Zielfernrohre im Laden als 3D-Modell: erst das Glas ansehen, dann unter „Ausrüsten“ auf die Waffe setzen und mit „Durchschauen“ das Absehen ansehen (mit Vergrößerung)',
+    'Auf der Waffe sitzt genau das gewählte Glas – Ringe und Montage stehen fest auf dem System, großes Objektiv frei über dem Lauf',
+    'Im Spiel: das Glas ist auch in der Hand das echte Modell, im Anschlag steht das Auge auf der Achse mit 8,5 cm Augenabstand',
+    'Ferngläser, Wärmebild-Fernglas, Taschenlampe und die 4 Schalldämpfer ebenfalls als 3D-Modell im Laden']},
   {v:'2026-12-08',titel:'Bergen, Quad-Ladung und Wildkammer',punkte:[
     'Neue Ansicht nach dem Schuss: links die Daten zum Stück, in der Mitte das Stück, rechts Treffer, Wildbret und Legende. Fell, Organe, Knochen und Muskeln einzeln schaltbar. Unten: Aufnehmen, Aufs Quad laden, An Wildhändler verkaufen oder Zurück – auch ohne Quad in der Nähe.',
     'Bergen wie in echt: Reh, Fuchs und Frischling trägst oder ziehst du selbst – du wirst langsamer und dein Puls steigt. Rotwild und Sauen ab Überläufer gehen nur aufs Quad. Ohne Quad bringt der Wildhändler das Stück in die Wildkammer (25 % Abzug).',

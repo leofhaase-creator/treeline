@@ -81,6 +81,14 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 .opt b{font-size:19px}.opt span{font-size:14px;color:var(--mute);line-height:1.2}
 .opt.sel{border:2px solid var(--ok);background:#2f3a24}.opt:disabled{opacity:.45}
 .opt.more{justify-content:center;border-style:dashed}
+#lookOv{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,.88);display:grid;place-items:center;padding:12px}
+.lbox{display:flex;gap:22px;align-items:center;max-width:960px;width:100%}
+.lsvg{width:min(62vh,58vw);height:auto;flex:0 0 auto}
+.linfo{display:flex;flex-direction:column;gap:12px;font-size:17px;color:var(--mute);min-width:0}.linfo b{font-size:24px;color:var(--ink)}.linfo .btn{margin-left:0;align-self:flex-start}
+.lzoom{display:flex;align-items:center;gap:10px}.lzoom .btn{margin:0;min-width:48px;font-size:24px}.lzoom span{font:700 20px 'Barlow Condensed',sans-serif;color:var(--ink);min-width:80px;text-align:center}
+.look{display:flex;align-items:center;gap:14px;margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:var(--wood2);border:1px solid var(--line)}.look .lt{display:flex;flex-direction:column;min-width:0}.look .lt b{font-size:19px}.look .lt span{font-size:15px;color:var(--mute)}.look .btn{flex:0 0 auto}
+.gp{width:100%;height:100%;display:grid;place-items:center}.gp.real{background:radial-gradient(ellipse at 50% 55%,#2c2c2e 0%,#151516 70%);border-radius:8px}.op .objimg{max-height:70px}
+.pic .ld{color:var(--mute);font-size:15px}
 .op{width:100%;height:70px;display:grid;place-items:center;background:var(--paper);border-radius:8px;margin-bottom:4px}.op svg{height:62px;width:auto;max-width:100%}
 </style></head><body>
 <header><button id="back" class="btn sec" style="margin-right:14px">← Zurück zur Jagd</button><div style="flex:1"><h1>Waffenladen</h1><div class="sub">Kaufen, dann ausrüsten: Glas, Schalldämpfer, Schaft und Munition je Waffe</div></div><div id="money"></div></header>
@@ -90,6 +98,7 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
 <script src="test/js/shopobj.js"></script>
+<script src="test/js/zielfernrohr.js"></script>
 <script src="test/js/shop3d.js"></script>
 <script>
 {
@@ -181,6 +190,31 @@ function reticle(type){
     add('circle',{cx:100,cy:100,r:2.4,fill:red})}
   return s;
 }
+// Bild eines Glases für die Auswahl (3D-Modell, sonst Absehen)
+function glassPic(q){const d=el('div','gp');if(typeof ZF!=='undefined'&&ZF.picInto(d,q.id,300,150,q.name))return d;return reticle(q.ret)}
+// Durch das Glas schauen: Absehen über einer Abendwiese, Vergrößerung verstellbar (Absehen bleibt gleich groß wie im Spiel)
+function lookThrough(q){const old=document.getElementById('lookOv');if(old)old.remove();
+  const ov=el('div',null);ov.id='lookOv';const box=el('div','lbox');ov.appendChild(box);
+  const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 200 200');s.setAttribute('class','lsvg');
+  const th=q.ret==='th';
+  s.innerHTML='<defs><clipPath id="lc"><circle cx="100" cy="100" r="95"/></clipPath><linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(th?'#1a1a1a':'#c9d3dc')+'"/><stop offset="1" stop-color="'+(th?'#2b2b2b':'#e9d8bf')+'"/></linearGradient><radialGradient id="lvig"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>'+
+    '<g clip-path="url(#lc)"><rect width="200" height="200" fill="url(#lsky)"/><g id="lz">'+
+    '<path d="M-200 104 Q-150 92 -100 100 T0 98 T100 96 T200 100 T300 98 T400 102 L400 400 L-200 400Z" fill="'+(th?'#3a3a3a':'#5e6b3c')+'"/>'+
+    '<path d="M-200 100 L-180 82 L-170 96 L-150 74 L-136 95 L-110 70 L-96 97 L-70 80 L-50 98 L-20 76 L0 97 L30 72 L46 96 L66 84 L80 97 L150 78 L170 96 L200 74 L230 96 L260 80 L290 98 L330 76 L400 98 L400 104 L-200 106Z" fill="'+(th?'#2f2f2f':'#2f3a26')+'"/>'+
+    '<g transform="translate(100 104) scale(.6)"><path d="M-14 -4c1-5 6-8 12-8 4 0 6-2 9-2 3 0 5 1 6 3l3 1-1 2-3-1c-1 3-3 4-6 4l-1 6h-2l-.4-5h-8l-.6 5h-2l-.7-5c-3-1-5-1-6-2z" fill="'+(th?'#f4f4f4':'#6b4a2c')+'"/></g>'+
+    '</g><rect width="200" height="200" fill="url(#lvig)"/></g><circle cx="100" cy="100" r="95" fill="none" stroke="#0b0b0b" stroke-width="6"/>';
+  // Absehen (zweite Bildebene: gleich groß bei jeder Vergrößerung)
+  const r=reticle(q.ret==='th'?'a6':q.ret);for(const n of [...r.childNodes].slice(1))s.appendChild(n.cloneNode(true));
+  if(th){const t=document.createElementNS(NS,'text');t.setAttribute('x',100);t.setAttribute('y',36);t.setAttribute('fill','#ddd');t.setAttribute('font-size','11');t.setAttribute('text-anchor','middle');t.textContent='WÄRMEBILD  ▮▮▮';s.appendChild(t)}
+  box.appendChild(s);
+  const info=el('div','linfo');info.appendChild(el('b',null,q.name));
+  const zl=el('div','lzoom');let zm=q.min;const lab=el('span',null,'');
+  const set=v=>{zm=Math.max(q.min,Math.min(q.max,Math.round(v*2)/2));const k=zm/Math.max(1,q.min);s.querySelector('#lz').setAttribute('transform','translate(100 104) scale('+k+') translate(-100 -104)');lab.textContent=String(zm).replace('.',',')+'-fach'};
+  const mn=el('button','btn sec','−'),pl=el('button','btn sec','+');mn.addEventListener('click',()=>set(zm-(q.max>8?1:.5)));pl.addEventListener('click',()=>set(zm+(q.max>8?1:.5)));
+  zl.appendChild(mn);zl.appendChild(lab);zl.appendChild(pl);if(q.max>q.min)info.appendChild(zl);
+  info.appendChild(el('span',null,(q.ret==='rp'?'Roter Punkt, beleuchtet':q.ret==='th'?'Wärmebild mit Fadenkreuz':'Absehen '+q.ret.slice(1)+(q.ill?', Leuchtpunkt':''))+' · Objektiv '+(q.obj||'–')+' mm'));
+  const cl=el('button','btn','Zurück zum Glas');cl.addEventListener('click',()=>ov.remove());info.appendChild(cl);box.appendChild(info);
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});document.body.appendChild(ov);set(q.min)}
 // Waffen-Silhouette
 function gunSvg(w){
   const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 400 90');
@@ -226,7 +260,7 @@ function viewWeapons(m){
 function viewGlasses(m){
   const g=el('div','grid');
   for(const z of GLASSES){const own=S.glasses.includes(z.id),c=el('div','card'+(own?' own':''));
-    const p=el('div','pic');p.appendChild(reticle(z.ret));c.appendChild(p);
+    const p=el('div','pic');if(typeof ZF!=='undefined'&&ZF.picInto(p,z.id,480,260,z.name))p.appendChild(el('span','ld','Glas wird geladen …'));else p.appendChild(reticle(z.ret));c.appendChild(p);
     c.appendChild(el('h3',null,z.name));
     const t=el('div','tags');t.appendChild(el('span','tag','Vergrößerung '+z.zoom));if(z.obj)t.appendChild(el('span','tag','Objektiv '+z.obj+' mm'));t.appendChild(el('span','tag'+(z.ill?' ill':''),z.ill?'beleuchtet':'unbeleuchtet'));c.appendChild(t);
     c.appendChild(el('p','desc',z.desc));
@@ -396,8 +430,10 @@ function viewBench(m){
   const shopLink=(t,k)=>{const b=el('button','opt more');b.appendChild(el('b',null,'+ '+t));b.appendChild(el('span',null,'im Laden kaufen'));b.addEventListener('click',()=>{tab=k;render()});return b};
   if(pick==='glass'){panel.appendChild(el('h2',null,'Zielfernrohr wählen'));
     opts.appendChild(optCard('Ohne Glas','offene Visierung',!f.glass,()=>{f.glass=null;save();render()}));
-    for(const id of S.glasses){const q=GLASSES.find(x=>x.id===id),on=glassOn(id);opts.appendChild(optCard(q.zoom.replace('×','')+(q.obj?'×'+q.obj:'×'),(q.ret==='rp'?'Rotpunkt':'Absehen '+q.ret.slice(1))+(on&&on!==w.id?' · sitzt auf '+WEAPONS.find(x=>x.id===on).name:''),f.glass===id,()=>{if(on&&on!==w.id)S.fit[on].glass=null;f.glass=id;save();render()},reticle(q.ret)))}
-    opts.appendChild(shopLink('Weitere Gläser','glasses'))}
+    for(const id of S.glasses){const q=GLASSES.find(x=>x.id===id),on=glassOn(id);opts.appendChild(optCard(q.zoom.replace('×','')+(q.obj?'×'+q.obj:'×'),(q.ret==='rp'?'Rotpunkt':'Absehen '+q.ret.slice(1))+(on&&on!==w.id?' · sitzt auf '+WEAPONS.find(x=>x.id===on).name:''),f.glass===id,()=>{if(on&&on!==w.id)S.fit[on].glass=null;f.glass=id;save();render()},glassPic(q)))}
+    opts.appendChild(shopLink('Weitere Gläser','glasses'));
+    if(z){const lk=el('div','look');const t=el('div','lt');t.appendChild(el('b',null,z.name));t.appendChild(el('span',null,'sitzt jetzt auf der '+w.name.split(' · ')[0]+' – schau durch, um das Absehen zu sehen'));lk.appendChild(t);
+      const lb=el('button','btn','Durchschauen');lb.addEventListener('click',()=>lookThrough(z));lk.appendChild(lb);panel.appendChild(lk)}}
   if(pick==='supp'){panel.appendChild(el('h2',null,'Schalldämpfer wählen'));
     opts.appendChild(optCard('Ohne','offene Mündung, laut',!f.supp,()=>{f.supp=null;save();render()}));
     for(const id of S.supps){const q=SUPPS.find(x=>x.id===id),on=suppOn(id),ok=w.id==='r93'?q.big:!q.big;const b=optCard(q.name,ok?('−'+q.db+' dB · '+q.len/10+' cm'+(on&&on!==w.id?' · auf '+WEAPONS.find(x=>x.id===on).name:'')):(q.big?'nur für 9,3 mm':'zu klein für 9,3 mm'),f.supp===id,()=>{if(!ok)return;if(on&&on!==w.id)S.fit[on].supp=null;f.supp=id;save();render()},suppSvg(q));b.disabled=!ok;opts.appendChild(b)}

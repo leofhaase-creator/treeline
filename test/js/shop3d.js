@@ -40,7 +40,10 @@ const SHOP3D=(()=>{
   const cyl=(m,r,l,z,par)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,24),m);c.rotation.x=Math.PI/2;c.position.z=z;par.add(c);return c};
   // Waffe nach Ausrüstung zusammensetzen: f = {glass, supp, stock}, glass/supp als Objekte aus dem Laden
   function build(id,gl,sp,stock){
-    const G=models[id];if(!G)return null;const M=G.meta,g=new THREE.Group(),scopeOn=gl&&gl.ret!=='rp'&&!gl.thermal;
+    const G=models[id];if(!G)return null;const M=G.meta,g=new THREE.Group();
+    // echtes Glas (Zielfernrohr-Modell) statt des Glases aus dem Waffenmodell
+    const zfOk=gl&&typeof ZF!=='undefined'&&ZF.has(gl.id);if(zfOk&&!ZF.ready(gl.id))ZF.load(gl.id);const zf=zfOk&&ZF.ready(gl.id);
+    const scopeOn=gl&&gl.ret!=='rp'&&!gl.thermal&&!zfOk;g.userData.axis=.0775;
     for(const p of G.parts){
       if(p.role==='scope'&&!scopeOn)continue;if(p.role==='supp'&&!sp)continue;
       let m=p.mat;if(p.role==='stock'&&stock==='kunst'){m=plastic.clone();if(p.mat.normalMap)m.normalMap=p.mat.normalMap}
@@ -50,7 +53,8 @@ const SHOP3D=(()=>{
     else if(sp&&!M.ownSupp){const s=new THREE.Group();s.position.set(0,M.bore,M.muzzle+(sp.over||0)/1000);g.add(s);const r=(sp.dia||46)/2000,L=(sp.len||150)/1000;
       cyl(black,r,L,-L/2,s);cyl(steel,r*1.02,.006,-L+.004,s);for(let i=1;i<5;i++)cyl(steel,r*1.03,.003,-L*i/5,s)}
     if(gl&&gl.thermal){const T=models.__th;if(T)for(const p of T.parts)g.add(new THREE.Mesh(p.g,p.mat));else load('__th')}
-    if(gl&&gl.ret==='rp'){const s=new THREE.Group();s.position.set(0,.0775,-.03);g.add(s);cyl(black,.017,.065,0,s);const b=new THREE.Mesh(new THREE.BoxGeometry(.022,.03,.05),black);b.position.y=-.024;s.add(b)}
+    if(zf){if(!G.prof)G.prof=ZF.profile(G.parts.filter(p=>p.role!=='scope'&&p.role!=='supp'));const m=ZF.mount(gl.id,{zOc:.045,axis0:.0775,surf:G.prof});if(m){g.add(m.g);g.userData.axis=m.axis}}
+    else if(gl&&gl.ret==='rp'&&!zfOk){const s=new THREE.Group();s.position.set(0,.0775,-.03);g.add(s);cyl(black,.017,.065,0,s);const b=new THREE.Mesh(new THREE.BoxGeometry(.022,.03,.05),black);b.position.y=-.024;s.add(b)}
     return g;
   }
   function muzzleZ(id,sp){const M=models[id].meta;return M.muzzle-(sp?(M.ownSupp?.165:(sp.len||150)/1000-(sp.over||0)/1000):0)}
@@ -59,7 +63,7 @@ const SHOP3D=(()=>{
   // Bild für die Karten im Laden
   const snaps={};
   function snapshot(id,gl,stock){
-    const k=id+'|'+(gl?gl.ret:'-')+'|'+stock;if(snaps[k])return snaps[k];if(!models[id]||!ok)return null;init();
+    const k=id+'|'+(gl?gl.id+(typeof ZF!=='undefined'&&ZF.ready(gl.id)?'Z':''):'-')+'|'+stock;if(snaps[k])return snaps[k];if(!models[id]||!ok)return null;init();
     setModel(build(id,gl,null,stock));root.rotation.y=0;root.updateMatrixWorld(true);
     const keep=[cam.left,cam.right,cam.top,cam.bottom];cam.left=-.62;cam.right=.62;cam.top=.215;cam.bottom=-.215;cam.position.z=cam.position.z;cam.updateProjectionMatrix();
     R.setSize(640,222,false);R.render(scene,cam);snaps[k]=R.domElement.toDataURL('image/png');
@@ -67,7 +71,7 @@ const SHOP3D=(()=>{
   }
   // Bühne in „Ausrüsten“: Canvas wird wiederverwendet (nur ein WebGL-Kontext)
   function stage(container,id,gl,sp,stock,changed){
-    init();const key=id+'|'+(gl?gl.id:'-')+'|'+(sp?sp.id+(typeof SHOPOBJ!=='undefined'&&SHOPOBJ.suppGet(sp.id)?'R':''):'-')+'|'+stock;
+    init();const key=id+'|'+(gl?gl.id+(typeof ZF!=='undefined'&&ZF.ready(gl.id)?'Z':''):'-')+'|'+(sp?sp.id+(typeof SHOPOBJ!=='undefined'&&SHOPOBJ.suppGet(sp.id)?'R':''):'-')+'|'+stock;
     if(key!==cfgKey){setModel(build(id,gl,sp,stock));cfgKey=key}
     stageEl=container;container.appendChild(R.domElement);onChange=changed;
     const resize=()=>{const w=container.clientWidth||900,h=w*430/1200;R.setSize(w,h,false);R.domElement.style.width='100%';R.domElement.style.height='auto'};resize();
@@ -76,8 +80,11 @@ const SHOP3D=(()=>{
       if(root){root.rotation.y=yaw;root.updateMatrixWorld(true)}const w=stageEl.clientWidth;if(w&&Math.abs(w-R.domElement.width/R.getPixelRatio())>2)resize();R.render(scene,cam)};loop()}
     root.rotation.y=yaw;root.updateMatrixWorld(true);
     const A=ANCH[id]||ANCH.r308,M=models[id].meta,W=1200,H=430;
-    return {glass:project([0,.0775,-.12],W,H),glassTop:project([0,.12,-.12],W,H),supp:project([0,M.bore,muzzleZ(id,sp)+.02],W,H),muzzle:project([0,M.bore,muzzleZ(id,sp)],W,H),
+    const ax=root.userData.axis||.0775;
+    return {glass:project([0,ax,-.12],W,H),glassTop:project([0,ax+.045,-.12],W,H),supp:project([0,M.bore,muzzleZ(id,sp)+.02],W,H),muzzle:project([0,M.bore,muzzleZ(id,sp)],W,H),
       stock:project(A.stock,W,H),ammo:project(A.ammo,W,H),rail:project([0,.06,-.03],W,H)};
   }
-  return {ok,has:id=>ok&&IDS.includes(id),load,loaded:id=>!!models[id],snapshot,stage};
+  // Wärmebild-Glas TH-15 allein (Bild im Laden), Mitte im Ursprung
+  function thGroup(){const T=models.__th;if(!T)return null;const g=new THREE.Group();for(const p of T.parts)g.add(new THREE.Mesh(p.g,p.mat));const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new THREE.Vector3());const o=new THREE.Group();g.position.sub(c);o.add(g);return o}
+  return {ok,has:id=>ok&&IDS.includes(id),load,loaded:id=>!!models[id],snapshot,stage,build,thGroup};
 })();
