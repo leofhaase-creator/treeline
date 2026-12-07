@@ -28,8 +28,8 @@ try{
   // Laden: Testgeld-Trick
   await pg.q('lodgeEnter(true)');await pg.until('LODGE.in',30);await W(2000);
   await pg.q('openShop()');let fr=null;for(let i=0;i<120&&!fr;i++){await W(1000);fr=pg.frames().find(f=>/test\/shop\.html/.test(f.url()))}
-  await fr.waitForFunction('typeof S!=="undefined"&&S&&document.querySelector("#tabs button")',null,{timeout:300000});await W(2000);
-  const g0=await fr.evaluate('S.money');for(let i=0;i<5;i++){await fr.evaluate('document.getElementById("money").click()');await W(150)}await W(800);
-  console.log('Laden (test/shop.html): Geld',g0,'→ nach 5× tippen',await fr.evaluate('S.money'));await pg.shot('t4_testordner_laden');
+  await fr.waitForFunction('document.querySelector("#tabs button")',null,{timeout:300000});await W(2000);
+  const g0=await fr.evaluate('JSON.parse(localStorage.getItem("ansitz-shop1")).money');for(let i=0;i<5;i++){await fr.evaluate('document.getElementById("money").click()');await W(150)}await W(800);
+  console.log('Laden (test/shop.html): Geld',g0,'→ nach 5× tippen',await fr.evaluate('JSON.parse(localStorage.getItem("ansitz-shop1")).money'));await pg.shot('t4_testordner_laden');
 }catch(e){console.log('FEHLER',e.message);await pg.shot('t_fehler')}
 console.log('Fehler im Browser:',pg.fehler().slice(0,10).join(' | ')||'keine');await b.close()})();
