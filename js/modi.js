@@ -41,8 +41,11 @@ const TLPROG=(()=>{
     {id:'s_hl93',ast:'waffen',col:2,lv:10,fp:2,req:['s_k45','w_r93'],name:'Dämpfer HL-93',text:'Für große Kaliber wie die 9,3×62.',dinge:{supps:['hl93']}},
     {id:'s_hl200',ast:'waffen',col:3,lv:11,fp:2,req:['s_ob60'],name:'Dämpfer HL-200',text:'Sehr leise, aber lang.',dinge:{supps:['hl200']}},
     // Optik
-    {id:'o_z624',ast:'optik',col:4,lv:2,fp:1,name:'Glas 1–6×24',text:'Drückjagdglas mit großem Sehfeld.',dinge:{glasses:['z624']}},
-    {id:'o_rd1',ast:'optik',col:4,lv:3,fp:1,req:['o_z624'],name:'Rotpunkt 1×',text:'Sehr schnell im Ziel, nur für nahe Schüsse.',dinge:{glasses:['rd1']}},
+    // Zielfernrohre (Release 12/2026: echte 3D-Modelle aus dem Optik-Auftrag) nach Preis und Leistung:
+    //   Rotpunkt 450 $ (Lv 2) → 1–6×24 850 $ (Lv 3) │ 3–12×56 1.150 $ (Lv 4) → 4–16×44 1.250 $ (Lv 6) → 3–18×50 2.650 $ (Lv 12)
+    //   │ 2–12×50 1.650 $ (Lv 8) → 2,5–15×56 2.350 $ (Lv 10) │ Wärmebild-Fernglas Lv 15 → Wärmebild-Zielfernrohr 3.000 $ (Lv 16). Start: 2–8×42.
+    {id:'o_rd1',ast:'optik',col:4,lv:2,fp:1,name:'Rotpunkt 1×',text:'Günstig und sehr schnell im Ziel – ohne Vergrößerung, nur für nahe Schüsse.',dinge:{glasses:['rd1']}},
+    {id:'o_z624',ast:'optik',col:4,lv:3,fp:1,req:['o_rd1'],name:'Glas 1–6×24',text:'Drückjagdglas: großes Sehfeld, bis 6-fach.',dinge:{glasses:['z624']}},
     {id:'o_g12',ast:'optik',col:4,lv:5,fp:1,name:'Fernglas 12×50',text:'Stärkeres Fernglas zum genauen Ansprechen.',dinge:{binos:['g12']}},
     {id:'waermebild',ast:'optik',col:4,lv:15,fp:3,req:['o_g12'],name:'Wärmebild-Fernglas',text:'Wild leuchtet als Wärmequelle – auch nachts.',dinge:{binos:['th']}},
     {id:'waermebild_zf',ast:'optik',col:4,lv:16,fp:3,req:['waermebild'],name:'Wärmebild-Zielfernrohr',text:'Nachtauge TH-15. Nur auf Schwarzwild erlaubt.',dinge:{glasses:['th15']}},
