@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><base href="../../"><meta charset="utf-8"><style>html,body{margin:0;background:#2a2622;overflow:hidden}#t{position:fixed;left:6px;top:6px;color:#fff;font:13px monospace;white-space:pre}</style>
+<script src="lib/three.min.js"></script><script src="js/damwild_schaufel.js"></script></head><body><div id="t"></div><script>
+// Werkbank: Geweih-Formen nebeneinander, ?yaw=&pitch=&nur=
+const Q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x8a8f94);sc.add(new THREE.HemisphereLight(0xfff1dc,0x3a2c20,.9));const L=new THREE.DirectionalLight(0xfff0d8,1.1);L.position.set(80,200,160);sc.add(L);const L2=new THREE.DirectionalLight(0xc8d8ff,.4);L2.position.set(-150,60,-100);sc.add(L2);
+const cam=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,1,5000);
+window.SETS=[
+ {kind:'spiess',L:16,r0:1.5,seed:3},
+ {kind:"knieper",L:38,r0:1.9,aug:9,mit:5,Lp:12,Bp:5,nEnds:3,thumb:0,seed:5},
+ {kind:'schaufel',L:50,r0:2.0,aug:12,mit:9,Lp:26,Bp:9,nEnds:4,thumb:2,seed:7},
+ {kind:'schaufel',L:58,r0:2.25,aug:15,mit:12,Lp:34,Bp:13,nEnds:6,thumb:3.5,seed:9},
+ {kind:'schaufel',L:66,r0:2.5,aug:18,mit:14,Lp:40,Bp:16,nEnds:8,thumb:4.5,seed:11},
+ {kind:'schaufel',L:72,r0:2.75,aug:20,mit:15,Lp:45,Bp:19.5,nEnds:10,thumb:5,seed:13}];
+const nur=Q.get('nur'),list=nur!=null?[+nur]:SETS.map((_,i)=>i);let x=0,info='';const t0=performance.now();
+for(const i of list){const m=SETS[i];const tA=performance.now();const g=DSCH.pair([m,Object.assign({},m,{seed:m.seed+100})],7);g.position.x=x;x+=Q.get('pair')?95:90;sc.add(g);info+=i+': '+m.kind+' '+g.userData.tris+' Dr. '+Math.round(performance.now()-tA)+' ms\n'}
+document.getElementById('t').textContent=info;
+const c=new THREE.Box3().setFromObject(sc.children[sc.children.length-1]);const bb=new THREE.Box3();sc.traverse(o=>{if(o.isMesh)bb.expandByObject(o)});const ce=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+const yaw=+(Q.get('yaw')||0),pitch=+(Q.get('pitch')||.1),dist=(+Q.get('d')||1)*Math.max(sz.x*1.25,sz.y*2.2);
+cam.position.set(ce.x+Math.sin(yaw)*Math.cos(pitch)*dist,ce.y+Math.sin(pitch)*dist,ce.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(ce);r.render(sc,cam);window.READY=1;
+</script></body></html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><base href="../../"><meta charset="utf-8"><style>html,body{margin:0;background:#2a2622;overflow:hidden}#t{position:fixed;left:6px;top:6px;color:#fff;font:13px monospace;white-space:pre}</style>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/SkeletonUtils.js"></script><script src="js/damwild_schaufel.js"></script><script src="js/damwild.js"></script></head><body><div id="t"></div><script>
+// Werkbank: Damwild-Stücke, ?kk=&fell=&yaw=&pitch=&d=&cy=
+const Q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.appendChild(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x8fa3b0);sc.add(new THREE.HemisphereLight(0xfff1dc,0x3a2c20,.85));const L=new THREE.DirectionalLight(0xfff0d8,1.05);L.position.set(3,6,4);sc.add(L);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x4b5a33}));gr.rotation.x=-Math.PI/2;sc.add(gr);
+const cam=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.05,500);
+function b64buf(t){const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
+const ANT={spiess:{kind:'spiess',L:17,r0:1.5},knieper:{kind:'knieper',L:38,r0:1.9,aug:9,mit:5,Lp:12,Bp:5,nEnds:3},schaufel:{kind:'schaufel',L:66,r0:2.5,aug:17,mit:13,Lp:40,Bp:16,nEnds:7,thumb:4.5}};
+fetch('models/deer.glb.b64.txt').then(r=>r.text()).then(t=>new Promise((res,rej)=>new THREE.GLTFLoader().parse(b64buf(t),'',res,rej))).then(G=>{
+  G.scene.traverse(o=>{if(o.isMesh&&o.material.map){o.material.map.encoding=THREE.LinearEncoding}});
+  const list=(Q.get('kk')||DAM.REIHE.join(',')).split(',');let x=0;
+  list.forEach((kk,i)=>{const A=DAM.build(G,kk,{fell:Q.get('fell')||'normal',seed:11+i*7});A.g.position.set(x,0,0);x+=1.0;sc.add(A.g);
+    const S=DAM.STUECKE[kk];if(S.geweih){const P=DAM.pedicles(A),m=Object.assign({seed:5+i},ANT[S.geweih]);const pr=DSCH.pair([m,Object.assign({},m,{seed:m.seed+50})],P.bh,{voxel:.5});DAM.mountAntler(A,pr)}});
+  const bb=new THREE.Box3();sc.traverse(o=>{if(o.isSkinnedMesh)bb.expandByObject(o)});const c=new THREE.Vector3((x-1)/2,.55,0);
+  const yaw=+(Q.get('yaw')||0),pitch=+(Q.get('pitch')||.08),d=+(Q.get('d')||(x*1.6+2));if(Q.get('cx'))c.x=+Q.get('cx');if(Q.get('cy'))c.y=+Q.get('cy');
+  cam.position.set(c.x+Math.sin(yaw)*Math.cos(pitch)*d,c.y+Math.sin(pitch)*d,c.z+Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(c);r.render(sc,cam);window.READY=1});
+</script></body></html>
