@@ -387,20 +387,28 @@ function STUT_fertig(){
 }
 // Nach dem Jagdschein sofort normales Wild wie in der Freien Jagd. Das Tutorial hielt die Uhr auf 17:00 an – laut Tageslauf
 // (TD_WILD) ist das „Tag“: wenig Wild, meist im Wald. Darum geht die Uhr auf 18:00 (Abend: Wild zieht auf die Lichtungen),
-// und auf jeder Kanzel-Lichtung erscheinen gleich ein paar Rudel (aus der Lodge heraus kann sonst kein Wild erscheinen,
-// weil der Innenraum außerhalb der Insel liegt). Danach läuft alles normal weiter: spawnT, Tageslauf, Höchstzahl je Tageszeit.
+// und auf den Kanzel-Lichtungen in Reichweite erscheinen gleich ein paar Rudel. In der Lodge geht das nicht: Wild weiter
+// als 440 m vom Spieler wird entfernt (animals.js), und der Innenraum liegt weit außerhalb der Insel – darum erst beim Hinausgehen.
+// Danach läuft alles normal weiter: spawnT, Tageslauf, Höchstzahl je Tageszeit.
 function STUT_wildAn(){
   STUT.allow=false;STUT.ricke=null;STUT.ex=false;
   try{if(tdPhaseOf(TD.min)==='tag')tdSet(18*60,true)}catch(e){}
-  if(typeof isIsle!=='function'||!isIsle()||!ISLE.kanz)return;
-  const zs=isleSeatZone,px=PL.x,pz=PL.z,foot=PL.onFoot,d=lodgeDoorWorld();
-  try{PL.x=d.x;PL.z=d.z;PL.onFoot=false;
-    ISLE.kanz.forEach((k,i)=>{if(!k.cl)return;isleSeatZone=()=>({x:k.cl.x,z:k.cl.z,rx:k.cl.rx,rz:k.cl.rz,kx:k.x,kz:k.z,cl:k.cl,min:[10,30,120][i]||30});
-      for(let n=0;n<2;n++)if(animals.filter(a=>a.state!=='down').length<tdMaxWild()*.6)spawnGroup(pickGroup())});
-  }catch(e){console.warn('Wild nach dem Jagdschein:',e&&e.message)}
-  finally{isleSeatZone=zs;PL.x=px;PL.z=pz;PL.onFoot=foot}
-  spawnT=Math.min(spawnT,1.5);
+  if(typeof isIsle!=='function'||!isIsle())return;
+  if(LODGE.in)STUT.wildNach=true;else STUT_rudel();
 }
+function STUT_rudel(){
+  if(!isIsle()||LODGE.in||!ISLE.kanz)return;
+  const zs=isleSeatZone,foot=PL.onFoot;let n=0;
+  try{PL.onFoot=false;
+    ISLE.kanz.forEach((k,i)=>{if(!k.cl||Math.hypot(k.cl.x-PL.x,k.cl.z-PL.z)>380)return;
+      isleSeatZone=()=>({x:k.cl.x,z:k.cl.z,rx:k.cl.rx,rz:k.cl.rz,kx:k.x,kz:k.z,cl:k.cl,min:[10,30,120][i]||30});
+      for(let m=0;m<2;m++)if(animals.filter(a=>a.state!=='down').length<tdMaxWild()*.6&&spawnGroup(pickGroup()))n++});
+  }catch(e){console.warn('Wild nach dem Jagdschein:',e&&e.message)}
+  finally{isleSeatZone=zs;PL.onFoot=foot}
+  spawnT=Math.min(spawnT,1.5);return n;
+}
+{const _l=lodgeLeave;lodgeLeave=function(){const r=_l.apply(this,arguments);
+  if(STUT.wildNach){const t=setInterval(()=>{if(LODGE.in)return;clearInterval(t);STUT.wildNach=false;STUT_rudel()},300)}return r}}
 (()=>{try{const css=document.createElement('style');css.textContent=`
 .stUrk{position:relative;margin:2px 0 12px;padding:16px 18px 12px;border-radius:12px;border:3px double rgba(233,196,120,.8);background:rgba(255,236,200,.08);text-align:center}
 .stUrk h2{font-size:38px!important;letter-spacing:.08em;margin:2px 0!important;color:#ffd9a8}
