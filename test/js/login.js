@@ -4,27 +4,19 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
-  {v:'2026-12-09',titel:'Echte Zielfernrohre und Ausrüstung in 3D',punkte:[
-    'Zielfernrohre im Laden als 3D-Modell: erst das Glas ansehen, dann unter „Ausrüsten“ auf die Waffe setzen und mit „Durchschauen“ das Absehen ansehen (mit Vergrößerung)',
-    'Auf der Waffe sitzt genau das gewählte Glas – Ringe und Montage stehen fest auf dem System, großes Objektiv frei über dem Lauf',
-    'Im Spiel: das Glas ist auch in der Hand das echte Modell, im Anschlag steht das Auge auf der Achse mit 8,5 cm Augenabstand',
-    'Ferngläser, Wärmebild-Fernglas, Taschenlampe und die 4 Schalldämpfer ebenfalls als 3D-Modell im Laden']},
-  {v:'2026-12-08',titel:'Bergen, Quad-Ladung und Wildkammer',punkte:[
-    'Neue Ansicht nach dem Schuss: links die Daten zum Stück, in der Mitte das Stück, rechts Treffer, Wildbret und Legende. Fell, Organe, Knochen und Muskeln einzeln schaltbar. Unten: Aufnehmen, Aufs Quad laden, An Wildhändler verkaufen oder Zurück – auch ohne Quad in der Nähe.',
-    'Bergen wie in echt: Reh, Fuchs und Frischling trägst oder ziehst du selbst – du wirst langsamer und dein Puls steigt. Rotwild und Sauen ab Überläufer gehen nur aufs Quad. Ohne Quad bringt der Wildhändler das Stück in die Wildkammer (25 % Abzug).',
-    'Das Quad hat hinten Platz für 1 großes oder 2 kleine Stücke und vorne für 1 weiteres. Mit Ladung fährt es langsamer, bremst später und zieht am Hang stärker.',
-    'Neu neben der Lodge: die Wildkammer mit 4 Haken und Kühlung. Ungekühlt verliert das Wildbret an Wert – am warmen Tag schneller als in der Nacht.',
-    'Zerwirken braucht Zeit: aus der Decke schlagen 10 s, alle Teilstücke zusammen 30 s. Du kannst einzelne Teile antippen oder alle auf einmal. Zerschossene Teile sind dunkelrot und landen im Abfall.',
-    'Verkaufen geht in jeder Stufe: gleich im Revier, ganz in der Decke, abgezogen oder als Teilstücke – zerwirkt bekommst du etwa das Doppelte.',
-    '.222 Rem bleibt jetzt öfter im Stück stecken (Steckschuss), vor allem mit Zerlegungsgeschoss.']},
-  {v:'2026-12-07',titel:'Organe, Knochen und echte Geschosswirkung',punkte:[
-    'Jedes Stück hat jetzt innen Herz, Lunge, Drossel, Zwerchfell, Leber, Nieren, Milz, Pansen bzw. Magen, Gescheide und Gehirn – und ein ganzes Skelett vom Schädel bis zur Keule. Alles passt zur Größe von Rehbock bis Keiler.',
-    'Die Kugel fliegt wirklich durch das Stück: Sie pilzt auf, Teilmantel und Zerlegung geben Splitter ab, an Knochen wird sie abgelenkt. Was sie trifft, entscheidet, wie das Stück reagiert. Auch Schüsse schräg, spitz oder von oben vom Hochsitz zählen genau.',
-    'Durchschuss oder Steckschuss: Kleine Kaliber bleiben in starken Stücken eher stecken – dann gibt es weniger Schweiß auf der Fährte.',
-    'Neu in der Röntgen-Auswertung: Organe und Knochen in natürlichen Farben, der Wundkanal und die Splitter. Dazu alle Schuss-Infos: Entfernung, Winkel, Auftreffenergie, Weg durch das Stück, Durchschuss oder Steckschuss, Ausschuss, Aufpilzung, Restgewicht.',
-    'Wildbret nach Teilstücken: Träger, Blätter, Rücken, Filet, Rippen, Bauchlappen, Keulen (Oberschale, Unterschale, Nuss, Hüfte) und Haxen. Der Erlös beim Bergen ist die Summe der Teilstücke – je kg mit eigenem Preis.',
-    'Jeder Schuss zerstört Wildbret entlang des Schusskanals, dazu kommt ein Bluterguss. Schnelle, aufpilzende Geschosse und Knochensplitter machen mehr kaputt. Ein Keulenschuss kostet viel Geld, ein sauberer Kammerschuss kaum etwas.',
-    'Röntgen-Auswertung: neuer Knopf „Muskeln“ – zeigt die Teilstücke, zerschossene Bereiche dunkelrot und eine Liste mit verwertbar in % und Wertverlust in $.']},
+  // Release 12/2026: ein gemeinsamer Eintrag für alles seit dem 06.12. (fasst die Test-Einträge 07.12., 08.12. und 09.12. zusammen)
+  {v:'2026-12-07',titel:'Großes Update: Story-Modus, Wildkammer, echte Geschosswirkung, Trophäen und Gläser in 3D',punkte:[
+    'Dein Spielstand bleibt komplett erhalten: Geld, Ausrüstung, Strecke und Trophäen sind da – du jagst wie bisher in der Freien Jagd weiter.',
+    'Neu: der Story-Modus (Einstellungen → Spielmodus). Er hat einen eigenen Spielstand, deine Freie Jagd bleibt erhalten. Du beginnst mit dem Jagdschein: Knöpfe auf der Kanzel, Ricke und Kitz richtig ansprechen, Nachsuche, Weg zur Lodge – am Ende gibt es die Urkunde.',
+    'Im Story-Modus bringt jedes geborgene Stück Erfahrung (XP), saubere Kammerschüsse und weite Schüsse mehr. Mit jedem Level bekommst du Forschungspunkte. Tippe auf dein Level an der kleinen Karte: Im Forschungsbaum schaltest du Waffen, Gläser, Taschenlampe, Quad, Wärmebild und kleine Vorteile frei. Am Schießstand darfst du trotzdem alles kostenlos ausprobieren.',
+    'Jedes Stück hat jetzt Organe und ein ganzes Skelett. Die Kugel fliegt wirklich durch das Stück: Sie pilzt auf, gibt Splitter ab und wird an Knochen abgelenkt – auch schräge Schüsse und Schüsse vom Hochsitz zählen genau. Kleine Kaliber bleiben in starken Stücken eher stecken (Steckschuss), .222 Rem öfter.',
+    'Röntgen-Auswertung mit Organen, Knochen, Wundkanal und Splittern sowie allen Schuss-Infos (Entfernung, Winkel, Energie, Ausschuss, Aufpilzung). Neuer Knopf „Muskeln“ zeigt die Teilstücke und was zerschossen ist.',
+    'Wildbret nach Teilstücken (Rücken, Keulen, Blätter …): Der Erlös ist die Summe der Teilstücke. Ein Keulenschuss kostet viel Geld, ein sauberer Kammerschuss kaum etwas.',
+    'Bergen wie in echt: Reh, Fuchs und Frischling trägst du selbst (langsamer, Puls steigt). Rotwild und Sauen ab Überläufer gehen aufs Quad – ohne Quad bringt sie der Wildhändler in die Wildkammer (25 % Abzug). Das Quad trägt hinten 1 großes oder 2 kleine Stücke und vorne 1 weiteres.',
+    'Neu neben der Lodge: die Wildkammer mit 4 Haken und Kühlung. Ungekühlt verliert das Wildbret an Wert. Zerwirken braucht Zeit, zerwirkt bekommst du etwa das Doppelte. Verkaufen geht in jeder Stufe, auch gleich im Revier.',
+    'Der Rothirsch trägt jetzt ein echtes Geweih in 7 Stufen. Die Auswertung zeigt Enden, CIC-Punkte und Medaille. Für 800 $ lässt du die Trophäe präparieren – sie hängt dann an der Trophäenwand in der Lodge.',
+    'Zielfernrohre, Ferngläser, Wärmebild-Fernglas, Taschenlampe und Schalldämpfer im Laden als 3D-Modell. Antippen: ansehen und durchschauen. Auf der Waffe und im Anschlag sitzt genau das gewählte Glas.',
+    'Auf der großen Karte gibt es „Wegpunkt hierher“ – tippe auf die Lodge oder eine Kanzel. Am Laptop: G setzt einen Wegpunkt, Z ändert die Fleck-Entfernung.']},
   {v:'2026-12-06',titel:'Tag und Nacht, Taschenlampe, Schießstand, zwei Waffen',punkte:[
     'Der Tag läuft jetzt durch: Abend, Nacht, Morgendämmerung, Tag. Oben links siehst du, welcher Tag es ist. Das Wild verteilt sich je nach Tageszeit anders.',
     'Schlafen: Am Bett stellst du die Aufwachzeit mit einem Regler ein – bis 24 Stunden später, immer 100 $.',
@@ -113,9 +105,10 @@ function tlGateOpen(late){
   TL_LATE=!!late;
   tlShow('<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>Spielstand</h2><p>Mit deinem Spielercode spielst du auf jedem Gerät weiter.</p>'+
     '<div class="tlBig"><button id="tlHave">Ich habe einen Code<small>Code + PIN eingeben</small></button><button class="pri" id="tlNew">Code erstellen<small>dauert 1 Minute</small></button></div>'+
-    '<button class="tlLink" id="tlGuest">'+(late?'Zurück zum Spiel':'Erst mal ohne Code spielen (nur auf diesem Gerät)')+'</button>');
+    '<button class="tlLink" id="tlGuest"'+(late?'':' style="display:none"')+'>Zurück zum Spiel</button>');
   tl$('tlHave').onclick=()=>tlHaveCode();tl$('tlNew').onclick=()=>tlCreate1();
-  tl$('tlGuest').onclick=()=>{if(late){tlHide();paused=false;return}SAVE.guest=true;tlFinish()};
+  // Spielen ohne Anmeldung gibt es im echten Spiel nicht mehr (nur im Testordner, werkzeuge/testordner/testhilfen.js)
+  tl$('tlGuest').onclick=()=>{if(late){tlHide();paused=false}};
 }
 
 // ---------- 2) Ich habe einen Code ----------

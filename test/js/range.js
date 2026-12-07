@@ -203,10 +203,5 @@ addEventListener('keydown',e=>{
 // Startbildschirm: Knopf für den Schießstand
 (()=>{const gp=document.getElementById('goP');if(!gp||!gp.parentNode)return;const b=document.createElement('button');b.id='goR';b.className=gp.className||'main';b.textContent='Schießstand';b.disabled=true;const iv=setInterval(()=>{const g=document.getElementById('go');if(g&&!g.disabled){b.disabled=false;clearInterval(iv)}},300);
   try{gp.parentNode.insertBefore(b,gp.nextSibling)}catch(e){}b.addEventListener('click',()=>{startHunt('stand');if(typeof PC!=='undefined'&&PC.on)setTimeout(()=>pcLock&&pcLock(),50)})})();
-// Versteckt, nur mit ?test=1: 5× schnell auf die Kontoanzeige tippen (Startbildschirm oder Punkte oben) → Kontostand 100.000 $ zum Ausprobieren
-(()=>{try{if(!window.TL_TESTORDNER&&new URLSearchParams(location.search).get('test')!=='1')return}catch(e){return}  // nur auf Testseiten (?test=1)
-  let taps=[];const give=()=>{SH.money=Math.max(SH.money,100000);shopSave();try{renderHud();updateStartInfo()}catch(e){}msg('Testgeld: Konto '+fmtD(SH.money),3)};
-  for(const id of ['startLoad','pts']){const e=document.getElementById(id);if(!e)continue;e.style.pointerEvents='auto';e.style.cursor='default';
-    e.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];give()}})}})();
 // Sobald ein Menü offen ist (Jagdrevier, Shop, Bericht, Pause, Spektiv, Türme …), verschwinden die Anzeigen im Bild
 setInterval(()=>{const open=['settings','shopOv','report','start','pcMenu','trophy','mapOv','spekOv','turOv','ablOv'].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none'});document.body.classList.toggle('menu',open)},150);
