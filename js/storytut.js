@@ -43,7 +43,7 @@ const STUT_STEPS=[
  // ----- 2) Jagdschein-Prüfung -----
  {id:'pruefung',sec:2,t:'Jagdschein-Prüfung',d:'Gleich tritt Wild auf die Wiese vor dir. Nimm das Fernglas und such die Wiese ab.',pc:'Gleich tritt Wild auf die Wiese vor dir. Nimm das Fernglas (F) und such die Wiese ab.',el:()=>glassOn()?null:'glass',
   enter:()=>{STUT_examNeu(2500)},done:()=>STUT.ex&&glassOn()&&!!lookA&&lookA.tutEx},
- {id:'ansprechen',sec:2,t:'Ansprechen',d:'Richte das Fernglas auf jedes Stück und wähle unten, was du siehst: Ricke, Kitz oder Bock. Sprich beide Stücke an.',pc:'Richte das Fernglas auf jedes Stück und wähle mit den Tasten 1, 2 oder 3, was du siehst. Sprich beide Stücke an.',
+ {id:'ansprechen',sec:2,oben:true,t:'Ansprechen',d:'Richte das Fernglas auf jedes Stück und wähle unten, was du siehst: Ricke, Kitz oder Bock. Sprich beide Stücke an.',pc:'Richte das Fernglas auf jedes Stück und wähle mit den Tasten 1, 2 oder 3, was du siehst. Sprich beide Stücke an.',
   el:()=>stVis(stEl('stAns'))?'stAns':null,enter:()=>{STUT.f.r=false;STUT.f.k=false;if(!STUT.ex)STUT_examNeu(800)},done:()=>STUT.f.r&&STUT.f.k},
  {id:'erlegen',sec:2,t:'Kitz erlegen',d:'Kitz vor Ricke! Erlege das Kitz. Der orange Kreis zeigt die Kammer (Herz und Lunge) – dort soll die Kugel sitzen. Glas weg, „ZF“, ruhig zielen, Schuss.',pc:'Kitz vor Ricke! Erlege das Kitz. Der orange Kreis zeigt die Kammer (Herz und Lunge). Glas weg (F), rechte Maustaste, ruhig zielen, linke Maustaste.',
   el:()=>optWant==='scope'?'fire':glassOn()?'glass':'zoom',side:()=>optWant==='scope',enter:()=>{if(!STUT.ex)STUT_examNeu(800);STUT_markAn()},done:()=>STUT.f.kitzLiegt},
@@ -292,11 +292,11 @@ function STUT_lodgePin(){if(!stOv('mapOv'))return null;const p=(MAPV.pins||[]).f
 @keyframes stPuls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.06)}}
 #stZiel{position:fixed;z-index:3;display:none;transform:translate(-50%,-100%);pointer-events:none;flex-direction:column;align-items:center;font:600 14px 'Barlow Condensed',sans-serif;color:#ffd9a8;text-shadow:0 1px 3px #000;white-space:nowrap}
 #stZiel i{width:14px;height:14px;margin-top:3px;border-radius:50%;background:#ff9a2e;border:2px solid #2a1405}
-#stAns{position:fixed;left:50%;bottom:122px;transform:translateX(-50%);z-index:96;display:none;flex-direction:column;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(12,14,12,.62);border:1px solid rgba(255,255,255,.24);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff6ea;font:600 17px 'Barlow Condensed',sans-serif}
-#stAns div{display:flex;gap:8px}
-#stAns button{min-width:96px;min-height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.09);color:#fff6ea;font:600 19px 'Barlow Condensed',sans-serif;cursor:pointer}
-#stAns button small{display:block;font-size:12px;opacity:.6;font-weight:400}
-body.stAnspr #card,body.stAnspr #hpTag{display:none!important}
+#stAns{position:fixed;left:50%;bottom:122px;transform:translateX(-50%);z-index:96;display:none;flex-direction:row;align-items:center;gap:10px;padding:5px 6px 5px 14px;white-space:nowrap;border-radius:14px;background:rgba(12,14,12,.62);border:1px solid rgba(255,255,255,.24);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif}
+#stAns div{display:flex;gap:6px}
+#stAns button{min-width:84px;min-height:44px;padding:2px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.09);color:#fff6ea;font:600 19px 'Barlow Condensed',sans-serif;cursor:pointer}
+#stAns button small{display:none;font-size:12px;opacity:.6;font-weight:400;margin-left:5px}
+body.pc #stAns button small{display:inline}
 body.stBergen #act{display:none!important}
 body.inLodge.stLv #mmBox{display:block!important}
 `;document.head.appendChild(css);
@@ -326,6 +326,8 @@ function STUT_render(neu){
   b.style.display='block';
   // Ansprech-Auswahl nur, wenn ein Prüfungs-Stück im Fernglas ist
   an.style.display=s.id==='ansprechen'&&glassOn()&&lookA&&lookA.tutEx?'flex':'none';
+  // Leiste unten mittig am Rand des Fernglas-Bildes, knapp über der Waffen-Anzeige (verdeckt das Stück in der Bildmitte nicht)
+  if(an.style.display==='flex'){const wp=stEl('wpn'),wr=wp&&wp.offsetWidth?wp.getBoundingClientRect():null;an.style.bottom=Math.round(wr?innerHeight-wr.top+8:122)+'px'}
   // Ring + Blase am Ziel
   const r=STUT_target(s),W=innerWidth,H=innerHeight,bw=b.offsetWidth||320,bh=b.offsetHeight||100;
   if(r){ring.style.display='block';ring.style.left=(r.left-6)+'px';ring.style.top=(r.top-6)+'px';ring.style.width=(r.width+12-6)+'px';ring.style.height=(r.height+12-6)+'px';
@@ -378,7 +380,24 @@ function STUT_fertig(){
   const T=stTut();T.fertig=1;T.i=STUT_STEPS.length-1;STUT.on=false;document.body.classList.remove('stOn','stAnspr','stLv','stBergen');STUT_markAus();
   for(const id of ['stBub','stRing','stZiel','stAns']){const e=stEl(id);if(e)e.style.display='none'}
   try{localStorage.setItem(TUT_KEY,'1')}catch(e){}
+  STUT_wildAn();
   try{saveNow('tutorial fertig',true)}catch(e){}TLMODUS_gast();TLMODUS_anzeige();
+}
+// Nach dem Jagdschein sofort normales Wild wie in der Freien Jagd. Das Tutorial hielt die Uhr auf 17:00 an – laut Tageslauf
+// (TD_WILD) ist das „Tag“: wenig Wild, meist im Wald. Darum geht die Uhr auf 18:00 (Abend: Wild zieht auf die Lichtungen),
+// und auf jeder Kanzel-Lichtung erscheinen gleich ein paar Rudel (aus der Lodge heraus kann sonst kein Wild erscheinen,
+// weil der Innenraum außerhalb der Insel liegt). Danach läuft alles normal weiter: spawnT, Tageslauf, Höchstzahl je Tageszeit.
+function STUT_wildAn(){
+  STUT.allow=false;STUT.ricke=null;STUT.ex=false;
+  try{if(tdPhaseOf(TD.min)==='tag')tdSet(18*60,true)}catch(e){}
+  if(typeof isIsle!=='function'||!isIsle()||!ISLE.kanz)return;
+  const zs=isleSeatZone,px=PL.x,pz=PL.z,foot=PL.onFoot,d=lodgeDoorWorld();
+  try{PL.x=d.x;PL.z=d.z;PL.onFoot=false;
+    ISLE.kanz.forEach((k,i)=>{if(!k.cl)return;isleSeatZone=()=>({x:k.cl.x,z:k.cl.z,rx:k.cl.rx,rz:k.cl.rz,kx:k.x,kz:k.z,cl:k.cl,min:[10,30,120][i]||30});
+      for(let n=0;n<2;n++)if(animals.filter(a=>a.state!=='down').length<tdMaxWild()*.6)spawnGroup(pickGroup())});
+  }catch(e){console.warn('Wild nach dem Jagdschein:',e&&e.message)}
+  finally{isleSeatZone=zs;PL.x=px;PL.z=pz;PL.onFoot=foot}
+  spawnT=Math.min(spawnT,1.5);
 }
 (()=>{try{const css=document.createElement('style');css.textContent=`
 .stUrk{position:relative;margin:2px 0 12px;padding:16px 18px 12px;border-radius:12px;border:3px double rgba(233,196,120,.8);background:rgba(255,236,200,.08);text-align:center}
