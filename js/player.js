@@ -208,7 +208,7 @@ function updateOptic(dt){
 }
 function updateViewmodel(dt,sm){
   const w=W(),sc=optKind==='scope',e=sc?ease(optP):0,gl=optKind==='glass'?ease(optP):0;
-  rifle.visible=!(sc&&optP>.9)&&!ended&&started;
+  rifle.visible=!(sc&&optP>.9)&&!(optKind==='glass'&&optP>.45)&&!ended&&started; // Fernglas offen: Waffe + Arme (hängen an rifle) ausblenden
   const p=VM_HOLD.clone().lerp(VM_ADS,e);
   p.y-=gl*.32;
   // Gehen, Atmen, Wackeln
