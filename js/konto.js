@@ -208,7 +208,8 @@ function kontoEmpty(neu){
     (old?'<button class="tlMailBtn" id="kGer">Stand von diesem Gerät übernehmen<small>was du hier bisher gespielt hast</small></button>':'')+
     '<button class="tlMailBtn" id="kNeu">Neu anfangen</button>');
   if(tl$('kCode'))tl$('kCode').onclick=()=>kontoTakeCode(ls.get('treeline-zuletzt')||'');
-  if(old)tl$('kGer').onclick=()=>{const s=saveMigrate(saveFromLegacy());s.t=Date.now();saveBegin(s,'neu');SAVE.pending=true;ls.set(saveKey(SAVE.code),JSON.stringify(s));tlFinish('Spielstand von diesem Gerät liegt jetzt in deinem Konto');setTimeout(()=>saveNow('konto',true),50)};
+  // alter Stand dieses Geräts → Freie Jagd ohne Moduswahl (nur „Neu anfangen“ fragt nach dem Modus)
+  if(old)tl$('kGer').onclick=()=>{const s=saveMigrate(saveFromLegacy());s.t=Date.now();s.spielmodus='frei';saveBegin(s,'uebernahme');SAVE.pending=true;ls.set(saveKey(SAVE.code),JSON.stringify(s));tlFinish('Spielstand von diesem Gerät liegt jetzt in deinem Konto');setTimeout(()=>saveNow('konto',true),50)};
   tl$('kNeu').onclick=()=>{const s=saveMigrate({v:1,keys:{}});s.t=Date.now();saveBegin(s,'neu');SAVE.pending=true;tlFinish('Willkommen, '+KONTO.email);setTimeout(()=>saveNow('konto',true),50)};
 }
 // Spielercode + PIN → Stand ins Konto, Code wird gelöscht
@@ -240,7 +241,7 @@ function kontoTakeCode(code,loaded){
   tl$('tlBack').onclick=()=>{
     if(loaded&&KONTO.prevCode){ // Wechsel aus den Einstellungen abgebrochen: Konto-Stand laden wie sonst
       KONTO.prevCode=null;const leer=!loaded.spielstand||!Object.keys(loaded.spielstand).length;
-      if(leer){const s=saveCollect();s.t=Date.now();saveBegin(s,'neu');SAVE.pending=true;tlFinish('Angemeldet als '+KONTO.email+' – dein bisheriger Stand liegt jetzt im Konto');setTimeout(()=>saveNow('konto',true),50);return}
+      if(leer){const s=saveCollect();s.t=Date.now();saveBegin(s,'uebernahme');SAVE.pending=true;tlFinish('Angemeldet als '+KONTO.email+' – dein bisheriger Stand liegt jetzt im Konto');setTimeout(()=>saveNow('konto',true),50);return}
       const pick=savePickNewest(loaded.spielstand,loaded.geaendert_ms);saveBegin(pick.s,pick.from);tlFinish('Angemeldet als '+KONTO.email);return}
     kontoEmpty(false)};
 }
