@@ -1,0 +1,32 @@
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+const shopTab=t=>`(()=>{const d=document.getElementById("shopFr").contentDocument;[...d.querySelectorAll("#tabs button")].find(b=>b.textContent.indexOf("${t}")===0).click()})()`;
+require('./h.js')(async pg=>{
+  await pg.goto('http://localhost:8000/test-modi/index.html');
+  await pg.until('document.getElementById("tlmStory")');await pg.evaluate('document.getElementById("tlmStory").click()');
+  await pg.until('started&&SAVE.gateDone&&document.getElementById("tlGo")',60);await pg.evaluate('document.getElementById("tlGo").click()');
+  await pg.evaluate('TLPROG.xpGeben(300,"x");saveNow("t",true)');await W(500);
+  await pg.reload();
+  await pg.until('started&&SAVE.gateDone&&TLMODUS.modus');
+  console.log('nach reload:',await pg.evaluate('JSON.stringify({m:TLMODUS.modus,s:TLMODUS.story,gate:document.getElementById("tlGate").classList.contains("on")})'));
+  await pg.evaluate('TLPROG.levelSetzen(6)');
+  await pg.evaluate('document.getElementById("tlmLv").click()');await W(800);
+  await pg.evaluate('TLMODUS_karte("o_z312")');await W(300);await pg.shot('4_baum');
+  await pg.evaluate('document.getElementById("tlmDo").click()');await W(300);
+  await pg.evaluate('TLMODUS_karte("waermebild")');await W(300);await pg.shot('5_baum2');
+  console.log(await pg.evaluate('JSON.stringify({fp:TLPROG.fp(),erf:TLPROG.st().erforscht,frei:TLPROG.frei("o_z312"),schl:TLPROG.frei("schlachterei")})'));
+  await pg.evaluate('TLMODUS_baum(false);const o=LODGE.in;LODGE.in=true;openShop();LODGE.in=o');
+  await pg.until('document.getElementById("shopFr").contentDocument&&document.getElementById("shopFr").contentDocument.querySelector(".card")',90);
+  await pg.evaluate(shopTab('Zielfernrohre'));await W(800);await pg.shot('6_shop_glas');
+  await pg.evaluate(shopTab('Fahrzeuge'));await W(1500);await pg.shot('7_shop_quad');
+  console.log('locks',await pg.evaluate('document.getElementById("shopFr").contentDocument.querySelectorAll(".lock").length'));
+  await pg.evaluate('closeShop()');await W(500);
+  await pg.evaluate('document.getElementById("tlmTestBtn").click()');await W(500);await pg.shot('8_test');
+  // Wechsel zur Freien Jagd und zurück
+  await pg.evaluate('earn(1234);document.getElementById("tlmTest").style.display="none";TLMODUS_wechsel("frei")');
+  await W(3000);await pg.until('typeof started!=="undefined"&&started&&SAVE.gateDone&&TLMODUS.modus',200);
+  console.log('frei:',await pg.evaluate('JSON.stringify({m:TLMODUS.modus,money:SH.money,abl:Object.keys(TLMODUS.ablage),lv:TLPROG.level(),frei:TLPROG.frei("quad")})'));
+  await pg.evaluate('earn(50000)');
+  await pg.evaluate('TLMODUS_wechsel("story")');
+  await W(3000);await pg.until('typeof started!=="undefined"&&started&&SAVE.gateDone&&TLMODUS.modus',200);
+  console.log('story:',await pg.evaluate('JSON.stringify({m:TLMODUS.modus,money:SH.money,abl:Object.keys(TLMODUS.ablage),freiGeld:TLMODUS.ablage.frei&&TLMODUS.ablage.frei.geld,lv:TLPROG.level(),erf:TLPROG.st().erforscht})'));
+});
