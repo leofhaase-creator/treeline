@@ -26,7 +26,7 @@ try{
   await pg.q('SH.money=50;shopSave();renderHud()');for(let i=0;i<5;i++){await pg.q('document.getElementById("pts").click()');await W(120)}await W(800);
   console.log('Testgeld 5× tippen: 50 →',await pg.q('SH.money'));
   // Laden: Testgeld-Trick
-  await pg.q('lodgeEnter(true)');await pg.until('LODGE.in',30);await W(2000);
+  await pg.until('LODGE.int',300);await pg.q('lodgeEnter(true)');await pg.until('LODGE.in',30);await W(2000);
   await pg.q('openShop()');let fr=null;for(let i=0;i<120&&!fr;i++){await W(1000);fr=pg.frames().find(f=>/test\/shop\.html/.test(f.url()))}
   await fr.waitForFunction('document.querySelector("#tabs button")',null,{timeout:300000});await W(2000);
   const g0=await fr.evaluate('JSON.parse(localStorage.getItem("ansitz-shop1")).money');for(let i=0;i<5;i++){await fr.evaluate('document.getElementById("money").click()');await W(150)}await W(800);

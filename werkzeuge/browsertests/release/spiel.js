@@ -41,7 +41,7 @@ const zustand=pg=>pg.q('JSON.stringify({geld:SH.money,punkte:score,tag:SAVE.tag,
   await pg.q('wkOvClose&&wkOvClose(true);wkLeave()');await W(4000);
   // 5) Laden: 20 Schuss Teilmantel kaufen
   // Auf der Insel gibt es den Laden nur am Waffenschrank in der Lodge → erst hinein
-  await pg.q('lodgeEnter(true)');await pg.until('LODGE.in',30);await W(3000);await pg.shot('e8a_lodge');
+  await pg.until('LODGE.int',300);await pg.q('lodgeEnter(true)');await pg.until('LODGE.in',30);await W(3000);await pg.shot('e8a_lodge');
   await pg.q('openShop()');let fr=null;for(let i=0;i<120&&!fr;i++){await W(1000);fr=pg.frames().find(f=>/shop\.html/.test(f.url()))}
   await fr.waitForFunction('document.querySelector("#tabs button")',null,{timeout:300000});await W(2000);
   // ?test=1: 5× auf den Kontostand im Laden tippen → darf kein Geld bringen
