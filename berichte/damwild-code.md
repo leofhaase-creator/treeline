@@ -2,7 +2,7 @@
 
 Stand: 07.12.2026 · Branch `feature/damwild-code` (von `origin/feature/damwild`, 29f5e97)
 Prüfseite: **…/treeline/test-damwild-code/** (eigener Ordner in `main`, das echte Spiel ist unverändert)
-**Rückweg-Commit `main`:** `a7b2eb8` (letzter `main`-Stand vor dem neuen Ordner). Bei Problemen: `git revert` des Commits, der `test-damwild-code/` hinzufügt.
+**Rückweg-Commit `main`:** `45ddeca` (letzter `main`-Stand vor dem neuen Ordner, schon mit der Neben-Chat-Fassung in `test-damwild/`). Bei Problemen: `git revert` des Commits, der `test-damwild-code/` hinzufügt.
 
 ## Was gebaut wurde
 
