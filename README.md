@@ -6,4 +6,4 @@ Jagdspiel im Browser (three.js). Spielen: **https://leofhaase-creator.github.io/
 - `supabase/` – SQL für den Speicher-Server (Spielercode + PIN).
 - `werkzeuge/` – Testwerkzeuge (lokaler Ersatz-Server, Browsertests).
 
-Testseite mit Testgeld: Adresse mit `?test=1`.
+Testordner (mit Testgeld, Test-Menü, ohne Anmeldung): **https://leofhaase-creator.github.io/treeline/test/** – gebaut mit `werkzeuge/testordner.sh`. Im echten Spiel gibt es keine Test-Abkürzungen (auch nicht mit `?test=1`).

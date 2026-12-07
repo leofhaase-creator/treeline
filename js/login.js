@@ -113,9 +113,10 @@ function tlGateOpen(late){
   TL_LATE=!!late;
   tlShow('<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>Spielstand</h2><p>Mit deinem Spielercode spielst du auf jedem Gerät weiter.</p>'+
     '<div class="tlBig"><button id="tlHave">Ich habe einen Code<small>Code + PIN eingeben</small></button><button class="pri" id="tlNew">Code erstellen<small>dauert 1 Minute</small></button></div>'+
-    '<button class="tlLink" id="tlGuest">'+(late?'Zurück zum Spiel':'Erst mal ohne Code spielen (nur auf diesem Gerät)')+'</button>');
+    '<button class="tlLink" id="tlGuest"'+(late?'':' style="display:none"')+'>Zurück zum Spiel</button>');
   tl$('tlHave').onclick=()=>tlHaveCode();tl$('tlNew').onclick=()=>tlCreate1();
-  tl$('tlGuest').onclick=()=>{if(late){tlHide();paused=false;return}SAVE.guest=true;tlFinish()};
+  // Spielen ohne Anmeldung gibt es im echten Spiel nicht mehr (nur im Testordner, werkzeuge/testordner/testhilfen.js)
+  tl$('tlGuest').onclick=()=>{if(late){tlHide();paused=false}};
 }
 
 // ---------- 2) Ich habe einen Code ----------

@@ -88,7 +88,7 @@ const STUT_STEPS=[
  {id:'tuer',sec:5,t:'Tür zum Schießstand',d:'Durch diese Tür geht es zum Schießstand. Dort schießt du die Waffe ein und probierst alles kostenlos aus. Geh zur Tür.',
   el:()=>actTarget&&actTarget.k==='isle_stand'?'act':null,done:()=>STUT.f.tuer||(actTarget&&actTarget.k==='isle_stand')},
  {id:'level',sec:5,t:'Dein Level',d:'Für jedes geborgene Stück bekommst du Erfahrung (XP). Tippe auf dein Level an der kleinen Karte.',el:'tlmLv',
-  enter:()=>{if(TLPROG.level()<2)TLPROG.levelSetzen(2)},done:()=>stOv('tlmTree')},
+  enter:()=>{if(TLPROG.level()<2)TLPROG.jagdscheinXp('level2')},done:()=>stOv('tlmTree')},
  {id:'forschen',sec:5,t:'Forschungsbaum',d:'Mit jedem Level bekommst du Forschungspunkte. Damit schaltest du Ausrüstung frei. Tippe auf „Taschenlampe“ und dann auf „Erforschen“.',
   el:()=>stVis(stEl('tlmDo'))&&!stEl('tlmDo').disabled?'tlmDo':document.querySelector('#tlmInner .tlmK[data-k="lampe"]'),side:()=>stVis(stEl('tlmDo')),done:()=>TLPROG.st().erforscht.length>0},
  {id:'baumZu',sec:5,t:'Gut gemacht',d:'Erforschtes kannst du jetzt im Waffenschrank kaufen. Schließe den Baum mit ✕.',el:'tlmClose',done:()=>!stOv('tlmTree')},
@@ -236,7 +236,7 @@ function STUT_fehler(txt,zu){
 {const _o=openSleep;openSleep=function(){const r=_o.apply(this,arguments);STUT.f.bett=true;return r}}
 {const _o=openReview;openReview=function(rec,list,tv){const r=_o.apply(this,arguments);if(tv)STUT.f.tv=true;return r}}
 {const _c=collectAnimal;collectAnimal=function(a){const r=_c.apply(this,arguments);
-  try{if(STUT.on&&a&&a===STUT.kitz&&a.harvested){const T=stTut();if(!T.geborgen){T.geborgen=1;setTimeout(()=>TLPROG.xpGeben(100,'Jagdschein-Prüfung bestanden'),2600)}}}catch(e){}return r}}
+  try{if(STUT.on&&a&&a===STUT.kitz&&a.harvested){const T=stTut();if(!T.geborgen){T.geborgen=1;setTimeout(()=>TLPROG.jagdscheinXp('pruefung'),2600)}}}catch(e){}return r}}
 // Abbaumen erst nach der Prüfung · Schießstand erst nach dem Tutorial
 {const _d=doAct;doAct=function(){const t=actTarget;
   if(STUT.on&&t){const sec=STUT_STEPS[STUT.i].sec;
@@ -362,7 +362,7 @@ setInterval(()=>{
 function STUT_urkunde(){
   const T=stTut();if(T.fertig)return;
   const d=new Date(),datum=d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
-  TLPROG.xpGeben(100,'Jagdschein');
+  TLPROG.jagdscheinXp('urkunde');
   setTimeout(()=>{
     const L=TLPROG.level(),x=TLPROG.xp(),fp=TLPROG.fp(),erf=TLPROG.st().erforscht.map(id=>(TLPROG.byId(id)||{name:id}).name);
     tlShow('<div class="stUrk"><div class="stUrkK">Treeline · Insel-Revier</div><h2>Jagdschein</h2><p class="stUrkS">Hiermit wird bestätigt: Die Jägerprüfung wurde bestanden.</p>'+

@@ -11,10 +11,10 @@
 
 const SAVE_V=5;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
-// Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server) oder ?server=aus (ohne Server).
+// Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server, nur localhost) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
-  if(window.TL_TESTORDNER||window.TL_TESTKANAL)return {url:'',key:''};
-  try{const q=new URLSearchParams(location.search).get('server');if(q==='aus')return {url:'',key:''};if(q&&/^https?:\/\//.test(q))return {url:q.replace(/\/$/,''),key:d.key}}catch(e){}return d})();
+  if(window.TL_TESTORDNER)return {url:'',key:''};   // Testordner: nie auf den echten Server
+  try{const q=new URLSearchParams(location.search).get('server');if(q==='aus')return {url:'',key:''};if(q&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(q))return {url:q.replace(/\/$/,''),key:d.key}}catch(e){}return d})();
 const SAVE_LEGACY=['ansitz-shop1','ansitz-cfg5','treeline-wp','treeline-zero','treeline-quad','ansitz-tut1'];
 const SAVE={code:null,token:null,konto:false,remember:false,guest:false,gateDone:false,base:null,cur:null,lastBody:'',pending:false,uploading:false,
   lastUp:0,lastLocal:0,status:'',shots:0,tag:1,ptsAlt:0,streckeAlt:[],locKey:'',after:null,olderWarned:false,offlineWarned:false};
@@ -144,7 +144,7 @@ function saveNormalize(s){
   s.uhrzeit=Math.max(-2,num(s.uhrzeit,0));if(s.uhrzeitMin!=null){let m=num(s.uhrzeitMin,1170);if(m<0||m>=1440)m=Math.round((((m%1440)+1440)%1440)*10)/10;s.uhrzeitMin=m}s.tag=Math.max(1,Math.floor(num(s.tag,1)));
   if(!s.nullung||typeof s.nullung!=='object')s.nullung={};
   s.spielmodus=s.spielmodus==='story'?'story':'frei';
-  if(!s.story||typeof s.story!=='object')s.story=null;else{s.story.xp=Math.max(0,num(s.story.xp,0));s.story.fpExtra=num(s.story.fpExtra,0);if(!Array.isArray(s.story.erforscht))s.story.erforscht=[];s.story.zeit=num(s.story.zeit,0);const T=s.story.tut;s.story.tut=T&&typeof T==='object'?{i:Math.max(0,num(T.i,0)|0),fertig:T.fertig?1:0,uhr:T.uhr?1:0,geborgen:T.geborgen?1:0,dist:num(T.dist,0),kitz:T.kitz&&isFinite(T.kitz.x)?{x:+T.kitz.x,z:+T.kitz.z}:null,anschuss:T.anschuss&&isFinite(T.anschuss.x)?{x:+T.anschuss.x,z:+T.anschuss.z}:null}:{i:0,fertig:0}}
+  if(!s.story||typeof s.story!=='object')s.story=null;else{s.story.xp=Math.max(0,num(s.story.xp,0));s.story.fpExtra=num(s.story.fpExtra,0);if(!Array.isArray(s.story.erforscht))s.story.erforscht=[];s.story.zeit=num(s.story.zeit,0);const T=s.story.tut;s.story.tut=T&&typeof T==='object'?{i:Math.max(0,num(T.i,0)|0),fertig:T.fertig?1:0,xa:num(T.xa,0)|0,uhr:T.uhr?1:0,geborgen:T.geborgen?1:0,dist:num(T.dist,0),kitz:T.kitz&&isFinite(T.kitz.x)?{x:+T.kitz.x,z:+T.kitz.z}:null,anschuss:T.anschuss&&isFinite(T.anschuss.x)?{x:+T.anschuss.x,z:+T.anschuss.z}:null}:{i:0,fertig:0}}
   if(!s.modusAblage||typeof s.modusAblage!=='object'||Array.isArray(s.modusAblage))s.modusAblage={};
   if(!s.ausruestung.vehicles||!Array.isArray(s.ausruestung.vehicles))s.ausruestung.vehicles=[];   // fehlte in alten Ständen
   if(!('wildkammer' in s))s.wildkammer=null;

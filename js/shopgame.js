@@ -14,7 +14,7 @@ const SHOP_AMMO={tm:{name:'Teilmantel',eff:1},bf:{name:'Bleifrei',eff:.93},kz:{n
 // Erlös je Stück in Dollar (Wildbret und Trophäe zusammen)
 const BOUNTY={rehbock:260,ricke:190,kitz:90,hirsch:950,alttier:520,kalb:260,keiler:780,bache:470,ueberl:320,frischling:160,fuchs:120};
 const FINE_NOT_FREE=300,FINE_CALIBER=200;
-function shopFresh(){return {money:window.TL_TESTORDNER?100000:3000,weapons:['r308'],glasses:['z28'],supps:[],ammo:{r308_tm:20},fit:{r308:{glass:'z28',ammo:'r308_tm',stock:'holz',supp:null}},active:'r308'}}
+function shopFresh(){return {money:3000,weapons:['r308'],glasses:['z28'],supps:[],ammo:{r308_tm:20},fit:{r308:{glass:'z28',ammo:'r308_tm',stock:'holz',supp:null}},active:'r308'}}
 let SH=null;
 function shopLoad(){
   try{SH=JSON.parse(localStorage.getItem(SHOP_KEY))}catch(e){SH=null}

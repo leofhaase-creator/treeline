@@ -3,11 +3,12 @@
 // Zusätzlich zum Spielercode. Der Spielstand liegt dann im Konto (Tabelle treeline_konten, nur über Funktionen erreichbar).
 // Wer einen Spielercode hat, gibt Code + PIN ein → Stand wandert ins Konto, der Code wird gelöscht (treeline_uebernehmen).
 // Eingeschaltet erst, wenn Leopold supabase/treeline_planb.sql ausgeführt, Auth eingerichtet und datenschutz.html ausgefüllt hat:
-//   TL_MAIL_AN=true setzen. Bis dahin zum Testen: Adresse mit ?mail=1 (?mail=0 schaltet aus).
+//   TL_MAIL_AN=true setzen. (Seit Release 12/2026 kein Umschalten mehr über ?mail=… in der Adresse.)
 const TL_MAIL_AN=true;
 // 05.12. (Leopold): nur noch Anmeldung mit Mail – kein Spielercode, kein Spielen ohne Anmeldung. false = altes Startfenster mit Code.
 const TL_NUR_MAIL=true;
-const kontoOn=(()=>{try{const q=new URLSearchParams(location.search).get('mail');if(q==='1')return true;if(q==='0')return false}catch(e){}return TL_MAIL_AN})();
+// Release 12/2026: kein Umschalten mehr über die Adresse (?mail=0 öffnete früher das alte Startfenster mit „ohne Code spielen“)
+const kontoOn=TL_MAIL_AN;
 const KONTO={email:'',uid:'',updates:false,hash:null,hashErr:'',sess:null,remember:true,prevCode:null};
 
 // ---------- Sitzung (Zugangs- und Erneuerungs-Token) ----------
@@ -83,7 +84,6 @@ const kontoMailOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
 
 // ---------- Startfenster: zusätzlicher Knopf ----------
 {const _o=tlGateOpen;tlGateOpen=function(late){
-  if(window.TL_TESTORDNER||window.TL_TESTKANAL){if(late){TL_LATE=false;return}TL_LATE=false;SAVE.guest=true;return tlFinish(window.TL_TESTKANAL?'Test-Kanal: eigener Speicher, nichts geht auf den Server':'Testordner: eigener Speicher, nichts geht auf den Server')}
   if(kontoOn&&TL_NUR_MAIL){TL_LATE=!!late;return kontoLogin()}
   const r=_o.apply(this,arguments);
   if(kontoOn){try{const g=tl$('tlGuest');const b=document.createElement('button');b.className='tlMailBtn';b.id='tlMail';
@@ -248,7 +248,6 @@ function kontoTakeCode(code,loaded){
 
 // ---------- Beim Start: gespeicherte Konto-Sitzung oder Link aus der Mail ----------
 {const _g=tlGateStart;tlGateStart=async function(){
-  if(window.TL_TESTORDNER||window.TL_TESTKANAL){SAVE.guest=true;TL_LATE=false;return tlFinish(window.TL_TESTKANAL?'Test-Kanal: eigener Speicher, nichts geht auf den Server':'Testordner: eigener Speicher, nichts geht auf den Server')}
   if(!kontoOn)return _g.apply(this,arguments);
   if(tl$('tlGate').classList.contains('on'))return;
   if(KONTO.hash){const h=KONTO.hash;KONTO.hash=null;kontoFromAuth(h,true);
