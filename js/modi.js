@@ -222,9 +222,9 @@ async function TLMODUS_wechsel(m){
   TLMODUS.wechselt=true;SAVE.gateDone=false;   // ab jetzt nichts mehr aus dem laufenden Spiel speichern
   saveApply(ziel);   // Ausrüstung, Geld, Einstellungen, Wegpunkte … in den Browser
   if(SAVE.code){
-    ls.set(saveKey(SAVE.code),JSON.stringify(ziel));SAVE.cur=ziel;SAVE.lastBody=saveBody(ziel);SAVE.pending=true;SAVE.gateDone=true;
+    // gateDone bleibt aus: saveUpload braucht es nicht, und so mischt kein geplantes Speichern Punkte/Strecke des laufenden Spiels in den neuen Stand
+    ls.set(saveKey(SAVE.code),JSON.stringify(ziel));SAVE.cur=ziel;SAVE.lastBody=saveBody(ziel);SAVE.pending=true;
     try{await saveUpload('modus')}catch(e){}
-    SAVE.gateDone=false;
   }else{
     ls.set(TLMODUS.gastKey,JSON.stringify({spielmodus:m,story:ziel.story||null,modusAblage:ablage}));
   }

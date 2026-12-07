@@ -48,7 +48,7 @@ const zustand=pg=>pg.q('JSON.stringify({geld:SH.money,punkte:score,tag:SAVE.tag,
   const gT=await fr.evaluate('JSON.parse(localStorage.getItem("ansitz-shop1")).money');for(let i=0;i<6;i++){await fr.evaluate('document.getElementById("money").click()');await W(150)}await W(600);
   console.log('Laden mit ?test=1, 5× auf Kontostand:',gT,'→',await fr.evaluate('JSON.parse(localStorage.getItem("ansitz-shop1")).money'));
   await fr.evaluate(`(()=>{const b=[...document.querySelectorAll('nav button,#tabs button')].find(x=>/Munition/.test(x.textContent));b&&b.click()})()`);await W(2000);
-  const g1=await fr.evaluate('JSON.parse(localStorage.getItem("ansitz-shop1")).money');await fr.evaluate(`(()=>{const b=[...document.querySelectorAll('.card button.btn')].find(x=>!x.disabled&&/Kaufen|\\$/.test(x.textContent));b&&b.click();return b&&b.textContent})()`);await W(1200);
+  const g1=await fr.evaluate('JSON.parse(localStorage.getItem("ansitz-shop1")).money');await fr.evaluate(`(()=>{const b=[...document.querySelectorAll('.card button.btn')].find(x=>!x.disabled&&/kaufen|\\$/i.test(x.textContent));b&&b.click();return b&&b.textContent})()`);await W(1200);
   console.log('Laden: Geld',g1,'→',await fr.evaluate('JSON.parse(localStorage.getItem("ansitz-shop1")).money'),'Munition',await fr.evaluate('JSON.stringify(JSON.parse(localStorage.getItem("ansitz-shop1")).ammo)'));await pg.shot('e8_laden');
   await pg.q('closeShop()');await W(2000);
   // 6) Schlafen (in der Lodge am Bett: Fenster direkt öffnen), 8 h
