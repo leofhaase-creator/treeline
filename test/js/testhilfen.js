@@ -16,7 +16,7 @@ if(!window.TL_TESTORDNER)throw new Error('testhilfen.js gehört nur in den Testo
 // ---------- Testgeld-Trick: 5× schnell auf die Kontoanzeige tippen → mindestens 100.000 $ (vorher in range.js) ----------
 (()=>{let taps=[];const give=()=>{SH.money=Math.max(SH.money,100000);shopSave();try{renderHud();updateStartInfo()}catch(e){}msg('Testgeld: Konto '+fmtD(SH.money),3)};
   for(const id of ['startLoad','pts']){const e=document.getElementById(id);if(!e)continue;e.style.pointerEvents='auto';e.style.cursor='default';
-    e.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];give()}})}})();
+    e.addEventListener('pointerdown',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];give()}})}})();
 
 // ---------- XP und Level für Tests (das echte Spiel hat dafür keine offene Funktion) ----------
 function tXp(n){

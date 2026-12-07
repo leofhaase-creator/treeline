@@ -23,7 +23,7 @@ try{
   await pg.shot('t3_testmenue');
   await pg.q('document.getElementById("tlmTestBtn").click()');await W(500);
   // Testgeld-Trick im Spiel: 5× auf die Punkte
-  await pg.q('SH.money=50;shopSave();renderHud()');for(let i=0;i<5;i++){await pg.q('document.getElementById("pts").click()');await W(120)}await W(800);
+  await pg.q('SH.money=50;shopSave();renderHud()');for(let i=0;i<5;i++){await pg.q('document.getElementById("pts").dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))');await W(120)}await W(800);
   console.log('Testgeld 5× tippen: 50 →',await pg.q('SH.money'));
   // Laden: Testgeld-Trick
   await pg.until('LODGE.int',300);await pg.q('lodgeEnter(true)');await pg.until('LODGE.in',30);await W(2000);

@@ -245,7 +245,9 @@ function STUT_fehler(txt,zu){
   return _d.apply(this,arguments)}}
 // Anzeigen antippen (Herzschlag, Sichtbarkeit, Wind)
 (()=>{try{for(const k in STUT_TOUCH_ID){const e=stEl(STUT_TOUCH_ID[k]);if(!e)continue;
-  e.addEventListener('pointerdown',ev=>{if(!STUT.on)return;const id=STUT_STEPS[STUT.i].id;if((k==='hr'&&id==='herz')||(k==='vis'&&id==='sicht')||(k==='wind'&&id==='wind')){STUT.f[k]=true;ev.stopPropagation()}},true)}}catch(e){}})();
+  // auch „click“: so gilt die Anzeige als Tipp-Ziel (sonst lenkt der Browser einen Fingertipp auf ein anklickbares Nachbarfeld um)
+  const hit=ev=>{if(!STUT.on)return;const id=STUT_STEPS[STUT.i].id;if((k==='hr'&&id==='herz')||(k==='vis'&&id==='sicht')||(k==='wind'&&id==='wind')){STUT.f[k]=true;ev.stopPropagation()}};
+  e.addEventListener('pointerdown',hit,true);e.addEventListener('click',hit,true)}}catch(e){}})();
 // Laptop: G Wegpunkt, Z Fleck-Entfernung, Enter bei Anzeigen, 1/2/3 beim Ansprechen
 addEventListener('keydown',e=>{
   if(!STUT.on||e.repeat)return;const id=STUT_STEPS[STUT.i].id,k=e.key.toLowerCase();
