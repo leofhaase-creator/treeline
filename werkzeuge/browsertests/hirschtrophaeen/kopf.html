@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><base href="../../../"><title>Hirsch-Trophäen Prüfbild</title>
+<style>html,body{margin:0;background:#8fa3b0;overflow:hidden}canvas{display:block}#i{position:fixed;left:8px;top:6px;font:14px sans-serif;color:#fff;text-shadow:0 1px 2px #000}</style></head><body><div id="i"></div>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/SkeletonUtils.js"></script><script src="js/hirschtrophaeen.js"></script>
+<script>
+// ?st=0..6&seed=1&yaw=..&pitch=..&dist=..&ty=..&modus=kopf|stueck|wand|fern&lod=0|1&w=1180&h=664
+const Q=new URLSearchParams(location.search),num=(k,d)=>Q.has(k)?+Q.get(k):d;
+const W=num('w',1180),H=num('h',664);const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.shadowMap.enabled=true;document.body.appendChild(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(Q.get('modus')==='wand'?0x2a2018:0x8fa3b0);
+sc.add(new THREE.HemisphereLight(0xdfe8ff,0x4a3a2a,.75));const sun=new THREE.DirectionalLight(0xfff2dd,1.1);sun.position.set(3,6,4);sun.castShadow=true;sc.add(sun);
+const cam=new THREE.PerspectiveCamera(num('fov',35),W/H,.01,500);
+function b64buf(t){const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
+(async()=>{try{
+ await HT.load();if(!HT.ready)throw new Error('HT '+HT.err);
+ const st=num('st',4),seed=num('seed',12345),T=HT.make(st,seed,num('kg',.5));if(Q.has('gerade')){T.S.sides=[st,st];T.S.lk=[1,1];T.S.sp=0}
+ const modus=Q.get('modus')||'kopf';let tgt;
+ if(modus==='geweih'){const m=new THREE.Mesh(HT.geo(T.S,HT.GEW.bases),new THREE.MeshStandardMaterial({map:HT.TEX,side:THREE.DoubleSide}));m.scale.setScalar(.01);sc.add(m);tgt=HT.GEW.bases[num('seite',0)].clone().multiplyScalar(.01)}
+ else if(modus==='wand'){const g=HT.trophyGroup(T);g.scale.setScalar(.01);sc.add(g);tgt=new THREE.Vector3(0,num('ty',.1),0)}
+ else{const t=await fetch('models/deer.glb.b64.txt').then(r=>r.text());const D=await new Promise((res,rej)=>new THREE.GLTFLoader().parse(b64buf(t),'',res,rej));
+  D.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.map){m.map.encoding=THREE.LinearEncoding;m.needsUpdate=true}});
+  const g=new THREE.Group();g.scale.setScalar(1.1);const r=THREE.SkeletonUtils.clone(D.scene);r.scale.setScalar(.01);r.rotation.y=-Math.PI/2;g.add(r);sc.add(g);let head=null;
+  r.traverse(o=>{if(o.isBone&&/^Head/.test(o.name)&&!head)head=o;if(o.isMesh){o.frustumCulled=false;o.castShadow=true;if(o.isSkinnedMesh){o.material=o.material.clone();o.material.color.setRGB(1.22,.86,.66)}else o.visible=false}});
+  if(D.animations.length){const mx=new THREE.AnimationMixer(r);mx.clipAction(D.animations[0]).play();mx.update(0)}
+  g.updateMatrixWorld(true);if(Q.has('hoch'))HT.HOCH=num('hoch',.8);const w=HT.onHead(r,head,T.S,{tint:[1.22,.86,.66],full:!num('lod',0),ohneStock:!!num('ohne',0)});window.PEDX=HT.pedicles(r,head)
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x5a6a3a}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
+  tgt=head.getWorldPosition(new THREE.Vector3());if(modus==='stueck')tgt.set(0,tgt.y*.62,0);tgt.y+=num('ty',0);tgt.x+=num('tx',0);tgt.z+=num('tz',0)}
+ const yaw=num('yaw',.6),pitch=num('pitch',.15),dist=num('dist',modus==='kopf'?.9:modus==='wand'?1.5:3.8);
+ cam.position.set(tgt.x+Math.sin(yaw)*Math.cos(pitch)*dist,tgt.y+Math.sin(pitch)*dist,tgt.z+Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(tgt);
+ R.render(sc,cam);R.render(sc,cam);
+ let tri=0;sc.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry.index&&o.geometry.index.count<300000&&!o.isSkinnedMesh)tri+=o.geometry.index.count/3});
+ document.getElementById('i').textContent=T.name+' · '+T.e[0]+' + '+T.e[1]+' Enden · '+(T.pts==null?'keine Wertung':T.pts.toLocaleString('de-DE')+' CIC · '+HT.MEDAL[T.medal].n)+' · '+Math.round(tri)+' Dreiecke';
+ window.DONE=T;
+}catch(e){document.getElementById('i').textContent='FEHLER '+e.message;window.DONE={err:e.message}}})();
+</script></body></html>

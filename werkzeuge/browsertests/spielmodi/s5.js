@@ -1,0 +1,22 @@
+const {W,tap}=require('./s2.js');
+require('./h.js')(async pg=>{
+  const q=e=>pg.evaluate(e);
+  await pg.goto('http://localhost:8000/test-modi/index.html');
+  await pg.until('document.getElementById("tlmFrei")',120);await q('document.getElementById("tlmFrei").click()');
+  await pg.until('started&&SAVE.gateDone&&HS.ready',200);await W(4000);console.log('frei: tut an?',await q('STUT.on'),'gate',await q('document.getElementById("tlGate").classList.contains("on")'));
+  await tap(pg,'tlmXpBtn');await W(800);console.log('frei +XP',await q('TLPROG.xp()'));
+  await q('TLMODUS_wechsel("story")');await W(3000);await pg.until('typeof STUT!=="undefined"&&STUT.on&&HS.ready',200);await W(2000);
+  console.log('story tut',await q('JSON.stringify({on:STUT.on,i:STUT.i})'));
+  await tap(pg,'tlmXpBtn');await W(1000);console.log('+500 ->',await q('TLPROG.xp()'));
+  const r=await q('(()=>{const r=document.getElementById("tlmXpBtn").getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');
+  await pg.mouse.move(r[0],r[1]);await pg.evaluate(([x,y])=>{const b=document.getElementById('tlmXpBtn');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:x,clientY:y}))},r);await W(1200);
+  console.log('Eingabe offen',await q('getComputedStyle(document.getElementById("tlmXpIn")).display'));
+  await q('document.getElementById("tlmXpN").value="250"');await pg.shot('T1_xpEingabe');await q('document.getElementById("tlmXpOk").click()');await W(800);console.log('+250 ->',await q('TLPROG.xp()'),'lv',await q('TLPROG.level()'));
+  await tap(pg,'tlmTestBtn');await W(800);await pg.shot('T2_testmenu');
+  const cl=t=>q(`document.querySelector('#tlmTest [data-t=${t}]').click()`);
+  await cl('tutV');await W(1500);await cl('tutV');await W(1500);console.log('vor 2',await q('STUT.i'));await cl('tutZ');await W(1500);console.log('zurück',await q('STUT.i'));
+  await q('STUT_go(STUT_STEPS.findIndex(s=>s.id==="laufen"),{setup:true})');await W(3000);console.log('sprung laufen',await q('JSON.stringify({i:STUT.i,foot:PL.onFoot})'));
+  await cl('tutV');await W(1000);await cl('tutV');await W(5000);console.log('sprung lodge',await q('JSON.stringify({i:STUT.i,id:STUT_STEPS[STUT.i].id,lodge:LODGE.in})'));
+  await cl('tutFertig');await W(1500);console.log('fertig',await q('JSON.stringify({on:STUT.on,tut:TLPROG.st().tut})'),await q('document.getElementById("stBub").style.display'));
+  await tap(pg,'tlmTestBtn');await W(500);await cl('tutNeu');await W(6000);console.log('neu',await q('JSON.stringify({on:STUT.on,i:STUT.i,lodge:LODGE.in,foot:PL.onFoot,cur:ISLE.cur})'));await pg.shot('T3_neu');
+},{touch:true});

@@ -38,6 +38,8 @@ function clothSound(){noise(.18,{f:700,type:'bandpass',q:.8,g:.15,pow:2})}
 // ===================== Waffe in der Hand (Viewmodel) =====================
 const vmLights=[new THREE.HemisphereLight(0xffe7cc,0x3a3226,1),new THREE.DirectionalLight(0xffc28a,.9)];
 vmLights[1].position.set(-1,1.2,.6);vmLights.forEach(l=>vmScene.add(l));
+window.ZF_LINEAR=true;   // Spiel rechnet ohne sRGB-Ausgabe: Zielfernrohr-Texturen linear lesen (wie die Waffen)
+const VM_ADS=new THREE.Vector3(0,-.075,-.215);  // Anschlag: Lage der Waffe vor dem Auge (wird beim echten Glas nach Achshöhe und Augenabstand gesetzt)
 const rifle=new THREE.Group(),rifleBody=new THREE.Group(),bolt=new THREE.Group();rifle.add(rifleBody);vmScene.add(rifle);
 const woodM=new THREE.MeshStandardMaterial({color:0x6b3a1e,roughness:.45,metalness:0,map:groundTex}),steelM=new THREE.MeshStandardMaterial({color:0x26282b,roughness:.32,metalness:.75}),blackM=new THREE.MeshStandardMaterial({color:0x121314,roughness:.5,metalness:.4}),glassM=new THREE.MeshStandardMaterial({color:0x1d3346,roughness:.05,metalness:.9});
 function vbox(m,w,h,d,x,y,z,par,rx){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);if(rx)b.rotation.x=rx;(par||rifleBody).add(b);return b}
@@ -97,7 +99,11 @@ function loadGunModels(){
 const plasticM=new THREE.MeshStandardMaterial({color:0x1b1c1e,roughness:.72,metalness:.05,side:THREE.DoubleSide});
 let gunHandle=null;
 function gunFromModel(w,id){
-  const G=GUNM[id],M=G.meta,gl=curGlass(),sp=curSupp(),scopeOn=gl&&gl.ret!=='rp'&&!gl.thermal;
+  const G=GUNM[id],M=G.meta,gl=curGlass(),sp=curSupp();
+  // echtes Zielfernrohr (models/shop, zielfernrohr.js) statt des Glases im Waffenmodell
+  const gid=gl&&typeof shopFit==='function'&&shopFit()?shopFit().glass:null,zfOk=!!gid&&typeof ZF!=='undefined'&&ZF.has(gid);
+  if(zfOk&&!ZF.ready(gid))ZF.load(gid).then(()=>{try{if(shopFit().glass===gid&&cfg.weapon===id)buildRifle()}catch(e){}});
+  const zfOn=zfOk&&ZF.ready(gid),scopeOn=gl&&gl.ret!=='rp'&&!gl.thermal&&!zfOn;
   const add=(g,m,par)=>{const o=new THREE.Mesh(g,m);(par||rifleBody).add(o);return o};
   bolt.rotation.set(0,0,0);while(bolt.children.length)bolt.remove(bolt.children[0]);
   gunHandle=new THREE.Group();gunHandle.position.set(0,M.bore,0);rifleBody.add(gunHandle);
@@ -114,8 +120,11 @@ function gunFromModel(w,id){
     vcyl(blackD,r,r,sp.len,0,0,-sp.len/2,sg,20);vcyl(steelD,r*1.01,r*1.01,.006,0,0,-sp.len+.004,sg,20);for(let i=1;i<5;i++)vcyl(steelD,r*1.02,r*1.02,.003,0,0,-sp.len*i/5,sg,20)}
   // Wärmebild-Zielfernrohr (eigenes Modell, auf der Zielachse)
   if(gl&&gl.thermal&&typeof THERM!=='undefined'&&THERM.model)for(const p of THERM.model)add(p.g,p.mat);
+  // Glas auf die Waffe: Ringe bis aufs System, Okular über dem Kolbenhals; im Anschlag steht das Auge auf der Achse im Augenabstand ZF.ER dahinter
+  if(zfOn){if(!G.prof)G.prof=ZF.profile(G.parts.filter(p=>p.role!=='scope'&&p.role!=='supp'));const m=ZF.mount(gid,{zOc:.045,axis0:.0775,surf:G.prof});
+    if(m){rifleBody.add(m.g);m.g.traverse(o=>{if(o.isMesh)o.frustumCulled=false});VM_ADS.set(0,-(m.axis-.0025),-(m.zOc+ZF.ER))}}
   // Rotpunkt: kleines Visier auf der Zielachse
-  if(gl&&gl.ret==='rp'){const rg=new THREE.Group();rg.position.set(0,.0775,-.03);rifleBody.add(rg);
+  else if(gl&&gl.ret==='rp'){const rg=new THREE.Group();rg.position.set(0,.0775,-.03);rifleBody.add(rg);
     vcyl(blackD,.017,.017,.065,0,0,0,rg,20);vbox(blackD,.022,.03,.05,0,-.024,0,rg);vcyl(glassM,.014,.014,.003,0,0,-.031,rg,20)}
 }
 function rifleFromModel(w,key){
@@ -144,7 +153,7 @@ function rifleFromModel(w,key){
   bolt.add(new THREE.Mesh(P.bolt,steelD));boltLift=1.2;boltZ0=RIFLEM.pivot[2];
 }
 function buildRifle(){
-  while(rifleBody.children.length)rifleBody.remove(rifleBody.children[0]);gunHandle=null;
+  while(rifleBody.children.length)rifleBody.remove(rifleBody.children[0]);gunHandle=null;VM_ADS.set(0,-.075,-.215);
   const w=W(),big=w.zf[1]>12;
   if(GUNM[cfg.weapon]){gunFromModel(w,cfg.weapon);return}
   if(RIFLEM&&w.type==='bolt'){rifleFromModel(w,cfg.weapon);return}
@@ -170,7 +179,7 @@ function buildRifle(){
   else{const h=new THREE.Mesh(new THREE.BoxGeometry(.006,.012,.03),steelM);h.position.set(0,.03,.02);bolt.add(h)}
 }
 buildRifle();loadRifleModel();loadGunModels();
-const VM_HOLD=new THREE.Vector3(.15,-.17,-.4),VM_ADS=new THREE.Vector3(0,-.075,-.215);
+const VM_HOLD=new THREE.Vector3(.15,-.17,-.4);
 let vmKick=0,boltT=1,relT=-1,relCount=0;
 
 // ===================== Optik (mit Anschlag-Animation) =====================
@@ -357,7 +366,10 @@ function kammerVerdict(w,a,d){
 function deathRunSec(m){return clamp(.6+(3-m)*1.05,.6,6)}
 function bagIt(a,how,base){
   const fr=a.k.free(a),w=W(),lg=legalOn(w,a);let p=fr?Math.round(base+(a.known?5:0)):-40;if(!lg)p-=30;
-  const kind=Object.keys(KINDS).find(k=>KINDS[k]===a.k),usd=(fr?Math.round((BOUNTY[kind]||150)*(.85+.3*clamp((a.kg-a.k.kg[0])/(a.k.kg[1]-a.k.kg[0]),0,1))/10)*10:-FINE_NOT_FREE)-(lg?0:FINE_CALIBER);
+  const kind=Object.keys(KINDS).find(k=>KINDS[k]===a.k);
+  // Wert nach Teilstücken (anatomie.js): Gewicht × Preis je kg × verwertbarer Anteil, beim Fuchs der Balg
+  let usdW=null;if(fr&&typeof ANA!=='undefined'&&a.glb&&ANA.GROUP_OF[kind]){try{const V=ANA.musValue(kind,a.kg,a.musLoss,a.balgLoss);a.musVal=V;usdW=Math.round(V.got*(V.grp==='fuchs'?1:ANA.WHOLE)/10)*10}catch(e){usdW=null}}
+  const usd=(fr?(usdW!=null?usdW:Math.round((BOUNTY[kind]||150)*(.85+.3*clamp((a.kg-a.k.kg[0])/(a.k.kg[1]-a.k.kg[0]),0,1))*(1-(a.wbLoss||0))/10)*10):-FINE_NOT_FREE)-(lg?0:FINE_CALIBER);
   const defer=(typeof isIsle==='function'&&isIsle())||(typeof hsActive==='function'&&hsActive()&&fr&&lg);
   if(!defer){earn(usd);score+=p}
   const r={name:a.k.name,age:a.ageLabel,kg:a.kg+' kg',how:how+(lg?'':' · unzulässiges Kaliber'),dist:a.shotDist,p,usd,bad:!fr||!lg,a,pend:defer};report.push(r);a.rep=r;renderHud();
@@ -377,10 +389,14 @@ function hitAnimal(a,h,w,dir){
   const lp=a.g.worldToLocal(h.point.clone());
   // Schusskanal durch das Stück: das wichtigste Organ auf dem Weg entscheidet
   const D=(dir||h.point.clone().sub(cam.position)).clone().normalize(),path=bulletPath(a,h,D);let onPath=[zone];
-  if(zone==='body'||zone==='vital'){onPath=organsOnPath(a,path);zone=bestOrgan(onPath)}
-  lastRec=recordShot(a,h,D,zone,path,onPath);if(lastRec)a.rec=lastRec;
-  const eff=shotEff(w,h.distance),m=eff-a.k.need,info=' ['+ZONE_NAME[zone]+' · Kaliber '+eff.toFixed(1)+' gegen Stück '+a.k.need+']';
-  {const d0=dir||h.point.clone().sub(cam.position);anschuss(a,h.point,new THREE.Vector3(d0.x,0,d0.z).normalize(),ORGAN_BLOOD[zone]||zone);if(a.anschuss)addAnschuss(a,a.anschuss.x,a.anschuss.z,zone)}
+  // Organe und Knochen (anatomie.js): Geschoss-Weg durch das Stück entscheidet die Trefferzone
+  let ana=null;if(typeof ANA!=='undefined'&&a.glb){try{ana=ANA.shot(a,h,D,w)}catch(e){console.warn('Geschoss-Weg',e);ana=null}}
+  if(ana){zone=ana.zone;onPath=ana.onPath.length?ana.onPath:[zone];if(ana.rec.inL)path.inL=ana.rec.inL;if(ana.rec.outL)path.outL=ana.rec.outL;a.wbLoss=Math.max(a.wbLoss||0,ana.wbLoss)}
+  else if(zone==='body'||zone==='vital'){onPath=organsOnPath(a,path);zone=bestOrgan(onPath)}
+  lastRec=recordShot(a,h,D,zone,path,onPath);if(lastRec){a.rec=lastRec;if(ana)lastRec.ana=ana.rec}
+  // Nicht aufgepilztes Geschoss wirkt schwächer, Steckschuss blutet weniger nach außen
+  const eff=shotEff(w,h.distance)-(ana&&ana.e<.15?1.5:0),m=eff-a.k.need,info=' ['+ZONE_NAME[zone]+' · Kaliber '+eff.toFixed(1)+' gegen Stück '+a.k.need+']';
+  {const d0=dir||h.point.clone().sub(cam.position);anschuss(a,h.point,new THREE.Vector3(d0.x,0,d0.z).normalize(),ORGAN_BLOOD[zone]||zone);if(ana&&ana.steck&&a.bleed)a.bleed.left*=.6;if(a.anschuss)addAnschuss(a,a.anschuss.x,a.anschuss.z,zone)}
   const down=(how,pts,txt)=>{hpDown(a);knockDown(a,'fold');a.v*=.3;shotMsg(txt+' – '+a.k.name+' liegt '+bagIt(a,how,pts)+info,3.6)};
   const wound=what=>{hpHit(a,zone,m);a.wounded=true;a.leader=null;a.startleIn=0;a.hitWhat=what;if(zone==='leg')a.limp=RI(0,3);
     a.state='flee';a.target=exitFor(a,true);a.v=Math.max(a.v,t.run*.5);a.react={type:'hunch',t:0,d:.8};
@@ -410,7 +426,7 @@ function hitAnimal(a,h,w,dir){
   if((zone==='pansen'||zone==='body')&&m>=6)return down('Weidwund (Kaliberwirkung)',a.k.pts*.8,'Weidwund, aber das starke Kaliber wirft das Stück um');
   if(zone==='keule'&&m>=7)return down('Keule (Kaliberwirkung)',a.k.pts*.7,'Keulenschuss, aber das starke Kaliber wirft das Stück um');
   if(zone==='leg'&&m>=7)return down('Lauf (Kaliberwirkung)',a.k.pts*.7,'Laufschuss, aber das starke Kaliber wirft das kleine Stück um');
-  wound(zone==='leg'?'Laufschuss':zone==='keule'?'Keulenschuss':zone==='muskel'?'Streifschuss an der Brustwand – Kammer verfehlt':zone==='krell'?'Krellschuss (über der Wirbelsäule)':'Weidwund (Pansen/Gescheide)');
+  wound(zone==='kiefer'?'Kieferschuss':zone==='leg'?'Laufschuss':zone==='keule'?'Keulenschuss':zone==='muskel'?'Streifschuss an der Brustwand – Kammer verfehlt':zone==='krell'?'Krellschuss (über der Wirbelsäule)':'Weidwund (Pansen/Gescheide)');
 }
 
 // ===================== Pirsch: Bewegung =====================
