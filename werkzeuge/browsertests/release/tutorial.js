@@ -44,7 +44,9 @@ require('../spielmodi/h.js')(async pg=>{
   await pg.evaluate('(()=>{const p=STUT.kitz.g.position;const dx=p.x-PL.x,dz=p.z-PL.z,L=Math.hypot(dx,dz)||1;PL.x=p.x-dx/L*2.5;PL.z=p.z-dz/L*2.5;cam.position.x=PL.x;cam.position.z=PL.z;yaw=Math.atan2(-dx,-dz);pitch=-.45})()');
   await waitId(pg,'bergen');await pg.until('getComputedStyle(document.getElementById("harvest")).display!=="none"',20);await W(800);await sh('25_bergen');
   await tap(pg,'harvest');await waitId(pg,'auswertung');await W(4000);await sh('26_auswertung');log('rev',await st(pg));
-  if(await pg.evaluate('getComputedStyle(document.getElementById("revOv")).display!=="none"'))await tap(pg,'revClose');
+  log('Knöpfe in der Auswertung',await pg.evaluate('JSON.stringify([...document.querySelectorAll("#revAct button")].map(b=>b.textContent))'));
+  log('Aufnehmen:',await pg.evaluate('(()=>{const b=[...document.querySelectorAll("#revAct button")].find(b=>/Aufnehmen/.test(b.textContent));b&&b.click();return b&&b.textContent})()'));
+  await W(2000);await sh('27_getragen');log('nach Aufnehmen',await pg.evaluate('JSON.stringify({trägt:WK.carry&&WK.carry.name,geborgen:TLPROG.st().tut.geborgen,xp:TLPROG.xp()})'));
   await waitId(pg,'karte2');log('Abschnitt 3 fertig');
   // Neuladen mitten im Weg zur Lodge
   await pg.evaluate('saveNow("t",true)');await pg.reload();await pg.until('typeof STUT!=="undefined"&&STUT.on&&HS.ready',200);await W(3000);log('reload',await st(pg));

@@ -58,11 +58,11 @@ const STUT_STEPS=[
  {id:'schweiss',sec:3,t:'Schweiß folgen',d:'Folge dem Schweiß – den roten Tropfen – in Fluchtrichtung bis zum Stück.',
   ziel:()=>STUT.kitz&&(STUT.t>40||STUT_dist(STUT.kitz.g.position)<25)?{x:STUT.kitz.g.position.x,z:STUT.kitz.g.position.z,t:'Kitz'}:null,
   done:()=>!STUT.kitz||STUT.kitz.harvested||STUT_dist(STUT.kitz.g.position)<4.2},
- {id:'bergen',sec:3,t:'Stück bergen',d:'Tippe auf „Stück bergen“. Erst jetzt bekommst du Geld, Punkte und Erfahrung (XP).',pc:'Schau auf das Stück und drücke E für „Stück bergen“. Erst jetzt bekommst du Geld, Punkte und Erfahrung (XP).',
-  el:()=>stVis(stEl('harvest'))?'harvest':null,done:()=>!STUT.kitz||STUT.kitz.harvested},
- {id:'auswertung',sec:3,t:'Schuss-Auswertung',d:'Hier siehst du, wie die Kugel durch das Stück ging. „Einschuss“, „Ausschuss“ und „Von oben“ drehen die Ansicht, „Röntgen“ zeigt die Organe. Schließe mit „Zurück zur Jagd“.',
-  el:()=>stOv('revOv')?'revClose':null,enter:()=>{STUT.f.revSeen=stOv('revOv');if(!STUT.f.revSeen){const mine=STUT.kitz?reviews.filter(r=>r.animal===STUT.kitz):[];if(mine.length)try{openReview(mine[mine.length-1],mine)}catch(e){}}},
-  done:()=>{if(stOv('revOv')){STUT.f.revSeen=true;return false}return STUT.f.revSeen||STUT.t>3}},
+ {id:'bergen',sec:3,t:'Stück bergen',d:'Tippe auf „Stück ansehen“. Du siehst die Schuss-Auswertung und entscheidest dort, was mit dem Kitz passiert.',pc:'Schau auf das Stück und drücke E für „Stück ansehen“. Du siehst die Schuss-Auswertung und entscheidest dort, was mit dem Kitz passiert.',
+  el:()=>stVis(stEl('harvest'))?'harvest':null,done:()=>stOv('revOv')||!STUT.kitz||STUT.kitz.harvested},
+ // Seit der Wildkammer: „Stück ansehen“ öffnet die Auswertung, unten rechts wählt man Aufnehmen oder Verkaufen – erst dann ist das Stück geborgen
+ {id:'auswertung',sec:3,t:'Schuss-Auswertung',d:'So ging die Kugel durch das Kitz: „Einschuss“, „Ausschuss“ und „Von oben“ drehen die Ansicht, „Röntgen“ zeigt die Organe. Dann wähle unten rechts: „Aufnehmen“ (du trägst es und bringst es später in die Wildkammer östlich der Lodge) oder „An Wildhändler verkaufen“. Erst jetzt bekommst du Geld, Punkte und Erfahrung (XP).',
+  el:()=>stOv('revOv')?'revAct':stVis(stEl('harvest'))?'harvest':null,done:()=>!STUT.kitz||STUT.kitz.harvested},
  // ----- 4) Weg zur Lodge -----
  {id:'karte2',sec:4,t:'Weg zur Lodge',d:'Jetzt geht es zur Lodge. Öffne die große Karte: Tippe auf die kleine Karte.',pc:'Jetzt geht es zur Lodge. Öffne die große Karte mit M.',el:'mmCv',done:()=>stOv('mapOv')},
  {id:'lodgeWp',sec:4,t:'Wegpunkt zur Lodge',d:'Tippe auf die Lodge (das Haus) und dann auf „Wegpunkt hierher“.',el:()=>stEl('mpWp')&&stVis(stEl('mpWp'))?'mpWp':STUT_lodgePin(),
