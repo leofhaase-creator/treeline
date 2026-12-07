@@ -302,10 +302,20 @@ async function saveLogout(){
 {const _c=wpSave;wpSave=function(){const r=_c.apply(this,arguments);saveSoon('wegpunkt');return r}}
 {const _c=zeroStep;zeroStep=function(){const r=_c.apply(this,arguments);saveSoon('nullung');return r}}
 {const _f=fire;fire=function(){const m=typeof mag!=='undefined'?mag:0;const r=_f.apply(this,arguments);if(typeof mag!=='undefined'&&mag<m)SAVE.shots++;return r}}
-// Neuer Jagdtag (nach dem Bericht „Nochmal“): Tag +1, Strecke und Punkte des alten Tages wandern ins Gesamt
+// Neue Jagd (restart): Strecke und Punkte wandern ins Gesamt, damit nichts verloren geht.
+// Release 12/2026: KEIN neuer Tag mehr – der Tag wechselt nur um Mitternacht (tageslauf.js, tdNewDay).
+// Vorher zählte jeder Wechsel Insel ↔ Schießstand als neuer Tag und die heutigen Punkte doppelt (Punkte blieben beim Wechsel stehen).
 {const _r=restart;restart=function(){
-  if(SAVE.gateDone&&typeof report!=='undefined'){SAVE.streckeAlt=SAVE.streckeAlt.concat(report.filter(r=>!r.pend).map(saveRepEntry)).slice(-300);SAVE.ptsAlt+=score||0;SAVE.tag++}
-  const r=_r.apply(this,arguments);saveSoon('neuer Tag');return r}}
+  if(SAVE.gateDone&&!SAVE.reise&&typeof report!=='undefined'){SAVE.streckeAlt=SAVE.streckeAlt.concat(report.filter(r=>!r.pend).map(saveRepEntry)).slice(-300);SAVE.ptsAlt+=score||0}
+  const r=_r.apply(this,arguments);saveSoon('neue Jagd');return r}
+  // Knopf „Nochmal“ (Jagdbericht) war direkt an die ursprüngliche Funktion gebunden → Strecke und Punkte gingen dort verloren
+  try{const ag=document.getElementById('again');if(ag){ag.removeEventListener('click',_r);ag.addEventListener('click',()=>restart())}}catch(e){}}
+// Ortswechsel Insel ↔ Schießstand: Punkte (island.js) und heutige Strecke bleiben einfach stehen
+if(typeof travel==='function'){const _t=travel;travel=function(){
+  const keep=SAVE.gateDone&&typeof report!=='undefined'?report.filter(r=>!r.pend):null;SAVE.reise=true;let r;
+  try{r=_t.apply(this,arguments)}finally{SAVE.reise=false}
+  if(keep&&keep.length&&!report.length){for(const x of keep)report.push(x);try{renderHud()}catch(e){}}
+  return r}}
 function saveLocKey(){try{return [cfg.map,typeof LODGE!=='undefined'&&LODGE.in?1:0,PL.onFoot?1:0,typeof ISLE!=='undefined'?ISLE.cur:'',typeof VEHG!=='undefined'&&VEHG.driving?1:0].join('|')}catch(e){return ''}}
 setInterval(()=>{
   if(!SAVE.gateDone||!started)return;
