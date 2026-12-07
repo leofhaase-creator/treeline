@@ -258,7 +258,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 function money(){const m=$('money');m.textContent='';m.appendChild(document.createTextNode(fmt(S.money)));m.appendChild(el('small',null,'Kontostand'))}
 function tabs(){
   const n=$('tabs');n.textContent='';
-  for(const [k,l,c] of [['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['extras','Zubehör',S.extras.length+'/'+EXTRAS.length],['bench','Ausrüsten','']]){
+  for(const [k,l,c] of [['entdecken','Entdecken',''],['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['extras','Zubehör',S.extras.length+'/'+EXTRAS.length],['bench','Ausrüsten','']]){
     const b=el('button',tab===k?'sel':null,l);if(c){b.appendChild(el('span','n',c))}b.addEventListener('click',()=>{tab=k;render()});n.appendChild(b)}
 }
 // Story-Modus: gesperrte Dinge (TLPROG im Spiel, siehe js/modi.js). Laden allein geöffnet oder Freie Jagd → nichts gesperrt.
@@ -481,7 +481,20 @@ function viewBench(m){
   const rs=el('button','btn sec','Neu anfangen');rs.style.marginLeft='12px';rs.addEventListener('click',()=>{if(rs.dataset.c){S=fresh();save();benchW=null;toast('Laden zurückgesetzt');render()}else{rs.dataset.c=1;rs.textContent='Wirklich? Nochmal tippen'}});act.appendChild(rs);
   panel.appendChild(act);m.appendChild(panel);
 }
-let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTop;m.textContent='';({weapons:viewWeapons,glasses:viewGlasses,binos:viewBinos,supps:viewSupps,ammo:viewAmmo,vehicles:viewVehicles,extras:viewExtras,bench:viewBench})[tab](m);m.scrollTop=lastTab===tab?y:0;lastTab=tab}
+// Entdecken (wie am Schießstand): alles ansehen – Modellbild und was es kann. Nichts kaufen, leihen oder ausrüsten.
+function viewEntdecken(m){
+  m.appendChild(el('p','desc','Hier siehst du alles, was es gibt – wie die Ablage am Schießstand, nur zum Ansehen. Antippen: ansehen und durchschauen. Deine Ausrüstung bleibt, wie sie ist.'));
+  for(const [t,v] of [['Waffen',viewWeapons],['Zielfernrohre',viewGlasses],['Schalldämpfer',viewSupps],['Ferngläser',viewBinos],['Zubehör',viewExtras]]){
+    m.appendChild(el('h2',null,t));const box=el('div');v(box);
+    for(const x of box.querySelectorAll('.buy,.qty,button,p.desc:first-child'))x.remove();
+    for(const c of box.querySelectorAll('.card'))c.classList.remove('own');
+    while(box.firstChild)m.appendChild(box.firstChild)}
+  m.appendChild(el('h2',null,'Munition'));const g=el('div','grid');
+  for(const a of AMMO_TYPES){const c=el('div','card');c.appendChild(el('h3',null,a.name));c.appendChild(el('div','cal','für jede Waffe · Packung à 20 Schuss'));c.appendChild(el('p','desc',a.fx));g.appendChild(c)}
+  m.appendChild(g);
+  for(const w of WEAPONS)if(SHOP3D.has(w.id)&&!SHOP3D.loaded(w.id))SHOP3D.load(w.id).then(ok=>{if(ok&&tab==='entdecken')render()});
+}
+let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTop;m.textContent='';({weapons:viewWeapons,glasses:viewGlasses,binos:viewBinos,supps:viewSupps,ammo:viewAmmo,vehicles:viewVehicles,extras:viewExtras,bench:viewBench,entdecken:viewEntdecken})[tab](m);m.scrollTop=lastTab===tab?y:0;lastTab=tab}
 render();
 }
 </script>
