@@ -3,15 +3,18 @@
 // Ein Spielstand = ein Objekt mit Versionsnummer (SAVE_V). Ältere Fassungen werden über SAVE_MIGR schrittweise hochgezogen.
 //   v1 = die alten Einzel-Schlüssel im Browser (bis 04.12.2026: ansitz-shop1, ansitz-cfg5, treeline-wp, treeline-zero, treeline-quad)
 //   v2 = dieses Objekt (Geld, Punkte, Ausrüstung, Modus, Wegpunkte, Strecke, Schüsse, Uhrzeit, Tag, Einstellungen, Nullung)
+//   v3 = + uhrzeitMin (Tageslauf)
+//   v4 = nur im Testordner (+ wildkammer) bzw. Test-Kanal test-modi (+ spielmodus, story, modusAblage)
+//   v5 = Release 12/2026: wildkammer + spielmodus ('frei'|'story') + story (XP, Forschung, story.tut = Jagdschein) + modusAblage
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=4;
+const SAVE_V=5;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
-// Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server) oder ?server=aus (ohne Server).
+// Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server, nur localhost) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
-  if(window.TL_TESTORDNER)return {url:'',key:''};
-  try{const q=new URLSearchParams(location.search).get('server');if(q==='aus')return {url:'',key:''};if(q&&/^https?:\/\//.test(q))return {url:q.replace(/\/$/,''),key:d.key}}catch(e){}return d})();
+  if(window.TL_TESTORDNER)return {url:'',key:''};   // Testordner: nie auf den echten Server
+  try{const q=new URLSearchParams(location.search).get('server');if(q==='aus')return {url:'',key:''};if(q&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(q))return {url:q.replace(/\/$/,''),key:d.key}}catch(e){}return d})();
 const SAVE_LEGACY=['ansitz-shop1','ansitz-cfg5','treeline-wp','treeline-zero','treeline-quad','ansitz-tut1'];
 const SAVE={code:null,token:null,konto:false,remember:false,guest:false,gateDone:false,base:null,cur:null,lastBody:'',pending:false,uploading:false,
   lastUp:0,lastLocal:0,status:'',shots:0,tag:1,ptsAlt:0,streckeAlt:[],locKey:'',after:null,olderWarned:false,offlineWarned:false};
@@ -87,16 +90,46 @@ const SAVE_MIGR={
       nullung:p(k['treeline-zero'])||{},quad:p(k['treeline-quad']),tutorial:k['ansitz-tut1']?1:0}},
   // v3 (05.12.): Uhrzeit rund um die Uhr in Minuten seit Mitternacht (Tageslauf)
   2:o=>Object.assign({},o,{v:3,uhrzeitMin:Math.round((1170+Math.min(+o.uhrzeit||0,4.5)*120)%1440)}),
-  // v4 (06.12.): Wildkammer, Quad-Ladung, getragenes Stück (wildkammer.js)
-  3:o=>Object.assign({},o,{v:4,wildkammer:o.wildkammer||null})
+  // v4 hatte zwei Fassungen: Testordner (06.12.: Wildkammer, Quad-Ladung, getragenes Stück – wildkammer.js)
+  //   und Test-Kanal test-modi (06.12.: spielmodus, story, modusAblage – modi.js). Beide werden hier zu einer.
+  3:o=>Object.assign({},o,{v:4,wildkammer:o.wildkammer||null,spielmodus:'frei',story:null,modusAblage:{}}),
+  // v5 (Release 12/2026): alles zusammen. Wer schon spielt, ist in der Freien Jagd (wie bisher).
+  //   Story-Stände aus test-modi ohne story.tut haben den Jagdschein schon hinter sich.
+  4:o=>{const n=Object.assign({},o,{v:5});
+    if(!('wildkammer' in n))n.wildkammer=null;
+    if(n.spielmodus!=='story'&&n.spielmodus!=='frei')n.spielmodus='frei';
+    if(!n.modusAblage||typeof n.modusAblage!=='object')n.modusAblage={};
+    const f=x=>x&&typeof x==='object'?Object.assign({},x,{tut:x.tut||{i:0,fertig:1}}):x;n.story=f(n.story||null);
+    if(n.modusAblage.story&&n.modusAblage.story.story)n.modusAblage=Object.assign({},n.modusAblage,{story:Object.assign({},n.modusAblage.story,{story:f(n.modusAblage.story.story)})});
+    return n}
 };
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}
 function saveMigrate(o){
-  if(!o||typeof o!=='object'||Array.isArray(o))o={v:1,keys:{}};
-  if(!o.v)o.v=o.keys?1:SAVE_V;
-  let guard=0;while(o.v<SAVE_V&&SAVE_MIGR[o.v]&&guard++<20)o=SAVE_MIGR[o.v](o);
-  return saveNormalize(o);
+  // Text statt Objekt (z. B. doppelt verpackt)? Erst lesen.
+  if(typeof o==='string'){try{o=JSON.parse(o)}catch(e){}}
+  if(o==null)o={v:1,keys:{}};
+  // Unlesbarer Stand: nie wegwerfen, sondern sichern und mit einem frischen Stand weiter (die Sicherung reist im Spielstand mit)
+  if(typeof o!=='object'||Array.isArray(o))return saveKaputt(o,'kein Spielstand-Objekt');
+  const roh=o;
+  if('unlesbar' in o&&Object.keys(o).length<=3)return saveKaputt(o.unlesbar,'Server-Stand unlesbar');
+  try{
+    o.v=Math.floor(+o.v)||0;
+    // ohne Versionsnummer: an den Feldern erkennen, aus welcher Fassung der Stand kommt
+    if(!o.v)o.v=o.keys?1:('spielmodus' in o||'wildkammer' in o)?4:('uhrzeitMin' in o)?3:('geld' in o||'ausruestung' in o)?2:1;
+    let guard=0;while(o.v<SAVE_V&&SAVE_MIGR[o.v]&&guard++<20)o=SAVE_MIGR[o.v](o);
+    return saveNormalize(o);
+  }catch(e){console.warn('Spielstand-Migration:',e&&e.message);return saveKaputt(roh,'Migration: '+(e&&e.message||e))}
+}
+// Sicherung eines unlesbaren Stands: im Browser (eigener Schlüssel) und im neuen Spielstand (Feld sicherung, geht mit auf den Server)
+function saveKaputt(roh,grund){
+  let txt='';try{txt=typeof roh==='string'?roh:JSON.stringify(roh)}catch(e){txt=String(roh)}
+  const e={t:Date.now(),grund:String(grund).slice(0,200),roh:txt};
+  try{SAVE.gesichert=SAVE.gesichert||{};if(!SAVE.gesichert[txt]){SAVE.gesichert[txt]=1;ls.set('treeline-sicherung:'+(SAVE.code||'gast')+':'+e.t,JSON.stringify(e))}}catch(x){}
+  const s=saveMigrate({v:1,keys:{}});s.sicherung=[e];
+  // Zeitstempel des alten Stands übernehmen, damit die Reihenfolge (neuester gewinnt) stimmt
+  try{if(roh&&typeof roh==='object'&&isFinite(roh.t))s.t=+roh.t}catch(x){}
+  return s;
 }
 // fehlende oder kaputte Felder auffüllen (z. B. Spielstand einer älteren Fassung)
 function saveNormalize(s){
@@ -106,10 +139,16 @@ function saveNormalize(s){
   s.modus=s.modus==='stand'?'stand':'insel';
   if(!s.wegpunkte||!Array.isArray(s.wegpunkte.list))s.wegpunkte={n:1,list:[]};
   s.wegpunkte.list=s.wegpunkte.list.filter(w=>w&&isFinite(w.x)&&isFinite(w.z));
-  if(!Array.isArray(s.strecke))s.strecke=[];
+  if(!Array.isArray(s.strecke))s.strecke=[];s.strecke=s.strecke.filter(r=>r&&typeof r==='object');
   if(!s.schuesse||typeof s.schuesse!=='object')s.schuesse={gesamt:0,liste:[]};s.schuesse.gesamt=num(s.schuesse.gesamt,0);if(!Array.isArray(s.schuesse.liste))s.schuesse.liste=[];
-  s.uhrzeit=Math.max(-2,num(s.uhrzeit,0));if(s.uhrzeitMin!=null)s.uhrzeitMin=((num(s.uhrzeitMin,1170)%1440)+1440)%1440;s.tag=Math.max(1,Math.floor(num(s.tag,1)));
+  s.uhrzeit=Math.max(-2,num(s.uhrzeit,0));if(s.uhrzeitMin!=null){let m=num(s.uhrzeitMin,1170);if(m<0||m>=1440)m=Math.round((((m%1440)+1440)%1440)*10)/10;s.uhrzeitMin=m}s.tag=Math.max(1,Math.floor(num(s.tag,1)));
   if(!s.nullung||typeof s.nullung!=='object')s.nullung={};
+  s.spielmodus=s.spielmodus==='story'?'story':'frei';
+  if(!s.story||typeof s.story!=='object')s.story=null;else{s.story.xp=Math.max(0,num(s.story.xp,0));s.story.fpExtra=num(s.story.fpExtra,0);if(!Array.isArray(s.story.erforscht))s.story.erforscht=[];s.story.zeit=num(s.story.zeit,0);const T=s.story.tut;s.story.tut=T&&typeof T==='object'?{i:Math.max(0,num(T.i,0)|0),fertig:T.fertig?1:0,xa:num(T.xa,0)|0,uhr:T.uhr?1:0,geborgen:T.geborgen?1:0,dist:num(T.dist,0),kitz:T.kitz&&isFinite(T.kitz.x)?{x:+T.kitz.x,z:+T.kitz.z}:null,anschuss:T.anschuss&&isFinite(T.anschuss.x)?{x:+T.anschuss.x,z:+T.anschuss.z}:null}:{i:0,fertig:0}}
+  if(!s.modusAblage||typeof s.modusAblage!=='object'||Array.isArray(s.modusAblage))s.modusAblage={};
+  if(!s.ausruestung.vehicles||!Array.isArray(s.ausruestung.vehicles))s.ausruestung.vehicles=[];   // fehlte in alten Ständen
+  if(!('wildkammer' in s))s.wildkammer=null;
+  if(s.sicherung!=null&&!Array.isArray(s.sicherung))s.sicherung=[s.sicherung];
   s.t=num(s.t,0);return s;
 }
 
@@ -194,6 +233,11 @@ function saveStoredLogin(){const a=ls.get('treeline-login');if(a){try{const o=JS
 // Server-Stand und Gerät-Stand vergleichen: neuester gewinnt
 function savePickNewest(server,serverT){
   let local=SAVE.code?ls.json(saveKey(SAVE.code)):null;
+  // Gerät-Stand unlesbar? Nicht überschreiben lassen, sondern vorher sichern
+  if(SAVE.code&&!local){const raw=ls.get(saveKey(SAVE.code));if(raw)saveKaputt(raw,'Gerät-Stand unlesbar')}
+  // Server-Stand als Text? Lesen. Anderes als ein Objekt → wird in saveMigrate gesichert
+  if(typeof server==='string'){try{server=JSON.parse(server)}catch(e){server={v:0,unlesbar:server}}}
+  if(server!=null&&(typeof server!=='object'||Array.isArray(server)))server={v:0,unlesbar:server};
   // Dieses Gerät hatte erfahren, dass woanders später gespielt wurde → Server-Stand gilt, Gerät-Stand wird verworfen
   if(SAVE.code&&ls.get('treeline-konflikt:'+SAVE.code)){if(server&&Object.keys(server).length)local=null;ls.del('treeline-konflikt:'+SAVE.code);ls.del(saveKey(SAVE.code))}
   const st=server&&Object.keys(server).length?Math.max(serverT||0,server.t||0):0;
@@ -202,10 +246,12 @@ function savePickNewest(server,serverT){
   return {s:local||null,from:local?'geraet':'neu'};
 }
 function saveBegin(save,from){
-  const origV=save&&save.v||1;   // alte Fassung vom Server → nach der Migration einmal neu hochladen
+  const origV=save&&typeof save==='object'&&Math.floor(+save.v)||1;   // alte Fassung vom Server → nach der Migration einmal neu hochladen
   if(save)saveApply(save);else{SAVE.base=null;SAVE.tag=1;SAVE.shots=0;SAVE.ptsAlt=0;SAVE.streckeAlt=[]}
   SAVE.cur=save?saveMigrate(JSON.parse(JSON.stringify(save))):null;
-  if(from==='server'&&origV>=SAVE_V)SAVE.serverCopy=SAVE.cur;else if(from==='server')SAVE.pending=true;
+  // Alte Fassung vom Server: der umgebaute Stand bekommt einen um 1 ms neueren Zeitstempel, sonst lehnt der Server ihn als „älter“ ab.
+  // Hat ein anderes Gerät inzwischen einen neueren Stand hochgeladen, ist dessen Zeit größer – dann gewinnt weiter der neuere.
+  if(from==='server'&&origV>=SAVE_V)SAVE.serverCopy=SAVE.cur;else if(from==='server'&&SAVE.cur){SAVE.cur.t=(SAVE.cur.t||0)+1;SAVE.pending=true}
   if(SAVE.code&&!SAVE.konto)ls.set('treeline-zuletzt',SAVE.code);
 }
 async function saveLoginWithPin(code,pin){
@@ -256,10 +302,20 @@ async function saveLogout(){
 {const _c=wpSave;wpSave=function(){const r=_c.apply(this,arguments);saveSoon('wegpunkt');return r}}
 {const _c=zeroStep;zeroStep=function(){const r=_c.apply(this,arguments);saveSoon('nullung');return r}}
 {const _f=fire;fire=function(){const m=typeof mag!=='undefined'?mag:0;const r=_f.apply(this,arguments);if(typeof mag!=='undefined'&&mag<m)SAVE.shots++;return r}}
-// Neuer Jagdtag (nach dem Bericht „Nochmal“): Tag +1, Strecke und Punkte des alten Tages wandern ins Gesamt
+// Neue Jagd (restart): Strecke und Punkte wandern ins Gesamt, damit nichts verloren geht.
+// Release 12/2026: KEIN neuer Tag mehr – der Tag wechselt nur um Mitternacht (tageslauf.js, tdNewDay).
+// Vorher zählte jeder Wechsel Insel ↔ Schießstand als neuer Tag und die heutigen Punkte doppelt (Punkte blieben beim Wechsel stehen).
 {const _r=restart;restart=function(){
-  if(SAVE.gateDone&&typeof report!=='undefined'){SAVE.streckeAlt=SAVE.streckeAlt.concat(report.filter(r=>!r.pend).map(saveRepEntry)).slice(-300);SAVE.ptsAlt+=score||0;SAVE.tag++}
-  const r=_r.apply(this,arguments);saveSoon('neuer Tag');return r}}
+  if(SAVE.gateDone&&!SAVE.reise&&typeof report!=='undefined'){SAVE.streckeAlt=SAVE.streckeAlt.concat(report.filter(r=>!r.pend).map(saveRepEntry)).slice(-300);SAVE.ptsAlt+=score||0}
+  const r=_r.apply(this,arguments);saveSoon('neue Jagd');return r}
+  // Knopf „Nochmal“ (Jagdbericht) war direkt an die ursprüngliche Funktion gebunden → Strecke und Punkte gingen dort verloren
+  try{const ag=document.getElementById('again');if(ag){ag.removeEventListener('click',_r);ag.addEventListener('click',()=>restart())}}catch(e){}}
+// Ortswechsel Insel ↔ Schießstand: Punkte (island.js) und heutige Strecke bleiben einfach stehen
+if(typeof travel==='function'){const _t=travel;travel=function(){
+  const keep=SAVE.gateDone&&typeof report!=='undefined'?report.filter(r=>!r.pend):null;SAVE.reise=true;let r;
+  try{r=_t.apply(this,arguments)}finally{SAVE.reise=false}
+  if(keep&&keep.length&&!report.length){for(const x of keep)report.push(x);try{renderHud()}catch(e){}}
+  return r}}
 function saveLocKey(){try{return [cfg.map,typeof LODGE!=='undefined'&&LODGE.in?1:0,PL.onFoot?1:0,typeof ISLE!=='undefined'?ISLE.cur:'',typeof VEHG!=='undefined'&&VEHG.driving?1:0].join('|')}catch(e){return ''}}
 setInterval(()=>{
   if(!SAVE.gateDone||!started)return;

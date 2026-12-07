@@ -47,6 +47,10 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px max(18
 .btn:disabled{background:rgba(255,246,234,.15);color:var(--mute)}
 .btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .owned{margin-left:auto;color:var(--ok);font-weight:700;font-size:18px}
+/* Story-Modus (js/modi.js): noch nicht erforscht */
+.lock{margin-left:auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1px dashed rgba(255,217,168,.55);color:#ffd9a8;font-weight:600;font-size:16px;text-align:right}
+.card:has(.lock) .pic,.card:has(.lock) h3,.card:has(.lock) .stats{opacity:.5}
+.card:has(.lock) .buy{flex-wrap:wrap;row-gap:6px}.card:has(.lock) .price{white-space:nowrap}.lock{white-space:nowrap;font-size:15px}
 button:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px}
 h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 .qty{display:flex;align-items:center;gap:8px;font-size:17px}
@@ -81,6 +85,22 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 .opt b{font-size:19px}.opt span{font-size:14px;color:var(--mute);line-height:1.2}
 .opt.sel{border:2px solid var(--ok);background:#2f3a24}.opt:disabled{opacity:.45}
 .opt.more{justify-content:center;border-style:dashed}
+#optOv{position:fixed;inset:0;z-index:60;background:rgba(8,6,4,.9);display:grid;place-items:center;padding:10px}
+.obox{width:min(1160px,100%);height:min(100%,640px);background:var(--wood,#2b2017);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;padding:12px 14px;gap:8px;overflow:hidden}
+.ohead{display:flex;align-items:center;gap:12px}.ohead h2{margin:0;flex:1;font-size:24px;color:#ffd9a8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ohead .btn{margin:0;flex:0 0 auto}
+.obody{flex:1;display:flex;gap:14px;min-height:0}
+.oleft{flex:0 0 36%;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-y:auto}
+.om3{position:relative;height:clamp(150px,34vh,240px);flex:0 0 auto;border-radius:12px;background:radial-gradient(ellipse at 50% 55%,#2c2c2e 0%,#151516 70%);overflow:hidden}
+.om3 canvas{display:block;cursor:grab}.om3 .oload{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}.om3.real .oload{display:none}
+.om3 .ohint{position:absolute;left:10px;bottom:6px;font-size:12px;color:rgba(255,255,255,.45);pointer-events:none}
+.onote{margin:0;color:#b8e08a;font-size:16px}
+.oright{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.oview{flex:1;width:100%;min-height:0;display:block}
+.octl{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+.orow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.orow .btn{margin:0;min-width:46px;font-size:22px;min-height:42px}.orow b{font:700 19px 'Barlow Condensed',sans-serif;min-width:74px}
+.orow input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}.olab{color:var(--mute);font-size:15px;min-width:76px}.osub{color:var(--mute);font-size:13px;flex:1 1 200px}
+.odist{min-width:76px;font-size:18px}.ofix{color:var(--mute);font-size:15px}
+.card.tap{cursor:pointer}.more1{font-size:14px;color:#ffc7a8}
 #lookOv{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,.88);display:grid;place-items:center;padding:12px}
 .lbox{display:flex;gap:22px;align-items:center;max-width:960px;width:100%}
 .lsvg{width:min(62vh,58vw);height:auto;flex:0 0 auto}
@@ -100,6 +120,7 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 <script src="test/js/shopobj.js"></script>
 <script src="test/js/zielfernrohr.js"></script>
 <script src="test/js/shop3d.js"></script>
+<script src="test/js/optik.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
@@ -150,7 +171,7 @@ const suppFits=(sp,w)=>w.id==='r93'?sp.big:!sp.big||true;
 const START=3000;
 // ---------- Spielstand ----------
 const KEY='ansitz-shop1';
-function fresh(){return {money:window.TL_TESTORDNER?100000:START,weapons:['r308'],glasses:['z28'],supps:[],ammo:{r308_tm:20},fit:{r308:{glass:'z28',ammo:'r308_tm',stock:'holz',supp:null}},active:'r308',pair:['r308',null],vehicles:[],extras:[]}}
+function fresh(){return {money:START,weapons:['r308'],glasses:['z28'],supps:[],ammo:{r308_tm:20},fit:{r308:{glass:'z28',ammo:'r308_tm',stock:'holz',supp:null}},active:'r308',pair:['r308',null],vehicles:[],extras:[]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 if(!S.supps)S.supps=[];if(!S.vehicles)S.vehicles=[];if(!Array.isArray(S.extras))S.extras=[];
 // Zwei Waffen (Teil 6): S.pair=[Hauptwaffe, Zweitwaffe|null], S.active = Waffe in der Hand
@@ -190,6 +211,9 @@ function reticle(type){
     add('circle',{cx:100,cy:100,r:2.4,fill:red})}
   return s;
 }
+// Karte antippbar (nicht auf Knöpfen) → Optik-Fenster
+function cardOpen(c,fn){if(typeof OPTIK==='undefined')return;c.classList.add('tap');c.setAttribute('role','button');c.tabIndex=0;
+  c.addEventListener('click',e=>{if(e.target.closest('button'))return;fn()});c.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();fn()}})}
 // Bild eines Glases für die Auswahl (3D-Modell, sonst Absehen)
 function glassPic(q){const d=el('div','gp');if(typeof ZF!=='undefined'&&ZF.picInto(d,q.id,300,150,q.name))return d;return reticle(q.ret)}
 // Durch das Glas schauen: Absehen über einer Abendwiese, Vergrößerung verstellbar (Absehen bleibt gleich groß wie im Spiel)
@@ -237,6 +261,11 @@ function tabs(){
   for(const [k,l,c] of [['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['extras','Zubehör',S.extras.length+'/'+EXTRAS.length],['bench','Ausrüsten','']]){
     const b=el('button',tab===k?'sel':null,l);if(c){b.appendChild(el('span','n',c))}b.addEventListener('click',()=>{tab=k;render()});n.appendChild(b)}
 }
+// Story-Modus: gesperrte Dinge (TLPROG im Spiel, siehe js/modi.js). Laden allein geöffnet oder Freie Jagd → nichts gesperrt.
+const TLP=(()=>{try{const p=window.parent;return p&&p!==window&&p.TLPROG?p.TLPROG:null}catch(e){return null}})();
+const LOCK=(art,id)=>{try{return TLP&&TLP.story()?TLP.sperre(art,id):null}catch(e){return null}};
+function lockEl(lk){return el('span','lock',lk.bald?'🔒 kommt bald':'🔒 erforschen ab Level '+lk.lv)}
+function buyBtnL(lk,price,owned,onBuy){if(!lk||owned)return buyBtn(price,owned,onBuy);const r=el('div','buy');r.appendChild(el('span','price',fmt(price)));r.appendChild(lockEl(lk));return r}
 function buyBtn(price,owned,onBuy){const r=el('div','buy');r.appendChild(el('span','price',fmt(price)));
   if(owned){r.appendChild(el('span','owned','✓ Gehört dir'))}
   else{const b=el('button','btn','Kaufen');b.disabled=S.money<price;b.addEventListener('click',onBuy);r.appendChild(b)}return r}
@@ -253,7 +282,7 @@ function viewWeapons(m){
     c.appendChild(el('h3',null,w.name));c.appendChild(el('div','cal',w.kind+' · '+w.cal+' · '+w.mag+' Schuss'));
     const st=el('div','stats');st.appendChild(bar('Kaliber',w.kal,10,w.kal+'/10'));st.appendChild(bar('Reichweite',w.reach,10,w.reach+'/10'));st.appendChild(bar('Rückstoß',w.recoil,10,w.recoil+'/10'));c.appendChild(st);
     c.appendChild(el('p','desc',w.desc));
-    c.appendChild(buyBtn(w.price,own,()=>{S.money-=w.price;S.weapons.push(w.id);S.fit[w.id]={glass:null,ammo:null,stock:'holz'};save();toast(w.name+' gekauft – jetzt in „Ausrüsten“ ein Glas montieren');render()}));
+    c.appendChild(buyBtnL(LOCK('weapons',w.id),w.price,own,()=>{S.money-=w.price;S.weapons.push(w.id);S.fit[w.id]={glass:null,ammo:null,stock:'holz'};save();toast(w.name+' gekauft – jetzt in „Ausrüsten“ ein Glas montieren');render()}));
     g.appendChild(c)}
   m.appendChild(g);
 }
@@ -264,7 +293,9 @@ function viewGlasses(m){
     c.appendChild(el('h3',null,z.name));
     const t=el('div','tags');t.appendChild(el('span','tag','Vergrößerung '+z.zoom));if(z.obj)t.appendChild(el('span','tag','Objektiv '+z.obj+' mm'));t.appendChild(el('span','tag'+(z.ill?' ill':''),z.ill?'beleuchtet':'unbeleuchtet'));c.appendChild(t);
     c.appendChild(el('p','desc',z.desc));
-    c.appendChild(buyBtn(z.price,own,()=>{S.money-=z.price;S.glasses.push(z.id);save();toast(z.name+' gekauft');render()}));
+    c.appendChild(el('div','more1','Antippen: ansehen und durchschauen ›'));
+    c.appendChild(buyBtnL(LOCK('glasses',z.id),z.price,own,()=>{S.money-=z.price;S.glasses.push(z.id);save();toast(z.name+' gekauft');render()}));
+    cardOpen(c,()=>OPTIK.open({kind:'zf',item:z,reticle:reticle(z.ret==='th'?'a6':z.ret)}));
     g.appendChild(c)}
   m.appendChild(g);
 }
@@ -279,7 +310,8 @@ function viewBinos(m){
     c.appendChild(el('p','desc',z.desc));
     if(own){const r=el('div','buy');r.appendChild(el('span','price',use?'In Benutzung':'Im Besitz'));const b=el('button','btn',use?'Ausgewählt':'Benutzen');b.disabled=use;
       b.addEventListener('click',()=>{S.bino=z.id;save();toast(z.name+' ausgewählt');render()});r.appendChild(b);c.appendChild(r)}
-    else c.appendChild(buyBtn(z.price,false,()=>{S.money-=z.price;S.binos.push(z.id);S.bino=z.id;save();toast(z.name+' gekauft');render()}));
+    else c.appendChild(buyBtnL(LOCK('binos',z.id),z.price,false,()=>{S.money-=z.price;S.binos.push(z.id);S.bino=z.id;save();toast(z.name+' gekauft');render()}));
+    c.insertBefore(el('div','more1','Antippen: ansehen und durchschauen ›'),c.lastChild);cardOpen(c,()=>OPTIK.open({kind:'bino',item:z}));
     g.appendChild(c)}
   m.appendChild(g);
 }
@@ -290,7 +322,7 @@ function viewAmmo(m){
       c.appendChild(el('h3',null,a.type.name));c.appendChild(el('div','cal',w.cal+' · Packung à 20 Schuss'));c.appendChild(el('p','desc',a.type.fx));
       c.appendChild(el('div','qty','Im Bestand: '+(S.ammo[a.id]||0)+' Schuss'));
       const r=el('div','buy');r.appendChild(el('span','price',fmt(a.price)));const b=el('button','btn','20 Schuss kaufen');b.disabled=S.money<a.price;
-      b.addEventListener('click',()=>{S.money-=a.price;S.ammo[a.id]=(S.ammo[a.id]||0)+20;save();toast('20 Schuss '+a.name+' gekauft');render()});r.appendChild(b);c.appendChild(r);g.appendChild(c)}
+      b.addEventListener('click',()=>{S.money-=a.price;S.ammo[a.id]=(S.ammo[a.id]||0)+20;save();toast('20 Schuss '+a.name+' gekauft');render()});{const lk=LOCK('ammo',a.id)||LOCK('weapons',w.id);r.appendChild(lk?lockEl(lk):b)}c.appendChild(r);g.appendChild(c)}
     m.appendChild(g)}
 }
 function glassOn(id){for(const w in S.fit)if(S.fit[w].glass===id)return w;return null}
@@ -307,7 +339,7 @@ function viewSupps(m){
     c.appendChild(el('h3',null,sp.name));c.appendChild(el('div','cal',sp.kind+' · '+(sp.big?'für 9,3 mm':'bis 7,8 mm')));
     const st=el('div','stats');st.appendChild(bar('Leiser',sp.db,35,'−'+sp.db+' dB'));st.appendChild(bar('Länge',sp.len,220,sp.len/10+' cm'));st.appendChild(bar('Rückstoß',sp.recoil,35,'−'+sp.recoil+' %'));c.appendChild(st);
     c.appendChild(el('p','desc',sp.desc));
-    c.appendChild(buyBtn(sp.price,own,()=>{S.money-=sp.price;S.supps.push(sp.id);save();toast(sp.name+' gekauft – in „Ausrüsten“ aufschrauben');render()}));g.appendChild(c)}
+    c.appendChild(buyBtnL(LOCK('supps',sp.id),sp.price,own,()=>{S.money-=sp.price;S.supps.push(sp.id);save();toast(sp.name+' gekauft – in „Ausrüsten“ aufschrauben');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
 function viewExtras(m){
@@ -318,7 +350,7 @@ function viewExtras(m){
     c.appendChild(el('h3',null,x.name));c.appendChild(el('div','cal',x.kind));
     const st=el('div','stats');st.appendChild(bar('Reichweite',40,60,'ca. 40 m'));st.appendChild(bar('Auffällig',8,10,'sehr'));c.appendChild(st);
     c.appendChild(el('p','desc',x.desc));
-    c.appendChild(buyBtn(x.price,own,()=>{S.money-=x.price;S.extras.push(x.id);save();toast(x.name+' gekauft – zu Fuß mit dem Lampen-Knopf einschalten');render()}));g.appendChild(c)}
+    c.appendChild(buyBtnL(LOCK('extras',x.id),x.price,own,()=>{S.money-=x.price;S.extras.push(x.id);save();toast(x.name+' gekauft – zu Fuß mit dem Lampen-Knopf einschalten');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
 function viewVehicles(m){
@@ -328,14 +360,9 @@ function viewVehicles(m){
     c.appendChild(el('h3',null,v.name));c.appendChild(el('div','cal','Fahrzeug · '+v.seats+' Sitz · bis '+v.vmax+' km/h'));
     const st=el('div','stats');st.appendChild(bar('Tempo',v.vmax,60,v.vmax+' km/h'));st.appendChild(bar('Gelände',8,10,'gut'));st.appendChild(bar('Lautstärke',v.noise,100,'laut'));c.appendChild(st);
     c.appendChild(el('p','desc',v.desc));
-    c.appendChild(buyBtn(v.price,own,()=>{S.money-=v.price;S.vehicles.push(v.id);save();toast(v.name+' gekauft – fahren kannst du es bald an der Lodge');render()}));g.appendChild(c)}
+    c.appendChild(buyBtnL(LOCK('vehicles',v.id),v.price,own,()=>{S.money-=v.price;S.vehicles.push(v.id);save();toast(v.name+' gekauft – fahren kannst du es bald an der Lodge');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
-// Versteckt (nur mit ?test=1): 5× schnell auf den Kontostand tippen → +100.000 $ zum Ausprobieren
-// Nur auf Testseiten: Adresse mit ?test=1 (eigene oder die des Spiels, das den Laden einbettet). Auf der echten Seite aus, weil Geld jetzt auf dem Server gespeichert wird.
-(()=>{const tst=w=>{try{return new URLSearchParams(w.location.search).get('test')==='1'}catch(e){return false}};if(!(window.TL_TESTORDNER||tst(window)||tst(window.parent)))return;
-  let taps=[];const mEl=document.getElementById('money');if(!mEl)return;mEl.style.cursor='default';
-  mEl.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];S.money+=100000;save();toast('Testgeld: +100.000 $');render()}})})();
 // ---------- Werkbank: Waffe groß im Studio, Teile mit Beschriftung ----------
 const GEO={r222:{end:870,bt:5},w65:{end:900,bt:6},r308:{end:880,bt:7},kipp:{end:850,bt:7},r93:{end:860,bt:9},m300:{end:910,bt:8},r3006:{end:890,bt:7}};
 let pick='glass',benchW=null;
@@ -433,7 +460,7 @@ function viewBench(m){
     for(const id of S.glasses){const q=GLASSES.find(x=>x.id===id),on=glassOn(id);opts.appendChild(optCard(q.zoom.replace('×','')+(q.obj?'×'+q.obj:'×'),(q.ret==='rp'?'Rotpunkt':'Absehen '+q.ret.slice(1))+(on&&on!==w.id?' · sitzt auf '+WEAPONS.find(x=>x.id===on).name:''),f.glass===id,()=>{if(on&&on!==w.id)S.fit[on].glass=null;f.glass=id;save();render()},glassPic(q)))}
     opts.appendChild(shopLink('Weitere Gläser','glasses'));
     if(z){const lk=el('div','look');const t=el('div','lt');t.appendChild(el('b',null,z.name));t.appendChild(el('span',null,'sitzt jetzt auf der '+w.name.split(' · ')[0]+' – schau durch, um das Absehen zu sehen'));lk.appendChild(t);
-      const lb=el('button','btn','Durchschauen');lb.addEventListener('click',()=>lookThrough(z));lk.appendChild(lb);panel.appendChild(lk)}}
+      const lb=el('button','btn','Durchschauen');lb.addEventListener('click',()=>{if(typeof OPTIK!=='undefined')OPTIK.open({kind:'zf',item:z,reticle:reticle(z.ret==='th'?'a6':z.ret),note:'Sitzt auf der '+w.name.split(' · ')[0]+'.'});else lookThrough(z)});lk.appendChild(lb);panel.appendChild(lk)}}
   if(pick==='supp'){panel.appendChild(el('h2',null,'Schalldämpfer wählen'));
     opts.appendChild(optCard('Ohne','offene Mündung, laut',!f.supp,()=>{f.supp=null;save();render()}));
     for(const id of S.supps){const q=SUPPS.find(x=>x.id===id),on=suppOn(id),ok=w.id==='r93'?q.big:!q.big;const b=optCard(q.name,ok?('−'+q.db+' dB · '+q.len/10+' cm'+(on&&on!==w.id?' · auf '+WEAPONS.find(x=>x.id===on).name:'')):(q.big?'nur für 9,3 mm':'zu klein für 9,3 mm'),f.supp===id,()=>{if(!ok)return;if(on&&on!==w.id)S.fit[on].supp=null;f.supp=id;save();render()},suppSvg(q));b.disabled=!ok;opts.appendChild(b)}
@@ -449,6 +476,7 @@ function viewBench(m){
   const act=el('div','buy');const isM=S.pair[0]===w.id,isS=S.pair[1]===w.id;
   const ab=el('button',isM?'btn sec':'btn',isM?'★ Hauptwaffe':'Als Hauptwaffe');ab.disabled=isM;ab.addEventListener('click',()=>{if(S.pair[1]===w.id)S.pair[1]=S.pair[0];S.pair[0]=w.id;S.active=w.id;save();toast(w.name+' ist jetzt deine Hauptwaffe');render()});act.appendChild(ab);
   const sb=el('button',isS?'btn sec':'btn',isS?'② Zweitwaffe entfernen':'Als Zweitwaffe mitnehmen');sb.style.marginLeft='12px';sb.disabled=isM;
+  {const zl=TLP&&TLP.story()&&!TLP.frei('zweitwaffe')?TLP.byId('zweitwaffe'):null;if(zl&&!isS){sb.disabled=true;sb.textContent='🔒 Zweitwaffe: erforschen ab Level '+zl.lv}}
   sb.addEventListener('click',()=>{if(isS){S.pair[1]=null;if(S.active===w.id)S.active=S.pair[0];toast('Nur noch die Hauptwaffe dabei')}else{S.pair[1]=w.id;toast(w.name+' kommt als Zweitwaffe mit – im Spiel mit dem Wechsel-Knopf neben den Patronen')}save();render()});act.appendChild(sb);
   const rs=el('button','btn sec','Neu anfangen');rs.style.marginLeft='12px';rs.addEventListener('click',()=>{if(rs.dataset.c){S=fresh();save();benchW=null;toast('Laden zurückgesetzt');render()}else{rs.dataset.c=1;rs.textContent='Wirklich? Nochmal tippen'}});act.appendChild(rs);
   panel.appendChild(act);m.appendChild(panel);
@@ -457,4 +485,5 @@ let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTo
 render();
 }
 </script>
+<script src="test/js/testladen.js"></script>
 </body></html>
