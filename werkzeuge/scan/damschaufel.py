@@ -35,6 +35,31 @@ def scan(k):
   S=np.concatenate(S);Nn=np.concatenate(Nn)
   CACHE[k]=dict(Pw=Pw,T=T,V=V,db=db,tips=sp,S=S,N=Nn,n=n);return CACHE[k]
 
+def deckel(c,n,r,sp=.08):
+  """Scheibe aus Proben (schließt offene Schnitte für die Innen/Außen-Bestimmung)."""
+  n=nrm(np.asarray(n,float));e1=nrm(np.cross(n,[0,0,1.]) if abs(n[2])<.9 else np.cross(n,[1,0,0.]));e2=np.cross(n,e1)
+  a=np.arange(-r,r+sp,sp);A,B=np.meshgrid(a,a);m=A**2+B**2<=r*r;A=A[m];B=B[m]
+  P=c+np.outer(A,e1)+np.outer(B,e2);return P,np.tile(n,(len(P),1))
+def feld_flut(G,S,N,h,caps=(),cap=3.5):
+  """Vorzeichen-Abstand über Flutfüllung: außen = alles, was mit dem Rand des Gitters verbunden ist (robust gegen
+  innere Flächen im Scan). Nahe der Fläche entscheiden die Normalen der nächsten Proben."""
+  from scipy.ndimage import label,binary_dilation
+  X,Y,Z=G;P=np.stack([X.ravel(),Y.ravel(),Z.ravel()],1)
+  SC=[deckel(c,n,r)[0] for c,n,r in caps]
+  dc=cKDTree(np.concatenate(SC)).query(P,distance_upper_bound=cap,workers=-1)[0] if SC else np.full(len(P),np.inf)
+  tr=cKDTree(S)
+  d,i=tr.query(P,k=8,distance_upper_bound=cap,workers=-1);du=np.where(np.isfinite(d[:,0]),d[:,0],cap).reshape(X.shape)
+  dall=np.minimum(du,np.where(np.isfinite(dc),dc,cap).reshape(X.shape))
+  L,nl=label(dall>.75*h)
+  rand=np.unique(np.concatenate([L[0].ravel(),L[-1].ravel(),L[:,0].ravel(),L[:,-1].ravel(),L[:,:,0].ravel(),L[:,:,-1].ravel()]))
+  aussen=np.isin(L,rand[rand>0])
+  # die Deckel selbst sind keine Fläche: ihre schmale Zone zählt zu „außen“, wenn sie weit von der Stange liegt
+  aussen=aussen|(binary_dilation(aussen,iterations=2)&(du>.75*h))
+  far=du>.75*h
+  # nah an der Fläche: Normalen-Abstimmung
+  ok=np.isfinite(d[:,0]);ik=np.where(np.isfinite(d),i,0);dots=((P[:,None,:]-S[ik])*N[ik]).sum(2);w=np.where(np.isfinite(d),1/(np.nan_to_num(d,posinf=1e3)+.05),0)
+  sg=np.sign((dots*w).sum(1)+1e-9).reshape(X.shape)
+  return np.where(far,np.where(aussen,du,-du),du*sg).astype(np.float32)
 def feld_wolke(G,S,N,box,cap=3.0,glatt=True):
   """Vorzeichen-Abstand eines Punkt-Gitters zur Probenwolke (nur in box). Außerhalb = +cap."""
   X,Y,Z=G;out=np.full(X.shape,cap,np.float32)
@@ -175,11 +200,27 @@ def baue(tier,var,h=None,dbg=False):
     oben=(pl>0)&(rad<3.2*r_cut)
     def segd(X_,a_,b_):ab=b_-a_;t_=np.clip(((X_-a_)@ab)/(ab@ab),0,1);return np.linalg.norm(X_-a_-np.outer(t_,ab),axis=1)
     schutz=(segd(S,C[ja],tipP[aug_i])<3.0*sc_)|(segd(S,C[jm],tipP[mit_i])<3.0*sc_)
-    UE=2.6*r_cut   # Stange läuft so weit in die Schaufel hinein (Überblend-Zone)
+    UE=float(max(.6,min(2.6*r_cut,arc[-1]-arc[jc]-2.5)))   # Stange läuft so weit in die Schaufel hinein (Überblend-Zone), nie bis ans Ende des Scans
     oben=(pl>UE)&~schutz
     S=S[~oben];N=N[~oben]
     meta.update(aug=round(float(P['aug']),1),mit=round(float(P['mit']),1),stem=round(float(arc[jc]),1),uU=round(float(2*np.pi*r_low),1),oU=round(float(2*np.pi*r_cut),1))
-    tipsKeep=[tipP[aug_i],tipP[mit_i]]
+    # Spitzen von Augspross und Mittelspross: der Scan endet dort mit einem Knubbel → letztes Stück abschneiden
+    # und eine gerade, spitze Sprossen-Spitze aus dem Scan aufsetzen
+    SPITZEN=[];neu=[]
+    for ti_,jb_ in ((aug_i,ja),(mit_i,jm)):
+      tp_=tipP[ti_];Ltine=np.linalg.norm(tp_-C[jb_]);Lt_=float(np.clip(.32*Ltine,2.0,7.0))
+      ring_=np.abs(np.linalg.norm(S-tp_,axis=1)-Lt_)<.35*sc_+.15
+      near_=np.linalg.norm(S-tp_,axis=1)<Lt_*1.6
+      if ring_.sum()<10:neu.append(tp_);continue
+      cc_=S[ring_&near_].mean(0) if (ring_&near_).sum()>=10 else S[ring_].mean(0)
+      ta_=nrm(tp_-cc_);rc_=float(np.median(np.linalg.norm((S[ring_]-cc_)-np.outer((S[ring_]-cc_)@ta_,ta_),axis=1)))+max(P['dick'],0)   # + Verdickung der Stange
+      weg_=((S-cc_)@ta_>0)&(np.linalg.norm(S-tp_,axis=1)<Lt_*1.35)
+      S=S[~weg_];N=N[~weg_]
+      LB=BIB[0];Lsp=Lt_*1.05+1.5+max(P['dick'],0);e1_=nrm(np.cross(ta_,[0,0,1.]));e2_=np.cross(ta_,e1_);b0_=cc_-ta_*1.5
+      St_=b0_+np.outer(LB['S'][:,1]*Lsp,ta_)+np.outer(LB['S'][:,0]*rc_*1.08,e1_)+np.outer(LB['S'][:,2]*rc_*1.08,e2_)
+      Nt_=np.outer(LB['N'][:,1]/Lsp,ta_)+np.outer(LB['N'][:,0]/(rc_*1.08),e1_)+np.outer(LB['N'][:,2]/(rc_*1.08),e2_);Nt_/=np.linalg.norm(Nt_,axis=1,keepdims=True)
+      SPITZEN.append((St_,Nt_,b0_,ta_,Lsp,rc_,cc_,tp_,Lt_));neu.append(b0_+ta_*Lsp)
+    tipsKeep=neu
   else:
     sc_=P['scale'];S=S*sc_;tipP=tipP*sc_
     tp=tipP[0];Pc=None
@@ -229,7 +270,7 @@ def baue(tier,var,h=None,dbg=False):
     th=None
     if P['thumb']>0:
       u=P['tu'];s0=u*Lp;t0=wf(u);ang=-np.pi/2*.55;d2=np.array([np.sin(-ang)*0+.62,-.78]);d2=nrm(d2)
-      th=dict(s=s0-d2[0]*1.2,t=t0-d2[1]*1.2,d=d2,L=P['thumb']+1.2,rb=P['eRad']*.85,lib=int(R.integers(0,99)),flach=.85)
+      th=dict(s=s0-d2[0]*1.2,t=t0-d2[1]*1.2,d=d2,L=P['thumb']*1.3+2.2,rb=P['eRad']*.6,lib=int(R.integers(0,99)),flach=.8)
     pal=dict(Pc=Pc,a=a,b=b,n=n,Lp=Lp,Bp=Bp,r=r,poly=poly,ends=ends,th=th,P=P)
     meta.update(Lp=round(float(Lp),1),Bp=round(float(Bp),1),E=nE,thumb=round(float(P['thumb']),1) if th else 0)
   # ---------- Gitter ----------
@@ -240,6 +281,8 @@ def baue(tier,var,h=None,dbg=False):
       for t in (-pal['r']-P['thumb']-3,pal['Bp']+P['eLen'][1]+3):
         for w in (-5,5+P['curl']*pal['Lp']*.35+P['cup']*pal['Bp']*.45+P['bend']*pal['Lp']*.25):pts.append((pal['Pc']+pal['a']*s+pal['b']*t+pal['n']*w)[None])
   if tier==0:pts.append(SPITZE[0])
+  else:
+    for q_ in SPITZEN:pts.append(q_[0])
   allp=np.concatenate(pts);lo=allp.min(0)-2;hi=allp.max(0)+2
   rr_=P['roseC']/(2*np.pi) if 'roseC' in P else P['rose']
   lo=np.minimum(lo,-(rr_+2.5));hi=np.maximum(hi,rr_+2.5)
@@ -249,7 +292,13 @@ def baue(tier,var,h=None,dbg=False):
   t0_=time.time()
   # Scan-Stück
   bx=(S.min(0)-1,S.max(0)+1)
-  F=feld_wolke((Gx,Gy,Gz),S,N,bx,cap=3.5)
+  # offene Stellen der Scan-Stange zudeckeln: unten (Schnitt am Schädel), oben (Übergang zur Schaufel), Sprossen-Spitzen
+  caps=[(np.zeros(3),-AX,4.5*sc_+1.0)]
+  if tier>0:
+    caps.append((Pc+tan*UE,tan,r_cut*2.2+.5))
+    for St_,Nt_,b0_,ta_,Lsp,rc_,cc_,tp_,Lt_ in SPITZEN:caps.append((cc_,ta_,rc_*1.8+.3))
+  else:caps.append((cc,np.array([0,1.,0]),rc*2.2+.5))
+  F=feld_flut((Gx,Gy,Gz),S,N,h,caps)
   if P['dick']:F=F-P['dick']
   # offenes Schnittende: Zylinder über dem Schnitt aufräumen
   if pal:
@@ -264,6 +313,15 @@ def baue(tier,var,h=None,dbg=False):
     axq=(Q-b0)@ta;rqq=np.linalg.norm((Q-b0)-axq[...,None]*ta,axis=-1)
     fs=np.where((axq<.3*Lt)&(rqq<rc*2.5),np.maximum(fs,-axq),fs)
     F=smin(F,fs,.9)
+  if tier>0:
+    Q=np.stack([Gx,Gy,Gz],-1)
+    for St_,Nt_,b0_,ta_,Lsp,rc_,cc_,tp_,Lt_ in SPITZEN:
+      axc=(Q-cc_)@ta_;rqc=np.linalg.norm((Q-cc_)-axc[...,None]*ta_,axis=-1)
+      F=np.where((axc>-.1)&(axc<Lt_*1.4)&(rqc<rc_*1.6+.4)&(np.linalg.norm(Q-tp_,axis=-1)<Lt_*1.25),np.maximum(F,axc),F)
+      fs=feld_wolke((Gx,Gy,Gz),St_,Nt_,(St_.min(0)-1,St_.max(0)+1),cap=2.5,glatt=False)
+      axq=(Q-b0_)@ta_;rqq=np.linalg.norm((Q-b0_)-axq[...,None]*ta_,axis=-1)
+      fs=np.where((axq<.3*Lsp)&(rqq<rc_*2.5),np.maximum(fs,-axq),fs)
+      F=smin(F,fs-.08,.7)
   stemF=F.copy()
   # ---------- Schaufelplatte ----------
   if pal:

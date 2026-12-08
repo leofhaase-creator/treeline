@@ -82,5 +82,11 @@ Spielstand: keine neuen Felder. Spiel-Dateien (`js/` außer der neuen Datei, `sh
 - Danach alle 19 Stangen neu gebaut und wieder geprüft (geschlossen, Euler 2). Hat ein Stück doch einen Tunnel, baut das Werkzeug es selbst mit anderem Zufall neu (4× nötig gewesen).
 - Seite: startet mit der stärksten vorhandenen Stufe, falls die Datei nur einzelne Stufen enthält (für schnelle Tests).
 
+## Nachbesserung 08.12. (zweite Rückmeldung) + Geweihe auf den Stücken
+- **Knubbel weg:** Augspross und Mittelspross endeten im Scan mit einem Knubbel. Jetzt wird das letzte Drittel abgeschnitten und eine gerade, spitze Sprossen-Spitze aus dem Scan in passender Dicke aufgesetzt. Daumen schlanker und länger (endet spitz).
+- **Querstummel am Knieper weg:** kamen von falschen Innen/Außen-Entscheidungen am Scan. Innen/Außen wird jetzt per Flutfüllung bestimmt (außen = alles, was mit dem Rand verbunden ist); offene Schnitte werden dafür kurz zugedeckelt. Die Überblend-Zone reicht nie mehr bis ans Ende des Scans.
+- **Geweihe auf den Stücken:** Die Damwild-Ansicht (`test-damwild/`) setzt jetzt die neuen Schaufeln (DSS) auf Spießer, Knieper und die vier Schaufler (Farbe 1, ohne orangen Zapfen). „Nur Schaufel“ zeigt sie auf dem Schädel. Die alte Fassung gibt es mit `test-damwild/?runde=1`.
+- Alle 19 Stangen neu gebaut, geschlossen (Euler 2). Bild: `bilder_damwild2/stuecke_mit_schaufeln.jpg`.
+
 ## Vorschlag „Was ist neu“
 Damhirsch-Schaufeln neu: jetzt aus echten Scan-Stangen gebaut – sieben Stufen vom Spießer bis zum kapitalen Schaufler, mit gewölbten Schaufeln, runden Enden und CIC-Wertung.

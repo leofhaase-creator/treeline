@@ -9,7 +9,7 @@ JS='''(([fy,fz,yaw,pitch,dd])=>{const s=SF.CUR.userData.stangen[0];s.mesh.geomet
  for(let i=0;i<pa.count;i+=3){p.fromBufferAttribute(pa,i).applyMatrix4(M);if(Math.abs(p.y-y)<1.2){cx+=p.x;cz+=p.z;n++}}
  cx/=n;cz/=n;const H=(b.max.y-b.min.y);if(fy<0){const g=s.g.getWorldPosition(new THREE.Vector3());SF.look(g.x,g.y+2,g.z,dd*100);SF.view(yaw,pitch);return 'rose'}SF.ST.rw=false;SF.look(cx,y,cz,H*dd);SF.view(yaw,pitch);return [cx,y,cz,n]})'''
 SH=[('uebergang_seite',[.42,0,1.5708,.1,.55]),('uebergang_vorn',[.42,0,0,.1,.55]),('uebergang_hinten',[.42,0,3.6,.1,.55]),
-    ('zacken',[.75,0,1.5708,.05,.5]),('zacken_innen',[.75,0,-1.3,.05,.5]),('rose',[-1,0,.9,.35,.3]),('rose_unten',[-1,0,2.5,-.3,.3])]
+    ('sprossen',[.18,0,1.5708,.1,.45]),('sprossen_schraeg',[.18,0,.9,.25,.45]),('zacken',[.75,0,1.5708,.05,.5]),('zacken_innen',[.75,0,-1.3,.05,.5]),('rose',[-1,0,.9,.35,.3]),('rose_unten',[-1,0,2.5,-.3,.3])]
 async def f(pg):
     await pg.goto('http://tl.test/test-damwild/schaufeln.html',timeout=180000);await pg.wait_for_function('window.READY',timeout=600000,polling=500)
     await pg.evaluate("document.getElementById('sR').click()");await pg.wait_for_timeout(300)

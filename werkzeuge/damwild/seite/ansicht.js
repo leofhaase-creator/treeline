@@ -53,6 +53,8 @@ function buildHirsch(){const g=new THREE.Group(),s=1.1;g.scale.setScalar(s);cons
 function bodyBox(A){A.g.updateMatrixWorld(true);let sk=null;A.g.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const bb=new THREE.Box3(),p=V3(0,0,0),pa=sk.geometry.attributes.position;
   for(let i=0;i<pa.count;i+=3){p.fromBufferAttribute(pa,i);sk.boneTransform(i,p);p.applyMatrix4(sk.matrixWorld);bb.expandByPoint(p)}
   bb.translate(A.g.position.clone().negate());return bb}
+// ---------- Schaufeln: Runde 2 (DSS, aus den Scan-Stangen) – mit ?runde=1 die alte Fassung ----------
+const R2=typeof DSS!=='undefined'&&!/runde=1/.test(location.search);
 // ---------- Stücke anlegen ----------
 const ROW=[['kalb',0],['schmaltier',0],['alttier',0],['spiesser',0],['knieper',0],['schaufler1',1],['schaufler2',1],['schaufler3',1],['schaufler4',1],['rothirsch',1]];
 const proxyM=new THREE.MeshBasicMaterial({visible:false});
@@ -61,7 +63,7 @@ function slotPos(i){const [kk,row]=ROW[i];const idx=ROW.filter((r,j)=>j<i&&r[1]=
 function makeItem(i){const [kk]=ROW[i];let it=ITEMS[i]||{kk,slot:i};ITEMS[i]=it;it.seed=(seedBase+i*7919)>>>0;
   if(it.A)scene.remove(it.A.g);
   if(kk==='rothirsch'){it.A=buildHirsch();it.T=null}
-  else{it.A=DAM.build(GLTF,kk,{fell:ST.fell,seed:it.seed});const S=DAM.STUECKE[kk];it.T=S.geweih?TRO.make('damhirsch',S.tier,it.seed^0x9e37):null;
+  else{it.A=DAM.build(GLTF,kk,{fell:ST.fell,seed:it.seed});const S=DAM.STUECKE[kk];it.T=S.geweih?(R2?DSS.make(S.tier,it.seed^0x9e37):TRO.make('damhirsch',S.tier,it.seed^0x9e37)):null;
     if(it.T){it.antQ='grob';it.antDone=false}}
   const A=it.A;A.g.rotation.y=Math.PI/2;// Kopf nach rechts (Breitseite zur Kamera)
   A.g.position.copy(slotPos(i));A.g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(A.g);
@@ -73,11 +75,11 @@ function makeItem(i){const [kk]=ROW[i];let it=ITEMS[i]||{kk,slot:i};ITEMS[i]=it;
   it.lab.innerHTML=labText(it);need()}
 function labText(it){const n=it.kk==='rothirsch'?'Rothirsch':DAM.STUECKE[it.kk].n.replace('Schaufler · ','Schaufler ');return n+(it.T&&it.T.pts!=null&&it.T.medalIcon?' '+it.T.medalIcon:'')}
 // Geweihe nacheinander bauen (grob für die Übersicht, fein für die Großansicht)
-const antCache=new Map();
+const antCache=new Map(),KOPF_NEIGUNG=.18;
 function antKey(it,q){return it.T.seed+':'+q+':'+it.T.tier}
 function antlerFor(it,q){const k=antKey(it,q);if(antCache.has(k))return antCache.get(k);const P=DAM.pedicles(it.A);
-  const g=DTRO.build(it.T,'kopf',{bh:P.bh,voxel:q==='grob'?.5:undefined});antCache.set(k,g);if(antCache.size>40)antCache.delete(antCache.keys().next().value);return g}
-function putAntler(it,q){if(it.A.ant){it.A.ant.parent.remove(it.A.ant);it.A.ant=null}const g=antlerFor(it,q);DAM.mountAntler(it.A,g.clone?g:g,it.T.m.tilt*1.6+.12);it.antQ=q;it.antDone=true;need()}
+  let g;if(R2){it.T.bh=P.bh;g=DSS.build(it.T,{farbe:0,ansatz:false})}else g=DTRO.build(it.T,'kopf',{bh:P.bh,voxel:q==='grob'?.5:undefined});antCache.set(k,g);if(antCache.size>40)antCache.delete(antCache.keys().next().value);return g}
+function putAntler(it,q){if(it.A.ant){it.A.ant.parent.remove(it.A.ant);it.A.ant=null}const g=antlerFor(it,q);DAM.mountAntler(it.A,g,R2?KOPF_NEIGUNG:it.T.m.tilt*1.6+.12);it.antQ=q;it.antDone=true;need()}
 let queue=[];
 function pump(){if(!queue.length){$('build').style.display='none';return}const [i,q]=queue.shift();const it=ITEMS[i];
   if(it&&it.T){$('build').style.display='block';$('build').textContent='Schaufeln werden gebaut … noch '+(queue.length+1);setTimeout(()=>{try{putAntler(it,q)}catch(e){console.error(e)}setTimeout(pump,30)},30)}else pump()}
@@ -133,7 +135,7 @@ function select(i){if(i==null){ST.mode='alle';ST.sel=null;orb.yaw=0;orb.pitch=.2
   layoutFocus();if(ST.mode==='einzeln'&&ST.view==='schaufel')showTrophy();if(ST.mode==='einzeln'&&ITEMS[i].T&&ITEMS[i].antQ!=='fein'){queue=queue.filter(q=>q[0]!==i);queue.unshift([i,'fein']);pump()}
   camTarget();setVis();listUI();infoUI();updCam()}
 function showTrophy(){while(trophyG.children.length)trophyG.remove(trophyG.children[0]);const it=ITEMS[ST.sel];if(!it.T)return;
-  const k='T'+it.T.seed+':'+it.T.tier;let g=antCache.get(k);if(!g){g=DTRO.build(it.T,'schaedel',{bh:it.T.m.bh});g.rotation.x=-.25;antCache.set(k,g)}trophyG.add(g);trophyG.position.set(0,0,0);trophyG.scale.setScalar(1)}
+  const k='T'+it.T.seed+':'+it.T.tier;let g=antCache.get(k);if(!g){if(R2){g=new THREE.Group();g.add(DSS.build(it.T,{farbe:0,ansatz:false}));const sk=new THREE.Mesh(TRO.skullLoft(it.T.bh,.86,TRO.rng(it.T.seed^0x51ed)),TRO.mats().bone);sk.castShadow=true;g.add(sk)}else g=DTRO.build(it.T,'schaedel',{bh:it.T.m.bh});g.rotation.x=-.25;antCache.set(k,g)}trophyG.add(g);trophyG.position.set(0,0,0);trophyG.scale.setScalar(1)}
 function setView(v){if(ST.mode!=='einzeln')return;ST.view=v;if(v==='schaufel')showTrophy();camTarget();setVis();updCam()}
 
 // ---------- Kamera und Bedienung ----------
@@ -177,7 +179,7 @@ function labels(){if(ST.mode==='einzeln')return;const W=innerWidth,H=innerHeight
   it.lab.style.left=((tmp.x+1)/2*W)+'px';it.lab.style.top=((1-tmp.y)/2*H)+'px';it.lab.style.display=tmp.z<1?'block':'none'})}
 function loop(){requestAnimationFrame(loop);if(ST.spin){orb.yaw+=.005;updCam()}if(!dirty)return;dirty=false;labels();renderer.render(scene,cam)}
 
-async function start(){try{GLTF=await loadDeer();$('load').textContent='Rothirsch-Geweih wird geladen…';await loadGeweih();
+async function start(){try{if(R2){$('load').textContent='Schaufeln werden geladen…';await DSS.load('test-damwild/daten/damhirsch_schaufeln.bin')}GLTF=await loadDeer();$('load').textContent='Rothirsch-Geweih wird geladen…';await loadGeweih();
   ROW.forEach((r,i)=>makeItem(i));$('load').style.display='none';listUI();drawGlas();setVis();updCam();queueAll();window.READY=1}
   catch(e){$('load').textContent='Fehler: '+e.message;console.error(e)}}
 loop();start();

@@ -71,7 +71,7 @@ function make(tier,seed){seed=(seed>>>0)||Math.floor(Math.random()*4294967295);c
   // Gewicht: Volumen beider Stangen × Dichte + kurzer Schädel
   m.kg=((H[0].vol*k[0]**3+H[1].vol*k[1]**3)*DICHTE/1000+[.05,.12,.25,.32,.38,.42,.48][tier])*(.96+.08*R());
   m.col=clamp(Math.round(m.q*2+(R()-.5)),0,2);
-  const T={kk:'damhirsch',tier,name:TIERS[tier],seed,v:[vR,vL],k,m,lean:lerp(.08,.2,R()),tilt:lerp(.04,.14,R()),yaw:lerp(-.06,.1,R()),bh:lerp(3.9,4.6,R())};
+  const T={kk:'damhirsch',tier,name:TIERS[tier],seed,price:550,v:[vR,vL],k,m,lean:lerp(.08,.2,R()),tilt:lerp(.04,.14,R()),yaw:lerp(-.06,.1,R()),bh:lerp(3.9,4.6,R())};
   if(typeof DTRO!=='undefined'){const c=DTRO.cic(m);T.rows=c.rows;T.pts=c.pts==null?null:Math.round(c.pts*100)/100;T.ends=c.ends;T.endsLR=[DTRO.endsOf(m,0),DTRO.endsOf(m,1)];
     T.medal=DTRO.medalOf(T.pts);const M=TRO.MEDAL[T.medal];T.medalName=M.n;T.medalCol=M.c;T.medalIcon=M.i;T.keine=T.pts==null?DTRO.KIND.tiers[tier].keine:null}
   return T}
