@@ -46,3 +46,8 @@ function tick(dt){if(typeof isIsle!=='function'||!isIsle()||!started||ended||pau
 if(typeof updateAnimals==='function'){const _ua=updateAnimals;updateAnimals=function(dt){const r=_ua.apply(this,arguments);try{tick(dt)}catch(e){}return r}}
 return S;
 })();
+// ---------- Tag/Nacht (Nachbesserung 08.12. abends): nachts deutlich mehr Sauen, weniger Rot-, Dam- und Rehwild; tagsüber und in der Dämmerung mehr Rot-, Dam- und Rehwild ----------
+// Faktoren auf die Grundgewichte der Rudel (GROUPS). Steht hier am Ende, weil Damwild und Lichtung vorher eigene Werte setzen.
+if(typeof TD_WILD!=='undefined'){const T=(reh,rot,dam,sau,fuchs,keiler)=>({rehbock:reh,ricke:reh,hirsch:rot,alttier:rot,damtier:dam,damhirsch:dam,bache:sau,ueberl:sau,keiler:keiler==null?sau:keiler,fuchs});
+  const neu={tag:{max:16,w:T(1.4,1,1,.06,.25)},morgen:{max:26,w:T(1.6,1.4,1.4,.35,.7)},abend:{max:29,w:T(1.6,1.4,1.4,.5,.9)},nacht:{max:24,w:T(.2,.3,.25,3.2,1.3,3)}};
+  for(const p in neu)if(TD_WILD[p]){TD_WILD[p].max=neu[p].max;TD_WILD[p].w=neu[p].w}}
