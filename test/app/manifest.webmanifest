@@ -1,0 +1,17 @@
+{
+  "name": "Treeline TEST",
+  "short_name": "Treeline TEST",
+  "lang": "de",
+  "id": "../",
+  "start_url": "../",
+  "scope": "../",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#1b1410",
+  "theme_color": "#c8461f",
+  "icons": [
+    { "src": "app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
