@@ -35,11 +35,12 @@ function wkMakeItem(a){
     erlegt:a.wkErlegt!=null?a.wkErlegt:wkNow(),kuehl:null,abzug:0,skinned:false,cuts:{},ort:'feld',haken:-1,x:a.g.position.x,z:a.g.position.z,ry:a.g.rotation.y}}
 // Erlegt-Zeit merken
 {const _b=bagIt;bagIt=function(a){if(a&&a.wkErlegt==null)a.wkErlegt=wkNow();let r=_b.apply(this,arguments);
-  if(typeof r==='string'&&isIsle()&&a&&a.musVal&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Wert ganz ca. '+fmtD(Math.round(a.musVal.got*(a.musVal.grp==='fuchs'?1:ANA.WHOLE)/10)*10)+(a.musVal.grp==='fuchs'?'':', zerwirkt bis '+fmtD(Math.round(a.musVal.got/10)*10)));return r}}
+  if(typeof r==='string'&&isIsle()&&a&&a.musVal&&a.musVal.grp==='fuchs'&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Fuchs: Geld nur abgezogen im Schlachthaus (bis ca. '+fmtD(Math.round(a.musVal.got/10)*10)+')');
+  else if(typeof r==='string'&&isIsle()&&a&&a.musVal&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Wert ganz ca. '+fmtD(Math.round(a.musVal.got*(a.musVal.grp==='fuchs'?1:ANA.WHOLE)/10)*10)+(a.musVal.grp==='fuchs'?'':', zerwirkt bis '+fmtD(Math.round(a.musVal.got/10)*10)));return r}}
 // Bergen auf der Insel: Punkte, Strecke, Trophäe, Röntgen wie bisher – Geld erst beim Verkauf (Strafen sofort)
 {const _c=collectAnimal;collectAnimal=function(a){
   if(typeof isIsle!=='function'||!isIsle()||!a||a.harvested||typeof ANA==='undefined')return _c.apply(this,arguments);
-  const r=a.rep;let fine=0;if(r&&r.pend){const V=a.musVal,val=V?Math.round(V.got*(V.grp==='fuchs'?1:ANA.WHOLE)/10)*10:0;fine=Math.min(0,r.usd-val);r.usdWert=r.usd-fine;r.usd=fine}
+  const r=a.rep;let fine=0;if(r&&r.pend){const V=a.musVal,val=V&&V.grp!=='fuchs'?Math.round(V.got*ANA.WHOLE/10)*10:0;fine=Math.min(0,r.usd-val);r.usdWert=r.usd-fine;r.usd=fine}
   const res=_c.apply(this,arguments);
   if(r){r.wk=1;const t=WK.soldNote||'Wildbret-Erlös erst beim Verkauf (Revier, Schlachthaus oder zerwirkt)';if(a.rec)a.rec.result=(a.rec.result||'').replace(/ · \+0[\s ]*\$/,'')+'\n'+t}
   return res}}
@@ -47,7 +48,7 @@ function wkMakeItem(a){
 {const _o=openReview;openReview=function(){if(WK.noRev)return;return _o.apply(this,arguments)}}
 // ---------- Quad: hinten 1 großes oder 2 kleine, vorne 1 Stück jeder Größe ----------
 function wkQuadNear(x,z,d){return typeof VEHG!=='undefined'&&VEHG.ready&&VEHG.owned&&!VEHG.driving&&Math.hypot(VEHG.x-x,VEHG.z-z)<=d}
-function wkQuadFit(kk){let h=0,v=0;for(const it of WK.ql){if(it.qpos==='v')v++;else h+=wkSlots(it)}if(h+(wkSmall(kk)?1:2)<=2)return 'h';if(!v)return 'v';return null}
+function wkQuadFit(kk){if(typeof KIRRUNG!=='undefined'&&KIRRUNG.ql.length)return null;let h=0,v=0;for(const it of WK.ql){if(it.qpos==='v')v++;else h+=wkSlots(it)}if(h+(wkSmall(kk)?1:2)<=2)return 'h';if(!v)return 'v';return null}
 function wkHookFree(){return WK.hooks.findIndex(h=>!h)}
 // Preise je Stufe (Anteil vom Wert zerwirkt): Revier an den Wildhändler, ganz in der Decke, abgezogen, Teilstücke
 const WK_F={revier:.45,decke:.5,abgezogen:.65};
@@ -67,6 +68,7 @@ function wkOptionen(a,go){
   else if(wkQuadNear(x,z,8))L.push(q?{label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))}:{label:'Aufladen',sub:'Quad ist voll',off:1});
   else if(typeof VEHG!=='undefined'&&VEHG.owned)L.push({label:'Aufladen',sub:'Quad fehlt – bis 8 m heranfahren',off:1});
   else L.push({label:'Wildhändler bringt es',cls:'prim',sub:'ins Schlachthaus · −25 %',fn:go(()=>wkPickup(a,'haendler'))});
+  if(kk==='fuchs'){L.push({label:'An Wildhändler verkaufen',sub:'Fuchs: 0 $ – Geld nur abgezogen im Schlachthaus',off:1});return L}
   const sv=Math.round(wkStageVal(it,WK_F.revier));L.push({label:'An Wildhändler verkaufen',cls:'sell',sub:sv+' $ sofort',fn:go(()=>wkSellField(a))});
   return L}
 // Auswahlfenster, wenn es zum Stück keine Schuss-Auswertung gibt (z. B. nach der Nachsuche gefunden)
@@ -82,7 +84,7 @@ function wkWahl(a){let w=$('wkWahl');
   const c=document.createElement('button');c.className='btn';c.textContent='Schließen';c.style.cssText='position:static;transform:none;width:100%;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px';
   c.addEventListener('click',e=>{e.stopPropagation();zu()});w.appendChild(c);w.style.display='flex'}
 // getragenes Stück gleich an den Wildhändler verkaufen
-function wkSellCarry(){const it=WK.carry;if(!it)return;const v=Math.round(wkStageVal(it,WK_F.revier));WK.carry=null;
+function wkSellCarry(){const it=WK.carry;if(!it)return;if(it.kk==='fuchs'){msg('Den Fuchs nimmt der Wildhändler nicht – im Schlachthaus abziehen bringt Geld',3);return}const v=Math.round(wkStageVal(it,WK_F.revier));WK.carry=null;
   const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);earn(v);wkHud();msg(it.name+' an den Wildhändler verkauft · +'+fmtD(v),3);saveSoon('verkauf')}
 // Bergen-Knopf öffnet immer zuerst die Ansicht (auch ohne Quad in der Nähe)
 function wkView(a){const mine=wkAnimalRecs(a);if(!mine.length)return false;WK.revA=a;openReview(mine[mine.length-1],mine);return true}
@@ -187,7 +189,7 @@ const wkDoorW=()=>({x:ISLE.lodge.x+WK_FOOT.doorX,z:ISLE.lodge.z+WK_FOOT.z1+.9});
 const WK_BASIS=typeof window!=='undefined'&&window.TL_TESTORDNER?'test/':'';
 const WK_GLB={};
 function wkGlb(n){if(!WK_GLB[n])WK_GLB[n]=new Promise(res=>{try{new THREE.GLTFLoader().load(WK_BASIS+'models/kirrung/'+n+'.glb',g=>{
-    g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const m=o.material;if(m&&m.map&&THREE.sRGBEncoding)m.map.encoding=THREE.sRGBEncoding;if(m&&m.name==='Glass'){m.depthWrite=false}}});res(g.scene)},undefined,e=>{console.warn('Modell fehlt',n,e);res(null)})}catch(e){res(null)}});
+    g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const m=o.material;if(m&&m.map&&THREE.sRGBEncoding)m.map.encoding=THREE.sRGBEncoding;if(m&&m.name==='Glass'){m.depthWrite=false}if(m&&n!=='schlachthaus'){m.metalness=0;m.metalnessMap=null;m.needsUpdate=true}}});res(g.scene)},undefined,e=>{console.warn('Modell fehlt',n,e);res(null)})}catch(e){res(null)}});
   return WK_GLB[n]}
 function wkBuildExt(){if(WK.ext||typeof isleG==='undefined'||!ISLE.lodge)return;const L=ISLE.lodge,H=WK_HAUS;
   let y0=1e9;for(const q of WK_FOOT.rects.slice(0,2))for(const [x,z] of [[q[0],q[2]],[q[1],q[2]],[q[0],q[3]],[q[1],q[3]]])y0=Math.min(y0,heightAt(L.x+x,L.z+z));
@@ -334,7 +336,7 @@ body.drive #wkCarry,body.rev #wkCarry,body.inLodge #wkCarry{display:none!importa
   o.addEventListener('pointerdown',e=>e.stopPropagation());o.addEventListener('click',wkOvClick)})();
 function wkHud(){const k=$('wkCarry');if(!k)return;const it=WK.carry;if(!it){k.style.display='none';return}
   $('wkCarryT').textContent=(it.kg<=13?'Du trägst: ':'Du ziehst: ')+it.name+' · '+it.kg+' kg · ungekühlt '+wkDur(wkNow()-it.erlegt);
-  const sb=$('wkSellB');if(sb)sb.textContent='Verkaufen +'+Math.round(wkStageVal(it,WK_F.revier))+' $';k.style.display='flex'}
+  const sb=$('wkSellB');if(sb){sb.textContent='Verkaufen +'+Math.round(wkStageVal(it,WK_F.revier))+' $';sb.style.display=it.kk==='fuchs'?'none':''}k.style.display='flex'}
 setInterval(()=>{if(WK.carry)wkHud();if(WK.ov)wkOvRender(true)},4000);
 function wkOvOpen(i){WK.ov=true;WK.sel=i;document.body.classList.add('wkov');$('wkOv').style.display='block';
   // vor den Haken stellen, Stück links im Bild
@@ -370,10 +372,11 @@ function wkOvRender(soft){const o=$('wkOv');if(!o||!WK.ov)return;if(soft)return;
     if(bad)h+='<div style="color:#ff8a6a">Zu lange ungekühlt – das Wildbret ist verdorben und geht in den Abfall.</div>';
     const rows=wkRows(it),anyOff=rows.some(r=>(it.cuts[r.k]||'dran')!=='dran'),busy=!!(wkJobOf(it,'__skin')||rows.some(r=>wkJobOf(it,r.k)));
     // Verkaufen in jeder Stufe
-    if(!anyOff&&!it.skinned){const v=Math.round(wkStageVal(it,WK_F.decke));h+='<button class="big sell" data-a="sellw"'+(busy?' disabled':'')+'>Ganz verkaufen (in der '+(fox?'Balg':'Decke')+') · '+v+' $</button>'}
+    if(!anyOff&&!it.skinned&&!fox){const v=Math.round(wkStageVal(it,WK_F.decke));h+='<button class="big sell" data-a="sellw"'+(busy?' disabled':'')+'>Ganz verkaufen (in der '+(fox?'Balg':'Decke')+') · '+v+' $</button>'}
     else if(it.skinned&&!fox&&rows.some(r=>(it.cuts[r.k]||'dran')==='dran')){const v=Math.round(wkStageVal(it,WK_F.abgezogen));h+='<button class="big sell" data-a="sella"'+(busy?' disabled':'')+'>'+(anyOff?'Rest':'Abgezogen')+' verkaufen · '+v+' $</button>'}
     if(fox){const st=it.cuts.balg||'dran',j=wkJobOf(it,'balg');
-      h+=st!=='dran'?'<div>Balg ist im Kühlhaus.</div>':j?(WK.job===j?bar('balg','Abbalgen …'):'<div class="sub">Abbalgen wartet …</div>'):'<button class="big" data-a="cut" data-k="balg">Abbalgen (10 s)</button>'}
+      const fv=Math.round(wkCutVal(it,rows[0]));h+=st!=='dran'?'<div>Fuchs ist abgezogen.</div>':j?(WK.job===j?bar('balg','Fuchs abziehen …'):'<div class="sub">Abziehen wartet …</div>'):'<button class="big sell" data-a="cut" data-k="balg">Fuchs abziehen (10 s) · +'+fv+' $</button>';
+      h+='<div class="sub">Der Balg bringt nur hier Geld – beim Auswerten und beim Wildhändler gibt es für den Fuchs 0 $.'+(it.abzug?' Gebracht vom Wildhändler: −'+Math.round(it.abzug*100)+' %.':'')+'</div>'}
     else{if(!it.skinned){const j=wkJobOf(it,'__skin');h+=j?(WK.job===j?bar('__skin','Aus der Decke schlagen …'):'<div class="sub">Aus der Decke schlagen wartet …</div>'):'<button class="big" data-a="skin">Aus der Decke schlagen (10 s)</button>';
         h+='<div class="sub">Danach siehst du die Teilstücke am Haken – zerschossene dunkelrot. Teilstücke kannst du schon jetzt einreihen.</div>'}
       h+='<table><tr><th>Teilstück</th><th>kg</th><th>verwertbar</th><th>Wert</th><th></th></tr>';let left=0,leftV=0;
@@ -404,6 +407,7 @@ function wkOvClick(e){const b=e.target.closest('button');if(!b||b.disabled)retur
   if(a==='sell'){const i=WK.lager.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const x=WK.lager.splice(i,1)[0];wkSell([x]);return}
   if(a==='sellall'){const L=WK.lager.splice(0);wkSell(L);return}}
 function wkCut(it,k){const r=wkRows(it).find(x=>x.k===k);if(!r)return;const v=wkCutVal(it,r);
+  if(it.kk==='fuchs'&&k==='balg'){it.cuts[k]=v>0?'verkauft':'abfall';if(v>0){earn(Math.round(v));msg('Fuchs abgezogen – Balg verkauft · +'+fmtD(Math.round(v)),3);saveSoon('verkauf')}else msg('Der Balg ist zu stark beschädigt – kein Erlös',3);return}
   if(v<=0){it.cuts[k]='abfall';WK.abfallKg+=r.kg}else{it.cuts[k]='ab';WK.lager.push({id:'l'+Date.now().toString(36)+(WK.next++),k,n:r.n,von:it.name,kg:r.kg*r.usable,wert:v});WK.abfallKg+=r.kg*(1-r.usable)}}
 function wkAfterCut(it,quiet){const rows=wkRows(it),done=rows.every(r=>(it.cuts[r.k]||'dran')!=='dran');
   if(done){const i=WK.hooks.indexOf(it);if(i<0)return;WK.hooks[i]=null;wkCancel(it);const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);wkHooksBuild();msg(it.name+' ist fertig – Haken '+(i+1)+' ist frei',2.6);

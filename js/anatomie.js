@@ -312,7 +312,7 @@ const PRICE={reh:{traeger:24,blatt:32,ruecken:78,filet:106,rippen:16,bauch:14,ob
 const WHOLE=.5; // ganzes Stück (in der Decke) bringt die Hälfte von zerwirkt (Leopold 06.12.: zerwirkt ≈ doppelt)
 const GROUP_OF={rehbock:'reh',ricke:'reh',kitz:'reh',hirsch:'rot',alttier:'rot',kalb:'rot',keiler:'sau',bache:'sau',ueberl:'sau',frischling:'sau',fuchs:'fuchs'};
 const KG_TYP={rehbock:18.5,ricke:15.5,kitz:9,hirsch:145,alttier:82,kalb:42,keiler:105,bache:67,ueberl:40,frischling:17,fuchs:6.5};
-const FOX_BALG=120;
+const FOX_BALG=260;   // Kirrung-Update: Fuchs bringt nur abgezogen im Schlachthaus Geld – dann relativ viel
 const NV_GRENZE=.4; // unter 40 % verwertbar → ganzes Teilstück nicht verwertbar
 function jointsOf(fox){return fox?{F:[['thigh_fR','leg_fR','shin_fR','claws_fR'],['thigh_fL','leg_fL','shin_fL','claws_fL']],H:[['thigh_bR','leg_bR','shin_bR','foot_bR','claws_bR'],['thigh_bL','leg_bL','shin_bL','foot_bL','claws_bL']],sc:['hip_fR','hip_fL'],
       spine:['Spine_01','Spine_02','Spine_03','Spine_04','Spine_05'],chest:'Spine_05',belly:'Spine_02',liverB:'Spine_04',pelvis:'Spine_01',neck:['neck'],head:'head',nose:'mouth'}
@@ -438,7 +438,7 @@ const usd=x=>Math.round(x).toLocaleString('de-DE')+' $';
 function cutsHTML(V,all){const hex=c=>'#'+c.getHexString();
   const rows=V.rows.filter(r=>all||r.lost>.5).sort((a,b)=>b.lost-a.lost);
   let h='<div class="cutHd"><b>'+(V.grp==='fuchs'?'Balg':'Wildbret')+'</b> · Wert '+usd(V.total)+' · Verlust <b style="color:#ff8a6a">'+usd(V.lost)+'</b> ('+Math.round(V.lost/Math.max(1,V.total)*100)+' %)</div>';
-  if(V.grp==='fuchs')h+='<div class="cutNote">Fuchs: Wildbret wird nicht verwertet – Wert ist der Balg (Ausschuss und Splitter beschädigen ihn).</div>';
+  if(V.grp==='fuchs')h+='<div class="cutNote">Fuchs: Wildbret wird nicht verwertet – Wert ist der Balg (Ausschuss und Splitter beschädigen ihn). Geld gibt es nur, wenn er im Schlachthaus abgezogen wird.</div>';
   h+='<table class="cutT"><tr><th>Teilstück</th><th>verwertbar</th><th>Verlust</th></tr>';
   for(const r of rows){const col=r.k==='balg'?'#c9a27a':hex(cutColor(r.k));h+='<tr'+(r.nv?' class="nv"':'')+'><td><i style="background:'+col+'"></i>'+r.n+'</td><td>'+(r.nv?'nicht verwertbar':Math.round(r.usable*100)+' %')+'</td><td>−'+usd(r.lost)+'</td></tr>'}
   if(!rows.length)h+='<tr><td colspan="3">Kein Teilstück beschädigt</td></tr>';
