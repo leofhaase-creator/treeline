@@ -25,7 +25,7 @@ const TLPROG=(()=>{
   // ast: Spalten-Gruppe · col: Spalte · lv: Mindest-Level · fp: Kosten · req: worauf es aufbaut · dinge: was im Laden frei wird
   const AESTE=[
     {id:'waffen',name:'Waffen & Kaliber',cols:[0,3]},{id:'optik',name:'Optik',cols:[4,6]},{id:'ausr',name:'Ausrüstung',cols:[7,7]},
-    {id:'fahrz',name:'Fahrzeuge',cols:[8,8]},{id:'verw',name:'Wildverwertung',cols:[9,9]},{id:'koennen',name:'Können',cols:[10,12]}];
+    {id:'fahrz',name:'Fahrzeuge',cols:[8,8]},{id:'verw',name:'Wildverwertung',cols:[9,9]},{id:'koennen',name:'Können',cols:[10,13]}];
   const K=[
     // Waffen & Kaliber
     {id:'w_r222',ast:'waffen',col:0,lv:2,fp:1,name:'.222 Remington',text:'Leichte Büchse für Reh und Fuchs.',dinge:{weapons:['r222']}},
@@ -68,6 +68,10 @@ const TLPROG=(()=>{
     {id:'k_puls2',ast:'koennen',col:11,lv:11,fp:2,req:['k_puls1'],name:'Ruhiger Puls II',text:'Der Puls sinkt 70 % schneller.',vorteil:['puls',1.7]},
     {id:'k_leise1',ast:'koennen',col:12,lv:2,fp:1,name:'Leiser gehen I',text:'Deine Schritte sind 15 % leiser.',vorteil:['leise',.85]},
     {id:'k_leise2',ast:'koennen',col:12,lv:8,fp:2,req:['k_leise1'],name:'Leiser gehen II',text:'Deine Schritte sind 30 % leiser.',vorteil:['leise',.7]},
+    // Spuren lesen (Abschluss Kirrung 12/2026): je Stufe leuchtet Schweiß stärker, ist von weiter weg zu sehen und die Fährte bleibt länger (js/blood.js, spurStufe)
+    {id:'k_spur1',ast:'koennen',col:13,lv:3,fp:1,name:'Spuren lesen I',text:'Schweiß leuchtet stärker, ist weiter zu sehen, die Fährte hält 4½ statt 3 Spielstunden.',vorteil:['spuren',1]},
+    {id:'k_spur2',ast:'koennen',col:13,lv:8,fp:2,req:['k_spur1'],name:'Spuren lesen II',text:'Noch stärkeres Leuchten, weiter zu sehen, die Fährte hält 6 Spielstunden.',vorteil:['spuren',2]},
+    {id:'k_spur3',ast:'koennen',col:13,lv:13,fp:3,req:['k_spur2'],name:'Spuren lesen III',text:'Schweiß leuchtet am stärksten, von weit her zu sehen, die Fährte hält 8 Spielstunden.',vorteil:['spuren',3]},
   ];
   const byId=id=>K.find(k=>k.id===id);
 
@@ -99,7 +103,7 @@ const TLPROG=(()=>{
     return null;
   }
   // kleiner Vorteil: Faktor (1 = keiner). Der stärkste erforschte Knoten zählt.
-  function vorteil(art){if(!story())return 1;let f=1;for(const k of K)if(k.vorteil&&k.vorteil[0]===art&&hat(k.id)){const v=k.vorteil[1];f=art==='puls'?Math.max(f,v):Math.min(f,v)}return f}
+  function vorteil(art){if(!story())return art==='spuren'?0:1;let f=art==='spuren'?0:1;for(const k of K)if(k.vorteil&&k.vorteil[0]===art&&hat(k.id)){const v=k.vorteil[1];f=art==='puls'||art==='spuren'?Math.max(f,v):Math.min(f,v)}return f}
   // ---------- XP vergeben ----------
   function xpFuerStueck(a){
     const kind=Object.keys(KINDS).find(k=>KINDS[k]===a.k)||'';

@@ -16,10 +16,10 @@ const BLOOD_TINT={liver:[.5,.22,.2],vital:[1.45,1.05,1.05],body:[.62,.6,.42],leg
 // Nachbesserung 08.12. abends: etwa die Hälfte davon (doppelte Abstände, halb so viele Spritzer/Tropfen), Leuchten bleibt, Fährte läuft weiter bis zum Stück
 const BLOOD_FX={liver:{gap:1.5,spray:20,size:1},vital:{gap:1.15,spray:28,size:1.2},neck:{gap:1.35,spray:20,size:1},head:{gap:1.9,spray:15,size:.8},body:{gap:2.4,spray:14,size:.8},leg:{gap:3,spray:10,size:.6}};
 // Taschenlampe (Teil 3): Schweiß leuchtet im Lichtkegel auf. Werte setzt lampe.js jedes Bild.
-const LAMPU={uLampPos:{value:new THREE.Vector3()},uLampDir:{value:new THREE.Vector3(0,0,-1)},uLampOn:{value:0},uBlutGlow:{value:.3}};
+const LAMPU={uLampPos:{value:new THREE.Vector3()},uLampDir:{value:new THREE.Vector3(0,0,-1)},uLampOn:{value:0},uBlutGlow:{value:.3},uSpurW:{value:0}};
 function lampGlowShader(s){
   Object.assign(s.uniforms,LAMPU);
-  s.vertexShader='varying vec3 vLampW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vLampW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  s.vertexShader='uniform float uSpurW;varying vec3 vLampW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n if(uSpurW>0.0){float sd=distance((modelMatrix*vec4(0.0,0.0,0.0,1.0)).xyz,cameraPosition);transformed.xz*=1.0+uSpurW*smoothstep(8.0,55.0,sd);}').replace('#include <project_vertex>','#include <project_vertex>\n vLampW=(modelMatrix*vec4(transformed,1.0)).xyz;');
   s.fragmentShader='uniform vec3 uLampPos;uniform vec3 uLampDir;uniform float uLampOn;uniform float uBlutGlow;varying vec3 vLampW;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',
     '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(0.85,0.04,0.03)*uBlutGlow*diffuseColor.a;\n if(uLampOn>0.0){vec3 lv=vLampW-uLampPos;float ld=length(lv);float lc=dot(lv/ld,uLampDir);'+
     'float lg=uLampOn*smoothstep(0.90,0.965,lc)*(1.0-smoothstep(12.0,34.0,ld));totalEmissiveRadiance+=vec3(1.0,0.1,0.06)*lg*4.0;diffuseColor.a=max(diffuseColor.a,diffuseColor.a*(1.0+lg));}');
@@ -50,7 +50,7 @@ function groundQuad(x,z,size,rot,seg,cell){
   g.computeVertexNormals();
   return {g,y0};
 }
-function addDecal(mesh){scene.add(mesh);decals.push(mesh);while(decals.length>800){const d=decals.shift();scene.remove(d);d.geometry.dispose();if(d.userData.own)d.material.dispose()}}
+function addDecal(mesh){mesh.userData.gm=spurMin();scene.add(mesh);decals.push(mesh);while(decals.length>800){const d=decals.shift();scene.remove(d);d.geometry.dispose();if(d.userData.own)d.material.dispose()}}
 function bloodDrop(x,z,size,zone,cell){
   const {g,y0}=groundQuad(x,z,size,R(0,6.28),size>.4?3:1,cell==null?RI(0,13):cell);
   const m=new THREE.Mesh(g,dropMat(zone));m.position.set(x,y0,z);m.renderOrder=2;addDecal(m);return m;
@@ -101,9 +101,18 @@ function bloodTrail(a,step){
 function bloodPool(a){if(!a.bleed)return;const p=a.g.position;bloodDrop(p.x+R(-.3,.3),p.z+R(-.3,.3),R(1,1.5),a.bleed.zone,RI(14,15));for(let i=0;i<RI(2,4);i++)bloodDrop(p.x+R(-1,1),p.z+R(-1,1),R(.2,.45),a.bleed.zone)}
 const _sp=new THREE.Object3D();
 // Leuchten je nach Licht: am Tag schwach, in Dämmerung und Nacht stärker (damit man nachsuchen kann)
-function blutGlowSet(){let d=.3;try{d=typeof tdDark==='function'&&typeof TD!=='undefined'?tdDark(TD.min):.3}catch(e){}LAMPU.uBlutGlow.value=.22+.5*clamp(d,0,1)}
+// Skill „Spuren lesen“ (Forschungsbaum → Können, nur Story-Modus): Stufe 0–3. Je Stufe stärkeres Leuchten, Tropfen werden mit der Entfernung größer
+// (von weiter weg zu sehen), die Fährte bleibt länger. Ohne Skill: Fährte hält 3 Spielstunden, dann versickert sie (schrumpft) und ist weg.
+const SPUR={glow:[1,1.35,1.7,2.1],weit:[0,.5,1,1.6],std:[3,4.5,6,8],t:0};
+function spurStufe(){try{return typeof TLPROG!=='undefined'?clamp(Math.round(TLPROG.vorteil('spuren')||0),0,3):0}catch(e){return 0}}
+function spurMin(){try{return (typeof tdTag==='function'?tdTag():TD.tag)*1440+TD.min}catch(e){return 0}}
+function spurAltern(){const st=spurStufe(),T=SPUR.std[st]*60,now=spurMin();
+  for(let i=decals.length-1;i>=0;i--){const d=decals[i],g=d.userData.gm;if(g==null)continue;const age=now-g;if(age<.6*T)continue;
+    if(age>=T){scene.remove(d);d.geometry.dispose();if(d.userData.own)d.material.dispose();decals.splice(i,1);continue}
+    const k=1-.65*(age-.6*T)/(.4*T);d.scale.set(k,1,k)}}
+function blutGlowSet(){let d=.3;try{d=typeof tdDark==='function'&&typeof TD!=='undefined'?tdDark(TD.min):.3}catch(e){}const st=spurStufe();LAMPU.uBlutGlow.value=(.22+.5*clamp(d,0,1))*SPUR.glow[st];LAMPU.uSpurW.value=SPUR.weit[st]}
 function updateBlood(dt){
-  blutGlowSet();let n=0;
+  blutGlowSet();if((SPUR.t-=dt)<=0){SPUR.t=1;spurAltern()}let n=0;
   for(let i=sprays.length-1;i>=0;i--){const s=sprays[i];s.life+=dt;s.v.y-=9.81*dt;s.v.multiplyScalar(1-dt*.6);s.p.addScaledVector(s.v,dt);
     const h=heightAt(s.p.x,s.p.z);
     if(s.p.y<=h||s.life>3){if(s.p.y<=h+.05&&Math.random()<.7)bloodDrop(s.p.x,s.p.z,R(.06,.16),s.zone);sprays.splice(i,1);continue}
