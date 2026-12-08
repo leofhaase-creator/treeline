@@ -75,7 +75,14 @@ function isleForestBuild(list){
   for(const [n,items] of Object.entries(cover))isfAdd(PLANT[n],items,/^Grass/.test(n)?90:/^Flowers/.test(n)?70:50,{name:n,dy:-.02});
 
   // echte Grasbüschel (aus dem alten Revier) im Nahbereich auf den Wiesen
-  if(GLBA.grass&&typeof grassClumpGeos==='function'){const geos=grassClumpGeos(),mat=FOREST.grassMat||(FOREST.grassMat=grassMatG()),it=geos.map(()=>[]);
+  if(typeof GRAS2!=='undefined'&&GRAS2.ready){const it=GRAS2.types.map(()=>[]);
+    // neues Gras (gras2.js): Wiesen dicht, Lichtungen kurz, Waldrand Säume, im Wald nur vereinzelt
+    for(let x=-S;x<S;x+=1.5)for(let z=-S;z<S;z+=1.5){const px=x+R(-.75,.75),pz=z+R(-.75,.75);if(!okG(px,pz))continue;const fd=forestD(px,pz),cl=inCl(px,pz);
+      const p=cl?.55:fd<.55?.75:fd<.62?.4:.05;if(Math.random()>p)continue;
+      const k=cl?GRAS2.pick(['gras_klein','gras_duo','klee','loewenzahn','gras']):fd<.55?GRAS2.pick():GRAS2.pick(['wiese_gross','trocken','trocken_hoch','buschel','kraut']);
+      it[k].push([px,pz,GRAS2.scaleOf(k)*(cl?.8:1),R(0,6.28)])}
+    GRAS2.types.forEach((T,k)=>isfAdd(T.prims,it[k],GRAS2.distOf(k),{name:'gras2_'+T.name,dy:-.01,sy:[.85,1.15]}))}
+  else if(GLBA.grass&&typeof grassClumpGeos==='function'){const geos=grassClumpGeos(),mat=FOREST.grassMat||(FOREST.grassMat=grassMatG()),it=geos.map(()=>[]);
     for(let x=-S;x<S;x+=2.6)for(let z=-S;z<S;z+=2.6){const px=x+R(-1.2,1.2),pz=z+R(-1.2,1.2);if(!okG(px,pz))continue;const fd=forestD(px,pz),cl=inCl(px,pz);if(Math.random()>(cl?.16:fd<.55?.62:fd<.62?.3:.06))continue;it[RI(0,geos.length-1)].push([px,pz,cl?R(.55,.8):R(.85,1.4),R(0,6.28)])}
     geos.forEach((g,k)=>isfAdd([{geo:g,mat}],it[k],40,{name:'grasbueschel',dy:0,sy:[.85,1.15]}))}
 
