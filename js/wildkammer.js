@@ -21,7 +21,7 @@ function wkNow(){const tag=typeof tdTag==='function'?tdTag():1,m=typeof TD!=='un
 function wkTemp(m){return 9+8*Math.sin(2*Math.PI*(((m%1440)+1440)%1440/1440-.375))} // 03:00 ≈ 1 °C, 15:00 ≈ 17 °C
 // Verlust je Stunde ungekühlt: 0,5 % je Grad über 4 °C
 function wkLoss(t0,t1){if(!(t1>t0))return 0;if(t1-t0>4320)return 1;let L=0;for(let m=t0;m<t1;m+=10){const d=Math.min(10,t1-m);L+=Math.max(0,wkTemp(m+d/2)-4)*.005*d/60}return Math.min(1,L)}
-function wkFresh(it){const end=it.kuehl!=null?it.kuehl:wkNow();return clamp(1-wkLoss(it.erlegt,end),0,1)}
+function wkFresh(it){const end=it.kuehl!=null?it.kuehl:wkNow();return clamp(1-wkLoss(it.erlegt,end)*(it.aufg?.6:1),0,1)}   // aufgebrochen kühlt es schneller aus
 const WK_VERDORBEN=.35;
 function wkClock(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function wkDur(min){min=Math.max(0,Math.round(min));const h=Math.floor(min/60),mm=min%60;return h?h+' h '+String(mm).padStart(2,'0')+' min':mm+' min'}
@@ -32,7 +32,7 @@ function wkItemVal(it){let s=0;for(const r of wkRows(it))if((it.cuts[r.k]||'dran
 // ---------- Stück anlegen (beim Bergen) ----------
 function wkMakeItem(a){
   return {id:'s'+Date.now().toString(36)+(WK.next++),kk:a.kk,name:a.k.name,age:a.ageLabel,kg:a.kg,s:+a.s.toFixed(3),musLoss:a.musLoss?JSON.parse(JSON.stringify(a.musLoss)):{},balgLoss:a.balgLoss||0,
-    erlegt:a.wkErlegt!=null?a.wkErlegt:wkNow(),kuehl:null,abzug:0,skinned:false,cuts:{},ort:'feld',haken:-1,x:a.g.position.x,z:a.g.position.z,ry:a.g.rotation.y}}
+    erlegt:a.wkErlegt!=null?a.wkErlegt:wkNow(),kuehl:null,abzug:0,skinned:false,cuts:{},ort:'feld',haken:-1,aufg:!!a.aufgebrochen,x:a.g.position.x,z:a.g.position.z,ry:a.g.rotation.y}}
 // Erlegt-Zeit merken
 {const _b=bagIt;bagIt=function(a){if(a&&a.wkErlegt==null)a.wkErlegt=wkNow();let r=_b.apply(this,arguments);
   if(typeof r==='string'&&isIsle()&&a&&a.musVal&&a.musVal.grp==='fuchs'&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Fuchs: Geld nur abgezogen im Schlachthaus (bis ca. '+fmtD(Math.round(a.musVal.got/10)*10)+')');
@@ -63,6 +63,7 @@ window.revActions=function(r){const a=WK.revA;if(!a||!revOpen||typeof ANA==='und
 // Möglichkeiten für ein liegendes Stück (Auswertung und Auswahlfenster)
 function wkOptionen(a,go){
   const it=wkFieldItem(a),kk=it.kk,small=wkSmall(kk),x=a.g.position.x,z=a.g.position.z,L=[],q=wkQuadFit(kk);
+  if(kk!=='fuchs'&&!a.aufgebrochen&&!it.aufg)L.push({label:'Aufbrechen',sub:'Organe herausnehmen · hält länger frisch',fn:go(()=>wkAufbrechen(a))});
   if(small){if(wkQuadNear(x,z,6)&&q)L.push({label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))});
     else if(WK.carry)L.push({label:'Aufnehmen',sub:'du trägst schon ein Stück',off:1});
     else L.push({label:it.kg<=13?'Aufnehmen (tragen)':'Aufnehmen (ziehen)',cls:'prim',sub:it.kg+' kg',fn:go(()=>wkPickup(a,'trag'))});
@@ -85,6 +86,38 @@ function wkWahl(a){let w=$('wkWahl');
     b.innerHTML='<span>'+o.label+'</span>'+(o.sub?'<small style="opacity:.8;font-size:12px">'+o.sub+'</small>':'');if(!o.off&&o.fn)b.addEventListener('click',e=>{e.stopPropagation();o.fn()});w.appendChild(b)}
   const c=document.createElement('button');c.className='btn';c.textContent='Schließen';c.style.cssText='position:static;transform:none;width:100%;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px';
   c.addEventListener('click',e=>{e.stopPropagation();zu()});w.appendChild(c);w.style.display='flex'}
+// ---------- Aufbrechen: Organe als einfache Formen, nacheinander herausnehmen und neben das Stück legen ----------
+const WK_ORG=(()=>{const S=new THREE.SphereGeometry(1,12,9),T=new THREE.TorusGeometry(.05,.021,6,14),m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:0});
+  const kugel=(mt,sx,sy,sz,x=0,y=0,z=0)=>{const o=new THREE.Mesh(S,mt);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=true;return o};
+  const M={pans:m(0x7d8463),magen:m(0xb98f80),darm:m(0xcfa491),leber:m(0x4e1712),herz:m(0x8a1c1c),lunge:m(0xd79a92),niere:m(0x5a2320),fett:m(0xeadcc0)};
+  return [
+   {n:'Gescheide/Pansen',mk:sau=>{const g=new THREE.Group();g.add(kugel(sau?M.magen:M.pans,.17,.11,.14));g.add(kugel(M.fett,.08,.03,.07,.05,.09,0));return g}},
+   {n:'Gedärme',mk:()=>{const g=new THREE.Group();for(let i=0;i<6;i++){const t=new THREE.Mesh(T,M.darm);t.position.set(((i%3)-1)*.075,.02+Math.floor(i/3)*.035,(i%2?.04:-.04));t.rotation.set(1.3+i*.3,i*.9,i*.5);t.castShadow=true;g.add(t)}return g}},
+   {n:'Leber',mk:()=>kugel(M.leber,.13,.035,.09)},
+   {n:'Herz',mk:()=>{const g=new THREE.Group();g.add(kugel(M.herz,.05,.065,.045,0,.04,0));g.add(kugel(M.fett,.035,.018,.03,0,.1,0));return g}},
+   {n:'Lunge',mk:()=>{const g=new THREE.Group();g.add(kugel(M.lunge,.065,.04,.1,-.06,.03,0));g.add(kugel(M.lunge,.065,.04,.1,.06,.03,0));return g}},
+   {n:'Nieren',mk:()=>{const g=new THREE.Group();g.add(kugel(M.niere,.025,.02,.04,-.045,.02,0));g.add(kugel(M.niere,.025,.02,.04,.045,.02,0));return g}}]})();
+WK.aufbr=[];   // die letzten Aufbrüche im Revier (Organe bleiben liegen)
+function wkAufbrechen(a){if(!a||a.aufgebrochen||WK.aufbrLauf)return;if(a.kk==='fuchs'){msg('Den Fuchs bricht man nicht auf',2);return}
+  WK.aufbrLauf=true;a.aufgebrochen=true;if(a.wkItem)a.wkItem.aufg=true;
+  // Mitte des liegenden Körpers (Pose mit Skelett), Organe auf die Seite zum Jäger hin
+  let p=a.g.position.clone();try{const bb=wkBox(a.g);if(isFinite(bb.min.x)){bb.getCenter(p)}}catch(e){}
+  const ry=a.g.rotation.y,f={x:Math.sin(ry),z:Math.cos(ry)},l={x:Math.cos(ry),z:-Math.sin(ry)},sz=clamp(Math.cbrt((a.kg||20)/20),.7,1.9),sau=!!(a.k&&a.k.body==='sau');
+  const G=new THREE.Group();G.position.set(p.x,0,p.z);(typeof isleG!=='undefined'?isleG:scene).add(G);WK.aufbr.push(G);
+  while(WK.aufbr.length>4){const o=WK.aufbr.shift();if(o.parent)o.parent.remove(o)}
+  // wenig Schweiß: eine kleine Lache unter dem Aufbruch
+  const side=((PL.x-p.x)*l.x+(PL.z-p.z)*l.z)<0?-1:1,ab=.2*sz+.12,y0=heightAt(p.x,p.z);
+  const la=new THREE.Mesh(new THREE.CircleGeometry(.22*sz,14),new THREE.MeshBasicMaterial({color:0x4a0a0a,transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  la.rotation.x=-Math.PI/2;la.position.set(l.x*side*(ab-.1),y0-p.y+.015+p.y,l.z*side*(ab-.1));la.position.y=y0+.015;la.scale.setScalar(.2);G.add(la);
+  const start={x:-l.x*side*.05*sz,y:y0+.28*sz,z:-l.z*side*.05*sz},teile=WK_ORG.map((o,i)=>{const m=new THREE.Group();m.add(o.mk(sau));m.scale.setScalar(sz);m.visible=false;G.add(m);
+    const k=(i-2.5)*.19*sz,ex=l.x*side*ab+f.x*k,ez=l.z*side*ab+f.z*k;return {m,n:o.n,ende:{x:ex,y:heightAt(p.x+ex,p.z+ez)+.01,z:ez},rot:R(-1,1)}});
+  msg('Aufbrechen …',1.5);const t0=performance.now(),D=520,P=110;
+  (function an(){const t=performance.now()-t0;
+    teile.forEach((o,i)=>{const u=clamp((t-i*(D+P))/D,0,1);if(u<=0)return;o.m.visible=true;const e=u*u*(3-2*u);
+      o.m.position.set(start.x+(o.ende.x-start.x)*e,start.y+(o.ende.y-start.y)*e+Math.sin(e*Math.PI)*.32*sz,start.z+(o.ende.z-start.z)*e);o.m.rotation.y=ry+o.rot*e;
+      if(u>=1&&!o.da){o.da=true;msg(o.n+' heraus',.9)}});
+    la.scale.setScalar(.2+.8*clamp(t/(WK_ORG.length*(D+P)),0,1));
+    if(t<WK_ORG.length*(D+P)+60)requestAnimationFrame(an);else{WK.aufbrLauf=false;msg((a.k&&a.k.name||'Stück')+' ist aufgebrochen – hält jetzt länger frisch',2.6);saveSoon('aufbrechen')}})()}
 // getragenes Stück gleich an den Wildhändler verkaufen
 function wkSellCarry(){const it=WK.carry;if(!it)return;if(it.kk==='fuchs'){msg('Den Fuchs nimmt der Wildhändler nicht – im Schlachthaus abziehen bringt Geld',3);return}const v=Math.round(wkStageVal(it,WK_F.revier));WK.carry=null;
   const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);earn(v);wkHud();msg(it.name+' an den Wildhändler verkauft · +'+fmtD(v),3);saveSoon('verkauf')}
@@ -417,7 +450,7 @@ function wkAfterCut(it,quiet){const rows=wkRows(it),done=rows.every(r=>(it.cuts[
   else{wkRefreshHook(it.haken);if(WK.ov&&!quiet)wkOvRender()}saveSoon('zerwirken')}
 function wkSell(L){if(!L.length)return;const s=Math.round(L.reduce((a,x)=>a+x.wert,0));earn(s);msg((L.length>1?L.length+' Teile':L[0].n)+' verkauft · +'+fmtD(s),2.6);wkOvRender();saveSoon('verkauf')}
 // ---------- Spielstand ----------
-function wkCollect(){const pick=it=>({id:it.id,kk:it.kk,name:it.name,age:it.age,kg:it.kg,s:it.s,musLoss:it.musLoss,balgLoss:it.balgLoss,erlegt:it.erlegt,kuehl:it.kuehl,abzug:it.abzug,skinned:it.skinned,cuts:it.cuts,ort:it.ort,haken:it.haken,qpos:it.qpos||null,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),ry:+(+it.ry||0).toFixed(3)});
+function wkCollect(){const pick=it=>({id:it.id,kk:it.kk,name:it.name,age:it.age,kg:it.kg,s:it.s,musLoss:it.musLoss,balgLoss:it.balgLoss,erlegt:it.erlegt,kuehl:it.kuehl,abzug:it.abzug,skinned:it.skinned,cuts:it.cuts,ort:it.ort,haken:it.haken,qpos:it.qpos||null,aufg:!!it.aufg,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),ry:+(+it.ry||0).toFixed(3)});
   const items=[];for(const it of WK.hooks)if(it)items.push(pick(it));for(const it of WK.ql)items.push(pick(it));if(WK.carry)items.push(pick(WK.carry));
   for(const a of animals)if(a.wkDropped&&a.wkItem){const it=a.wkItem;it.x=a.g.position.x;it.z=a.g.position.z;items.push(pick(it))}
   return {v:1,items,lager:WK.lager.map(x=>({k:x.k,n:x.n,von:x.von,kg:+x.kg.toFixed(3),wert:+x.wert.toFixed(2)})),abfallKg:+WK.abfallKg.toFixed(2)}}
