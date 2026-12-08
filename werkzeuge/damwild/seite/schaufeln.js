@@ -95,6 +95,6 @@ function loop(){requestAnimationFrame(loop);if(!dirty)return;dirty=false;updCam(
 window.SF={get T(){return T},orb,need,show,frame,sel:i=>{ST.tier=i;ST.seed=(0x5eed00+i*977)>>>0;list();return show()},
   view:(yaw,pitch,dist,cy)=>{orb.yaw=yaw;orb.pitch=pitch;if(dist)orb.dist=dist;if(cy!=null)orb.c.y=cy;need()},
   look:(x,y,z,d)=>{orb.c.set(x,y,z);orb.dist=d;need()},ST,get CUR(){return CUR},rendered:()=>!dirty};
-DSS.load('test-damwild/daten/damhirsch_schaufeln.bin').then(()=>{$('load').style.display='none';list();return show()}).then(()=>{window.READY=true;loop()})
+DSS.load('test-damwild/daten/damhirsch_schaufeln.bin').then(()=>{$('load').style.display='none';if(!DSS.data.byT[ST.tier].length)ST.tier=DSS.data.byT.findIndex(l=>l.length);list();return show()}).then(()=>{window.READY=true;loop()})
  .catch(e=>{$('load').textContent='Fehler beim Laden: '+e.message;console.error(e)});
 })();

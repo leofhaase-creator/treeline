@@ -37,7 +37,7 @@ Maße kommen aus der Geometrie (× Zufall), Wertung über `DTRO.cic` (Medaillen 
 
 **Textur:** `hirsch_geweih.jpg` weiter benutzt – ein Ausschnitt mit Rinden-Rillen, gespiegelt gekachelt und von drei Seiten projiziert
 (keine Nähte). Darüber die Farbe: unten dunkel, Mitte heller, Enden und Schaufelrand hell.
-Drei Vorschläge zum Umschalten: **Farbe 1 Grau-braun**, **Farbe 2 Hell (fast grau)**, **Farbe 3 Warm-braun**.
+Drei Vorschläge zum Umschalten (gewählt: Farbe 1): **Farbe 1 Grau-braun**, **Farbe 2 Hell (fast grau)**, **Farbe 3 Warm-braun**.
 
 **Ansatzpunkt:** je Stange ein orangener Zapfen am Rosenboden Richtung Schädel (Knopf „Ansatz“ an/aus).
 Daten: in der Datei je Stange `ansatz:{pos:[0,0,0], dir:[…]}` (Stangen-Raum, cm), im Stück nach dem Aufstellen
@@ -68,12 +68,19 @@ Spielstand: keine neuen Felder. Spiel-Dateien (`js/` außer der neuen Datei, `sh
 - Konsole: keine Fehler (nur Leistungshinweise des Test-Grafiktreibers).
 
 ## Offene Punkte
-- Schaufelenden wirken noch etwas „fingerartig“ (gleichmäßig rund); echte Enden sind oft flacher und am Ansatz breiter. Bei Bedarf: flacher/breiter einstellen (Werte `flach`, `eRad`, `rund` in `PLAN`).
+- Einzelne kurze Enden (v. a. Knieper) laufen noch stumpf aus.
 - Unten am Rand der Schaufel sitzen teils kleine Höcker (sehr kurze Enden) – kommt bei echten Schaufeln auch vor, lässt sich aber abschalten.
 - Rose bei starken Stufen eher als Wulst als als deutlicher Perlenkranz.
 - Augspross ist bei manchen Stangen recht lang und stark gebogen (Rotwild-Form übernommen, wie gewünscht „grob“).
 - `DecompressionStream` braucht Safari 16.4 oder neuer (iPad seit 2023 normal). Sonst Meldung auf der Seite.
 - Ins Spiel noch nicht eingehängt (nächste Runde: `DSS` statt `DSCH` in `DTRO.build` / `TRO.mountOnHead` mit den Ansatz-Daten).
+
+## Nachbesserung 08.12. (nach Rückmeldung)
+- **Farbe 1 Grau-braun** bleibt Standard (Farbe 2/3 weiter zum Vergleich auf der Seite).
+- **Enden spitz:** nur noch Sprossen-Spitzen aus dem Scan, die wirklich in einem Punkt enden (stumpfe aus der Bibliothek entfernt, 5 von 8 bleiben), gerade gerichtet (die Rotwild-Kronenenden sind gebogen). Enden länger und am Ansatz breiter. Einschnitte schneiden nur noch die Platte, nicht die Enden. Zwei Enden dürfen sich nicht berühren (sonst entsteht ein Ring): erst kürzen, notfalls das Ende weglassen.
+- **Schaufel gekrümmt:** Mulde nach innen (Ränder biegen zur Innenseite), stärkere Längskrümmung und oben eingerollt (die große Fläche oben biegt nach innen). Die Enden folgen der Krümmung.
+- Danach alle 19 Stangen neu gebaut und wieder geprüft (geschlossen, Euler 2). Hat ein Stück doch einen Tunnel, baut das Werkzeug es selbst mit anderem Zufall neu (4× nötig gewesen).
+- Seite: startet mit der stärksten vorhandenen Stufe, falls die Datei nur einzelne Stufen enthält (für schnelle Tests).
 
 ## Vorschlag „Was ist neu“
 Damhirsch-Schaufeln neu: jetzt aus echten Scan-Stangen gebaut – sieben Stufen vom Spießer bis zum kapitalen Schaufler, mit gewölbten Schaufeln, runden Enden und CIC-Wertung.

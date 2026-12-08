@@ -35,7 +35,7 @@ def scan(k):
   S=np.concatenate(S);Nn=np.concatenate(Nn)
   CACHE[k]=dict(Pw=Pw,T=T,V=V,db=db,tips=sp,S=S,N=Nn,n=n);return CACHE[k]
 
-def feld_wolke(G,S,N,box,cap=3.0):
+def feld_wolke(G,S,N,box,cap=3.0,glatt=True):
   """Vorzeichen-Abstand eines Punkt-Gitters zur Probenwolke (nur in box). Außerhalb = +cap."""
   X,Y,Z=G;out=np.full(X.shape,cap,np.float32)
   m=(X>=box[0][0])&(X<=box[1][0])&(Y>=box[0][1])&(Y<=box[1][1])&(Z>=box[0][2])&(Z<=box[1][2])
@@ -46,6 +46,7 @@ def feld_wolke(G,S,N,box,cap=3.0):
   sgn[ok]=np.sign((dots*wts).sum(1)+1e-9)
   v=np.where(ok,d[:,0]*sgn,cap);out[m]=v
   # Vorzeichen-Ausreißer (Krümel abseits der Fläche) glätten: Mehrheit der Nachbarn entscheidet, nahe der Fläche bleibt alles
+  if not glatt:return out
   from scipy.ndimage import median_filter
   sg=median_filter(np.sign(out),size=5,mode='nearest');out=np.where(np.abs(out)>.35,np.abs(out)*np.where(sg==0,1,sg),out)
   return out
@@ -73,7 +74,16 @@ def spitzen_bib():
       L=np.stack([(S-b0)@e1/r0,(S-b0)@ax/l0,(S-b0)@e2/r0],1)
       LN=np.stack([N@e1*r0,N@ax*l0,N@e2*r0],1);LN/=np.linalg.norm(LN,axis=1,keepdims=True)
       if l0/r0<5:continue
-      bib.append(dict(S=L,N=LN,src=k,lr=l0/r0))
+      Lm=(S-b0)@ax/l0;mt=Lm>.88;rt=np.percentile(np.linalg.norm((S-b0)[mt]-np.outer((S-b0)[mt]@ax,ax),axis=1)/r0,90)
+      if rt>.3:continue   # stumpfe Spitzen weglassen – Enden sollen in einem Punkt enden
+      # Mittellinie der Spitze (z je Höhe), damit beim Abflachen die Krümmung erhalten bleibt
+      yb=np.linspace(0,1,21);cl=[]
+      for q in (0,2):
+        c=np.array([np.mean(L[(L[:,1]>=a)&(L[:,1]<a+.05),q]) if ((L[:,1]>=a)&(L[:,1]<a+.05)).any() else np.nan for a in yb]);ok_=np.isfinite(c)
+        cl.append(np.interp(L[:,1],yb[ok_]+.025,c[ok_]))
+      # Spitze gerade richten (die Rotwild-Kronenenden sind gebogen; Schaufelenden laufen gerade in einen Punkt)
+      L=L.copy();L[:,0]-=.85*cl[0];L[:,2]-=.85*cl[1]
+      bib.append(dict(S=L,N=LN,src=k,lr=l0/r0,cz=np.zeros(len(L))))
   return bib
 
 # ---------------- Schaufel: Umriss (2D) ----------------
@@ -101,10 +111,10 @@ def poly_sdf(px,py,poly):
 
 # ---------------- ein Stangen-Modell ----------------
 TIER_SRC=[0,1,1,2,3,3,3]
-VAR=[0]
+VAR=[0];TRY=[0]
 def baue(tier,var,h=None,dbg=False):
   VAR[0]=var
-  R=np.random.default_rng(1000*tier+var*7+3)
+  R=np.random.default_rng(1000*tier+var*7+3+7919*TRY[0])
   P=PLAN(tier,R)
   k=P['src'];sc=scan(k);Pw,T,V,db=sc['Pw'],sc['T'],sc['V'],sc['db']
   M=rotZ(P['rz'])@rotX(P['rx'])
@@ -213,7 +223,7 @@ def baue(tier,var,h=None,dbg=False):
       if top:ang=np.pi/2*.92;t0=wb(.985)*.5
       d2=np.array([np.sin(ang),np.cos(ang)])
       le=P['eLen'][0]+(P['eLen'][1]-P['eLen'][0])*sstep(P['e0'],1,u)*(.75+.5*R.random())
-      if top:le*=.85
+      if top:le*=.7
       le=max(le,P['eLen'][0]*.9)
       ends.append(dict(s=s0-d2[0]*P['einB'],t=t0-d2[1]*P['einB'],d=d2,L=le+P['einB'],rb=P['eRad']*(1.05 if top else 1)*(.85+.3*R.random()),lib=int(R.integers(0,99))))
     th=None
@@ -228,7 +238,7 @@ def baue(tier,var,h=None,dbg=False):
   if pal:
     for s in (-3*pal['r'],pal['Lp']+P['eLen'][1]+2):
       for t in (-pal['r']-P['thumb']-3,pal['Bp']+P['eLen'][1]+3):
-        for w in (-4,4):pts.append((pal['Pc']+pal['a']*s+pal['b']*t+pal['n']*w)[None])
+        for w in (-5,5+P['curl']*pal['Lp']*.35+P['cup']*pal['Bp']*.45+P['bend']*pal['Lp']*.25):pts.append((pal['Pc']+pal['a']*s+pal['b']*t+pal['n']*w)[None])
   if tier==0:pts.append(SPITZE[0])
   allp=np.concatenate(pts);lo=allp.min(0)-2;hi=allp.max(0)+2
   rr_=P['roseC']/(2*np.pi) if 'roseC' in P else P['rose']
@@ -261,7 +271,7 @@ def baue(tier,var,h=None,dbg=False):
     Lp,Bp,r=pal['Lp'],pal['Bp'],pal['r']
     u=np.clip(s/Lp,-.3,1.2)
     t_=t-P['zurB']*Lp*np.clip(u,0,1)**2           # Schaufel schwingt nach hinten
-    sel=(s>-3*r)&(s<Lp+P['eLen'][1]+3)&(np.abs(w)<6)
+    sel=(s>-3*r)&(s<Lp+P['eLen'][1]+3)&(w>-7)&(w<7+P['curl']*Lp*.35+P['cup']*Bp*.45+P['bend']*Lp*.25)
     # 2D-Umriss auf feinem Raster vorrechnen
     hs=.2;S2=np.arange(-3*r,Lp+P['eLen'][1]+4,hs);T2=np.arange(-r-P['thumb']-4,Bp+P['eLen'][1]+5,hs)
     SS,TT=np.meshgrid(S2,T2,indexing='ij');D2=poly_sdf(SS,TT,pal['poly'])
@@ -271,8 +281,8 @@ def baue(tier,var,h=None,dbg=False):
     e=np.maximum(0,-d2)
     # Wölbung (Mitte gewölbt, Ränder zurück), Längskrümmung, leichte Verdrehung
     uu=np.clip(s/Lp,0,1);tt=t_/Bp
-    w0=-P['cup']*Bp*(tt-.45)**2+P['bend']*Lp*(uu-.35)**2*.5+P['twist']*uu*tt*Bp
-    w0=w0*sstep(-.05,.25,uu)
+    W0=lambda uu,tt:(P['cup']*Bp*(tt-.45)**2+P['bend']*Lp*(uu-.35)**2*.5+P['curl']*Lp*np.maximum(0,uu-.45)**2+P['twist']*uu*tt*Bp)*sstep(-.05,.25,uu)
+    w0=W0(uu,tt)
     hpl=P['hRand']+(P['hMitte']-P['hRand'])*sstep(0,3.0,e)
     ridge=r*.55*np.exp(-((t_+r*.2)**2)/(2*(r*1.1)**2))*(1-sstep(.45,.95,uu))
     hh=np.maximum(hpl+ridge,.3)
@@ -288,29 +298,42 @@ def baue(tier,var,h=None,dbg=False):
       L=bib[E['lib']%len(bib)]
       d=E['d'];axis=nrm(pal['a']*d[0]+pal['b']*d[1]);side=nrm(np.cross(pal['n'],axis))
       # Lage der Basis (auf der gewölbten Platte)
-      uu0=np.clip(E['s']/Lp,0,1);tt0=(E['t']+P['zurB']*Lp*uu0**2)/Bp
-      wE=(-P['cup']*Bp*(tt0-.45)**2+P['bend']*Lp*(uu0-.35)**2*.5+P['twist']*uu0*tt0*Bp)*sstep(-.05,.25,uu0)
+      uu0=np.clip(E['s']/Lp,0,1);tt0=E['t']/Bp
+      wE=W0(uu0,tt0)
+      # Ende folgt der Krümmung der Fläche (Steigung in Richtung des Endes)
+      st_=1.0;dw=(W0(np.clip((E['s']+d[0]*st_)/Lp,0,1.2),(E['t']+d[1]*st_)/Bp)-wE)/st_
+      axis=nrm(axis+pal['n']*float(np.clip(dw,-.35,.35)));side=nrm(np.cross(pal['n'],axis))
       base=pal['Pc']+pal['a']*E['s']+pal['b']*(E['t']+P['zurB']*Lp*uu0**2)+pal['n']*wE
-      dl=P['rund'];W=max(E['rb']-dl*.3,.35);Hn=max(E['rb']*E.get('flach',flach)-dl*.3,.25);Ll=E['L']-dl
-      Sx=base+np.outer(L['S'][:,1]*Ll,axis)+np.outer(L['S'][:,0]*W,side)+np.outer(L['S'][:,2]*Hn,pal['n'])
+      dl=P['rund'];W=E['rb'];Hn=E['rb']*E.get('flach',flach);Ll=E['L']
+      # zur Spitze hin weniger abgeflacht (runder Querschnitt) → die Spitze endet sauber in einem Punkt
+      flv=E.get('flach',flach);Hy=W*flv
+      Sx=base+np.outer(L['S'][:,1]*Ll,axis)+np.outer(L['S'][:,0]*W,side)+(L['cz']*W+(L['S'][:,2]-L['cz'])*Hy)[:,None]*pal['n'][None]
       # Normalen: inverse Transponierte
-      Nx=np.outer(L['N'][:,1]/Ll,axis)+np.outer(L['N'][:,0]/W,side)+np.outer(L['N'][:,2]/Hn,pal['n']);Nx/=np.linalg.norm(Nx,axis=1,keepdims=True)
+      Nx=np.outer(L['N'][:,1]/Ll,axis)+np.outer(L['N'][:,0]/W,side)+(L['N'][:,2]/Hy)[:,None]*pal['n'][None];Nx/=np.linalg.norm(Nx,axis=1,keepdims=True)
       bxE=(Sx.min(0)-1,Sx.max(0)+1)
-      f=feld_wolke((Gx,Gy,Gz),Sx,Nx,bxE,cap=2.5)
+      f=feld_wolke((Gx,Gy,Gz),Sx,Nx,bxE,cap=2.5,glatt=False)
       # offene Basis: unterhalb der Basis (in der Platte) aufräumen
       Q=np.stack([Gx,Gy,Gz],-1)-base;ax_=Q@axis;rq=np.linalg.norm(Q-ax_[...,None]*axis,axis=-1)
       f=np.where((ax_<.25*Ll)&(rq<W*2.2),np.maximum(f,-ax_+.0),f)
       return f-dl,base,axis,Ll+dl
     EF=np.full(F.shape,9.0,np.float32);tipinfo=[]
     for E in pal['ends']+([pal['th']] if pal['th'] else []):
-      f,base,axis,Ll=ende(E,P['flach']);EF=np.minimum(EF,f);tipinfo.append((base,axis,Ll))
+      # Enden dürfen sich außerhalb der Platte nicht berühren (sonst entsteht ein Ring/Tunnel) → notfalls kürzen
+      frei=False
+      for _k in range(5):
+        f,base,axis,Ll=ende(E,P['flach'])
+        if not ((f<.4)&(EF<.4)&(pf>.1)).any():frei=True;break
+        E['L']=E['L']*.8
+      if not frei:E['weg']=True;continue   # berührt ein Nachbar-Ende auch gekürzt noch → weglassen
+      EF=np.minimum(EF,f);tipinfo.append((base,axis,Ll))
+    meta['E']=int(sum(1 for E in pal['ends'][:-1] if not E.get('weg')))
     palm=smin(pf,EF,P['kEnd'])
     # Einschnitte zwischen den Enden: runde Kerben bis unter den inneren Rand
     for j in range(len(pal['ends'])-1):
       A,B=pal['ends'][j],pal['ends'][j+1];sm_=(A['s']+B['s'])/2+(A['d'][0]+B['d'][0])*P['einB']/2;tm_=(A['t']+B['t'])/2+(A['d'][1]+B['d'][1])*P['einB']/2
       dd=nrm((A['d']+B['d'])/2)
-      c0_=np.array([sm_,tm_])-dd*P['kerbe'];c1_=c0_+dd*12
-      dk,_=seg2(s,t_,c0_[0],c0_[1],c1_[0],c1_[1]);kr=P['kerbR']
+      c0_=np.array([sm_,tm_])-dd*P['kerbe'];c1_=c0_+dd*(P['kerbe']+P['einB']+.8)   # nur bis knapp über den Rand, die Enden selbst bleiben heil
+      dk,_=seg2(s,t_,c0_[0],c0_[1],c1_[0],c1_[1]);abst=np.hypot(A['s']-B['s'],A['t']-B['t']);kr=min(P['kerbR'],.24*abst)
       notch=np.where(sel,dk-kr,10.0)
       palm=smax(palm,-notch,.55)
     # Übergang Stange → Schaufel: auf der Achse beide Felder ineinander überblenden (kein Wulst, keine Stufe)
@@ -423,12 +446,12 @@ def PLAN(tier,R):
     nE=int(round(j(G['ends'][0]-.4,G['ends'][1]+.4))),thumb=pk('thumb'),mitAnteil=j(.42,.5),mitHoch=j(.36,.44),nachMit0=j(5,7),
     h=[0,.2,.25,.27,.29,.31,.33][tier],roseT=[0,.72,.82,.88,.95,1.02,1.1][tier],perl=[0,.55,.6,.65,.7,.75,.8][tier])
   P['nE']=int(np.clip(P['nE'],*G['ends']))
-  P['eLen']=[(1.4,2.4),(1.4,2.4),(2.0,3.8),(2.3,4.4),(2.6,5.0),(2.8,5.6),(3.0,6.2)][tier]
+  P['eLen']=[(1.8,3.0),(1.8,3.0),(2.8,4.8),(3.2,5.6),(3.6,6.4),(3.9,7.0),(4.2,7.8)][tier]
   P.update(rx=j(.5,.62),rz=j(.3,.42),basehub=.1,roseY=.8,roseFlach=1.0,
     aufr=j(.25,.4),aus=j(.15,.3),zurueck=j(.05,.2),bx=j(1.0,1.35),by=j(.0,.12),
-    bauch=j(.6,.72),vorn=j(.5,1.2),e0=j(.32,.42) if tier>1 else .55,hoch=j(.15,.3),einB=1.6 if tier>1 else 1.0,eRad=j(1.5,1.9)*(.75+.06*tier) if tier>1 else .9,rund=.45 if tier>1 else .3,
+    bauch=j(.6,.72),vorn=j(.5,1.2),e0=j(.32,.42) if tier>1 else .55,hoch=j(.15,.3),einB=1.6 if tier>1 else 1.0,eRad=j(1.8,2.2)*(.75+.06*tier) if tier>1 else 1.05,rund=0.16,
     flach=j(.5,.62),kEnd=.9 if tier>1 else .6,kHals=1.4 if tier>1 else .9,kerbe=j(2.0,3.0) if tier>1 else .8,kerbR=j(.8,1.05)*(.8+.05*tier) if tier>1 else .5,
-    cup=j(.06,.1),bend=j(.04,.08),twist=j(-.03,.05),zurB=j(.05,.12),
+    cup=j(.12,.17),bend=j(.07,.11),curl=j(.3,.44),twist=j(.0,.06),zurB=j(.05,.12),
     hRand=.36 if tier>1 else .34,ziel=.38,hMitte=[0,.55,.58,.62,.66,.7,.75][tier],tu=j(.13,.22))
   return P
 
@@ -441,7 +464,11 @@ if __name__=='__main__':
   stuecke=[]
   for tier in nur:
     for var in range(NVAR if tier>1 else 2):
-      v,g,f,hl,meta=baue(tier,var,dbg=True);stuecke.append((v,g,f,hl,meta))
+      for TRY[0] in range(4):
+        v,g,f,hl,meta=baue(tier,var,dbg=True)
+        if meta['euler']==2:break
+        print('    Tunnel gefunden – neuer Versuch mit anderem Zufall',flush=True)
+      TRY[0]=0;stuecke.append((v,g,f,hl,meta))
   # Datei: 'TDS1' + json-Länge + json + je Stück: pos Int16 (0,01 cm), nrm Int8, hell Uint8, idx Uint16/Uint32
   heads=[];blobs=[]
   for v,g,f,hl,meta in stuecke:
