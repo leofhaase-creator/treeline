@@ -6,10 +6,11 @@
 //   v3 = + uhrzeitMin (Tageslauf)
 //   v4 = nur im Testordner (+ wildkammer) bzw. Test-Kanal test-modi (+ spielmodus, story, modusAblage)
 //   v5 = Release 12/2026: wildkammer + spielmodus ('frei'|'story') + story (XP, Forschung, story.tut = Jagdschein) + modusAblage
+//   v6 = Release Kirrung 08.12.2026: + kirrung (Futter-Ware, Tragen, Quad-Ladung, Schale, Salz); wildkammer.items[].aufg; Einstellungen autoSch/lay/gfx/vol (fehlen sie, gilt der Standard)
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=5;
+const SAVE_V=6;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
 // Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server, nur localhost) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
@@ -101,7 +102,9 @@ const SAVE_MIGR={
     if(!n.modusAblage||typeof n.modusAblage!=='object')n.modusAblage={};
     const f=x=>x&&typeof x==='object'?Object.assign({},x,{tut:x.tut||{i:0,fertig:1}}):x;n.story=f(n.story||null);
     if(n.modusAblage.story&&n.modusAblage.story.story)n.modusAblage=Object.assign({},n.modusAblage,{story:Object.assign({},n.modusAblage.story,{story:f(n.modusAblage.story.story)})});
-    return n}
+    return n},
+  // v6 (Release Kirrung 08.12.2026): Kirrung neu (leer = nichts gekauft). Wildkammer, Einstellungen und alles andere bleiben, wie sie sind.
+  5:o=>{const n=Object.assign({},o,{v:6});if(!n.kirrung||typeof n.kirrung!=='object'||Array.isArray(n.kirrung))n.kirrung=null;return n}
 };
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}
@@ -116,7 +119,7 @@ function saveMigrate(o){
   try{
     o.v=Math.floor(+o.v)||0;
     // ohne Versionsnummer: an den Feldern erkennen, aus welcher Fassung der Stand kommt
-    if(!o.v)o.v=o.keys?1:('spielmodus' in o||'wildkammer' in o)?4:('uhrzeitMin' in o)?3:('geld' in o||'ausruestung' in o)?2:1;
+    if(!o.v)o.v=o.keys?1:('kirrung' in o)?5:('spielmodus' in o||'wildkammer' in o)?4:('uhrzeitMin' in o)?3:('geld' in o||'ausruestung' in o)?2:1;
     let guard=0;while(o.v<SAVE_V&&SAVE_MIGR[o.v]&&guard++<20)o=SAVE_MIGR[o.v](o);
     return saveNormalize(o);
   }catch(e){console.warn('Spielstand-Migration:',e&&e.message);return saveKaputt(roh,'Migration: '+(e&&e.message||e))}
@@ -148,6 +151,8 @@ function saveNormalize(s){
   if(!s.modusAblage||typeof s.modusAblage!=='object'||Array.isArray(s.modusAblage))s.modusAblage={};
   if(!s.ausruestung.vehicles||!Array.isArray(s.ausruestung.vehicles))s.ausruestung.vehicles=[];   // fehlte in alten Ständen
   if(!('wildkammer' in s))s.wildkammer=null;
+  if(!s.kirrung||typeof s.kirrung!=='object'||Array.isArray(s.kirrung))s.kirrung=null;
+  if(s.einstellungen!=null&&(typeof s.einstellungen!=='object'||Array.isArray(s.einstellungen)))s.einstellungen=null;
   if(s.sicherung!=null&&!Array.isArray(s.sicherung))s.sicherung=[s.sicherung];
   s.t=num(s.t,0);return s;
 }
