@@ -1,17 +1,18 @@
-// Aufgabe 3: Entdecken im Waffenschrank (nur ansehen, Ausrüstung bleibt)
-const {W,spiel}=require('./u.js');
-(async()=>{const {b,pg}=await spiel();try{
-  await pg.until('LODGE.int',300);await pg.q('if(!LODGE.in)lodgeEnter(true)');await pg.until('LODGE.in',30);await W(1500);
-  await pg.q('openShop()');let fr=null;for(let i=0;i<120&&!fr;i++){await W(1000);fr=pg.frames().find(f=>/test-update\/shop\.html/.test(f.url()))}
-  await fr.waitForFunction('document.querySelector("#tabs button")',null,{timeout:300000});await W(1500);
-  const vor=await fr.evaluate('localStorage.getItem("ansitz-shop1")');
-  await fr.evaluate('[...document.querySelectorAll("#tabs button")].find(b=>/Entdecken/.test(b.textContent)).click()');await W(6000);
-  console.log('Entdecken:',await fr.evaluate('JSON.stringify({karten:document.querySelectorAll("#main .card").length,knoepfe:document.querySelectorAll("#main button").length,bilder:document.querySelectorAll("#main img,#main canvas").length,titel:[...document.querySelectorAll("#main h2")].map(h=>h.textContent)})'));
-  // Karte antippen (Optik-Fenster), dann zu
-  await fr.evaluate('(()=>{const c=[...document.querySelectorAll("#main .card.tap")][0];c&&c.click()})()');await W(1500);
-  console.log('Optik-Fenster offen:',await fr.evaluate('!!document.querySelector("#optikOv,.optik,#lookOv")||document.body.innerHTML.length'));
-  await fr.evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))');await W(500);
-  console.log('Ausrüstung unverändert:',vor===await fr.evaluate('localStorage.getItem("ansitz-shop1")'));
-  await fr.evaluate(`(()=>{const z=[...document.querySelectorAll("button")].find(b=>/Zurück/.test(b.textContent)&&!/Jagd/.test(b.textContent));z&&z.click()})()`);await W(800);await fr.evaluate('document.getElementById("main").scrollTop=0');await W(500);
-  await pg.shot('u3_entdecken');
-}catch(e){console.log('FEHLER',e.message);await pg.shot('u_fehler')}console.log('Fehler:',pg.fehler().slice(0,8).join(' | ')||'keine');await b.close()})();
+// Aufgabe 3: Knopf „Entdecken“ neben der Überschrift im Waffenschrank (kein Reiter), nichts überlappt (iPad + Handy)
+const {W,neu,start}=require('../release/h.js');
+(async()=>{const b=await start();
+ for(const [w,h] of [[1180,820],[844,390]]){const {pg}=await neu(b,{w,h,touch:true});try{
+  await pg.goto('http://localhost:8000/test/shop.html');await pg.until('document.getElementById("entBtn")&&document.querySelector("#tabs button")',120);await W(1500);
+  const r=await pg.q(`(()=>{const ids=['back','entBtn','money'],q=[...ids.map(i=>document.getElementById(i)),document.querySelector('header h1'),document.querySelector('header .sub'),document.getElementById('tabs'),[...document.body.children].find(e=>e.textContent==='TEST')||document.createElement('i')];
+    const R=q.map(e=>e.getBoundingClientRect()),n=['back','entBtn','money','h1','sub','tabs','TEST-Schild'],ov=[];
+    for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],c=R[j];if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)ov.push(n[i]+'/'+n[j])}
+    const reiter=[...document.querySelectorAll('#tabs button')].map(b=>b.textContent);
+    return JSON.stringify({ueberlapp:ov,reiterMitEntdecken:reiter.some(t=>/Entdecken/.test(t)),knopf:[Math.round(R[1].width),Math.round(R[1].height)],imBild:R[1].right<=innerWidth&&R[2].right<=innerWidth+1})})()`);
+  console.log(w+'x'+h,r);
+  await pg.q('document.getElementById("entBtn").click()');await W(1500);
+  console.log(' nach Klick:',await pg.q(`JSON.stringify({tab:/Hier siehst du alles/.test(document.getElementById('main').textContent)?'entdecken':'laden',karten:document.querySelectorAll('#main .card').length,kaufKnoepfe:document.querySelectorAll('#main .buy,#main .qty').length,knopfAktiv:document.getElementById('entBtn').classList.contains('sel'),reiterAktiv:document.querySelectorAll('#tabs button.sel').length})`));
+  if(w===844)await pg.shot('n3_entdecken_844x390');
+  await pg.q('document.getElementById("entBtn").click()');await W(800);console.log(' zweiter Klick → Laden:',await pg.q("/Hier siehst du alles/.test(document.getElementById('main').textContent)?'entdecken':'laden'"));
+  await pg.q('document.getElementById("entBtn").click()');await W(500);await pg.q('document.querySelector("#tabs button").click()');await W(500);console.log(' Reiter-Klick → ',await pg.q("/Hier siehst du alles/.test(document.getElementById('main').textContent)?'entdecken':'laden'"));
+ }catch(e){console.log('FEHLER',e.message)}console.log(' Fehler:',pg.fehler().slice(0,6).join(' | ')||'keine')}
+ await b.close()})();

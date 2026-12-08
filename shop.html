@@ -13,9 +13,13 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Barlow Condensed',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{display:flex;flex-direction:column;overflow:hidden}
-header{display:flex;align-items:center;gap:16px;padding:12px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));background:var(--wood);border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:16px;padding:22px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));background:var(--wood);border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:30px;line-height:1;letter-spacing:.3px}
 .sub{font-size:16px;color:var(--mute)}
+.hRow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+#entBtn{margin:0;flex:0 0 auto;min-height:50px;padding:0 22px 0 16px;font-size:23px;display:flex;align-items:center;gap:8px;background:rgba(255,246,234,.07);border:1.5px solid var(--acc);color:#fff;border-radius:12px;cursor:pointer}
+#entBtn svg{width:22px;height:22px}
+#entBtn.sel{background:var(--acc)}
 #money{margin-left:auto;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:#ffd9a8;white-space:nowrap}
 #money small{font-size:15px;font-weight:500;color:var(--mute);display:block;text-align:right}
 nav{display:flex;gap:6px;padding:10px max(18px,env(safe-area-inset-left));background:var(--wood);border-bottom:1px solid var(--line);overflow-x:auto}
@@ -111,7 +115,7 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 .pic .ld{color:var(--mute);font-size:15px}
 .op{width:100%;height:70px;display:grid;place-items:center;background:var(--paper);border-radius:8px;margin-bottom:4px}.op svg{height:62px;width:auto;max-width:100%}
 </style></head><body>
-<header><button id="back" class="btn sec" style="margin-right:14px">← Zurück zur Jagd</button><div style="flex:1"><h1>Waffenladen</h1><div class="sub">Kaufen, dann ausrüsten: Glas, Schalldämpfer, Schaft und Munition je Waffe</div></div><div id="money"></div></header>
+<header><button id="back" class="btn sec" style="margin-right:14px">← Zurück zur Jagd</button><div style="flex:1;min-width:0"><div class="hRow"><h1>Waffenladen</h1><button id="entBtn" class="btn" aria-label="Entdecken: alles ansehen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Entdecken</button></div><div class="sub">Kaufen, dann ausrüsten: Glas, Schalldämpfer, Schaft und Munition je Waffe</div></div><div id="money"></div></header>
 <nav id="tabs"></nav>
 <main id="main"></main>
 <div id="toast"></div>
@@ -182,6 +186,8 @@ const EXTRAS=[{id:'lampe',name:'Taschenlampe LED 800',price:100,kind:'Lampe · 8
 // Fahrzeuge (eigene Spalte, es kommen weitere dazu)
 const VEHICLES=[{id:'quad',name:'Quad MXU 550 · 4×4',price:20000,vmax:40,seats:1,noise:70,img:'img/quad.jpg',desc:'Geländegängiges Quad für die schnellen Wege zwischen Lodge und Kanzeln. Bis 40 km/h. Achtung: Wild hört den Motor weit – die letzten Meter zur Kanzel zu Fuß.'}];
 addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window)window.parent.postMessage({t:'shop-close'},'*')});
+// Entdecken: eigener Knopf neben der Überschrift (kein Reiter); nochmal tippen → zurück zum Laden
+document.getElementById('entBtn').addEventListener('click',()=>{if(tab==='entdecken')tab=lastShopTab||'weapons';else{lastShopTab=tab;tab='entdecken'}render()});
 document.getElementById('back').addEventListener('click',()=>{if(window.parent!==window)window.parent.postMessage({t:'shop-close'},'*');else location.href='index.html'});
 addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValue)||S}catch(_){}render()}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -254,12 +260,12 @@ function gunSvg(w){
 }
 function bar(lab,val,max,txt){const f=document.createDocumentFragment();f.appendChild(el('span',null,lab));const b=el('div','bar'),i=el('i');i.style.width=(val/max*100)+'%';b.appendChild(i);f.appendChild(b);f.appendChild(el('b',null,txt));return f}
 // ---------- Ansicht ----------
-let tab='weapons';
+let tab='weapons',lastShopTab='weapons';
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function money(){const m=$('money');m.textContent='';m.appendChild(document.createTextNode(fmt(S.money)));m.appendChild(el('small',null,'Kontostand'))}
 function tabs(){
-  const n=$('tabs');n.textContent='';
-  for(const [k,l,c] of [['entdecken','Entdecken',''],['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['magazine','Magazine',(S.magazine||[]).length+''],['extras','Zubehör',S.extras.length+'/'+EXTRAS.length],['bench','Ausrüsten','']]){
+  const n=$('tabs');n.textContent='';$('entBtn').classList.toggle('sel',tab==='entdecken');
+  for(const [k,l,c] of [['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['magazine','Magazine',(S.magazine||[]).length+''],['extras','Zubehör',S.extras.length+'/'+EXTRAS.length],['bench','Ausrüsten','']]){
     const b=el('button',tab===k?'sel':null,l);if(c){b.appendChild(el('span','n',c))}b.addEventListener('click',()=>{tab=k;render()});n.appendChild(b)}
 }
 // Story-Modus: gesperrte Dinge (TLPROG im Spiel, siehe js/modi.js). Laden allein geöffnet oder Freie Jagd → nichts gesperrt.
