@@ -160,34 +160,29 @@ function wgZustand(a){
   if((a.state==='flee'||a.state==='deathrun'||(a.state==='stand'&&a.after==='flee'))&&!(a.dfSichern>0))return 'flüchtig';
   if(a.state==='alert')return 'beunruhigt';
   const n=a.aware||0;
-  if(n>=.75)return 'beunruhigt';
-  if(n>=.45||a.dfSichern>0||(a.state==='stand'&&n>.3))return 'aufmerksam';
+  if(n>=.8)return 'beunruhigt';
+  if(n>=.6||a.dfSichern>0)return 'wachsam';
+  if(n>=.4||(a.state==='stand'&&n>.3))return 'aufmerksam';
   if(n>=.15)return 'neugierig';
   if(a.state==='walk'||a.state==='leave')return 'ziehend';
   return 'entspannt'}
-const WG_ZTXT={entspannt:['entspannt – äst','#9fd38a'],ziehend:['ziehend','#b9d98a'],neugierig:['neugierig – äugt her','#d8d36a'],
-  aufmerksam:['aufmerksam – sichert','#e2c13a'],beunruhigt:['beunruhigt – stampft','#f0953a'],'flüchtig':['flüchtig','#ff6a4a'],krank:['krank','#d77be6']};
-function wgZText(a,z){
-  if(z==='entspannt'&&a.state==='stand')return 'entspannt – steht';
-  if(z==='beunruhigt'&&a.k.body==='reh')return 'beunruhigt – schreckt';
-  if(z==='krank')return a.nsLiegt?'krank – hat sich niedergetan':(a.state==='flee'||a.state==='deathrun')?'krank – flüchtig':'krank – steht schlecht';
-  return WG_ZTXT[z][0]}
-// Karte im Fernglas: führend / nicht führend (Muttertiere), Zustand, Nervositäts-Balken
+// Zustand nur in Worten (kein Balken): ein Wort je Zustand, Farbe von ruhig (grün) bis Flucht (rot)
+const WG_ZTXT={entspannt:['entspannt','#9fd38a'],ziehend:['ziehend','#b9d98a'],neugierig:['neugierig','#d8d36a'],
+  aufmerksam:['aufmerksam','#e2c13a'],wachsam:['wachsam','#eaa83a'],beunruhigt:['beunruhigt','#f0853a'],'flüchtig':['auf der Flucht','#ff6a4a'],krank:['krank','#d77be6']};
+function wgZText(a,z){return WG_ZTXT[z][0]}
+// Karte im Fernglas: führend / nicht führend (Muttertiere) und Zustand als Wort
 {const _sc=showCard;showCard=function(a){_sc.apply(this,arguments);
   const c=$('card');if(!c)return;
-  let f=document.getElementById('cFuehr'),z=document.getElementById('cZust'),nv=document.getElementById('cNerv');
+  let f=document.getElementById('cFuehr'),z=document.getElementById('cZust');
   if(!z){f=document.createElement('div');f.id='cFuehr';f.style.cssText='font-size:14px;font-weight:700;margin-top:2px';
-    z=document.createElement('div');z.id='cZust';z.style.cssText='font-size:13px;font-weight:600;margin-top:4px';
-    nv=document.createElement('div');nv.id='cNerv';nv.style.cssText='display:flex;align-items:center;gap:6px;font-size:11px;opacity:.9;margin-top:3px';
-    nv.innerHTML='<span>Nervosität</span><span style="flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#4caf50,#e2c13a 50%,#e2553a);position:relative;min-width:90px"><i style="position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:#fff;box-shadow:0 0 3px #000;left:0"></i></span>';
-    const ref=$('cFree');if(ref&&ref.parentNode===c){c.insertBefore(f,ref.nextSibling);c.insertBefore(z,$('cHp')||null);c.insertBefore(nv,$('cHp')||null)}else{c.appendChild(f);c.appendChild(z);c.appendChild(nv)}}
+    z=document.createElement('div');z.id='cZust';z.style.cssText='font-size:15px;font-weight:700;margin-top:4px';
+    const ref=$('cFree');if(ref&&ref.parentNode===c){c.insertBefore(f,ref.nextSibling);c.insertBefore(z,$('cHp')||null)}else{c.appendChild(f);c.appendChild(z)}}
   const glas=optKind==='glass',zz=glas?wgZustand(a):null;
   // führend nur, wenn angesprochen
   if(glas&&a.known&&a.state!=='down'&&WG_MUTTER.includes(a.kk)){const fu=a.fuehrend!=null?a.fuehrend:wgFuehrend(a);f.textContent=fu?'führend':'nicht führend';f.style.color=fu?'var(--bad,#e2553a)':'var(--ok,#7fb069)';f.style.display='block'}
   else f.style.display='none';
-  if(!zz){z.style.display='none';nv.style.display='none';return}
-  z.textContent='Zustand: '+wgZText(a,zz);z.style.color=WG_ZTXT[zz][1];z.style.display='block';
-  const n=wgNervos(a);nv.lastChild.firstChild.style.left='calc('+Math.round(n*100)+'% - 2px)';nv.style.display='flex'}}
+  if(!zz){z.style.display='none';return}
+  z.textContent=wgZText(a,zz);z.style.color=WG_ZTXT[zz][1];z.style.display='block'}}
 // Haltung passend zum Zustand (nach der normalen Bewegung; wirkt auch bei den 3D-Modellen über hp/hd/legs)
 {const _ua=updateAnimals;updateAnimals=function(dt){
   for(const a of animals)if(a.wgZ==='neugierig'&&a.state==='graze')a.sich=Math.max(a.sich||0,.3);   // neugierig: beim Äsen den Kopf heben
@@ -199,11 +194,12 @@ function wgZText(a,z){
     if(z==='neugierig'){
       if(ruht){a.hp.rotation.x+=(t.tilt-.24-a.hp.rotation.x)*k;a.hd.rotation.x+=(t.headTilt-a.hd.rotation.x)*k}
       if(ruht||a.state==='walk')lookAtPlayer(a,Math.min(1,dt*6))}
-    else if(z==='beunruhigt'&&(ruht||a.state==='alert')){
+    else if((z==='beunruhigt'||z==='wachsam')&&(ruht||a.state==='alert')){
+      if(z==='wachsam'){a.hp.rotation.x+=(t.tilt-.32-a.hp.rotation.x)*k;a.hd.rotation.x+=(t.headTilt-a.hd.rotation.x)*k}else{
       a.hp.rotation.x+=(t.tilt-.38-a.hp.rotation.x)*k;a.hd.rotation.x+=(t.headTilt-a.hd.rotation.x)*k;
       // Vorderlauf heben und aufstampfen (etwa alle 1,6 s)
       a.wgSt=(a.wgSt||pz.ph||0)+dt;const ph=(a.wgSt%1.6)/1.6,s=ph<.3?Math.sin(ph/.3*Math.PI):0,L=a.legs&&a.legs.find(l=>l.front);
-      if(L&&s>0){L.hip.rotation.x=L.hb-.5*s;L.knee.rotation.x=L.kb+1.1*s}}
+      if(L&&s>0){L.hip.rotation.x=L.hb-.5*s;L.knee.rotation.x=L.kb+1.1*s}}}
     else if(z==='krank'&&ruht){a.hp.rotation.x+=(t.tilt+.3-a.hp.rotation.x)*k;a.hd.rotation.x+=(t.headTilt+.15-a.hd.rotation.x)*k}
   }
   return r}}
