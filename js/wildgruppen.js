@@ -161,7 +161,7 @@ const WG_ZTXT={entspannt:['entspannt – äst','#9fd38a'],aufmerksam:['aufmerksa
   if(!s||a.wounded||a.state==='down'||a.state==='deathrun')return _ds.apply(this,arguments);
   a.dfSchuss=null;
   // gemeinsame Fluchtrichtung der Gruppe: weg vom Schützen
-  const L=a.leader&&wgLebt(a.leader)?a.leader:a,lp=L.g.position;let ang=L.dfAng;
+  const L=a.wgG||(a.leader&&wgLebt(a.leader)?a.leader:a),lp=a.wgG?wgMitte(a.wgG):L.g.position;let ang=L.dfAng;
   if(ang==null||time-(L.dfAngT||-99)>3){ang=Math.atan2(lp.x-s.x,lp.z-s.z)+R(-.35,.35);L.dfAng=ang;L.dfAngT=time}
   let tx,tz,ok=false;
   for(let k=0;k<7&&!ok;k++){const an=ang+(k%2?1:-1)*.4*Math.ceil(k/2),d=WG.daempferWeg+R(-6,10);tx=a.g.position.x+Math.sin(an)*d;tz=a.g.position.z+Math.cos(an)*d;ok=typeof landOK!=='function'||landOK(tx,tz)}
@@ -173,5 +173,41 @@ const WG_ZTXT={entspannt:['entspannt – äst','#9fd38a'],aufmerksam:['aufmerksa
       a.dfFlucht=false;a.state='stand';a.after='walk';a.wait=R(14,26);a.dfSichern=a.wait;a.aware=.4;a.verhofft=false;a.fleeDist=0;a.home=a.g.position.clone()}
     else if(a.dfFlucht&&(a.state!=='flee'||a.wounded))a.dfFlucht=false;
     if(a.dfSichern>0){a.dfSichern-=dt;if(a.state!=='stand'&&a.state!=='alert')a.dfSichern=0;else if(a.aware<.32)a.aware=.32}
+  }
+  return _ua.apply(this,arguments)}}
+
+// ---------- Gemeinsame Flucht der Gruppe (ohne Dämpfer) ----------
+// Alle gesunden Stücke einer Gruppe flüchten in dieselbe Richtung (weg vom Schützen), verhoffen gemeinsam
+// und finden danach wieder zum Leittier zusammen. Kranke Stücke gehen eigene Wege (Nachsuche).
+function wgMitte(G){let x=0,z=0,n=0;for(const a of G.glieder)if(wgLebt(a)&&!a.wounded){x+=a.g.position.x;z+=a.g.position.z;n++}
+  if(!n){const p=G.lt.g.position;return {x:p.x,z:p.z}}return {x:x/n,z:z/n}}
+function wgFluchtStart(G){
+  if(G.fT!=null&&time-G.fT<6)return G;
+  const m=wgMitte(G),o=cam.position;G.fAng=Math.atan2(m.x-o.x,m.z-o.z)+R(-.45,.45);G.fD=R(170,230);G.fT=time;
+  G.f0={x:m.x,z:m.z};G.vAt=R(30,60);G.vStop=Math.random()<.75;G.vDone=false;return G}
+{const _ex=exitFor;exitFor=function(a,flee){
+  const G=a&&a.wgG;
+  if(!flee||!G||a.wounded||a.dfFlucht||MP.mode!=='pirsch'||G.glieder.length<2)return _ex.apply(this,arguments);
+  wgFluchtStart(G);a.verhofft=true;a.fleeDist=0;a.wgFlieht=G.fT;
+  const p=a.g.position;
+  for(let k=0;k<9;k++){const an=G.fAng+(k%2?1:-1)*.25*Math.ceil(k/2),x=p.x+Math.sin(an)*G.fD,z=p.z+Math.cos(an)*G.fD;
+    if(Math.hypot(x,z)<ISL*.95&&landOK(x,z))return new THREE.Vector3(x,0,z)}
+  return _ex.apply(this,arguments)}}
+function wgFuehrer(G){
+  const ok=a=>wgLebt(a)&&!a.wounded&&!a.nsLiegt;
+  if(ok(G.lt))return G.lt;
+  const n=G.glieder.find(a=>ok(a)&&!a.k.young)||G.glieder.find(ok);if(n){G.lt=n;n.leader=null}return n||null}
+{const _ua=updateAnimals;updateAnimals=function(dt){
+  const ruhig=s=>s==='walk'||s==='graze'||s==='stand';
+  for(const a of animals){const G=a.wgG;if(!G||!wgLebt(a)||a.wounded)continue;
+    // gemeinsam verhoffen: nach 30–60 m Flucht bleibt die ganze Gruppe kurz stehen (meistens)
+    if(a.state==='flee'&&a.wgFlieht===G.fT&&!G.vDone&&G.f0){const m=wgMitte(G);
+      if(Math.hypot(m.x-G.f0.x,m.z-G.f0.z)>G.vAt){G.vDone=true;
+        if(G.vStop){const w=R(2.5,5.5);for(const b of G.glieder)if(wgLebt(b)&&!b.wounded&&b.state==='flee'&&b.wgFlieht===G.fT){b.after='flee';b.state='stand';b.wait=w+R(0,.7)}}}}
+    // nach der Flucht wieder zum Leittier
+    if(!a.leader&&ruhig(a.state)&&!(a.dfSichern>0)&&!(a.state==='stand'&&a.after==='flee')){
+      const L=wgFuehrer(G);if(!L||L===a||L.leader||!ruhig(L.state)||L.dfSichern>0||(L.state==='stand'&&L.after==='flee'))continue;
+      if(Math.hypot(L.g.position.x-a.g.position.x,L.g.position.z-a.g.position.z)>150)continue;
+      a.leader=L;a.off=a.wgOff?a.wgOff.clone():new THREE.Vector3(R(-3,3),0,-R(2.5,5));a.wgFlieht=null}
   }
   return _ua.apply(this,arguments)}}
