@@ -4,12 +4,12 @@
 //   Die Schweißspur führt dorthin. Tödlich getroffen → es verendet im Wundbett (bergbar wie bisher).
 //   Noch genug Leben → nach einer Weile steht es auf und flüchtet weiter ins nächste Wundbett (höchstens 3).
 //   Wird es im Wundbett hochgemacht, flüchtet es ebenfalls ins nächste Wundbett.
-// - Keine Sofortstrafe. Strafe (wie bisher beim „krank abgegangen“: −15 Punkte) nur, wenn man innerhalb 1 Spielstunde nach dem Schuss
-//   nicht beim Anschuss UND beim ersten Wundbett war (je 5 m). Endet die Jagd vorher, zählt der Stand bis dahin.
+// - Keine Sofortstrafe. Strafe (keine Punkte mehr: −100 XP im Story-Modus und −300 $) nur, wenn man innerhalb von 10 echten Minuten
+//   nach dem Schuss nicht beim Anschuss UND beim ersten Wundbett war (je 5 m). Endet die Jagd vorher, zählt der Stand bis dahin.
 // Hängt sich an updateAnimals / updateHealth / endHunt / clearBlood (wird nach den anderen Spiel-Skripten geladen).
-const NSU={liste:[],betten:[],umkreis:5,stunde:60,strafe:15,maxBetten:3,ruhe:[60,120],checkT:0};
+const NSU={liste:[],betten:[],umkreis:5,frist:10*60*1000,strafeXp:100,strafeUsd:300,maxBetten:3,ruhe:[60,120],checkT:0};   // Frist in echten Millisekunden
 function nsuAn(){return typeof isIsle==='function'&&isIsle()&&!(typeof STUT!=='undefined'&&STUT.on)}
-function nsuJetzt(){return typeof TD!=='undefined'?TD.tag*1440+TD.min:time/60}   // Spielminuten
+function nsuJetzt(){return Date.now()}   // echte Zeit (Frist 10 Minuten, läuft auch bei Pause/Schlafen weiter)
 // ---------- Wundbett-Platz: im Wald, weg vom Jäger ----------
 function nsuBettPlatz(a,erstes){
   const p=a.g.position,o=cam.position,base=Math.atan2(p.x-o.x,p.z-o.z);
@@ -72,7 +72,7 @@ function nsuFlucht(a){
 {const _uh=updateHealth;updateHealth=function(dt){const r=_uh.apply(this,arguments);
   if(nsuAn())for(const a of animals)if(a.wounded&&a.nsZiel&&a.state==='stand'&&a.wait>1e8&&!a.nsLiegt&&Math.hypot(a.nsZiel.x-a.g.position.x,a.nsZiel.z-a.g.position.z)>6){a.state='flee';a.target=a.nsZiel.clone()}
   nsuPruefen(dt);return r}}
-// Spieler beim Anschuss / beim ersten Wundbett? Frist 1 Spielstunde
+// Spieler beim Anschuss / beim ersten Wundbett? Frist 10 echte Minuten
 function nsuPruefen(dt,ende){
   if(!ende&&(NSU.checkT-=dt)>0)return;NSU.checkT=.4;
   const px=PL.x,pz=PL.z,zuFuss=PL.onFoot,jetzt=nsuJetzt();
@@ -80,13 +80,16 @@ function nsuPruefen(dt,ende){
     if(!e.bett&&e.a.state==='down')e.bett={x:e.a.g.position.x,z:e.a.g.position.z};   // vor dem ersten Wundbett verendet / Fangschuss: dort zählt es
     if(zuFuss){if(Math.hypot(px-e.ax,pz-e.az)<=NSU.umkreis)e.an=true;if(e.bett&&Math.hypot(px-e.bett.x,pz-e.bett.z)<=NSU.umkreis)e.bettOK=true}
     if(e.an&&e.bettOK){e.fertig=true;e.ok=true;continue}
-    if(ende||jetzt-e.t0>=NSU.stunde){e.fertig=true;e.ok=false;nsuStrafe(e,ende)}}
+    if(ende||jetzt-e.t0>=NSU.frist){e.fertig=true;e.ok=false;nsuStrafe(e,ende)}}
 }
 function nsuStrafe(e,ende){
   const fehlt=[!e.an?'Anschuss':null,!e.bettOK?'Wundbett':null].filter(Boolean).join(' und ');
-  score-=NSU.strafe;report.push({name:e.name,age:e.age,kg:'–',how:'Nachsuche versäumt ('+fehlt+' nicht kontrolliert)',dist:e.dist,p:-NSU.strafe,bad:1});
+  // keine Punkte: XP (nur Story-Modus) und Geld
+  let xp=0;try{if(typeof TLPROG!=='undefined'&&TLPROG.story()&&TLPROG.xpAbzug)xp=TLPROG.xpAbzug(NSU.strafeXp,'Nachsuche versäumt')}catch(x){}
+  earn(-NSU.strafeUsd);
+  report.push({name:e.name,age:e.age,kg:'–',how:'Nachsuche versäumt ('+fehlt+' nicht kontrolliert)'+(xp?' · −'+xp+' XP':''),dist:e.dist,p:0,usd:-NSU.strafeUsd,xp:-xp,bad:1});
   if(typeof renderHud==='function')renderHud();
-  if(!ende)msg('Nachsuche versäumt: '+fehlt+' nicht kontrolliert · −'+NSU.strafe,4);
+  if(!ende)msg('Nachsuche versäumt: '+fehlt+' nicht kontrolliert · '+(xp?'−'+xp+' XP · ':'')+'−'+fmtD(NSU.strafeUsd),4);
 }
 {const _e=endHunt;endHunt=function(){try{if(nsuAn()||NSU.liste.some(e=>!e.fertig))nsuPruefen(0,true)}catch(x){console.warn('Nachsuche',x)}return _e.apply(this,arguments)}}
 {const _c=clearBlood;clearBlood=function(){for(const o of NSU.betten)scene.remove(o);NSU.betten.length=0;NSU.liste.length=0;return _c.apply(this,arguments)}}

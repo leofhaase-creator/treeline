@@ -13,9 +13,13 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Barlow Condensed',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{display:flex;flex-direction:column;overflow:hidden}
-header{display:flex;align-items:center;gap:16px;padding:12px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));background:var(--wood);border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:16px;padding:22px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left));background:var(--wood);border-bottom:1px solid var(--line)}
 h1{margin:0;font-size:30px;line-height:1;letter-spacing:.3px}
 .sub{font-size:16px;color:var(--mute)}
+.hRow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+#entBtn{margin:0;flex:0 0 auto;min-height:50px;padding:0 22px 0 16px;font-size:23px;display:flex;align-items:center;gap:8px;background:rgba(255,246,234,.07);border:1.5px solid var(--acc);color:#fff;border-radius:12px;cursor:pointer}
+#entBtn svg{width:22px;height:22px}
+#entBtn.sel{background:var(--acc)}
 #money{margin-left:auto;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:#ffd9a8;white-space:nowrap}
 #money small{font-size:15px;font-weight:500;color:var(--mute);display:block;text-align:right}
 nav{display:flex;gap:6px;padding:10px max(18px,env(safe-area-inset-left));background:var(--wood);border-bottom:1px solid var(--line);overflow-x:auto}
@@ -111,7 +115,7 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 .pic .ld{color:var(--mute);font-size:15px}
 .op{width:100%;height:70px;display:grid;place-items:center;background:var(--paper);border-radius:8px;margin-bottom:4px}.op svg{height:62px;width:auto;max-width:100%}
 </style></head><body>
-<header><button id="back" class="btn sec" style="margin-right:14px">← Zurück zur Jagd</button><div style="flex:1"><h1>Waffenladen</h1><div class="sub">Kaufen, dann ausrüsten: Glas, Schalldämpfer, Schaft und Munition je Waffe</div></div><div id="money"></div></header>
+<header><button id="back" class="btn sec" style="margin-right:14px">← Zurück zur Jagd</button><div style="flex:1;min-width:0"><div class="hRow"><h1>Waffenladen</h1><button id="entBtn" class="btn" aria-label="Entdecken: alles ansehen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Entdecken</button></div><div class="sub">Kaufen, dann ausrüsten: Glas, Schalldämpfer, Schaft und Munition je Waffe</div></div><div id="money"></div></header>
 <nav id="tabs"></nav>
 <main id="main"></main>
 <div id="toast"></div>
@@ -121,6 +125,7 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 <script src="test/js/zielfernrohr.js"></script>
 <script src="test/js/shop3d.js"></script>
 <script src="test/js/optik.js"></script>
+<script src="test/js/magazine.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
@@ -181,6 +186,8 @@ const EXTRAS=[{id:'lampe',name:'Taschenlampe LED 800',price:100,kind:'Lampe · 8
 // Fahrzeuge (eigene Spalte, es kommen weitere dazu)
 const VEHICLES=[{id:'quad',name:'Quad MXU 550 · 4×4',price:20000,vmax:40,seats:1,noise:70,img:'img/quad.jpg',desc:'Geländegängiges Quad für die schnellen Wege zwischen Lodge und Kanzeln. Bis 40 km/h. Achtung: Wild hört den Motor weit – die letzten Meter zur Kanzel zu Fuß.'}];
 addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window)window.parent.postMessage({t:'shop-close'},'*')});
+// Entdecken: eigener Knopf neben der Überschrift (kein Reiter); nochmal tippen → zurück zum Laden
+document.getElementById('entBtn').addEventListener('click',()=>{if(tab==='entdecken')tab=lastShopTab||'weapons';else{lastShopTab=tab;tab='entdecken'}render()});
 document.getElementById('back').addEventListener('click',()=>{if(window.parent!==window)window.parent.postMessage({t:'shop-close'},'*');else location.href='index.html'});
 addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValue)||S}catch(_){}render()}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -253,12 +260,12 @@ function gunSvg(w){
 }
 function bar(lab,val,max,txt){const f=document.createDocumentFragment();f.appendChild(el('span',null,lab));const b=el('div','bar'),i=el('i');i.style.width=(val/max*100)+'%';b.appendChild(i);f.appendChild(b);f.appendChild(el('b',null,txt));return f}
 // ---------- Ansicht ----------
-let tab='weapons';
+let tab='weapons',lastShopTab='weapons';
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function money(){const m=$('money');m.textContent='';m.appendChild(document.createTextNode(fmt(S.money)));m.appendChild(el('small',null,'Kontostand'))}
 function tabs(){
-  const n=$('tabs');n.textContent='';
-  for(const [k,l,c] of [['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['extras','Zubehör',S.extras.length+'/'+EXTRAS.length],['bench','Ausrüsten','']]){
+  const n=$('tabs');n.textContent='';$('entBtn').classList.toggle('sel',tab==='entdecken');
+  for(const [k,l,c] of [['weapons','Waffen',S.weapons.length+'/'+WEAPONS.length],['glasses','Zielfernrohre',S.glasses.length+'/'+GLASSES.length],['binos','Ferngläser',(S.binos||['g8']).length+'/'+BINOS.length],['supps','Schalldämpfer',S.supps.length+'/'+SUPPS.length],['ammo','Munition',Object.values(S.ammo).reduce((a,b)=>a+b,0)+' Schuss'],['vehicles','Fahrzeuge',S.vehicles.length+'/'+VEHICLES.length],['magazine','Magazine',(S.magazine||[]).length+''],['extras','Zubehör',S.extras.length+'/'+EXTRAS.length],['bench','Ausrüsten','']]){
     const b=el('button',tab===k?'sel':null,l);if(c){b.appendChild(el('span','n',c))}b.addEventListener('click',()=>{tab=k;render()});n.appendChild(b)}
 }
 // Story-Modus: gesperrte Dinge (TLPROG im Spiel, siehe js/modi.js). Laden allein geöffnet oder Freie Jagd → nichts gesperrt.
@@ -473,6 +480,10 @@ function viewBench(m){
     for(const a of list)opts.appendChild(optCard(a.type.name,S.ammo[a.id]+' Schuss · '+a.type.fx,f.ammo===a.id,()=>{f.ammo=a.id;save();render()}));
     opts.appendChild(shopLink('Munition','ammo'))}
   panel.appendChild(opts);
+  if(MAGZ.geht(w.id)){const T=MAGZ.typen,mt=MAGZ.wahl(S,w.id);panel.appendChild(el('h2',null,'Magazin'));const mo=el('div','opts');
+    mo.appendChild(optCard('Normal',w.mag+' Schuss',!mt,()=>{f.magazin=null;save();render()}));
+    for(const t of ['kurz','lang'])if(MAGZ.hat(S,w.id,t))mo.appendChild(optCard(T[t].name.split(' ')[0],(w.mag+T[t].d)+' Schuss · '+(T[t].d<0?'schneller':'langsamer')+' nachladen',mt===t,()=>{f.magazin=t;save();render()}));
+    if(!MAGZ.hat(S,w.id,'kurz')||!MAGZ.hat(S,w.id,'lang'))mo.appendChild(shopLink('Magazine','magazine'));panel.appendChild(mo)}
   const act=el('div','buy');const isM=S.pair[0]===w.id,isS=S.pair[1]===w.id;
   const ab=el('button',isM?'btn sec':'btn',isM?'★ Hauptwaffe':'Als Hauptwaffe');ab.disabled=isM;ab.addEventListener('click',()=>{if(S.pair[1]===w.id)S.pair[1]=S.pair[0];S.pair[0]=w.id;S.active=w.id;save();toast(w.name+' ist jetzt deine Hauptwaffe');render()});act.appendChild(ab);
   const sb=el('button',isS?'btn sec':'btn',isS?'② Zweitwaffe entfernen':'Als Zweitwaffe mitnehmen');sb.style.marginLeft='12px';sb.disabled=isM;
@@ -481,7 +492,34 @@ function viewBench(m){
   const rs=el('button','btn sec','Neu anfangen');rs.style.marginLeft='12px';rs.addEventListener('click',()=>{if(rs.dataset.c){S=fresh();save();benchW=null;toast('Laden zurückgesetzt');render()}else{rs.dataset.c=1;rs.textContent='Wirklich? Nochmal tippen'}});act.appendChild(rs);
   panel.appendChild(act);m.appendChild(panel);
 }
-let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTop;m.textContent='';({weapons:viewWeapons,glasses:viewGlasses,binos:viewBinos,supps:viewSupps,ammo:viewAmmo,vehicles:viewVehicles,extras:viewExtras,bench:viewBench})[tab](m);m.scrollTop=lastTab===tab?y:0;lastTab=tab}
+// Magazine je Büchse (js/magazine.js): kurz −1 / normal / lang +2 Patronen
+function viewMagazine(m){
+  S.magazine=Array.isArray(S.magazine)?S.magazine:[];
+  m.appendChild(el('p','desc','Kurzes Magazin: eine Patrone weniger, schneller nachgeladen. Langes Magazin: zwei Patronen mehr, Nachladen dauert länger. Ausrüsten unter „Ausrüsten“. Der Kipplauf hat kein Magazin.'));
+  for(const w of WEAPONS.filter(w=>MAGZ.geht(w.id))){const has=S.weapons.includes(w.id);m.appendChild(el('h2',null,w.name+(has?'':' (Waffe noch nicht gekauft)')));const g=el('div','grid');
+    for(const t of ['kurz','normal','lang']){const T=MAGZ.typen[t],own=t==='normal'||MAGZ.hat(S,w.id,t),c=el('div','card'+(own?' own':''));
+      c.appendChild(el('h3',null,T?T.name:'Normales Magazin'));c.appendChild(el('div','cal',(w.mag+(T?T.d:0))+' Schuss · '+w.cal));c.appendChild(el('p','desc',T?T.text:'Wird mit der Waffe geliefert.'));
+      if(t==='normal'){const r=el('div','buy');r.appendChild(el('span','owned',has?'✓ Gehört zur Waffe':'kommt mit der Waffe'));c.appendChild(r)}
+      else{const id=w.id+'_'+t,lk=LOCK('magazine',t)||LOCK('weapons',w.id);
+        if(!has&&!own){const r=el('div','buy');r.appendChild(el('span','price',fmt(T.preis)));r.appendChild(lk?lockEl(lk):el('span','lock','erst die Waffe kaufen'));c.appendChild(r)}
+        else c.appendChild(buyBtnL(lk,T.preis,own,()=>{S.money-=T.preis;S.magazine.push(id);save();toast(T.name+' für die '+w.name.split(' · ')[0]+' gekauft – unter „Ausrüsten“ einsetzen');render()}))}
+      g.appendChild(c)}
+    m.appendChild(g)}
+}
+// Entdecken (wie am Schießstand): alles ansehen – Modellbild und was es kann. Nichts kaufen, leihen oder ausrüsten.
+function viewEntdecken(m){
+  m.appendChild(el('p','desc','Hier siehst du alles, was es gibt – wie die Ablage am Schießstand, nur zum Ansehen. Antippen: ansehen und durchschauen. Deine Ausrüstung bleibt, wie sie ist.'));
+  for(const [t,v] of [['Waffen',viewWeapons],['Zielfernrohre',viewGlasses],['Schalldämpfer',viewSupps],['Ferngläser',viewBinos],['Zubehör',viewExtras]]){
+    m.appendChild(el('h2',null,t));const box=el('div');v(box);
+    for(const x of box.querySelectorAll('.buy,.qty,button,p.desc:first-child'))x.remove();
+    for(const c of box.querySelectorAll('.card'))c.classList.remove('own');
+    while(box.firstChild)m.appendChild(box.firstChild)}
+  m.appendChild(el('h2',null,'Munition'));const g=el('div','grid');
+  for(const a of AMMO_TYPES){const c=el('div','card');c.appendChild(el('h3',null,a.name));c.appendChild(el('div','cal','für jede Waffe · Packung à 20 Schuss'));c.appendChild(el('p','desc',a.fx));g.appendChild(c)}
+  m.appendChild(g);
+  for(const w of WEAPONS)if(SHOP3D.has(w.id)&&!SHOP3D.loaded(w.id))SHOP3D.load(w.id).then(ok=>{if(ok&&tab==='entdecken')render()});
+}
+let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTop;m.textContent='';({weapons:viewWeapons,glasses:viewGlasses,binos:viewBinos,supps:viewSupps,ammo:viewAmmo,vehicles:viewVehicles,extras:viewExtras,magazine:viewMagazine,bench:viewBench,entdecken:viewEntdecken})[tab](m);m.scrollTop=lastTab===tab?y:0;lastTab=tab}
 render();
 // ===================== Test-Hilfen im Waffenladen – NUR im Testordner test/ =====================
 // werkzeuge/testordner.sh baut diesen Text in test/shop.html ein, und zwar ans Ende des Laden-Skripts (im selben Block),

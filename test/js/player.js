@@ -208,7 +208,9 @@ function updateOptic(dt){
 }
 function updateViewmodel(dt,sm){
   const w=W(),sc=optKind==='scope',e=sc?ease(optP):0,gl=optKind==='glass'?ease(optP):0;
-  rifle.visible=!(sc&&optP>.9)&&!ended&&started;
+  const glAuf=optKind==='glass'&&optP>.45&&!ended&&started;
+  rifle.visible=!(sc&&optP>.9)&&!glAuf&&!ended&&started; // Fernglas offen: Waffe + Arme (hängen an rifle) ausblenden
+  if(document.body.classList.contains('glasAuf')!==glAuf)document.body.classList.toggle('glasAuf',glAuf); // … und die Waffen-Anzeige (Name, Patronen) unten
   const p=VM_HOLD.clone().lerp(VM_ADS,e);
   p.y-=gl*.32;
   // Gehen, Atmen, Wackeln
