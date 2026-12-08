@@ -207,3 +207,61 @@ Neu gehängt an: `openSettings`, `initAudio`, `fire`, `updateViewmodel`, `update
 - Waffe schultern: schneller laufen, 2 Sekunden zum Anschlagen.
 - Einstellungen mit Reitern, Lautstärke, Bildschärfe, „Alle Anschüsse löschen“.
 - Steuerung anpassen: Knöpfe verschieben, größer/kleiner machen, ausblenden.
+
+---
+
+# Abschluss + Release (08.12.2026, spät)
+
+Branch `feature/kirrung` → `entwicklung` → `main`. **Jetzt im echten Spiel.**
+
+**Rückweg-Commit `main` (Stand vor dem Release): `ffd86ff`.** Bei einem Fehler: `git revert -m 1 2d2fc21` (Release-Merge) → zurück auf `ffd86ff`.
+
+## 1. Einstellungen – warum sie nicht im Spiel waren
+- **Ursache:** gebaut, gemergt und im Testordner waren sie (`js/steuerung.js`). Aber `js/ui.js` hatte die Zahnrad-Knöpfe (oben rechts, Startbildschirm, Bericht) schon beim Laden fest mit der **alten** Funktion `openSettings` verbunden. `steuerung.js` hängt sich später an `openSettings` an – das kam beim Tippen aufs Zahnrad nie an. Die Prüfungen damals haben `openSettings()` direkt aufgerufen und den Fehler deshalb nicht gesehen.
+- **Behoben:** Die drei Knöpfe rufen die Funktion jetzt erst beim Tippen auf (`()=>openSettings()`). Geprüft mit **echtem Klick aufs Zahnrad** (iPad 1180×820 und Handy 844×390):
+  - a) Reiter **Spiel · Grafik · Steuerung · Ton**; Spiel: Spielstand, Spielmodus, Ausrüstung, Wann fällt das Stück, Anschüsse · Grafik: Fernglas, Bildschärfe · Steuerung: Blickempfindlichkeit, Waffe, Knöpfe · Ton: Lautstärke.
+  - b) „Steuerung anpassen“: 15 Knöpfe als Platzhalter; mit der Maus gezogen (Schuss auf ZF, Glas über den Rand) → kein Knopf überlappt, keiner außerhalb, 15 Knöpfe gespeichert; „Auf Start-Layout zurücksetzen“ → Start-Layout ✓ (Bilder `e1_ipad_steuerung`, `e1b_handy_editor`).
+  - c) „Beim Laufen automatisch schultern“ und Knopf „Schultern“ (zu Fuß) sind da (Werte siehe Nachbesserung: 30 % schneller, 2 s Anschlag).
+  - d) „Alle Anschüsse löschen“ mit Rückfrage ist da.
+- Gleiches Muster gibt es noch bei Laden-/Bericht-Knöpfen (`openShop`, `openReview`); dort ändert es heute nichts Sichtbares, deshalb habe ich es nicht angefasst.
+
+## 2. Skill „Spuren lesen“ (Forschungsbaum → Können, neue Spalte)
+| Stufe | Level / Kosten | Leuchten (Faktor) | Tropfen in 50 m | Fährte erkennbar |
+|---|---|---|---|---|
+| ohne | – | 1× | 1× | 3 Spielstunden |
+| I | Lv 3 · 1 FP | 1,35× | 1,5× so groß | 4,5 Std. |
+| II | Lv 8 · 2 FP (nach I) | 1,7× | 2× | 6 Std. |
+| III | Lv 13 · 3 FP (nach II) | 2,1× | 2,55× | 8 Std. |
+- Kosten wie bei den anderen Können-Skills (1/2 FP) bzw. dreistufig wie bei den Waffen (1/2/3 FP).
+- „Weiter zu sehen“: Schweißtropfen werden mit der Entfernung größer (ab 8 m, voll ab 55 m), nah sieht alles aus wie bisher.
+- **Neu auch ohne Skill:** Schweiß versickert jetzt mit der Zeit (vorher blieb er, bis 800 Flecken voll waren): ab 60 % der Zeit schrumpft er, danach ist er weg. 3 Spielstunden ≈ 22 echte Minuten – für eine normale Nachsuche reicht das; wer über Nacht schläft, findet keine Fährte mehr.
+- Wirkt wie alle Können-Skills nur im Story-Modus. Test: Stufe 0–3 mit allen Werten wie oben, Baum zeigt I–III (Bild `e2_baum`).
+
+## 3. Palette
+- An der Kirrung steht **keine Palette** mehr. Säcke stellt man links neben der Schale auf den Boden (4 Plätze, Knopf „Neben die Schale“). Säcke, die im Testordner noch auf der alten Ablage lagen, werden beim Laden auf den Boden gestellt.
+- Die Palette mit der Ware bleibt am Schlachthaus hinter der Schlachtkammer. Test: 0 Paletten im Umkreis von 6 m um die Kirrung, alte Ablage-Säcke Höhe 0, Lager-Palette am Schlachthaus wie bisher (Bild `e3_kirrung`).
+
+## Release
+- `feature/kirrung` gepusht, in `entwicklung` (e9c58d8) und von dort nach `main` gemergt (Merge `2d2fc21`). Konflikte nur in `test/` und im Bericht – Stand von `entwicklung` übernommen, danach ist das Spiel in `main` gleich `entwicklung`.
+- **Spielstand v6** (`SAVE_V` 6, `SAVE_MIGR[5]`): neues Feld `kirrung` (fehlt es → leer). `saveNormalize` prüft `kirrung` und `einstellungen`. Die neuen Einstellungen (`autoSch`, `lay`, `gfx`, `vol`) und `wildkammer.items[].aufg` sind optional, ohne sie gilt der Standard. Stand ohne Versionsnummer mit `kirrung` wird als v5 erkannt. Server: `treeline_konto_speichern` nimmt v6 an (nur ältere Versionen werden abgelehnt).
+- **TL_NEWS** `2026-12-08` „Kirrung, Schlachthaus, Schultern und neue Einstellungen“ (10 kurze Punkte). Ganz neue Spieler sehen es wie immer nicht.
+- **Testordner** `test/` aus `entwicklung` neu gebaut (`werkzeuge/testordner.sh`), Test-App `test/app/` ist da.
+- `CLAUDE.md`: „SAVE_V jetzt 6“.
+
+## Tests
+| Test | Ergebnis |
+|---|---|
+| e1 Einstellungen (echter Zahnrad-Klick, iPad + Handy) | 4 Reiter, alle Abschnitte einsortiert, Editor, Schultern-Option, Anschüsse löschen ✓ |
+| e1b Steuerung anpassen (iPad + Handy) | ziehen, Rand, Fertig: 0 Überlappungen, 0 außerhalb, gespeichert, zurücksetzen ✓ |
+| e2 Spuren lesen | Stufen 0–3 wie Tabelle, Baum ✓ |
+| e3 Palette | keine Palette an der Kirrung, alte Säcke auf den Boden ✓ |
+| migration_v6 (ohne Browser) | v1, v2, v3, v4, v5 (Story, Wildkammer, Ablage), v5 mit Kirrung + neuen Einstellungen, kaputte Kirrung, ohne Version, unlesbar → alle 10 OK |
+| r1 **echtes Spiel** (Hauptordner, Ersatz-Server mit PostgreSQL + Supabase-SQL) | Start ✓, keine Testordner-Hilfen ✓, Anmeldung mit Mail ✓, alter v5-Stand (12.345 $, 2 Waffen, Strecke, Nullung) → v6, alles da ✓, „Was ist neu“ 08.12. ✓, Einstellungen über Zahnrad mit Reitern ✓, Kirrung vor Kanzel 1 in 34 m ✓, Speichern → Server Version 6 ✓, keine Fehler (Bild `r1_echt_kanzel1`) |
+
+Bilder: `berichte/bilder_kirrung3/`. Prüfungen: `werkzeuge/browsertests/kirrung3/`.
+
+## Geänderte Dateien
+`js/ui.js` (Zahnrad), `js/modi.js` + `js/blood.js` (Spuren lesen), `js/kirrung.js` (keine Palette), `js/save.js` (v6), `js/login.js` (TL_NEWS), `CLAUDE.md`, `werkzeuge/browsertests/release/migration_test.js` (prüft jetzt auf `SAVE_V`), `test/`.
+
+## Neue globale Namen
+`SPUR`, `spurStufe`, `spurMin`, `spurAltern` (blood.js), Uniform `LAMPU.uSpurW`; `KIRRUNG.bodenOk`, Funktion `bodenAblage` (in kirrung.js gekapselt). Vorher gesucht: keine Kollisionen.
