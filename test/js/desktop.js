@@ -9,7 +9,7 @@ pcOn(pcLike());
 addEventListener('touchstart',()=>{if(PC.on)pcOn(false)},{passive:true});
 // --- Mausfang (Pointer Lock) ---
 const pcCanvas=()=>document.getElementById('game');
-const anyOverlay=()=>['shopOv','settings','revOv','report','trophy','start','mapOv','spekOv','turOv','sleepOv','ablOv','wkOv'].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none'})||PC.menu;
+const anyOverlay=()=>['shopOv','settings','revOv','report','trophy','start','mapOv','spekOv','turOv','sleepOv','ablOv','wkOv','krgOv'].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none'})||PC.menu;
 function pcLock(){if(!PC.on)return;const c=pcCanvas();if(c&&c.requestPointerLock&&document.pointerLockElement!==c){try{const p=c.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
 function pcUnlock(quiet){PC.quiet=!!quiet;if(document.pointerLockElement){try{document.exitPointerLock()}catch(e){}}}
 document.addEventListener('pointerlockchange',()=>{

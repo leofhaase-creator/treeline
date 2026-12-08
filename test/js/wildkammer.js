@@ -7,8 +7,12 @@
 const WK={X:0,Z:0,in:false,ext:null,int:null,built:false,hooks:[null,null,null,null],items:[],lager:[],abfallKg:0,carry:null,ql:[],
   ov:false,sel:-1,save:null,restored:false,qlG:null,next:1};
 const WK_SMALL={rehbock:1,ricke:1,kitz:1,fuchs:1,frischling:1};
-const WK_HOOK_X=[-2.7,-1.35,0,1.35],WK_HOOK_Y=2.62,WK_HOOK_Z=-1.6;
-const WK_FOOT={x0:5.6,x1:9.6,z0:-1.8,z1:2.2,doorX:7.6};      // Anbau, Lodge-Koordinaten (lx, lz)
+const WK_HOOK_X=[-3.8,-2.45,-1.1,.25],WK_HOOK_Y=2.52,WK_HOOK_Z=-2.3;
+// Schlachthaus-Hütte (Kirrung-Update): Modell models/kirrung/schlachthaus.glb östlich der Lodge. Modell-Ursprung bei Lodge-Koordinaten (WK_HAUS.x, WK_HAUS.z).
+// Hauptraum innen: Modell-x −9.67…−0.1, z ±3.16, Boden y 0.39, Decke 3.26. Tür vorn (+z) bei Modell-x −2.3. Anbau hinten (Modell-x 0.27…2.84, z −2.88…0.56) ohne Boden, offen nach +x.
+const WK_HAUS={x:19,z:0,mx:-4.87,fy:.39,doorMX:-2.3};
+// gesperrte Flächen (Lodge-Koordinaten): Hauptraum, Anbau-Wände (Anbau selbst begehbar), Aggregat, Kram an der Rückseite
+const WK_FOOT={rects:[[8.95,19.35,-3.55,3.55],[19.2,22.65,-3.45,-2.85],[19.2,22.65,.5,1.05],[21.8,22.65,-3.45,-2.05],[21.8,22.65,-.7,1.05],[19,21,1.85,3.15],[8.1,9,.5,3.1]],doorX:19-2.3,z1:3.55};
 const WK_ABHOL=.25;                                           // Wildhändler ohne Quad: Abzug
 const wkSmall=kk=>!!WK_SMALL[kk];
 const wkSlots=it=>wkSmall(it.kk)?1:2;
@@ -31,19 +35,20 @@ function wkMakeItem(a){
     erlegt:a.wkErlegt!=null?a.wkErlegt:wkNow(),kuehl:null,abzug:0,skinned:false,cuts:{},ort:'feld',haken:-1,x:a.g.position.x,z:a.g.position.z,ry:a.g.rotation.y}}
 // Erlegt-Zeit merken
 {const _b=bagIt;bagIt=function(a){if(a&&a.wkErlegt==null)a.wkErlegt=wkNow();let r=_b.apply(this,arguments);
-  if(typeof r==='string'&&isIsle()&&a&&a.musVal&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Wert ganz ca. '+fmtD(Math.round(a.musVal.got*(a.musVal.grp==='fuchs'?1:ANA.WHOLE)/10)*10)+(a.musVal.grp==='fuchs'?'':', zerwirkt bis '+fmtD(Math.round(a.musVal.got/10)*10)));return r}}
+  if(typeof r==='string'&&isIsle()&&a&&a.musVal&&a.musVal.grp==='fuchs'&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Fuchs: Geld nur abgezogen im Schlachthaus (bis ca. '+fmtD(Math.round(a.musVal.got/10)*10)+')');
+  else if(typeof r==='string'&&isIsle()&&a&&a.musVal&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Wert ganz ca. '+fmtD(Math.round(a.musVal.got*(a.musVal.grp==='fuchs'?1:ANA.WHOLE)/10)*10)+(a.musVal.grp==='fuchs'?'':', zerwirkt bis '+fmtD(Math.round(a.musVal.got/10)*10)));return r}}
 // Bergen auf der Insel: Punkte, Strecke, Trophäe, Röntgen wie bisher – Geld erst beim Verkauf (Strafen sofort)
 {const _c=collectAnimal;collectAnimal=function(a){
   if(typeof isIsle!=='function'||!isIsle()||!a||a.harvested||typeof ANA==='undefined')return _c.apply(this,arguments);
-  const r=a.rep;let fine=0;if(r&&r.pend){const V=a.musVal,val=V?Math.round(V.got*(V.grp==='fuchs'?1:ANA.WHOLE)/10)*10:0;fine=Math.min(0,r.usd-val);r.usdWert=r.usd-fine;r.usd=fine}
+  const r=a.rep;let fine=0;if(r&&r.pend){const V=a.musVal,val=V&&V.grp!=='fuchs'?Math.round(V.got*ANA.WHOLE/10)*10:0;fine=Math.min(0,r.usd-val);r.usdWert=r.usd-fine;r.usd=fine}
   const res=_c.apply(this,arguments);
-  if(r){r.wk=1;const t=WK.soldNote||'Wildbret-Erlös erst beim Verkauf (Revier, Wildkammer oder zerwirkt)';if(a.rec)a.rec.result=(a.rec.result||'').replace(/ · \+0[\s ]*\$/,'')+'\n'+t}
+  if(r){r.wk=1;const t=WK.soldNote||'Wildbret-Erlös erst beim Verkauf (Revier, Schlachthaus oder zerwirkt)';if(a.rec)a.rec.result=(a.rec.result||'').replace(/ · \+0[\s ]*\$/,'')+'\n'+t}
   return res}}
 // Nach dem Ansehen nicht noch einmal die Auswertung öffnen
 {const _o=openReview;openReview=function(){if(WK.noRev)return;return _o.apply(this,arguments)}}
 // ---------- Quad: hinten 1 großes oder 2 kleine, vorne 1 Stück jeder Größe ----------
 function wkQuadNear(x,z,d){return typeof VEHG!=='undefined'&&VEHG.ready&&VEHG.owned&&!VEHG.driving&&Math.hypot(VEHG.x-x,VEHG.z-z)<=d}
-function wkQuadFit(kk){let h=0,v=0;for(const it of WK.ql){if(it.qpos==='v')v++;else h+=wkSlots(it)}if(h+(wkSmall(kk)?1:2)<=2)return 'h';if(!v)return 'v';return null}
+function wkQuadFit(kk){if(typeof KIRRUNG!=='undefined'&&KIRRUNG.ql.length)return null;let h=0,v=0;for(const it of WK.ql){if(it.qpos==='v')v++;else h+=wkSlots(it)}if(h+(wkSmall(kk)?1:2)<=2)return 'h';if(!v)return 'v';return null}
 function wkHookFree(){return WK.hooks.findIndex(h=>!h)}
 // Preise je Stufe (Anteil vom Wert zerwirkt): Revier an den Wildhändler, ganz in der Decke, abgezogen, Teilstücke
 const WK_F={revier:.45,decke:.5,abgezogen:.65};
@@ -59,10 +64,11 @@ function wkOptionen(a,go){
   if(small){if(wkQuadNear(x,z,6)&&q)L.push({label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))});
     else if(WK.carry)L.push({label:'Aufnehmen',sub:'du trägst schon ein Stück',off:1});
     else L.push({label:it.kg<=13?'Aufnehmen (tragen)':'Aufnehmen (ziehen)',cls:'prim',sub:it.kg+' kg',fn:go(()=>wkPickup(a,'trag'))});
-    if(!(wkQuadNear(x,z,6)&&q))L.push({label:'Wildhändler bringt es',sub:'in die Wildkammer · −25 %',fn:go(()=>wkPickup(a,'haendler'))})}
+    if(!(wkQuadNear(x,z,6)&&q))L.push({label:'Wildhändler bringt es',sub:'ins Schlachthaus · −25 %',fn:go(()=>wkPickup(a,'haendler'))})}
   else if(wkQuadNear(x,z,8))L.push(q?{label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))}:{label:'Aufladen',sub:'Quad ist voll',off:1});
   else if(typeof VEHG!=='undefined'&&VEHG.owned)L.push({label:'Aufladen',sub:'Quad fehlt – bis 8 m heranfahren',off:1});
-  else L.push({label:'Wildhändler bringt es',cls:'prim',sub:'in die Wildkammer · −25 %',fn:go(()=>wkPickup(a,'haendler'))});
+  else L.push({label:'Wildhändler bringt es',cls:'prim',sub:'ins Schlachthaus · −25 %',fn:go(()=>wkPickup(a,'haendler'))});
+  if(kk==='fuchs'){L.push({label:'An Wildhändler verkaufen',sub:'Fuchs: 0 $ – Geld nur abgezogen im Schlachthaus',off:1});return L}
   const sv=Math.round(wkStageVal(it,WK_F.revier));L.push({label:'An Wildhändler verkaufen',cls:'sell',sub:sv+' $ sofort',fn:go(()=>wkSellField(a))});
   return L}
 // Auswahlfenster, wenn es zum Stück keine Schuss-Auswertung gibt (z. B. nach der Nachsuche gefunden)
@@ -78,7 +84,7 @@ function wkWahl(a){let w=$('wkWahl');
   const c=document.createElement('button');c.className='btn';c.textContent='Schließen';c.style.cssText='position:static;transform:none;width:100%;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px';
   c.addEventListener('click',e=>{e.stopPropagation();zu()});w.appendChild(c);w.style.display='flex'}
 // getragenes Stück gleich an den Wildhändler verkaufen
-function wkSellCarry(){const it=WK.carry;if(!it)return;const v=Math.round(wkStageVal(it,WK_F.revier));WK.carry=null;
+function wkSellCarry(){const it=WK.carry;if(!it)return;if(it.kk==='fuchs'){msg('Den Fuchs nimmt der Wildhändler nicht – im Schlachthaus abziehen bringt Geld',3);return}const v=Math.round(wkStageVal(it,WK_F.revier));WK.carry=null;
   const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);earn(v);wkHud();msg(it.name+' an den Wildhändler verkauft · +'+fmtD(v),3);saveSoon('verkauf')}
 // Bergen-Knopf öffnet immer zuerst die Ansicht (auch ohne Quad in der Nähe)
 function wkView(a){const mine=wkAnimalRecs(a);if(!mine.length)return false;WK.revA=a;openReview(mine[mine.length-1],mine);return true}
@@ -104,12 +110,12 @@ function wkView(a){const mine=wkAnimalRecs(a);if(!mine.length)return false;WK.re
   return r}}
 function wkPickup(a,how){
   const it0=a.wkItem,kk=it0?it0.kk:a.kk;how=how||(wkSmall(kk)?'trag':'quad');
-  if(how==='quad'){const q=wkQuadFit(kk);if(!q||!wkQuadNear(a.g.position.x,a.g.position.z,wkSmall(kk)?6:8)){msg(q?'Fahr mit dem Quad bis an das Stück heran (unter 8 m)':'Das Quad ist voll – erst an der Wildkammer abladen',2.8);return}
+  if(how==='quad'){const q=wkQuadFit(kk);if(!q||!wkQuadNear(a.g.position.x,a.g.position.z,wkSmall(kk)?6:8)){msg(q?'Fahr mit dem Quad bis an das Stück heran (unter 8 m)':'Das Quad ist voll – erst am Schlachthaus abladen',2.8);return}
     const it=wkTake(a);wkToQuad(it);msg(it.name+' '+(it.qpos==='v'?'vorne':'hinten')+' aufs Quad geladen ('+it.kg+' kg)',2.8);return}
   if(how==='trag'){if(!wkSmall(kk)){msg('Zu schwer zum Tragen – nur mit dem Quad',2.6);return}if(WK.carry){msg('Du trägst schon ein Stück',2);return}
-    const it=wkTake(a);it.ort='trag';WK.carry=it;wkHud();msg(it.name+(it.kg<=13?' aufgenommen – du trägst ':' – du ziehst ')+it.kg+' kg. Bring es zur Wildkammer östlich der Lodge.',3.6);saveSoon('bergen');return}
-  if(how==='haendler'){const h=wkHookFree();if(h<0){msg('Alle Haken in der Wildkammer sind belegt – erst zerwirken oder verkaufen',3);return}
-    const it=wkTake(a);it.abzug=WK_ABHOL;wkToHook(it,h,true);msg('Der Wildhändler bringt '+it.name+' in deine Wildkammer (−25 % für die Abholung)',3.6)}}
+    const it=wkTake(a);it.ort='trag';WK.carry=it;wkHud();msg(it.name+(it.kg<=13?' aufgenommen – du trägst ':' – du ziehst ')+it.kg+' kg. Bring es zum Schlachthaus östlich der Lodge.',3.6);saveSoon('bergen');return}
+  if(how==='haendler'){const h=wkHookFree();if(h<0){msg('Alle Haken im Schlachthaus sind belegt – erst zerwirken oder verkaufen',3);return}
+    const it=wkTake(a);it.abzug=WK_ABHOL;wkToHook(it,h,true);msg('Der Wildhändler bringt '+it.name+' in dein Schlachthaus (−25 % für die Abholung)',3.6)}}
 // Stück aus dem Revier nehmen: beim ersten Mal bergen (Punkte, Strafen), danach nur wieder aufnehmen
 function wkTake(a,noItem){let it=a.wkItem;
   if(!it){WK.noRev=true;try{collectAnimal(a)}finally{WK.noRev=false}it=wkMakeItem(a);Object.defineProperty(a,'wkItemRef',{value:it,configurable:true,writable:true});if(!noItem)WK.items.push(it)}
@@ -176,59 +182,94 @@ function wkLook(m,it){if(typeof ANA==='undefined')return;try{ANA.attach(m)}catch
     else o.visible=!!u.wkVis&&!it.skinned});
 }
 // ---------- Anbau außen ----------
-function wkFootW(x,z,m){if(typeof ISLE==='undefined'||!ISLE.lodge)return false;const lx=x-ISLE.lodge.x,lz=z-ISLE.lodge.z;m=m||0;return lx>WK_FOOT.x0-m&&lx<WK_FOOT.x1+m&&lz>WK_FOOT.z0-m&&lz<WK_FOOT.z1+m}
-const wkDoorW=()=>({x:ISLE.lodge.x+WK_FOOT.doorX,z:ISLE.lodge.z+WK_FOOT.z1+.9});
-{const _vb=vehBlocked;vehBlocked=function(x,z){return wkFootW(x,z,.6)?'Wildkammer':_vb.apply(this,arguments)}}
-function wkBuildExt(){if(WK.ext||typeof isleG==='undefined'||!ISLE.lodge)return;const L=ISLE.lodge,F=WK_FOOT;
-  const cx=(F.x0+F.x1)/2,cz=(F.z0+F.z1)/2,w=F.x1-F.x0,d=F.z1-F.z0;let y0=1e9;for(const [x,z] of [[F.x0,F.z0],[F.x1,F.z0],[F.x0,F.z1],[F.x1,F.z1],[cx,cz]])y0=Math.min(y0,heightAt(L.x+x,L.z+z));
-  const G=new THREE.Group();G.position.set(L.x+cx,y0,L.z+cz);isleG.add(G);WK.ext=G;
-  const wood=new THREE.MeshStandardMaterial({map:plankTex([120,86,56],17,2,1.2),roughness:.9}),dark=new THREE.MeshStandardMaterial({color:0x3a2a1c,roughness:.85}),stone=new THREE.MeshStandardMaterial({color:0x6e6a62,roughness:1});
-  const bx=(W,H,D,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;G.add(b);return b};
-  bx(w+.2,1.6,d+.2,0,-.7,0,stone);bx(w,2.9,d,0,1.45,0,wood);
-  const roof=bx(w+.6,.14,d+.8,0,3.02,0,dark);roof.rotation.x=.1;
-  bx(1.05,2.1,.08,F.doorX-cx,1.05,d/2+.04,dark);bx(1.25,.1,.12,F.doorX-cx,2.15,d/2+.06,dark);
-  {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.42),new THREE.MeshBasicMaterial({map:signTex(['WILDKAMMER','Haken · Kühlung'],512,136,'#2a1d12','#e8c98a')}));s.position.set(F.doorX-cx,2.55,d/2+.07);G.add(s)}
-  // Kühlaggregat an der Seite
-  bx(.5,.7,.9,w/2+.27,1.7,-.3,new THREE.MeshStandardMaterial({color:0xb8bcc0,roughness:.5,metalness:.3}));
-  {const f=new THREE.Mesh(new THREE.CircleGeometry(.28,20),new THREE.MeshStandardMaterial({color:0x30343a,roughness:.7}));f.position.set(w/2+.53,1.7,-.3);f.rotation.y=Math.PI/2;G.add(f)}
+function wkFootW(x,z,m){if(typeof ISLE==='undefined'||!ISLE.lodge)return false;const lx=x-ISLE.lodge.x,lz=z-ISLE.lodge.z;m=m||0;return WK_FOOT.rects.some(q=>lx>q[0]-m&&lx<q[1]+m&&lz>q[2]-m&&lz<q[3]+m)}
+const wkDoorW=()=>({x:ISLE.lodge.x+WK_FOOT.doorX,z:ISLE.lodge.z+WK_FOOT.z1+.9});   // vor der Tür der Hütte
+{const _vb=vehBlocked;vehBlocked=function(x,z){return wkFootW(x,z,.6)?'Schlachthaus':_vb.apply(this,arguments)}}
+// Modelle der Hütte laden (Testordner: eigene Kopie unter test/models/)
+const WK_BASIS=typeof window!=='undefined'&&window.TL_TESTORDNER?'test/':'';
+const WK_GLB={};
+function wkGlb(n){if(!WK_GLB[n])WK_GLB[n]=new Promise(res=>{try{new THREE.GLTFLoader().load(WK_BASIS+'models/kirrung/'+n+'.glb',g=>{
+    g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const m=o.material;if(m&&m.map&&THREE.sRGBEncoding)m.map.encoding=THREE.sRGBEncoding;if(m&&m.name==='Glass'){m.depthWrite=false}if(m&&n!=='schlachthaus'){m.metalness=0;m.metalnessMap=null;m.needsUpdate=true}}});res(g.scene)},undefined,e=>{console.warn('Modell fehlt',n,e);res(null)})}catch(e){res(null)}});
+  return WK_GLB[n]}
+function wkBuildExt(){if(WK.ext||typeof isleG==='undefined'||!ISLE.lodge)return;const L=ISLE.lodge,H=WK_HAUS;
+  let y0=1e9;for(const q of WK_FOOT.rects.slice(0,2))for(const [x,z] of [[q[0],q[2]],[q[1],q[2]],[q[0],q[3]],[q[1],q[3]]])y0=Math.min(y0,heightAt(L.x+x,L.z+z));
+  const G=new THREE.Group();G.position.set(L.x+H.x,y0-.04,L.z+H.z);isleG.add(G);WK.ext=G;
+  wkGlb('schlachthaus').then(m=>{if(!m){// Platzhalter, falls das Modell fehlt
+      const b=new THREE.Mesh(new THREE.BoxGeometry(10.2,3.3,7),new THREE.MeshStandardMaterial({color:0xb0a898,roughness:.9}));b.position.set(-4.87,1.65,0);G.add(b);return}
+    G.add(m);WK.extM=m});
+  // Schilder: über der Tür und am Anbau (Futter-Bestellung)
+  {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.42),new THREE.MeshBasicMaterial({map:signTex(['SCHLACHTHAUS','Wildkammer · Haken · Kühlung'],512,136,'#2a1d12','#e8c98a')}));s.position.set(H.doorMX,2.95,3.5);G.add(s)}
+  {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.42),new THREE.MeshBasicMaterial({map:signTex(['FUTTER','Bestellung · Palette'],512,160,'#2a1d12','#e8c98a')}));s.position.set(3.63,2.45,-1.4);s.rotation.y=Math.PI/2;G.add(s)}
 }
 // ---------- Raum innen ----------
 function wkTileTex(base,line,n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext&&c.getContext('2d');if(x){x.fillStyle=base;x.fillRect(0,0,256,256);x.strokeStyle=line;x.lineWidth=3;const s=256/n;for(let i=0;i<=n;i++){x.beginPath();x.moveTo(i*s,0);x.lineTo(i*s,256);x.stroke();x.beginPath();x.moveTo(0,i*s);x.lineTo(256,i*s);x.stroke()}}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+// Innenraum = Hauptraum der Hütte (gleiches Modell), eingerichtet als Wildkammer. Ursprung = Raummitte auf dem Boden.
+// Raum innen x −4.8…4.77, z −3.16…3.16, Decke 2.87. Fenster: vorn (+z) x −2.78…−1.3, hinten (−z) x −2.78…−1.3 und 1.54…3.13 (ab 0.73 m Höhe). Tür vorn x 2.06…3.08.
 function wkBuildInt(){if(WK.int)return;WK.X=LODGE.IX+40;WK.Z=LODGE.IZ;
   const G=new THREE.Group();G.position.set(WK.X,LODGE.FY,WK.Z);G.visible=false;isleG.add(G);WK.int=G;
-  const H=3.0,T=.15,W=7.2,D=5.2;
-  const wallT=wkTileTex('#cfd3d0','#a7aca9',8);wallT.repeat.set(3,1.5);const floorT=wkTileTex('#8c8f8c','#6d706d',6);floorT.repeat.set(3,2);
-  const wallM=new THREE.MeshStandardMaterial({map:wallT,roughness:.45}),floorM=new THREE.MeshStandardMaterial({map:floorT,roughness:.7}),ceilM=new THREE.MeshStandardMaterial({color:0xd9dcda,roughness:.8});
-  const steel=new THREE.MeshStandardMaterial({color:0xb9bec2,roughness:.3,metalness:.75}),dark=new THREE.MeshStandardMaterial({color:0x2f3236,roughness:.6,metalness:.3});
+  const H=2.87,XW=4.77,ZW=3.16;
+  wkGlb('schlachthaus').then(m=>{if(m){const c=m.clone(true);c.position.set(-WK_HAUS.mx,-WK_HAUS.fy,0);G.add(c)}
+    else{// Platzhalter-Raum
+      const wm=new THREE.MeshStandardMaterial({color:0xd8dad6,roughness:.8,side:THREE.BackSide}),b=new THREE.Mesh(new THREE.BoxGeometry(XW*2,H,ZW*2),wm);b.position.y=H/2;G.add(b)}});
+  const floorT=wkTileTex('#d9dcd8','#b6bab6',8);floorT.repeat.set(5,3);const wallT=wkTileTex('#eef0ee','#c9cdca',6);wallT.repeat.set(1,1);
+  const floorM=new THREE.MeshStandardMaterial({map:floorT,roughness:.35,metalness:.05}),tileM=new THREE.MeshStandardMaterial({map:wallT,roughness:.3});
+  const steel=new THREE.MeshStandardMaterial({color:0xd3d8dc,roughness:.32,metalness:.28}),dark=new THREE.MeshStandardMaterial({color:0x2f3236,roughness:.6,metalness:.3}),
+    white=new THREE.MeshStandardMaterial({color:0xf1f3f2,roughness:.4}),red=new THREE.MeshStandardMaterial({color:0x7a1c18,roughness:.55});
   const bx=(w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;G.add(b);return b};
-  bx(W,H,T,0,H/2,-D/2,wallM);bx(T,H,D,-W/2,H/2,0,wallM);bx(T,H,D,W/2,H/2,0,wallM);
-  bx(W/2-.6,H,T,-W/4-.3,H/2,D/2,wallM);bx(W/2-.6,H,T,W/4+.3,H/2,D/2,wallM);bx(1.2,H-2.2,T,0,2.2+(H-2.2)/2,D/2,wallM);
-  {const f=new THREE.Mesh(new THREE.PlaneGeometry(W,D),floorM);f.rotation.x=-Math.PI/2;G.add(f);const c=new THREE.Mesh(new THREE.PlaneGeometry(W,D),ceilM);c.rotation.x=Math.PI/2;c.position.y=H;G.add(c)}
-  // Tür
-  bx(1.1,2.18,.08,0,1.09,D/2-.02,new THREE.MeshStandardMaterial({color:0x6c7378,roughness:.4,metalness:.5}));
-  {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.3),new THREE.MeshBasicMaterial({map:signTex(['AUSGANG','Tür antippen'],384,120,'#2a1d12','#e8c98a')}));s.position.set(0,2.5,D/2-.09);s.rotation.y=Math.PI;G.add(s)}
-  // Hakenbahn mit 4 Haken
-  bx(6.4,.08,.08,0,WK_HOOK_Y+.12,WK_HOOK_Z,steel);for(const x of [-3.1,3.1])bx(.06,H-WK_HOOK_Y-.12,.06,x,(H+WK_HOOK_Y+.12)/2,WK_HOOK_Z,steel);
+  const cyl=(r,h,x,y,z,m,rx,rz)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),m);c.position.set(x,y,z);if(rx)c.rotation.x=rx;if(rz)c.rotation.z=rz;G.add(c);return c};
+  const sign=(lines,w,h,x,y,z,ry,bg,fg)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:signTex(lines,512,Math.round(512*h/w),bg||'#1f2326',fg||'#e8c98a')}));s.position.set(x,y,z);s.rotation.y=ry||0;G.add(s);return s};
+  // heller Fliesenboden
+  {const f=new THREE.Mesh(new THREE.PlaneGeometry(XW*2-.02,ZW*2-.02),floorM);f.rotation.x=-Math.PI/2;f.position.y=.012;G.add(f)}
+  // Fliesenspiegel an den Wänden (1,5 m hoch, unter den Fenstern nur bis 0,7 m, Tür frei)
+  const tiles=(x0,x1,h,along,pos,ry)=>{if(x1-x0<.05)return;const t=wallT.clone();t.needsUpdate=true;t.repeat.set((x1-x0)/.25/6,h/.25/6);const m=new THREE.MeshStandardMaterial({map:t,roughness:.3});
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,h),m);p.rotation.y=ry;if(along==='x')p.position.set((x0+x1)/2,h/2,pos);else p.position.set(pos,h/2,(x0+x1)/2);G.add(p)};
+  const T=1.5,W0=.7,o=.012;
+  // hinten (−z): Fenster −2.78…−1.3 und 1.54…3.13
+  tiles(-XW,-2.85,T,'x',-ZW+o,0);tiles(-2.85,-1.23,W0,'x',-ZW+o,0);tiles(-1.23,1.47,T,'x',-ZW+o,0);tiles(1.47,3.2,W0,'x',-ZW+o,0);tiles(3.2,XW,T,'x',-ZW+o,0);
+  // vorn (+z): Fenster −2.78…−1.3, Tür 2.06…3.08
+  tiles(-XW,-2.85,T,'x',ZW-o,Math.PI);tiles(-2.85,-1.23,W0,'x',ZW-o,Math.PI);tiles(-1.23,2.0,T,'x',ZW-o,Math.PI);tiles(3.14,XW,T,'x',ZW-o,Math.PI);
+  // Stirnwände
+  tiles(-ZW,ZW,T,'z',-XW+o,Math.PI/2);tiles(-ZW,ZW,T,'z',XW-o,-Math.PI/2);
+  // Ausgang über der Tür
+  sign(['AUSGANG','Tür antippen'],1.0,.3,2.57,2.45,ZW-.03,Math.PI,'#2a1d12');
+  // Rohrbahn mit 4 Aufbrechhaken (an zwei Abhängern unter der Decke) und Wanne darunter
+  bx(6.5,.06,.06,-1.3,WK_HOOK_Y+.14,WK_HOOK_Z,steel);for(const x of [-4.4,.6,1.8])bx(.05,H-WK_HOOK_Y-.14,.05,x,(H+WK_HOOK_Y+.14)/2,WK_HOOK_Z,steel);
   WK_HOOK_X.forEach((x,i)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.07,.012,6,14,Math.PI*1.4),steel);t.position.set(x,WK_HOOK_Y,WK_HOOK_Z);t.rotation.z=Math.PI*.8;G.add(t);bx(.02,.1,.02,x,WK_HOOK_Y+.07,WK_HOOK_Z,steel);
-    const s=new THREE.Mesh(new THREE.PlaneGeometry(.42,.22),new THREE.MeshBasicMaterial({map:signTex(['HAKEN '+(i+1)],256,128,'#1f2326','#e8c98a')}));s.position.set(x,WK_HOOK_Y+.26,-D/2+.09);G.add(s)});
-  // Wanne unter den Haken
-  bx(6.2,.12,.9,0,.06,WK_HOOK_Z,steel);
-  // Kühlung rechts (Verdampfer mit Lüftern, Anzeige 2 °C)
-  bx(.35,.6,1.9,W/2-.25,H-.5,.4,new THREE.MeshStandardMaterial({color:0xe2e5e8,roughness:.4,metalness:.2}));
-  for(const z of [-.2,.4,1.0]){const f=new THREE.Mesh(new THREE.CircleGeometry(.2,18),dark);f.position.set(W/2-.43,H-.5,z);f.rotation.y=-Math.PI/2;G.add(f)}
-  {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.5),new THREE.MeshBasicMaterial({map:signTex(['KÜHLHAUS  2 °C','Lager & Verkauf'],512,190,'#13212a','#8fe0ff')}));s.position.set(W/2-.09,1.75,.4);s.rotation.y=-Math.PI/2;G.add(s)}
-  // Kühlregal (Lager) und Zerwirktisch
-  bx(.6,1.6,1.6,W/2-.4,.8,.4,steel);for(const y of [.4,.8,1.2])bx(.62,.03,1.62,W/2-.4,y,.4,dark);
-  bx(.9,.06,1.8,-W/2+.55,.9,.6,steel);for(const [dx,dz] of [[-.38,-.82],[.38,-.82],[-.38,.82],[.38,.82]])bx(.05,.9,.05,-W/2+.55+dx,.45,.6+dz,steel);
-  {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:signTex(['ZERWIRKEN'],384,96,'#1f2326','#e8c98a')}));s.position.set(-W/2+.09,1.8,.6);s.rotation.y=Math.PI/2;G.add(s)}
-  // Licht: kalt-weiß
-  for(const x of [-2,2]){const l=new THREE.PointLight(0xeaf4ff,.55,9,1.4);if(l.position)l.position.set(x,H-.3,0);G.add(l);const b=bx(1.0,.05,.18,x,H-.05,0,new THREE.MeshBasicMaterial({color:0xf2f8ff}))}
-  G.add(new THREE.AmbientLight(0xe8f0ff,.16));
+    sign(['HAKEN '+(i+1)],.42,.21,x,WK_HOOK_Y+.32,-ZW+.03,0)});
+  bx(5.4,.12,.86,-1.75,.06,WK_HOOK_Z,steel);bx(5.4,.02,.7,-1.75,.125,WK_HOOK_Z,dark);
+  // Aufbrechhaken (Spreizhaken) mit hängendem Stück (Reh aus der Decke, schlicht) am Ende der Bahn
+  {const sx=1.25;bx(.5,.03,.03,sx,WK_HOOK_Y-.02,WK_HOOK_Z,steel);bx(.02,.14,.02,sx,WK_HOOK_Y+.06,WK_HOOK_Z,steel);
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(.17,.12,1.0,10),red);body.position.set(sx,WK_HOOK_Y-.75,WK_HOOK_Z);G.add(body);
+    for(const d of [-.13,.13]){const l=cyl(.045,.55,sx+d,WK_HOOK_Y-.27,WK_HOOK_Z,red);l.rotation.z=d>0?-.25:.25}
+    const n=cyl(.08,.3,sx,WK_HOOK_Y-1.3,WK_HOOK_Z,red);n.scale.set(1,1,.9);
+    bx(.36,.07,.5,sx,.035,WK_HOOK_Z,steel)}
+  // Kühlzelle in der Ecke links vorn, Tür nach rechts
+  {const x0=-XW,x1=-3.2,z0=.62,z1=ZW,cw=x1-x0,cd=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,ch=2.45;
+    bx(cw,ch,cd,cx,ch/2,cz,white);bx(.05,1.95,1.0,x1+.03,1.0,1.8,steel);bx(.06,.4,.06,x1+.08,1.1,1.42,dark);
+    sign(['KÜHLZELLE  2 °C','Lager & Verkauf'],1.0,.38,x1+.065,2.2,1.8,Math.PI/2,'#13212a','#8fe0ff');
+    bx(.6,.35,.5,cx,ch+.18,cz,white);for(const z of [cz-.12,cz+.12]){const f=new THREE.Mesh(new THREE.CircleGeometry(.1,14),dark);f.position.set(cx+.31,ch+.18,z);f.rotation.y=Math.PI/2;G.add(f)}}
+  // Edelstahl-Zerlegetisch rechts (längs), mit Ablage
+  {const x0=2.4,x1=3.4,z0=-1.4,z1=.6,cx=(x0+x1)/2,cz=(z0+z1)/2;bx(x1-x0,.05,z1-z0,cx,.9,cz,steel);bx(x1-x0-.1,.03,z1-z0-.1,cx,.25,cz,steel);
+    for(const [dx,dz] of [[-.44,-.94],[.44,-.94],[-.44,.94],[.44,.94]])bx(.05,.9,.05,cx+dx,.45,cz+dz,steel);
+    bx(.36,.03,.26,cx-.15,.94,cz+.3,new THREE.MeshStandardMaterial({color:0xe9e3d2,roughness:.6}));   // Schneidbrett
+    sign(['ZERLEGETISCH'],.9,.22,cx,1.65,-ZW+.03,0)}
+  // Wasserbecken (Edelstahl) an der rechten Stirnwand, darüber Magnetleiste mit Messern
+  {const x=XW-.3,z=1.55;bx(.56,.85,1.0,x,.425,z,steel);bx(.42,.04,.8,x,.86,z,dark);cyl(.02,.32,XW-.08,1.05,z,steel);const h=cyl(.018,.18,XW-.16,1.2,z,steel);h.rotation.z=Math.PI/2;
+    bx(.03,.05,.8,XW-.02,1.6,z,dark);[-.3,-.15,0,.15,.3].forEach((dz,i)=>{bx(.012,.13,.03,XW-.04,1.68,z+dz,dark);bx(.006,i%2?.2:.26,.035,XW-.04,1.52-(i%2?.02:.05),z+dz,steel)})}
+  // Waage: Bank an der rechten Stirnwand mit Plattformwaage und Anzeige
+  {const x=XW-.3,z=-2.0;bx(.56,.06,1.1,x,.85,z,steel);for(const dz of [-.5,.5])bx(.05,.85,.05,x,.425,z+dz,steel);
+    bx(.4,.06,.4,x,.91,z-.15,steel);bx(.06,.32,.06,x+.12,1.1,z+.25,dark);
+    const s=sign(['12,4 kg'],.26,.12,x+.08,1.28,z+.25,-Math.PI/2,'#0c1a12','#7dff9a');s.position.x=x+.08;
+    sign(['WAAGE'],.5,.14,XW-.015,1.55,z,-Math.PI/2)}
+  // Licht: drei kalt-weiße Leuchten unter der Decke
+  for(const x of [-2.8,0,2.6]){const l=new THREE.PointLight(0xeaf4ff,.5,10,1.4);if(l.position)l.position.set(x,H-.35,0);G.add(l);bx(1.1,.05,.2,x,H-.06,0,new THREE.MeshBasicMaterial({color:0xf2f8ff}))}
+  G.add(new THREE.AmbientLight(0xe8f0ff,.22));
   WK.hookG=new THREE.Group();G.add(WK.hookG);
-  WK.rects=[[-3.3,3.3,-.95,2.3]];WK.obst=[[-3.6,-2.95,-.4,1.6],[3.0,3.6,-.5,1.3]];
-  WK.spots=[{k:'wkout',x:0,z:2.2,r:1.6,label:'Wildkammer verlassen'},...WK_HOOK_X.map((x,i)=>({k:'wkh'+i,x,z:-.85,r:1.6,label:'Haken '+(i+1)})),
-    {k:'wkkuehl',x:2.6,z:.4,r:1.7,label:'Kühlhaus: Lager und Verkauf'},{k:'wktisch',x:-2.6,z:.6,r:1.6,label:'Zerwirktisch'}];
+  WK.rects=[[-4.45,4.45,-2.85,2.85]];
+  WK.obst=[[-4.8,-3.15,.55,3.2],[2.4,3.4,-1.4,.6],[XW-.6,XW,1.0,2.1],[XW-.6,XW,-2.6,-1.4],[-4.45,.95,-2.85,-1.95],[1.0,1.5,-2.85,-1.95]];
+  WK.spots=[{k:'wkout',x:2.57,z:2.4,r:1.3,label:'Schlachthaus verlassen'},...WK_HOOK_X.map((x,i)=>({k:'wkh'+i,x,z:-1.4,r:.75,label:'Haken '+(i+1)})),
+    {k:'wkkuehl',x:-2.55,z:1.8,r:1.2,label:'Kühlzelle: Lager und Verkauf'},{k:'wktisch',x:1.75,z:-.4,r:1.2,label:'Zerlegetisch'}];
 }
 function wkSpotLabels(){if(!WK.spots)return;for(const s of WK.spots){const m=/^wkh(\d)$/.exec(s.k);if(!m)continue;const i=+m[1],it=WK.hooks[i];s.label=it?'Haken '+(i+1)+': '+it.name+' zerwirken':'Haken '+(i+1)+' (frei)'}}
 // Stücke an den Haken (Modelle)
@@ -242,19 +283,19 @@ function wkToHook(it,i,keepOut){it.ort='haken';it.haken=i;WK.hooks[i]=it;if(it.k
 function wkEnter(){if(!WK.int)wkBuildInt();
   fadeDo(()=>{WK.keep={IX:LODGE.IX,IZ:LODGE.IZ,rects:LODGE.rects,obst:LODGE.obst,spots:LODGE.spots};
     LODGE.IX=WK.X;LODGE.IZ=WK.Z;LODGE.rects=WK.rects;LODGE.obst=WK.obst;LODGE.spots=WK.spots;LODGE.in=true;WK.in=true;WK.int.visible=true;if(LODGE.int)LODGE.int.visible=false;
-    optWant=null;if(typeof setProne==='function'&&PL.prone)setProne(false);PL.crouch=false;PL.onFoot=true;PL.x=WK.X;PL.z=WK.Z+1.7;yaw=0;pitch=-.02;
+    optWant=null;if(typeof setProne==='function'&&PL.prone)setProne(false);PL.crouch=false;PL.onFoot=true;PL.x=WK.X+2.57;PL.z=WK.Z+2.3;yaw=.35;pitch=-.06;
     cam.position.set(PL.x,LODGE.FY+1.68,PL.z);document.body.classList.add('inLodge','walk','inWK');scene.fog.near=200;scene.fog.far=1200;
     for(const a of animals)if(a.state!=='down'&&!a.wounded){scene.remove(a.g);a.removed=true}for(let i=animals.length-1;i>=0;i--)if(animals[i].removed)animals.splice(i,1);
     // getragenes Stück an den nächsten freien Haken
     if(WK.carry){const h=wkHookFree();if(h>=0){const it=WK.carry;WK.carry=null;wkToHook(it,h);wkHud();msg(it.name+' hängt an Haken '+(h+1)+' – ab jetzt gekühlt',3)}else msg('Alle Haken belegt – erst zerwirken',2.6)}
-    wkHooksBuild();try{lodgeLight()}catch(e){}if(!WK.carry)msg('Wildkammer · 2 °C',1.8)})}
+    wkHooksBuild();try{lodgeLight()}catch(e){}if(!WK.carry)msg('Schlachthaus · Wildkammer 2 °C',1.8)})}
 function wkRestoreLodge(){if(!WK.in)return;const k=WK.keep;if(k){LODGE.IX=k.IX;LODGE.IZ=k.IZ;LODGE.rects=k.rects;LODGE.obst=k.obst;LODGE.spots=k.spots}WK.in=false;if(WK.int)WK.int.visible=false;document.body.classList.remove('inWK');wkOvClose(true)}
 function wkLeave(){fadeDo(()=>{wkRestoreLodge();LODGE.in=false;document.body.classList.remove('inLodge');scene.fog.near=MP.fog[0];scene.fog.far=MP.fog[1];
   const d=wkDoorW();PL.x=d.x;PL.z=d.z+.4;yaw=Math.PI;pitch=-.05;cam.position.set(PL.x,heightAt(PL.x,PL.z)+1.68,PL.z);scatterGrass(PL.x,PL.z,52,grassFilter);placeSun(PL.x,PL.z);try{lodgeLight()}catch(e){}})}
 {const _l=lodgeLeave;lodgeLeave=function(quick){if(WK.in){wkRestoreLodge();LODGE.in=false;document.body.classList.remove('inLodge');return}return _l.apply(this,arguments)}}
 // Quad an der Wildkammer abladen
 function wkUnloadQuad(){let n=0;for(const it of WK.ql.slice()){const h=wkHookFree();if(h<0)break;WK.ql.splice(WK.ql.indexOf(it),1);wkToHook(it,h);n++}
-  wkQuadLook();if(n)msg(n+(n>1?' Stücke':' Stück')+' in die Wildkammer gehängt – ab jetzt gekühlt',3);if(WK.ql.length)msg('Alle Haken belegt – Rest bleibt auf dem Quad',3);saveSoon('abladen')}
+  wkQuadLook();if(n)msg(n+(n>1?' Stücke':' Stück')+' im Schlachthaus an die Haken gehängt – ab jetzt gekühlt',3);if(WK.ql.length)msg('Alle Haken belegt – Rest bleibt auf dem Quad',3);saveSoon('abladen')}
 // ---------- Antippen ----------
 {const _ui=updateInteract;updateInteract=function(){
   _ui.apply(this,arguments);
@@ -262,7 +303,7 @@ function wkUnloadQuad(){let n=0;for(const it of WK.ql.slice()){const h=wkHookFre
   if(actTarget||!isIsle()||!started||ended||paused||!PL.onFoot||LODGE.in||optKind==='scope'||optKind==='glass'||(typeof VEHG!=='undefined'&&VEHG.driving)||!ISLE.lodge)return;
   const d=wkDoorW();if(Math.hypot(d.x-PL.x,d.z-PL.z)>3.4)return;
   let t;if(WK.ql.length&&wkQuadNear(d.x,d.z,14))t={k:'wk_unload',label:'Quad abladen ('+WK.ql.length+(WK.ql.length>1?' Stücke)':' Stück)')};
-  else t={k:'wk_in',label:WK.carry?WK.carry.name+' in die Wildkammer bringen':'Wildkammer betreten'};
+  else t={k:'wk_in',label:WK.carry?WK.carry.name+' ins Schlachthaus bringen':'Schlachthaus betreten'};
   actTarget=t;const b=$('act');if(b.textContent!==t.label)b.textContent=t.label;if(b.style.display!=='grid')b.style.display='grid'}}
 {const _da=doAct;doAct=function(){const t=actTarget;if(!t)return _da.apply(this,arguments);
   if(t.k==='wk_in')return wkEnter();if(t.k==='wk_unload')return wkUnloadQuad();
@@ -295,7 +336,7 @@ body.drive #wkCarry,body.rev #wkCarry,body.inLodge #wkCarry{display:none!importa
   o.addEventListener('pointerdown',e=>e.stopPropagation());o.addEventListener('click',wkOvClick)})();
 function wkHud(){const k=$('wkCarry');if(!k)return;const it=WK.carry;if(!it){k.style.display='none';return}
   $('wkCarryT').textContent=(it.kg<=13?'Du trägst: ':'Du ziehst: ')+it.name+' · '+it.kg+' kg · ungekühlt '+wkDur(wkNow()-it.erlegt);
-  const sb=$('wkSellB');if(sb)sb.textContent='Verkaufen +'+Math.round(wkStageVal(it,WK_F.revier))+' $';k.style.display='flex'}
+  const sb=$('wkSellB');if(sb){sb.textContent='Verkaufen +'+Math.round(wkStageVal(it,WK_F.revier))+' $';sb.style.display=it.kk==='fuchs'?'none':''}k.style.display='flex'}
 setInterval(()=>{if(WK.carry)wkHud();if(WK.ov)wkOvRender(true)},4000);
 function wkOvOpen(i){WK.ov=true;WK.sel=i;document.body.classList.add('wkov');$('wkOv').style.display='block';
   // vor den Haken stellen, Stück links im Bild
@@ -331,10 +372,11 @@ function wkOvRender(soft){const o=$('wkOv');if(!o||!WK.ov)return;if(soft)return;
     if(bad)h+='<div style="color:#ff8a6a">Zu lange ungekühlt – das Wildbret ist verdorben und geht in den Abfall.</div>';
     const rows=wkRows(it),anyOff=rows.some(r=>(it.cuts[r.k]||'dran')!=='dran'),busy=!!(wkJobOf(it,'__skin')||rows.some(r=>wkJobOf(it,r.k)));
     // Verkaufen in jeder Stufe
-    if(!anyOff&&!it.skinned){const v=Math.round(wkStageVal(it,WK_F.decke));h+='<button class="big sell" data-a="sellw"'+(busy?' disabled':'')+'>Ganz verkaufen (in der '+(fox?'Balg':'Decke')+') · '+v+' $</button>'}
+    if(!anyOff&&!it.skinned&&!fox){const v=Math.round(wkStageVal(it,WK_F.decke));h+='<button class="big sell" data-a="sellw"'+(busy?' disabled':'')+'>Ganz verkaufen (in der '+(fox?'Balg':'Decke')+') · '+v+' $</button>'}
     else if(it.skinned&&!fox&&rows.some(r=>(it.cuts[r.k]||'dran')==='dran')){const v=Math.round(wkStageVal(it,WK_F.abgezogen));h+='<button class="big sell" data-a="sella"'+(busy?' disabled':'')+'>'+(anyOff?'Rest':'Abgezogen')+' verkaufen · '+v+' $</button>'}
     if(fox){const st=it.cuts.balg||'dran',j=wkJobOf(it,'balg');
-      h+=st!=='dran'?'<div>Balg ist im Kühlhaus.</div>':j?(WK.job===j?bar('balg','Abbalgen …'):'<div class="sub">Abbalgen wartet …</div>'):'<button class="big" data-a="cut" data-k="balg">Abbalgen (10 s)</button>'}
+      const fv=Math.round(wkCutVal(it,rows[0]));h+=st!=='dran'?'<div>Fuchs ist abgezogen.</div>':j?(WK.job===j?bar('balg','Fuchs abziehen …'):'<div class="sub">Abziehen wartet …</div>'):'<button class="big sell" data-a="cut" data-k="balg">Fuchs abziehen (10 s) · +'+fv+' $</button>';
+      h+='<div class="sub">Der Balg bringt nur hier Geld – beim Auswerten und beim Wildhändler gibt es für den Fuchs 0 $.'+(it.abzug?' Gebracht vom Wildhändler: −'+Math.round(it.abzug*100)+' %.':'')+'</div>'}
     else{if(!it.skinned){const j=wkJobOf(it,'__skin');h+=j?(WK.job===j?bar('__skin','Aus der Decke schlagen …'):'<div class="sub">Aus der Decke schlagen wartet …</div>'):'<button class="big" data-a="skin">Aus der Decke schlagen (10 s)</button>';
         h+='<div class="sub">Danach siehst du die Teilstücke am Haken – zerschossene dunkelrot. Teilstücke kannst du schon jetzt einreihen.</div>'}
       h+='<table><tr><th>Teilstück</th><th>kg</th><th>verwertbar</th><th>Wert</th><th></th></tr>';let left=0,leftV=0;
@@ -365,6 +407,7 @@ function wkOvClick(e){const b=e.target.closest('button');if(!b||b.disabled)retur
   if(a==='sell'){const i=WK.lager.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const x=WK.lager.splice(i,1)[0];wkSell([x]);return}
   if(a==='sellall'){const L=WK.lager.splice(0);wkSell(L);return}}
 function wkCut(it,k){const r=wkRows(it).find(x=>x.k===k);if(!r)return;const v=wkCutVal(it,r);
+  if(it.kk==='fuchs'&&k==='balg'){it.cuts[k]=v>0?'verkauft':'abfall';if(v>0){earn(Math.round(v));msg('Fuchs abgezogen – Balg verkauft · +'+fmtD(Math.round(v)),3);saveSoon('verkauf')}else msg('Der Balg ist zu stark beschädigt – kein Erlös',3);return}
   if(v<=0){it.cuts[k]='abfall';WK.abfallKg+=r.kg}else{it.cuts[k]='ab';WK.lager.push({id:'l'+Date.now().toString(36)+(WK.next++),k,n:r.n,von:it.name,kg:r.kg*r.usable,wert:v});WK.abfallKg+=r.kg*(1-r.usable)}}
 function wkAfterCut(it,quiet){const rows=wkRows(it),done=rows.every(r=>(it.cuts[r.k]||'dran')!=='dran');
   if(done){const i=WK.hooks.indexOf(it);if(i<0)return;WK.hooks[i]=null;wkCancel(it);const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);wkHooksBuild();msg(it.name+' ist fertig – Haken '+(i+1)+' ist frei',2.6);
