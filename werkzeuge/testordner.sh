@@ -8,9 +8,10 @@
 set -e
 cd "$(dirname "$0")/.."
 # Nur die Spiel-Kopie ersetzen – Prüfseiten anderer Aufträge (test/organe.html, test/trophaeen.html …) bleiben.
-rm -rf test/js test/index.html test/shop.html && mkdir -p test/js
+rm -rf test/js test/index.html test/shop.html test/app && mkdir -p test/js
 cp js/*.js test/js/
 cp werkzeuge/testordner/testhilfen.js test/js/
+rm -rf test/app && cp -r werkzeuge/testordner/app test/app
 SHIM='<base href="../"><script>window.TL_TESTORDNER=true;(function(){var P="tltest:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent="TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script>'
 for f in index.html shop.html; do
   python3 - "$f" "$SHIM" <<'PY'
@@ -21,6 +22,11 @@ i=s.index('<head>')+len('<head>')
 s=s[:i]+shim+s[i:]
 s=s.replace('src="js/','src="test/js/')
 s=s.replace('<title>','<title>TEST – ',1)
+if f=='index.html':
+    # Eigene Test-App auf dem Homescreen (Icon mit TEST-Band, startet in test/)
+    s=s.replace('href="manifest.webmanifest"','href="test/app/manifest.webmanifest"',1)
+    s=s.replace('href="img/icon180.png"','href="test/app/icon180.png"',1)
+    s=s.replace('content="Treeline">','content="Treeline TEST">',1)
 if f=='index.html':
     j=s.rindex('</body>')
     s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n'+s[j:]
