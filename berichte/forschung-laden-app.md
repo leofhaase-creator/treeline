@@ -1,6 +1,6 @@
 # Forschungsbaum im Laden, App-Icon/Vollbild, Schaufel-Fassung – Release (08.12.2026)
 
-**Rückweg:** `main` vor diesem Release war **18f824f**. Bei einem Fehler: `git revert <Release-Commit>`.
+**Rückweg:** `main` vor diesem Release war **18f824f**. Bei einem Fehler: `git revert a473748`.
 
 ## Was gebaut wurde
 1. **Entdecken im Laden = Forschungsbaum (nur Story-Modus)**
