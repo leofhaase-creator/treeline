@@ -15,7 +15,7 @@ const {W,spiel,draussen}=require('./u.js');
   await pg.q("optWant='glass'");await pg.until('glassOn()',60);
   await pg.q(`(()=>{const a=window._g[0],t=a.g.position.clone();t.y+=.6;const dx=t.x-cam.position.x,dz=t.z-cam.position.z;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(t.y-cam.position.y,Math.hypot(dx,dz));a.known=true;return 1})()`);await W(3500);
   console.log('Karte:',await pg.q('JSON.stringify([cName.textContent,(document.getElementById("cZust")||{}).textContent])'));
-  await pg.shot('u7_daempfer_sichert');
+  
   await pg.q("optWant=null");await W(1500);
   // Ohne Dämpfer
   await pg.q("shopFit().supp=null");await pg.q(rudel);await pg.q(schuss);console.log('OHNE Dämpfer (alle 5 s):\n'+await pg.q(lauf));
