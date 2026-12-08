@@ -119,6 +119,13 @@ const TLPROG=(()=>{
     if(L1>L0){const neu=fpBis(L1)-fpBis(L0);setTimeout(()=>zeigeXp('Level '+L1+' erreicht! +'+neu+' Forschungspunkte',true),900)}
     speichern('xp');anzeige();
   }
+  // XP abziehen (Strafe, z. B. versäumte Nachsuche, Fehlabschuss): nie unter den Anfang des aktuellen Levels – kein Level- oder Forschungspunkt-Verlust.
+  // Gibt die tatsächlich abgezogenen XP zurück. Nur abziehen, nie dazugeben (keine Abkürzung).
+  function xpAbzug(n,grund){
+    if(!story()||!(n>0))return 0;
+    const x0=st().xp||0,boden=XP_AB[level()]||0,weg=Math.max(0,Math.min(Math.round(n),x0-boden));
+    st().xp=x0-weg;zeigeXp('−'+weg+' XP'+(grund?' · '+grund:''));speichern('xp');anzeige();return weg;
+  }
   // XP fürs Bergen: nur für ein echtes, geborgenes Stück und nur einmal je Stück
   function stueckXp(a){
     if(!a||a.tlmXp||!a.harvested||!story()||!a.k||!Object.values(KINDS).includes(a.k))return;a.tlmXp=1;
@@ -139,7 +146,7 @@ const TLPROG=(()=>{
   function anzeige(){try{TLMODUS_anzeige()}catch(e){}}
   function zeigeXp(t,gross){try{TLMODUS_toast(t,gross)}catch(e){}}
   // Release 12/2026: kein offenes xpGeben/levelSetzen mehr (keine Abkürzung über die Browser-Konsole)
-  return {story,frei,sperre,vorteil,level,xp,fp,fpBis,hat,erforschen,warumNicht,stueckXp,jagdscheinXp,xpFuerStueck,knotenNeu,tabelle,
+  return {story,frei,sperre,vorteil,level,xp,fp,fpBis,hat,erforschen,warumNicht,stueckXp,jagdscheinXp,xpFuerStueck,xpAbzug,knotenNeu,tabelle,
     knoten:K,aeste:AESTE,XP_AB,LV_MAX,XP_WILD,st,byId,oeffnen:()=>TLMODUS_baum(true)};
 })();
 
