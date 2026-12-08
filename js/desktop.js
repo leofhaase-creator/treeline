@@ -29,10 +29,12 @@ addEventListener('mousemove',e=>{
 // Maus-Klicks auf das Spielfeld: die Touch-Steuerung (Joystick/Wischen) soll sie nicht sehen
 addEventListener('pointerdown',e=>{
   if(e.pointerType!=='mouse')return;
+  if(typeof STEU!=='undefined'&&STEU.touchNah())return;   // von Safari nachgemachter Maus-Klick nach einem Fingertipp (Doppeltipp-Modus)
   if(!PC.on)pcOn(true);
   if(e.target===pcCanvas())e.stopPropagation();
 },true);
 addEventListener('mousedown',e=>{
+  if(typeof STEU!=='undefined'&&STEU.touchNah()&&!PC.locked)return;
   if(e.target!==pcCanvas()&&!PC.locked)return;
   if(!started||ended||anyOverlay())return;
   if(!PC.locked){pcLock();return}
