@@ -9,7 +9,7 @@
 // Wird nach allen anderen Spiel-Skripten geladen und hängt sich an bestehende Funktionen (wie tageslauf.js).
 const WG={max:24,blickRand:22*Math.PI/180,waldMin:.6,
   mutterVon:{kitz:'ricke',kalb:'alttier',frischling:'bache'},
-  daempferWeg:50,gid:0,offenMax:.3};
+  daempferWeg:50,gid:0,offenMax:.3,fehlXp:150};
 
 // ---------- Neue Wildarten ----------
 KINDS.schmaltier={need:5,body:'rot',name:'Schmaltier',s:.79,pts:15,kg:[55,75],free:yes,yearling:1};
@@ -39,6 +39,16 @@ KINDS.bache.why='führende Bache – Frischlinge vor Bache!';
 {const _h=hitAnimal;hitAnimal=function(a){
   if(a&&a.state!=='down'&&a.fuehrend==null&&WG_MUTTER.includes(a.kk))a.fuehrend=wgFuehrend(a);
   return _h.apply(this,arguments)}}
+// Fehlabschuss führendes Muttertier: keine Punkte mehr, sondern −150 XP (Story-Modus) und wie bisher −300 $; für dieses Stück gibt es beim Bergen keine XP
+{const _b=bagIt;bagIt=function(a){
+  const mut=a&&WG_MUTTER.includes(a.kk)&&!a.k.free(a),s0=score;let r=_b.apply(this,arguments);
+  if(mut&&a.rep){const lg=typeof legalOn!=='function'||legalOn(W(),a),pNeu=lg?0:-30;
+    if(!a.rep.pend)score=s0+pNeu;a.rep.p=pNeu;a.tlmXp=1;
+    let xp=0;try{if(typeof TLPROG!=='undefined'&&TLPROG.story()&&TLPROG.xpAbzug)xp=TLPROG.xpAbzug(WG.fehlXp,'Fehlabschuss')}catch(x){}
+    a.rep.xp=-xp;if(xp)a.rep.how+=' · −'+xp+' XP';
+    if(typeof r==='string')r=r.replace(' · −40 · ',xp?' · −'+xp+' XP · ':' · ').replace(/· \+?-?\d+ Punkte und /,'· '+(xp?'−'+xp+' XP, ':''));
+    if(typeof renderHud==='function')renderHud()}
+  return r}}
 // Auswertung: Zeile „führend / nicht führend“
 {const _rp=revPanels;revPanels=function(r){_rp.apply(this,arguments);
   const a=r&&r.animal;if(!a||!WG_MUTTER.includes(r.kk||a.kk))return;

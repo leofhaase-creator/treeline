@@ -1,4 +1,4 @@
-// Aufgabe 9: Nachsuche mit Wundbett – Flucht in den Wald, Wundbett, Aufstehen, Verenden, Frist 1 Spielstunde
+// Aufgabe 9: Nachsuche mit Wundbett – Flucht in den Wald, Wundbett, Aufstehen, Verenden, Frist 10 echte Minuten (Freie Jagd: nur −300 $, keine Punkte)
 const {W,spiel,draussen}=require('./u.js');
 (async()=>{const {b,pg}=await spiel();try{await draussen(pg);
   const stueck=(kk,zone)=>pg.q(`(()=>{for(const a of animals)scene.remove(a.g);animals.length=0;
@@ -24,16 +24,16 @@ const {W,spiel,draussen}=require('./u.js');
   await pg.q('window._a.aware=0');
   await pg.q('PL.onFoot=false;window._a.nsAuf=time+.1');console.log('A Aufstehen:',await lauf(40));
   console.log('A Betten:',await pg.q('window._a.nsBetten+" / Bettmarken "+NSU.betten.length'));
-  // Frist: 61 Spielminuten ohne Kontrolle → Strafe
-  const s0=await pg.q('score');await pg.q('TD.min+=61;nsuPruefen(1)');
-  console.log('A Strafe:',s0,'→',await pg.q('score'),await pg.q('JSON.stringify(report.slice(-1).map(r=>r.how+" "+r.p))'));
+  // Frist: 10 echte Minuten ohne Kontrolle → Strafe
+  const s0=await pg.q('score+" Punkte "+SH.money+" $"');await pg.q('NSU.liste.forEach(e=>e.t0-=10*60*1000+1000);nsuPruefen(1)');
+  console.log('A Strafe:',s0,'→',await pg.q('score+" Punkte "+SH.money+" $"'),await pg.q('JSON.stringify(report.slice(-1).map(r=>r.how+" "+r.p+" "+r.usd))'));
   // B) Weidwund (tödlich): verendet im Wundbett; Spieler war an Anschuss und Wundbett → keine Strafe
   console.log('B:',await stueck('ricke','pansen'));
   console.log('B Verlauf:',await lauf(90));
   await pg.q('(()=>{const e=NSU.liste.find(e=>e.a===window._a);PL.onFoot=true;PL.x=e.ax+2;PL.z=e.az;nsuPruefen(1);PL.x=e.bett.x+1;PL.z=e.bett.z+1;nsuPruefen(1);return 1})()');
-  const s1=await pg.q('score');await pg.q('TD.min+=61;nsuPruefen(1)');
-  console.log('B Kontrolle:',await pg.q('JSON.stringify(NSU.liste.filter(e=>e.a===window._a).map(e=>({an:e.an,bettOK:e.bettOK,ok:e.ok})))'),'Punkte',s1,'→',await pg.q('score'),await pg.q('JSON.stringify(report.slice(-2).map(r=>r.name+": "+r.how+" "+r.p))'));
-  // C) Jagdende vor Ablauf der Stunde: zählt der Stand bis dahin
+  const s1=await pg.q('score');await pg.q('NSU.liste.forEach(e=>e.t0-=10*60*1000+1000);nsuPruefen(1)');
+  console.log('B Kontrolle:',await pg.q('JSON.stringify(NSU.liste.filter(e=>e.a===window._a).map(e=>({an:e.an,bettOK:e.bettOK,ok:e.ok})))'),'Punkte',s1,'→',await pg.q('score'),await pg.q('JSON.stringify(report.slice(-2).map(r=>r.name+": "+r.how+" "+r.p+" "+r.usd))'));
+  // C) Jagdende vor Ablauf der Frist: zählt der Stand bis dahin
   console.log('C:',await stueck('rehbock','leg'));await lauf(20);
-  await pg.q('endHunt("Test")');console.log('C Jagdende:',await pg.q('JSON.stringify(report.slice(-1).map(r=>r.how+" "+r.p))'));
+  await pg.q('endHunt("Test")');console.log('C Jagdende:',await pg.q('JSON.stringify(report.slice(-1).map(r=>r.how+" "+r.p+" "+r.usd))'));
 }catch(e){console.log('FEHLER',e.message);await pg.shot('u_fehler')}console.log('Fehler:',pg.fehler().slice(0,8).join(' | ')||'keine');await b.close()})();
