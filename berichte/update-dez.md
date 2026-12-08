@@ -2,8 +2,8 @@
 
 Stand: 07.12.2026 · Grundlage: `origin/entwicklung` (b65c8c7)
 
-**Nur im Test-Kanal:** https://leofhaase-creator.github.io/treeline/test-update/
-Das echte Spiel (Hauptordner von `main`), `test/`, `entwicklung`, `SAVE_V`, `SAVE_MIGR` und `TL_NEWS` sind unverändert.
+**Stand 08.12.:** Das Update liegt jetzt im Testordner https://leofhaase-creator.github.io/treeline/test/ (der Test-Kanal `test-update/` ist gelöscht). Siehe Abschnitt „Nachbesserung 08.12.“ am Ende.
+Das echte Spiel (Hauptordner von `main`), `SAVE_V`, `SAVE_MIGR` und `TL_NEWS` sind unverändert.
 
 - Letzter Arbeits-Commit im Branch: siehe `git log feature/update-dez` (der Bericht ist der letzte Commit, davor `f24e9ed` Nachsuche)
 - Rückweg für `main`: **12bef8f** (letzter `main`-Stand vor dem Test-Kanal). In `main` kommt nur der Ordner `test-update/` dazu.
@@ -99,3 +99,91 @@ Bilder (lokal geprüft): u1_fernglas, u3_entdecken, u4_rudel_schmaltier, u7_daem
 - Nachsuche: Krankes Wild tut sich im Wald ins Wundbett nieder. Kontrolliere Anschuss und Wundbett innerhalb einer Spielstunde – dann gibt es keine Strafe.
 - Im Waffenschrank: „Entdecken“ zeigt alle Ausrüstung zum Ansehen.
 - Das Fernglas verdeckt nicht mehr die Waffe im Bild.
+
+
+---
+
+# Nachbesserung 08.12.
+
+Branch `feature/update-dez` → gemergt in `entwicklung` (95d6df8) → Testordner `test/` in `main`.
+**Testen nur hier:** https://leofhaase-creator.github.io/treeline/test/ (Test-App „Treeline TEST“ bleibt erhalten).
+
+- `main`-Commit: **9c0837d** (nur `test/js`, `test/index.html`, `test/shop.html`; `test-update/` gelöscht), danach Merge 21d78cb mit einem fremden `test-damwild`-Commit.
+- **Rückweg:** `main` vor dieser Änderung war **101e479** (davor 53c1be2). Bei einem Fehler: `git revert 9c0837d` – das betrifft nur `test/` und `test-update/`, das echte Spiel war nie berührt.
+
+## Was war wirklich so? (vorher geprüft)
+
+Der Auftraggeber hat in `test/` getestet – dort lag das Update noch gar nicht (nur in `test-update/`). Darum sah er die Waffe im Fernglas und keine Gruppen. Im Code selbst war die Waffe schon ausgeblendet; trotzdem alles einzeln nachgeprüft (iPad 1180×820, Handy 844×390) und verbessert:
+
+| # | Aufgabe | Befund | Umsetzung |
+|---|---|---|---|
+| 1 | Fernglas | 3D-Waffe + Arme waren schon weg; unten blieb aber die Waffen-Anzeige (Name, Patronen-Bild, Wechselknopf) – sieht aus wie „Waffe unten im Bild“ | Solange das Glas offen ist, ist auch diese Anzeige weg (Puls/Sichtbarkeit/Fleck bleiben). |
+| 2 | Wald-Spawn | Erscheinen im Wald + außer Sicht stimmte; danach ging das Wild aber oft zu beliebigen Punkten, auch im Wald | Nach dem Erscheinen zieht die Gruppe zuerst ins Offene: Lichtung vor der Kanzel, sonst die nächste Wiese/Feld (`forestD < 0,3`). Prüfung: 10 Gruppen, alle im Wald und außer Sicht erschienen, 8 nach 2–3 Spielminuten im Offenen. |
+| 3 | Entdecken | war ein Reiter im Laden | Großer Knopf „Entdecken“ (Lupe) neben der Überschrift „Waffenladen“. Nochmal tippen oder ein Reiter → zurück zum Laden. Kopfzeile etwas tiefer, damit das TEST-Schild nichts berührt. 0 Überlappungen auf iPad und Handy. |
+| 4 | Gruppen | Gruppen erschienen; nach dem Schuss flüchtete aber jedes Stück in eine eigene Zufallsrichtung | Jede Gruppe wird gemerkt. Nach einem Schuss: alle gesunden Stücke flüchten in **dieselbe Richtung** (weg vom Schützen), verhoffen gemeinsam und finden danach wieder zum Leittier (ist es tot, übernimmt ein anderes erwachsenes Stück). Kranke Stücke gehen eigene Wege (Nachsuche). Geprüft in Freier Jagd und Story (nach Jagdschein): Rudel Alttier+Kalb ×2 + Schmaltiere, Ricke+Kitz+Schmalreh, Überläufer-Rotten erscheinen; Fluchtrichtung aller 6 Stücke gleich (0° Abweichung), nach 60 s wieder 5/5 beim Leittier. |
+| 5 | Führend im Fernglas | stand nur in der Auswertung und indirekt in „NICHT FREI – …“ | Eigene Zeile in der Fernglas-Karte: **führend** (rot) / **nicht führend** (grün), sobald das Muttertier angesprochen ist. Kalb erlegt → „nicht führend“. |
+| 6 | Zustand + Nervosität | nur 3 Zustände | Balken „Nervosität“ grün→gelb→rot mit Marke. Zustände: entspannt – äst/steht · ziehend · neugierig – äugt her · aufmerksam – sichert · beunruhigt – stampft (Rehwild: schreckt, mit Schreck-Laut) · flüchtig · krank (steht schlecht / flüchtig / hat sich niedergetan). Haltung: neugierig = Kopf hoch und zum Jäger, beunruhigt = Kopf hoch + Vorderlauf stampft alle 1,6 s, krank = Kopf tief. Handy quer: Karte links oben (die rechte Seite ist voller Knöpfe) – vorher lag sie über „Wegpunkt“ und „Glas“. |
+| 7 | Dämpfer + Magazine | funktionieren | Keine Änderung. Dämpfer: Flucht 45–60 m, dann sichern, danach wieder ruhig; ohne Dämpfer ca. 220 m. Magazin lang .308: 5 → 7 Schuss, Nachladen 3,2 → 4,2 s. |
+| 8 | Nachsuche ohne Punkte | Strafe war −15 Punkte nach 1 Spielstunde | Frist **10 echte Minuten** (Uhrzeit des Geräts, läuft auch bei Pause/Schlafen weiter). Versäumt: **−100 XP** (Story) und **−300 $** (beide Modi), 0 Punkte. Fehlabschuss führendes Muttertier: **−150 XP** statt −40 Punkte (Geldstrafe −300 $ wie bisher), beim Bergen dieses Stücks keine XP. |
+
+Eigene Entscheidungen:
+- XP-Werte: −100 XP für versäumte Nachsuche (etwa ein Alttier), −150 XP für führendes Muttertier (schwerer Fehler, etwa ein Hirsch). Werte in `NSU.strafeXp` und `WG.fehlXp`.
+- XP-Abzug nie unter den Anfang des aktuellen Levels: kein Level-Verlust und keine schon ausgegebenen Forschungspunkte weg. Direkt nach einem Aufstieg kann der Abzug darum kleiner sein (die Meldung zeigt den echten Abzug).
+- In der Freien Jagd gibt es keine XP → dort nur die Geldstrafe.
+- Die Grund-Punkte im übrigen Spiel (`score`, „0 Punkte“ oben links, Punkte beim Bergen) sind nicht Teil dieser Erweiterung und unverändert.
+- Die Prüfungen laufen jetzt gegen `test/` (statt `test-update/`) und lassen den Spielablauf schnell über die Spielfunktionen laufen (`sim` in `u.js`), weil der Testbrowser nur ca. 1/10 Echtzeit schafft.
+- Aufgaben 5 und 6 sind ein gemeinsamer Commit (gleiche Stelle im Code).
+
+## Geänderte Dateien (Nachbesserung)
+
+- `js/wildgruppen.js` – Austreten ins Offene, Gruppen-Gedächtnis, gemeinsame Flucht/Verhoffen/Zusammenfinden, Karte (führend, Zustand, Nervosität), Haltung, Fehlabschuss → XP
+- `js/nachsuche.js` – Frist 10 echte Minuten, Strafe XP + Geld statt Punkte
+- `js/modi.js` – neue Funktion `TLPROG.xpAbzug` (nur abziehen)
+- `js/player.js` – Körperklasse `glasAuf` (Waffen-Anzeige weg)
+- `index.html` – CSS für `glasAuf` und Karten-Lage auf dem Handy (`max-height:520px`)
+- `shop.html` – Knopf „Entdecken“ in der Kopfzeile, Reiter entfernt
+- Prüfungen `werkzeuge/browsertests/update/`: `u.js` (test/, `sim`), `t1`, `t2`, `t3`, `t4_flucht`, `t5_t6_karte`, `t7`, `t8`, `t9`, `t9b_strafen`, `t0`
+- `werkzeuge/testupdate.sh` bleibt liegen, wird aber nicht mehr gebraucht (kein Test-Kanal mehr).
+
+## Neue Spielstand-Felder
+
+Keine. `SAVE_V`, `SAVE_MIGR`, `TL_NEWS` unverändert. Der XP-Abzug ändert nur das bestehende Feld `xp` im Story-Stand.
+
+## Neue globale Namen
+
+`wgOffen`, `wgMitte`, `wgFluchtStart`, `wgFuehrer`, `wgNervos`, `wgZText`; `TLPROG.xpAbzug`; CSS-Klasse `glasAuf`; Element-IDs `entBtn` (Laden), `cFuehr`, `cNerv`; im Laden gekapselt: `lastShopTab`.
+Neue Felder an Tieren: `wgG` (Gruppe), `wgOff`, `wgAus`, `wgFlieht`, `wgZ`, `wgSt`; `WG.gid`, `WG.offenMax`, `WG.fehlXp`; `NSU.frist`, `NSU.strafeXp`, `NSU.strafeUsd` (ersetzen `NSU.stunde`, `NSU.strafe`).
+Neu gehängt an: `exitFor`, `bagIt`. Vorher gesucht: keine Kollisionen.
+
+## Tests (Headless-Chrome, SwiftShader, Testordner `test/`)
+
+| Test | Ergebnis |
+|---|---|
+| t1 Fernglas (1180×820 + 844×390) | Waffe/Arme ab halb angesetztem Glas weg, Waffen-Anzeige `none`, nach dem Absetzen wieder da ✓ (Bild n1) |
+| t2 Wald + Austreten | 10 Gruppen in 240 Spielsekunden, 0 im Blick erschienen, 8 ins Offene ausgetreten; Rotwild-Rudel 7 Stück im Offenen ✓ (Bild n2) |
+| t3 Entdecken | 0 Überlappungen (Zurück, Überschrift, Knopf 157×50, Kontostand, Reiter, TEST-Schild) auf beiden Größen; 27 Karten, 0 Kaufknöpfe; Umschalten hin/zurück ✓ (Bild n3) |
+| t4 Gruppen + Flucht | Freie Jagd und Story: Gruppen erscheinen; Flucht aller Stücke in gleicher Richtung (0°), nach 60 s wieder beim Leittier ✓ |
+| t5/t6 Karte | führend → nach Kalb nicht führend ✓; 7 Zustände mit passender Nervosität (0–100 %) ✓; Stampfen +1,1 rad, Kopf hoch ✓; Handy: Karte 12–208 px links oben, 0 Überlappungen ✓ (Bild n6) |
+| t7 Dämpfer | 45–60 m, dann sichern ✓; ohne Dämpfer ~220 m ✓ |
+| t8 Magazine | kaufen, einsetzen, 7 Schuss, Nachladen 4,16 s ✓ |
+| t9 Nachsuche (Freie Jagd) | Wundbett, Aufstehen, Verenden ✓; nach 10 Min. ohne Kontrolle −300 $, 0 Punkte ✓; Jagdende vorher → Strafe nach Stand ✓ |
+| t9b Strafen (Story) | nach 9 Min. noch keine Strafe, nach 10 Min. XP-Abzug + −300 $ ✓; Fehlabschuss Alttier: XP-Abzug, 0 Punkte, keine Bergungs-XP ✓; kein Level-Verlust ✓ |
+| t0 Rauchtest | Freie Jagd mit echter Spielschleife + echter Schuss, Story-Start: keine Fehler ✓ (auch nach dem Kopieren nach `main` noch einmal gegen `main/test/` geprüft) |
+
+## Offene Punkte
+
+- Ins echte Spiel erst nach OK (dann wie oben: `saveNormalize` für Magazine, `TL_NEWS`).
+- Bei großen Rudeln läuft die gemeinsame Flucht als Block in die gleiche Richtung; liegt dort Wasser/Inselrand, weichen alle gemeinsam bis ±1 Rad aus.
+- Neugierig/beunruhigt hängen an der Wahrnehmung (`aware`); auf der Kanzel merkt das Wild weniger, darum sieht man dort meist entspannt/ziehend.
+- Tagsüber erscheinen Sauen selten (Tageslauf-Gewichte, wie bisher) – Rotten sieht man vor allem abends/nachts.
+- Der XP-Abzug ist durch die Level-Grenze manchmal klein; falls gewünscht, kann er auch Level kosten (dann aber ohne Forschungspunkte-Rückgabe).
+
+## Vorschlag „Was ist neu“ (Ergänzung)
+
+- Wild tritt aus dem Wald auf Wiese und Lichtung aus.
+- Rudel und Rotten flüchten nach dem Schuss gemeinsam und finden danach wieder zusammen.
+- Im Fernglas: „führend / nicht führend“, der Zustand des Stücks und ein Nervositäts-Balken.
+- Neue Zustände: neugierig, beunruhigt (stampft oder schreckt), krank.
+- „Entdecken“ ist jetzt ein eigener Knopf oben im Waffenschrank.
+- Nachsuche: 10 Minuten Zeit für Anschuss und Wundbett – sonst −100 XP und −300 $.
+- Führendes Muttertier erlegt: −150 XP und −300 $.
