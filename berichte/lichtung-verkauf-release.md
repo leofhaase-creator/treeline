@@ -1,6 +1,6 @@
 # Mehr Wild, Verkaufen ohne Quad, Knöpfe – und Release ins echte Spiel (08.12.2026)
 
-**Rückweg:** `main` vor diesem Release war **0928070**. Bei einem Fehler: `git revert <Release-Commit>` (steht unten) → zurück auf 0928070.
+**Rückweg:** `main` vor diesem Release war **0928070**. Bei einem Fehler: `git revert <Release-Commit>` = **f42db03** → zurück auf 0928070.
 
 ## Was gebaut wurde
 1. **Mehr Wild auf den Lichtungen** (`js/wildlichtung.js`, neu)
