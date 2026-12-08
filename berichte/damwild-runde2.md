@@ -93,3 +93,9 @@ Spielstand: keine neuen Felder. Spiel-Dateien (`js/` außer der neuen Datei, `sh
 
 ## Vorschlag „Was ist neu“
 Damhirsch-Schaufeln neu: jetzt aus echten Scan-Stangen gebaut – sieben Stufen vom Spießer bis zum kapitalen Schaufler, mit gewölbten Schaufeln, runden Enden und CIC-Wertung.
+
+## Gras und Damwild im Testordner (08.12.)
+- **Gras (neu):** aus „Grass.glb“ (vom Auftraggeber) 12 Sommer-Arten übernommen (Wiesenbüschel, Grasbüschel, kurzes Gras, Doppelhalme, Trockengras, hohes Trockengras, Klee, Rotklee, Margeriten, Löwenzahn, Kraut) – Winter-, Kies- und Schnee-Teile weggelassen. Werkzeug `werkzeuge/gras/gras_export.py` → `models/gras2.bin` (1,3 MB) + `models/gras2/` (Texturen verkleinert, 0,6 MB). `js/gras2.js` (globaler Name `GRAS2`): echte Halme mit Textur, Wind wie das alte Gras. Ersetzt die alten Grasbüschel auf der Insel (Nahbereich 18–32 m je nach Art, leichte Arten häufiger) und im Revier „Mittel“. Sichtbar an der Kanzel ca. 0,46 Mio. Dreiecke Gras (Rest 0,8 Mio.).
+- **Damwild im Spiel:** `js/damwild_spiel.js` (globaler Name `DAMSPIEL`), dazu `damwild.js` und `damwild_scanschaufel.js` im Spiel geladen. Neue Wildarten `damhirsch` (Spießer … kapitaler Schaufler nach Alter/Gewicht, Schaufeln aus den Scan-Stangen auf dem Kopf), `damtier` (führend → Kalb vor Alttier), `damschmaltier`, `damkalb`. Rudel 3–8 Stück, Hirsche einzeln oder zu 2–3. Fell normal/dunkler/sehr dunkel. Nur auf Insel und „Mittel“ (echte Modelle). Fernglas zeigt die Stufe, Wertung mit CIC und Medaille, Wildkammer behält Fell und Schaufeln (`it.dam`), Preise/XP/Teilstücke wie Rotwild-Gruppe.
+- **Testordner:** `werkzeuge/testordner.sh` kopiert die neuen Modelle nach `test/models/` (das echte Spiel hat sie noch nicht). Branch vorher mit `entwicklung` (ab70907) zusammengeführt, damit der Testordner den aktuellen Stand behält.
+- **Noch offen:** Damhirsch-Trophäe präparieren / Trophäenwand (bisher nur Rothirsch); Leistung auf dem iPad mit dem dichteren Gras prüfen.

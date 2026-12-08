@@ -31,4 +31,8 @@ else:
 open('test/'+f,'w',encoding='utf-8').write(s)
 PY
 done
+# Neue Modelle, die das echte Spiel noch nicht hat (Gras, Damhirsch-Schaufeln): Kopie in test/models/
+rm -rf test/models && mkdir -p test/models/trophaeen
+[ -f models/gras2.bin ] && cp -r models/gras2.bin models/gras2 test/models/
+[ -f models/trophaeen/damhirsch_schaufeln.bin ] && cp models/trophaeen/damhirsch_schaufeln.bin test/models/trophaeen/
 echo "test/ gebaut: $(ls test/js | wc -l) Skripte"

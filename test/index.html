@@ -258,6 +258,10 @@ body.therm #scope svg.ret,body.therm #scope i,body.therm #scope b{display:none!i
 #endBtn,#shopBtn,#mapBtn,#revBtn{display:none!important}
 #hud{display:none!important}
 #mmBox{position:fixed;left:max(12px,env(safe-area-inset-left));top:12px;width:142px;padding:5px;z-index:3;cursor:pointer}
+/* Handy quer (wenig Höhe): Karte beim Ansprechen links oben statt rechts (dort liegen die Knöpfe); Kartenfeld solange ausgeblendet */
+@media (max-height:520px){#card{left:max(12px,env(safe-area-inset-left));right:auto;top:12px;min-width:0;width:196px;padding:8px 10px;z-index:4}
+ #cName{font-size:18px}#cInfo{font-size:12px}#cFree{font-size:13px;max-width:none}#cHp{font-size:12px}#cKal{font-size:11px;max-width:none}
+ body:has(#card.show) #mmBox{visibility:hidden}}
 #mmCv{display:block;width:132px;height:132px;border-radius:9px}
 #mmInfo{padding:5px 3px 2px;line-height:1.15}
 #mmInfo #clock{font-size:20px;font-weight:700}
@@ -267,6 +271,7 @@ body.therm #scope svg.ret,body.therm #scope i,body.therm #scope b{display:none!i
 #wpn{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);padding:7px 14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
 #wpn #ammo{position:static;transform:none;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;min-height:0;cursor:pointer}
 #wpn .wTop{display:flex;align-items:flex-end;gap:12px}
+body.glasAuf #wpn .wTop,body.glasAuf #swBtn{display:none!important}
 #wpn #wName{font-size:12px;opacity:.65;text-align:center}
 #amN{display:flex;align-items:baseline;gap:5px;font-variant-numeric:tabular-nums;padding-bottom:1px}
 #amN b{font-size:30px;line-height:.9;font-weight:700}#amN span{opacity:.4;font-size:20px}#amN i{font-style:normal;font-size:17px;opacity:.8}
@@ -393,6 +398,7 @@ body.optic #harvest,body.optic #act{display:none!important}
 <script src="test/js/boar3d.js"></script>
 <script src="test/js/glbassets.js"></script>
 <script src="test/js/forest.js"></script>
+<script src="test/js/gras2.js"></script>
 <script src="test/js/blood.js"></script>
 <script src="test/js/player.js"></script>
 <script src="test/js/arms.js"></script>
@@ -423,5 +429,11 @@ body.optic #harvest,body.optic #act{display:none!important}
 <script src="test/js/hirschtrophaeen.js"></script>
 <script src="test/js/modi.js"></script>
 <script src="test/js/storytut.js"></script>
+<script src="test/js/wildgruppen.js"></script>
+<script src="test/js/damwild.js"></script>
+<script src="test/js/damwild_scanschaufel.js"></script>
+<script src="test/js/damwild_spiel.js"></script>
+<script src="test/js/magazine.js"></script>
+<script src="test/js/nachsuche.js"></script>
 <script src="test/js/testhilfen.js"></script>
 </body></html>

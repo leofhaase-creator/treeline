@@ -135,5 +135,5 @@ function mountAntler(A,ant,tilt){const P=pedicles(A),w=new THREE.Group();
   const inner=new THREE.Group();inner.rotation.x=-(tilt==null?.3:tilt);inner.add(ant);w.add(inner);A.head.add(w);A.ant=w;
   ant.traverse(q=>{if(q.isMesh){q.frustumCulled=false;q.raycast=()=>{}}});return w}
 
-return {STUECKE,REIHE,FELL,build,setFell,variation,pedicles,mountAntler,rng};
+return {STUECKE,REIHE,FELL,build,setFell,variation,pedicles,mountAntler,furShader,rng};
 })();
