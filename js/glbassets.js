@@ -38,7 +38,8 @@ async function loadGLBAssets(onStatus,opt){opt=opt||{};
     onStatus&&onStatus('Bäume und Pflanzen werden geladen…');GLBA.plants=await parseGLB('plants.glb.b64.txt');
     onStatus&&onStatus('Teebäume werden geladen…');try{GLBA.tea=await parseGLB('teebaum.glb.b64.txt')}catch(e){}
     onStatus&&onStatus('Büsche werden geladen…');try{GLBA.bush=await parseGLB('busch.glb.b64.txt')}catch(e){}
-    onStatus&&onStatus('Gras wird geladen…');try{GLBA.grass=await fetch('models/grasbuschel.json').then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){}}
+    onStatus&&onStatus('Gras wird geladen…');try{GLBA.grass=await fetch('models/grasbuschel.json').then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){}
+    if(typeof GRAS2!=='undefined')await GRAS2.load()}
     // Texturen im linearen Farbraum des Spiels lassen
     for(const g of [GLBA.deer,GLBA.boar,GLBA.fox,GLBA.plants,GLBA.tea,GLBA.bush].filter(Boolean))g.scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)if(m.map){m.map.encoding=THREE.LinearEncoding;m.needsUpdate=true}}});
     if(GLBA.plants)preparePlants();

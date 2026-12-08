@@ -187,7 +187,12 @@ const EXTRAS=[{id:'lampe',name:'Taschenlampe LED 800',price:100,kind:'Lampe · 8
 const VEHICLES=[{id:'quad',name:'Quad MXU 550 · 4×4',price:20000,vmax:40,seats:1,noise:70,img:'img/quad.jpg',desc:'Geländegängiges Quad für die schnellen Wege zwischen Lodge und Kanzeln. Bis 40 km/h. Achtung: Wild hört den Motor weit – die letzten Meter zur Kanzel zu Fuß.'}];
 addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window)window.parent.postMessage({t:'shop-close'},'*')});
 // Entdecken: eigener Knopf neben der Überschrift (kein Reiter); nochmal tippen → zurück zum Laden
-document.getElementById('entBtn').addEventListener('click',()=>{if(tab==='entdecken')tab=lastShopTab||'weapons';else{lastShopTab=tab;tab='entdecken'}render()});
+document.getElementById('entBtn').addEventListener('click',()=>{
+  // Story-Modus: Entdecken öffnet den Forschungsbaum (dort freischalten), nicht alles ansehen
+  if(entForschung()){window.parent.postMessage({t:'shop-forschung'},'*');return}
+  if(tab==='entdecken')tab=lastShopTab||'weapons';else{lastShopTab=tab;tab='entdecken'}render()});
+function entForschung(){try{return !!(TLP&&TLP.story())}catch(e){return false}}
+addEventListener('message',e=>{if(e.data&&e.data.t==='forschung-zu')render()});
 document.getElementById('back').addEventListener('click',()=>{if(window.parent!==window)window.parent.postMessage({t:'shop-close'},'*');else location.href='index.html'});
 addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValue)||S}catch(_){}render()}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};

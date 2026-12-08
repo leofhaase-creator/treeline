@@ -171,6 +171,13 @@ function grassMatG(){
   m.customProgramCacheKey=()=>'grassG';return m;
 }
 function buildRealGrass(){
+  // neues Gras (gras2.js): mehr Arten, echte Halme mit Textur
+  if(typeof GRAS2!=='undefined'&&GRAS2.ready){const it=GRAS2.types.map(()=>[]);
+    const put=(x,z,k)=>{if(Math.hypot(x,z)<2.5)return;if(MP.kirr&&Math.hypot(x-MP.kirr[0],z-MP.kirr[1])<3)return;k=k==null?GRAS2.pick():k;it[k].push([x,z,GRAS2.scaleOf(k),R(0,6.28)])};
+    for(let i=0;i<260;i++){const a=R(-.9,.9),r=R(3,30)*Math.sqrt(Math.random());put(Math.sin(a)*r*1.6,-Math.cos(a)*r)}
+    for(let i=0;i<260;i++){const a=R(0,6.28),r=Math.sqrt(Math.random())*.95;put(Math.sin(a)*MP.rx*r,MP.cz+Math.cos(a)*MP.rz*r)}
+    for(let i=0;i<120;i++){const a=R(0,6.28),r=R(.85,1.03);put(Math.sin(a)*MP.rx*r,MP.cz+Math.cos(a)*MP.rz*r,GRAS2.pick(['wiese_gross','trocken','trocken_hoch','buschel']))}
+    GRAS2.place(it);return}
   if(!GLBA.grass)return;const geos=grassClumpGeos(),mat=FOREST.grassMat||(FOREST.grassMat=grassMatG()),items=geos.map(()=>[]);
   const put=(x,z,s)=>{if(Math.hypot(x,z)<2.5)return;if(MP.kirr&&Math.hypot(x-MP.kirr[0],z-MP.kirr[1])<3)return;items[RI(0,geos.length-1)].push([x,z,s,R(0,6.28)])};
   // dicht im Blickfeld vor dem Hochsitz, verteilt über die Lichtung, Säume am Waldrand

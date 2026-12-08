@@ -429,4 +429,18 @@ function TLMODUS_setRender(){
   const b=document.getElementById('tlmSetB');if(b)b.style.display=st?'inline-block':'none';
 }
 {const _rs=renderSettings;renderSettings=function(){const r=_rs.apply(this,arguments);try{TLMODUS_setRender()}catch(e){}return r}}
+// ===================== Forschungsbaum aus dem Laden (nur Story-Modus) =====================
+// Der Knopf „Entdecken“ im Laden öffnet im Story-Modus den Forschungsbaum über dem Laden (kein Rausgehen aus der Lodge nötig).
+// Beim Schließen bekommt der Laden Bescheid und zeigt die neuen Freischaltungen.
+{const _b=TLMODUS_baum;TLMODUS_baum=function(auf,ausLaden){
+  const ov=document.getElementById('shopOv');
+  if(auf){const o0=document.getElementById('tlmTree');
+    if(ausLaden&&ov){_b(true);const o=document.getElementById('tlmTree');if(o&&o.parentNode!==ov)ov.appendChild(o);TLMODUS.baumLaden=true;return}
+    if(o0&&o0.parentNode!==document.body)document.body.appendChild(o0);TLMODUS.baumLaden=false;return _b.apply(this,arguments)}
+  // Laden bleibt pausiert, solange er offen ist
+  const ausL=TLMODUS.baumLaden;TLMODUS.baumLaden=false;
+  if(ausL&&ov&&ov.style.display!=='none'){const o=document.getElementById('tlmTree');if(o)o.style.display='none';
+    try{const f=document.getElementById('shopFr');f&&f.contentWindow&&f.contentWindow.postMessage({t:'forschung-zu'},'*')}catch(e){}return}
+  return _b.apply(this,arguments)}}
+addEventListener('message',e=>{if(e.data&&e.data.t==='shop-forschung'&&typeof TLPROG!=='undefined'&&TLPROG.story())TLMODUS_baum(true,true)});
 

@@ -119,6 +119,13 @@ const TLPROG=(()=>{
     if(L1>L0){const neu=fpBis(L1)-fpBis(L0);setTimeout(()=>zeigeXp('Level '+L1+' erreicht! +'+neu+' Forschungspunkte',true),900)}
     speichern('xp');anzeige();
   }
+  // XP abziehen (Strafe, z. B. versäumte Nachsuche, Fehlabschuss): nie unter den Anfang des aktuellen Levels – kein Level- oder Forschungspunkt-Verlust.
+  // Gibt die tatsächlich abgezogenen XP zurück. Nur abziehen, nie dazugeben (keine Abkürzung).
+  function xpAbzug(n,grund){
+    if(!story()||!(n>0))return 0;
+    const x0=st().xp||0,boden=XP_AB[level()]||0,weg=Math.max(0,Math.min(Math.round(n),x0-boden));
+    st().xp=x0-weg;zeigeXp('−'+weg+' XP'+(grund?' · '+grund:''));speichern('xp');anzeige();return weg;
+  }
   // XP fürs Bergen: nur für ein echtes, geborgenes Stück und nur einmal je Stück
   function stueckXp(a){
     if(!a||a.tlmXp||!a.harvested||!story()||!a.k||!Object.values(KINDS).includes(a.k))return;a.tlmXp=1;
@@ -139,7 +146,7 @@ const TLPROG=(()=>{
   function anzeige(){try{TLMODUS_anzeige()}catch(e){}}
   function zeigeXp(t,gross){try{TLMODUS_toast(t,gross)}catch(e){}}
   // Release 12/2026: kein offenes xpGeben/levelSetzen mehr (keine Abkürzung über die Browser-Konsole)
-  return {story,frei,sperre,vorteil,level,xp,fp,fpBis,hat,erforschen,warumNicht,stueckXp,jagdscheinXp,xpFuerStueck,knotenNeu,tabelle,
+  return {story,frei,sperre,vorteil,level,xp,fp,fpBis,hat,erforschen,warumNicht,stueckXp,jagdscheinXp,xpFuerStueck,xpAbzug,knotenNeu,tabelle,
     knoten:K,aeste:AESTE,XP_AB,LV_MAX,XP_WILD,st,byId,oeffnen:()=>TLMODUS_baum(true)};
 })();
 
@@ -422,4 +429,18 @@ function TLMODUS_setRender(){
   const b=document.getElementById('tlmSetB');if(b)b.style.display=st?'inline-block':'none';
 }
 {const _rs=renderSettings;renderSettings=function(){const r=_rs.apply(this,arguments);try{TLMODUS_setRender()}catch(e){}return r}}
+// ===================== Forschungsbaum aus dem Laden (nur Story-Modus) =====================
+// Der Knopf „Entdecken“ im Laden öffnet im Story-Modus den Forschungsbaum über dem Laden (kein Rausgehen aus der Lodge nötig).
+// Beim Schließen bekommt der Laden Bescheid und zeigt die neuen Freischaltungen.
+{const _b=TLMODUS_baum;TLMODUS_baum=function(auf,ausLaden){
+  const ov=document.getElementById('shopOv');
+  if(auf){const o0=document.getElementById('tlmTree');
+    if(ausLaden&&ov){_b(true);const o=document.getElementById('tlmTree');if(o&&o.parentNode!==ov)ov.appendChild(o);TLMODUS.baumLaden=true;return}
+    if(o0&&o0.parentNode!==document.body)document.body.appendChild(o0);TLMODUS.baumLaden=false;return _b.apply(this,arguments)}
+  // Laden bleibt pausiert, solange er offen ist
+  const ausL=TLMODUS.baumLaden;TLMODUS.baumLaden=false;
+  if(ausL&&ov&&ov.style.display!=='none'){const o=document.getElementById('tlmTree');if(o)o.style.display='none';
+    try{const f=document.getElementById('shopFr');f&&f.contentWindow&&f.contentWindow.postMessage({t:'forschung-zu'},'*')}catch(e){}return}
+  return _b.apply(this,arguments)}}
+addEventListener('message',e=>{if(e.data&&e.data.t==='shop-forschung'&&typeof TLPROG!=='undefined'&&TLPROG.story())TLMODUS_baum(true,true)});
 
