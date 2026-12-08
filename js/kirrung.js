@@ -108,10 +108,8 @@ function quadSync(){if(typeof VEHG==='undefined'||!VEHG.g)return;
   if(S.quad.parent!==VEHG.g)VEHG.g.add(S.quad);
   const key=K.ql.map(i=>i.id+':'+i.art+':'+Math.round(i.menge*10)).join(',')+'|'+M.ready;if(S.quad.userData.key===key)return;S.quad.userData.key=key;
   while(S.quad.children.length)S.quad.remove(S.quad.children[0]);
-  const pos=[[0,.95,.71],[0,null,.71],[0,.88,-.78],[0,null,-.78]];let yh=0,yv=0;
   K.ql.forEach((it,i)=>{const g=itMesh(it);if(ARTEN[it.art].butt){g.position.set(0,.95,.71);S.quad.add(g);return}
-    const p=pos[i]||pos[0],h=g.userData.h||.15;g.rotation.y=0;
-    if(i<2){g.position.set(0,.95+yh,.71);yh+=h*.85}else{g.position.set(0,.88+yv,-.78);yv+=h*.85}S.quad.add(g)});
+    const h=g.userData.h||.15;g.rotation.y=Math.PI/2;g.position.set(i%2?.23:-.23,.95+Math.floor(i/2)*h*.85,.71);S.quad.add(g)});
   if(typeof VEHG!=='undefined')VEHG.loadKirr=K.ql.length}
 // ---------- Bestellen ----------
 function freierPlatz(){for(const [lx,lz] of K.plaetze){const p=lw(lx,lz);if(!K.ware.some(w=>Math.hypot(w.x-p.x,w.z-p.z)<.5))return p}return null}
@@ -178,6 +176,8 @@ if(typeof wgOffen==='function'){const _wo=wgOffen;wgOffen=function(p){
 // ---------- Antippen (E / Knopf) ----------
 function setAct(t){actTarget=t;const b=$('act');if(b.textContent!==t.label)b.textContent=t.label;if(b.style.display!=='grid')b.style.display='grid'}
 {const _ui=updateInteract;updateInteract=function(){_ui.apply(this,arguments);
+  // mit Sack/Bütt in der Hand am Quad: erst aufladen statt aufsitzen
+  if(actTarget&&actTarget.k==='veh_quad'&&(K.carry||K.ware.some(w=>Math.hypot(w.x-PL.x,w.z-PL.z)<1.6))){actTarget=null;$('act').style.display='none'}
   if(actTarget||!started||ended||paused||typeof isIsle!=='function'||!isIsle()||!PL.onFoot||LODGE.in||optKind==='scope'||optKind==='glass'||(typeof VEHG!=='undefined'&&VEHG.driving)||!ISLE.lodge||K.ov)return;
   const st=stelle(),dk=Math.hypot(st.x-PL.x,st.z-PL.z);
   if(K.carry){const it=K.carry;
