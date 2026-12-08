@@ -88,5 +88,8 @@ Spielstand: keine neuen Felder. Spiel-Dateien (`js/` außer der neuen Datei, `sh
 - **Geweihe auf den Stücken:** Die Damwild-Ansicht (`test-damwild/`) setzt jetzt die neuen Schaufeln (DSS) auf Spießer, Knieper und die vier Schaufler (Farbe 1, ohne orangen Zapfen). „Nur Schaufel“ zeigt sie auf dem Schädel. Die alte Fassung gibt es mit `test-damwild/?runde=1`.
 - Alle 19 Stangen neu gebaut, geschlossen (Euler 2). Bild: `bilder_damwild2/stuecke_mit_schaufeln.jpg`.
 
+## Nachbesserung 08.12. (dritte Rückmeldung)
+- **Schaufel als Mulde:** Die ganze Schaufelfläche ist jetzt deutlich gewölbt wie eine Schale; alle Ränder biegen zur Innenseite (zum anderen Geweih), Tiefe ca. ein Viertel der Schaufelbreite (kapital ca. 3–4 cm). Die Enden folgen der Wölbung. Ablage weiter in `test-damwild/` (so gewünscht).
+
 ## Vorschlag „Was ist neu“
 Damhirsch-Schaufeln neu: jetzt aus echten Scan-Stangen gebaut – sieben Stufen vom Spießer bis zum kapitalen Schaufler, mit gewölbten Schaufeln, runden Enden und CIC-Wertung.

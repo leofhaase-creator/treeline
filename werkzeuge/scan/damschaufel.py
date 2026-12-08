@@ -246,6 +246,7 @@ def baue(tier,var,h=None,dbg=False):
   if tier>0:
     a=nrm(tan*(1-P['aufr'])+np.array([P['aus'],1,-P['zurueck']])*P['aufr'])
     b0=nrm(np.array([P['bx'],P['by'],-1.0]));b=nrm(b0-a*(b0@a));n=np.cross(a,b)
+    SGI=float(np.sign(n@np.array([-1.,0,0]))) or 1.0   # +1: n zeigt nach innen (zur anderen Stange)
     Lp,Bp=P['Lp'],P['Bp'];r=r_cut
     pp=dict(Lp=Lp,Bp=Bp,r=r,bauch=P['bauch'],vorn=P['vorn'])
     poly,wb,wf=umriss(pp,R)
@@ -279,7 +280,7 @@ def baue(tier,var,h=None,dbg=False):
   if pal:
     for s in (-3*pal['r'],pal['Lp']+P['eLen'][1]+2):
       for t in (-pal['r']-P['thumb']-3,pal['Bp']+P['eLen'][1]+3):
-        for w in (-5,5+P['curl']*pal['Lp']*.35+P['cup']*pal['Bp']*.45+P['bend']*pal['Lp']*.25):pts.append((pal['Pc']+pal['a']*s+pal['b']*t+pal['n']*w)[None])
+        for w in (-6-P['mulde']*pal['Bp']*1.3,6+P['mulde']*pal['Bp']*1.3):pts.append((pal['Pc']+pal['a']*s+pal['b']*t+pal['n']*w)[None])
   if tier==0:pts.append(SPITZE[0])
   else:
     for q_ in SPITZEN:pts.append(q_[0])
@@ -329,7 +330,7 @@ def baue(tier,var,h=None,dbg=False):
     Lp,Bp,r=pal['Lp'],pal['Bp'],pal['r']
     u=np.clip(s/Lp,-.3,1.2)
     t_=t-P['zurB']*Lp*np.clip(u,0,1)**2           # Schaufel schwingt nach hinten
-    sel=(s>-3*r)&(s<Lp+P['eLen'][1]+3)&(w>-7)&(w<7+P['curl']*Lp*.35+P['cup']*Bp*.45+P['bend']*Lp*.25)
+    sel=(s>-3*r)&(s<Lp+P['eLen'][1]+3)&(np.abs(w)<7+P['mulde']*Bp*1.3)
     # 2D-Umriss auf feinem Raster vorrechnen
     hs=.2;S2=np.arange(-3*r,Lp+P['eLen'][1]+4,hs);T2=np.arange(-r-P['thumb']-4,Bp+P['eLen'][1]+5,hs)
     SS,TT=np.meshgrid(S2,T2,indexing='ij');D2=poly_sdf(SS,TT,pal['poly'])
@@ -339,7 +340,8 @@ def baue(tier,var,h=None,dbg=False):
     e=np.maximum(0,-d2)
     # Wölbung (Mitte gewölbt, Ränder zurück), Längskrümmung, leichte Verdrehung
     uu=np.clip(s/Lp,0,1);tt=t_/Bp
-    W0=lambda uu,tt:(P['cup']*Bp*(tt-.45)**2+P['bend']*Lp*(uu-.35)**2*.5+P['curl']*Lp*np.maximum(0,uu-.45)**2+P['twist']*uu*tt*Bp)*sstep(-.05,.25,uu)
+    # Mulde: die ganze Schaufel ist wie eine Schale gewölbt – alle Ränder biegen zur Innenseite (zum anderen Geweih)
+    W0=lambda uu,tt:(SGI*P['mulde']*Bp*(((uu-.55)/.5)**2*.6+((tt-.45)/.6)**2)+P['twist']*uu*tt*Bp)*sstep(-.05,.25,uu)
     w0=W0(uu,tt)
     hpl=P['hRand']+(P['hMitte']-P['hRand'])*sstep(0,3.0,e)
     ridge=r*.55*np.exp(-((t_+r*.2)**2)/(2*(r*1.1)**2))*(1-sstep(.45,.95,uu))
@@ -360,7 +362,7 @@ def baue(tier,var,h=None,dbg=False):
       wE=W0(uu0,tt0)
       # Ende folgt der Krümmung der Fläche (Steigung in Richtung des Endes)
       st_=1.0;dw=(W0(np.clip((E['s']+d[0]*st_)/Lp,0,1.2),(E['t']+d[1]*st_)/Bp)-wE)/st_
-      axis=nrm(axis+pal['n']*float(np.clip(dw,-.35,.35)));side=nrm(np.cross(pal['n'],axis))
+      axis=nrm(axis+pal['n']*float(np.clip(dw,-.8,.8)));side=nrm(np.cross(pal['n'],axis))
       base=pal['Pc']+pal['a']*E['s']+pal['b']*(E['t']+P['zurB']*Lp*uu0**2)+pal['n']*wE
       dl=P['rund'];W=E['rb'];Hn=E['rb']*E.get('flach',flach);Ll=E['L']
       # zur Spitze hin weniger abgeflacht (runder Querschnitt) → die Spitze endet sauber in einem Punkt
@@ -509,7 +511,7 @@ def PLAN(tier,R):
     aufr=j(.25,.4),aus=j(.15,.3),zurueck=j(.05,.2),bx=j(1.0,1.35),by=j(.0,.12),
     bauch=j(.6,.72),vorn=j(.5,1.2),e0=j(.32,.42) if tier>1 else .55,hoch=j(.15,.3),einB=1.6 if tier>1 else 1.0,eRad=j(1.8,2.2)*(.75+.06*tier) if tier>1 else 1.05,rund=0.16,
     flach=j(.5,.62),kEnd=.9 if tier>1 else .6,kHals=1.4 if tier>1 else .9,kerbe=j(2.0,3.0) if tier>1 else .8,kerbR=j(.8,1.05)*(.8+.05*tier) if tier>1 else .5,
-    cup=j(.12,.17),bend=j(.07,.11),curl=j(.3,.44),twist=j(.0,.06),zurB=j(.05,.12),
+    cup=0,bend=0,curl=0,mulde=j(.22,.28),twist=j(.0,.04),zurB=j(.05,.12),
     hRand=.36 if tier>1 else .34,ziel=.38,hMitte=[0,.55,.58,.62,.66,.7,.75][tier],tu=j(.13,.22))
   return P
 
