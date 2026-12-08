@@ -13,7 +13,8 @@ function bloodTex(){
 const BLOOD_TINT={liver:[.5,.22,.2],vital:[1.45,1.05,1.05],body:[.62,.6,.42],leg:[1,1,1],neck:[1.15,1,1],head:[1.1,1,1]};
 // Abstand der Tropfen auf der Fährte (m) und Menge am Anschuss
 // Kirrung-Update: deutlich mehr Schweiß (kürzere Abstände, mehr Spritzer, Fährte bis zum Stück bzw. Wundbett)
-const BLOOD_FX={liver:{gap:.8,spray:40,size:1},vital:{gap:.6,spray:56,size:1.2},neck:{gap:.7,spray:40,size:1},head:{gap:1,spray:30,size:.8},body:{gap:1.3,spray:28,size:.8},leg:{gap:1.6,spray:20,size:.6}};
+// Nachbesserung 08.12. abends: etwa die Hälfte davon (doppelte Abstände, halb so viele Spritzer/Tropfen), Leuchten bleibt, Fährte läuft weiter bis zum Stück
+const BLOOD_FX={liver:{gap:1.5,spray:20,size:1},vital:{gap:1.15,spray:28,size:1.2},neck:{gap:1.35,spray:20,size:1},head:{gap:1.9,spray:15,size:.8},body:{gap:2.4,spray:14,size:.8},leg:{gap:3,spray:10,size:.6}};
 // Taschenlampe (Teil 3): Schweiß leuchtet im Lichtkegel auf. Werte setzt lampe.js jedes Bild.
 const LAMPU={uLampPos:{value:new THREE.Vector3()},uLampDir:{value:new THREE.Vector3(0,0,-1)},uLampOn:{value:0},uBlutGlow:{value:.3}};
 function lampGlowShader(s){
@@ -82,7 +83,7 @@ function anschuss(a,hp,dir,zone){
   const {g,y0}=groundQuad(gx,gz,size,R(0,6.28),6,null),mat=mkBloodMat(false,tint,true);
   const m=new THREE.Mesh(g,mat);m.position.set(gx,y0,gz);m.renderOrder=2;m.userData.own=1;addDecal(m);splats.push({m,t:0,d:R(.45,.7),delay:.12});
   // Kranz aus Tropfen und Schnitthaar-Schweiß rund um den Anschuss
-  for(let i=0;i<Math.round(10+10*fx.size);i++){const r=R(.3,1.6+fx.size),an=R(0,6.28);bloodDrop(gx+Math.sin(an)*r,gz+Math.cos(an)*r,R(.14,.34)*(.7+.4*fx.size),zone)}
+  for(let i=0;i<Math.round(5+5*fx.size);i++){const r=R(.3,1.6+fx.size),an=R(0,6.28);bloodDrop(gx+Math.sin(an)*r,gz+Math.cos(an)*r,R(.14,.34)*(.7+.4*fx.size),zone)}
   // Fährte läuft bis zum Stück bzw. Wundbett (nicht nach wenigen Metern aus)
   a.bleed={zone,gap:fx.gap,acc:0,left:zone==='vital'||zone==='liver'?900:zone==='leg'?400:600};
   a.anschuss={x:gx,z:gz,zone};
@@ -93,11 +94,11 @@ function bloodTrail(a,step){
   b.acc+=step;b.left-=step;
   if(b.acc<b.gap*R(.7,1.3))return;b.acc=0;
   const p=a.g.position,side=R(-.35,.35),yaw=a.g.rotation.y,x=p.x+Math.cos(yaw)*side,z=p.z-Math.sin(yaw)*side;
-  const n=b.zone==='vital'?RI(2,3):RI(1,2);
+  const n=b.zone==='vital'?RI(1,2):1;
   for(let i=0;i<n;i++)bloodDrop(x+R(-.3,.3),z+R(-.3,.3),R(.26,.5)*(b.zone==='leg'?.8:1),b.zone,(b.zone==='vital'||b.zone==='liver')&&Math.random()<.15?RI(14,15):null);
 }
 // Wo das Stück verendet: kleine Lache
-function bloodPool(a){if(!a.bleed)return;const p=a.g.position;bloodDrop(p.x+R(-.3,.3),p.z+R(-.3,.3),R(1,1.5),a.bleed.zone,RI(14,15));for(let i=0;i<RI(5,8);i++)bloodDrop(p.x+R(-1,1),p.z+R(-1,1),R(.2,.45),a.bleed.zone)}
+function bloodPool(a){if(!a.bleed)return;const p=a.g.position;bloodDrop(p.x+R(-.3,.3),p.z+R(-.3,.3),R(1,1.5),a.bleed.zone,RI(14,15));for(let i=0;i<RI(2,4);i++)bloodDrop(p.x+R(-1,1),p.z+R(-1,1),R(.2,.45),a.bleed.zone)}
 const _sp=new THREE.Object3D();
 // Leuchten je nach Licht: am Tag schwach, in Dämmerung und Nacht stärker (damit man nachsuchen kann)
 function blutGlowSet(){let d=.3;try{d=typeof tdDark==='function'&&typeof TD!=='undefined'?tdDark(TD.min):.3}catch(e){}LAMPU.uBlutGlow.value=.22+.5*clamp(d,0,1)}
