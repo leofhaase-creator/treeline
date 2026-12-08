@@ -41,4 +41,6 @@ done
 rm -rf test/models && mkdir -p test/models/trophaeen
 [ -f models/gras2.bin ] && cp -r models/gras2.bin models/gras2 test/models/
 [ -f models/trophaeen/damhirsch_schaufeln.bin ] && cp models/trophaeen/damhirsch_schaufeln.bin test/models/trophaeen/
+# Kirrung-Update: Schlachthaus-Hütte, Futtersack, Futtertrog, Pfahl (Salzleckstein)
+[ -d models/kirrung ] && cp -r models/kirrung test/models/
 echo "test/ gebaut: $(ls test/js | wc -l) Skripte"

@@ -117,3 +117,93 @@ Bilder: `berichte/bilder_kirrung/`.
 - Fuchs bringt nur Geld, wenn du ihn im Schlachthaus abziehst.
 - Mehr Schweiß bei der Nachsuche – leuchtet auch in der Dämmerung.
 - Im Fernglas steht der Zustand jetzt als Wort.
+
+---
+
+# Nachbesserung 08.12. abends
+
+Branch `feature/kirrung`, danach in `entwicklung` gemergt. Nur im **Testordner** `…/treeline/test/` – das echte Spiel ist unverändert (SAVE_V, SAVE_MIGR, TL_NEWS nicht angefasst).
+
+**Rückweg-Commit `main` (Stand vor diesem Testordner-Update): `26543f3`.** Bei einem Fehler im Testordner: `git revert` des Testordner-Commits auf `main`.
+
+## Was gebaut wurde
+
+1. **Kirrung vor Kanzel 1** (Kanzel Dickung, „nah“): Futterschale, Salzleckstein am Pfahl und neu eine **Ablage für Säcke** (kleine Palette links neben der Schale, 4 Plätze: 2 unten, 2 obendrauf). Abstand **34 m** mittig vor der Kanzel – bei 22–30 m verdeckt die Brüstung die Schale, bei 34 m liegt sie gut sichtbar im Fenster (Bild). Ringsum wächst kein hohes Gras. Mehr Wild: Höchstzahl +4 immer, bis +10 nach Füllstand, +2 mit Salz (vorher +3/+8/+1); passendes Wild zieht öfter direkt zur Schale (50–100 % statt 35–95 %). Mit Sack in der Hand heißt der Knopf an der Ablage „Auf die Ablage“.
+2. **Fressen aus der Schale:** an der Schale gibt es 6 Fressplätze (zuerst an den beiden Enden – breit zur Kanzel –, dann hinten, dann vorn). Wild in der Nähe geht hin, stellt sich quer an die Schale und hat den **Kopf in der Schale** (Test: Kopf 0–11 cm vom Ziel). Nur dort frisst es (Füllstand sinkt). Folgetiere im Rudel bekommen ihren Platz an der Schale. **Schlachtreste** werden aus der Bütt in die Schale **gekippt** (kurze Animation), danach ist die leere Bütt weg.
+3. **Einfüllen ersetzt:** neues Futter ersetzt den alten Inhalt komplett (alte Sorte und Haltbarkeit weg). Was auf demselben Gang schon eingefüllt wurde (letzte 30 Spielminuten, z. B. 4 Säcke vom Quad), bleibt zusammen. Meldung „– alter Inhalt ersetzt“. Salzleckstein bleibt (steht am Pfahl).
+4. **Füchse:** mit Schlachtresten in der Schale (und wenn man auf Kanzel 1 sitzt) kommt ein Fuchs mit Anteil nachts 50 %, Dämmerung 40–45 %, tagsüber 12 % (× Füllstand); bis 5 Füchse gleichzeitig. Test (volle Reste): nachts ca. 60–70 % aller neuen Stücke Füchse, tagsüber ca. 30 %; mit Mais nur 1 %.
+5. **Schlachtreste-Optik:** einzelne Stücke – Fleischfetzen (rot), Knochen (hell, länglich), Fettstücke (gelblich) – als 3 InstancedMeshes (leicht). In der Schale 8–30 Stücke nach Menge auf dunklem Grund, in der Bütt 16 Stücke.
+6. **Palette am Schlachthaus:** gekaufte Ware liegt jetzt **offen auf einer großen Palette hinter dem Schlachthaus** (8 Plätze, Schild „WARE“, kein hohes Gras drumherum). Alte Ware von den früheren Plätzen zieht beim Laden auf die Palette um. Ablegen in der Nähe der Palette legt auf die Palette.
+   **Ursache des Fehlers:** Im Testordner (Start ohne Anmeldung) hat das Spiel nur die alten Einzel-Schlüssel gespeichert (Geld, Ausrüstung, Einstellungen). Kirrung, Futter-Ware, Schlachthaus und Quad-Ladung gingen beim Neuladen verloren – die gekaufte Ware war danach „unsichtbar“ (weg). Dazu lag sie flach im hohen Gras hinter der Rückwand. Behoben: Der Testordner speichert jetzt den ganzen Spielstand im Gerät (`werkzeuge/testordner/testhilfen.js`, Schlüssel `tltest:treeline-gast`) und lädt ihn beim Start wie einen Konto-Stand. Im echten Spiel (mit Anmeldung) wurde schon immer alles gespeichert.
+7. **Quad zwei Ladeflächen:** Futter (4 Säcke oder 1 Bütt) liegt auf **einer** Seite – hinten, oder vorne, wenn hinten schon Wild liegt. Die andere Seite bleibt frei für Wild (vorne 1 Stück, hinten 2 kleine bzw. 1 großes). Test: Futter hinten → Reh/Hirsch passt vorne; Keiler hinten → Heu kommt vorne drauf.
+8. **Aufbrechen:** neuer Knopf „Aufbrechen“ beim liegenden Stück (Auswertung bzw. Auswahlfenster, nicht beim Fuchs). Nacheinander kommen Gescheide/Pansen (beim Schwarzwild Magen), Gedärme, Leber, Herz, Lunge, Nieren als einfache 3D-Formen heraus und werden in einer Reihe neben das Stück gelegt (je ca. 0,5 s, zusammen ca. 4 s), dazu nur eine kleine Lache. Die letzten 4 Aufbrüche bleiben im Revier liegen. Aufgebrochen verliert das Wildbret bis zum Kühlen 40 % langsamer an Wert (vorher gab es kein Aufbrechen – nur die rote Lache am Stück).
+9. **Weniger Schweiß** (etwa die Hälfte): Abstände der Fährten-Tropfen doppelt (z. B. Kammer 1,15 m statt 0,6 m), halb so viele Spritzer, Anschuss-Kranz 10–11 statt 20–22 Tropfen, 1 Tropfen je Stelle (Kammer 1–2), Wundbett 5–7 statt 10–14, an der Lache 2–4 statt 5–8. Leuchten und Fährte bis zum Stück bleiben. Test: Anschuss 10 Tropfen (vorher 19), Fährte+Wundbett 0,74 Flecken/m (vorher 1,5/m) – gut zu sehen (Bild).
+10. **Alle Anschüsse löschen:** Einstellungen → Spiel → „Alle Anschüsse löschen“ → Rückfrage „Wirklich …?“ → „Ja, alle löschen“. Entfernt Anschuss-Markierungen (Karte), offene Nachsuchen, Wundbetten und Schweiß; angeschossene und noch nicht geborgene Stücke verschwinden. Keine Strafe (Test: Geld unverändert, auch nach Prüfung „Jagd beenden“).
+11. **Tag/Nacht** (Anteile neuer Stücke, gemessen mit 4000 Ziehungen; in Klammern vorher, gerechnet):
+
+| Zeit | Reh | Rot | Dam | Sauen | Fuchs | Höchstzahl |
+|---|---|---|---|---|---|---|
+| Tag | 45 % (51) | 27 % (24) | 25 % (16) | **2 %** (5) | 2 % (4) | 16 |
+| Morgen | 36 % (40) | 28 % (22) | 26 % (17) | 6 % (14) | 4 % (7) | 26 |
+| Abend | 37 % (30) | 26 % (22) | 24 % (17) | 9 % (24) | 5 % (8) | 29 |
+| Nacht | **6 %** (13) | **8 %** (21) | **6 %** (15) | **72 %** (42) | 9 % (10) | 24 |
+
+   Faktoren auf die Grundgewichte (Reh/Rot/Dam/Sau/Fuchs): Tag 1,4/1/1/0,06/0,25 · Morgen 1,6/1,4/1,4/0,35/0,7 · Abend 1,6/1,4/1,4/0,5/0,9 · Nacht 0,2/0,3/0,25/3,2 (Keiler 3)/1,3 (am Ende von `js/wildlichtung.js`). Die Kirrung kommt weiter obendrauf.
+12. **Waffe schultern:** Knopf „Schultern“ (zu Fuß, neben „Liegen“; PC: Taste H). Geschultert ist die Waffe nicht im Bild, man läuft **30 % schneller** (Test 3,80 → 4,94 m/s). Knopf heißt dann „Anschlag“; Antippen (oder Schuss-Knopf/ZF) nimmt die Waffe in **2 s** in Anschlag (sie hebt sich von unten ins Bild, Knopf „…“), so lange kein Schuss. Einstellungen → Steuerung: „Beim Laufen automatisch schultern“ (nach 0,6 s Laufen).
+13. **Einstellungen mit Reitern:** Leiste oben wie im Waffenschrank: **Spiel** (Spielstand, Spielmodus, Ausrüstung, Wann fällt das Stück, Uhrzeit/Reisen falls da, Anschüsse), **Grafik** (Fernglas, neu: Bildschärfe Schonend/Normal/Scharf), **Steuerung** (Blickempfindlichkeit, automatisch schultern, Steuerung anpassen), **Ton** (neu: Lautstärke 0–100 %). „Übernehmen“ bleibt unten.
+14. **Steuerung anpassen:** Einstellungen → Steuerung → „Steuerung anpassen“. Alle Knöpfe erscheinen als Platzhalter: mit dem Finger verschieben, antippen → „− Kleiner“/„+ Größer“ (60–160 %), „Ausblenden“/„Einblenden“; „Auf Start-Layout zurücksetzen“, „Abbrechen“, „Fertig“. Verschiebbar: Schuss, ZF, Glas, Atem, Locken, Ducken, Liegen, Stock, Schultern, Lampe, Wegpunkt, Aktion (E), Bergen, Karte, Waffe/Patronen. Landet ein Knopf auf einem anderen oder am Rand, rutscht er auf den nächsten freien Platz (Einstellungen-Knopf zählt mit); passt er nirgends hin, springt er zurück. Gespeichert getrennt für großen Bildschirm und Handy, bleibt nach Neuladen. Start-Layout = das bisherige.
+15. **Doppeltipp:** Viewport war schon `user-scalable=no, maximum-scale=1`. Neu: `touch-action: manipulation` auf Body und allen Flächen (Spielfeld und Ziehflächen behalten `none`), Textauswahl und Lupe aus (außer in Eingabefeldern), `dblclick` und `gesturestart/-change/-end` abgefangen, Zwei-Finger-Zoom abgefangen. **Eigener Auslöser gefunden:** Safari schickt nach einem Fingertipp nachgemachte Maus-Klicks – die schalteten das Spiel in den **PC-Modus / Maus-Fang** („Klicken zum Weiterjagen“, Touch-Knöpfe weg). `desktop.js` ignoriert jetzt Maus-Klicks bis 1,2 s nach einer Berührung. Das Verschieben der Knöpfe (Pointer-Ereignisse) ist davon nicht betroffen (geprüft).
+
+## Geänderte Dateien
+- `js/kirrung.js` – Aufgaben 1–7 (Lage, Ablage, Fressplätze, Kippen, Ersetzen, Füchse, Reste-Stücke, Palette, Quad-Seite, Gras)
+- `js/wildkammer.js` – Quad zwei Ladeflächen (`wkQuadFit`), Aufbrechen (`wkAufbrechen`), Frische aufgebrochen
+- `js/blood.js`, `js/nachsuche.js` – weniger Schweiß
+- `js/wildlichtung.js` – Tag/Nacht-Werte
+- `js/steuerung.js` (neu) – Reiter, Bildschärfe, Lautstärke, Anschüsse löschen, Schultern, Steuerung anpassen, Doppeltipp
+- `js/desktop.js` – keine Maus-Klicks direkt nach Fingertipp
+- `index.html` – `js/steuerung.js` eingebunden
+- `werkzeuge/testordner/testhilfen.js` – ganzer Spielstand im Testordner ohne Anmeldung
+- Tests `werkzeuge/browsertests/kirrung2/` (n1, n1b, n8, n9, n11, n13, n14), Bilder `berichte/bilder_kirrung2/`
+
+## Neue Spielstand-Felder (ohne SAVE_V-Änderung, alte Stände laden wie bisher)
+- `kirrung.ware[].h` (Höhe auf Palette/Ablage), `kirrung.trog[].ein` (Einfüllzeit), `kirrung.qs` (Quad-Seite `h`/`v`)
+- `wildkammer.items[].aufg` (aufgebrochen)
+- Einstellungen (`einstellungen` = cfg): `autoSch`, `lay` (`{gross|klein:{Knopf:{x,y,w,h,s,v}}}`), `gfx`, `vol` – fehlen sie, gilt der Standard
+- nur Testordner: `tltest:treeline-gast` (ganzer Stand)
+
+## Neue globale Namen
+`STEU` (steuerung.js), `wkAufbrechen`, `WK_ORG`, `WK.aufbr`, `WK.aufbrLauf`, `tGastLaden` (nur Testordner). Tierfelder `krgP`, `krgAm`, `krgHd`, `aufgebrochen`. KIRRUNG neu: `kw`, `plaetzeF`, `resteMenge`, `kippen`, `quadSeite`, `ablagePlatz`, `lagerPlatz`, `qs`, `ablage`, `lager`, `trogM`, `altPlaetze`. Element-IDs `schBtn`, `stTabs`, `stAnsch`, `stAnsR`, `stGfx`, `stGfxO`, `stSteu`, `stAuto`, `stLay`, `stLayR`, `stLayN`, `stTon`, `stVol`, `stVolV`, `layEd`, `layBar`, `layStyle`; Klasse `layEigen`. Vorher gesucht – dabei Kollision `stAns` (Story-Tutorial) gefunden und umbenannt in `stAnsch`.
+Neu gehängt an: `openSettings`, `initAudio`, `fire`, `updateViewmodel`, `updatePirsch`, `saveApply`, `grassFilter`, `saveNow` (Testordner).
+
+## Tests (Headless-Chrome, SwiftShader, Testordner `test/`, iPad 1180×820 und Handy 844×390)
+| Test | Ergebnis |
+|---|---|
+| n1 Kirrung | Kanzel Dickung 34 m ✓; 2× Mais → Trester ersetzt (nur Trester, 3 Tage) ✓; Bütt gekippt → nur Reste ✓; Füchse nachts 71 % / Tag 31 % (Mais 1 %) ✓; 4 Stücke an der Schale, Kopf 0–0,11 m vom Ziel, alle fressen ✓; Quad Futter hinten → Wild vorne ✓, Keiler hinten → Heu vorne ✓ (Bild) |
+| n6 Palette | 5 Waren auf der Palette (Höhe 0,145 m) ✓, nach Neuladen 5 Waren + Schale da ✓ (Bild) |
+| n8 Aufbrechen | Knopf da, 6 Organe nacheinander, Knopf danach weg ✓ (Bild) |
+| n9 Schweiß | Anschuss 10, Fährte+Wundbett 58 Flecken auf 78 m, Wundbett ✓, Leuchten 0,55 ✓ (Bild) |
+| n11 Tag/Nacht | Tabelle oben ✓ |
+| n13 Einstellungen | Reiter iPad + Handy ✓; Anschüsse löschen mit Rückfrage, 0 übrig, keine Strafe ✓; Schultern 3,80 → 4,94 m/s, Schuss gesperrt, nach 2,00 s im Anschlag, automatisch ✓; Doppeltipp: dblclick/gesturestart abgefangen, touch-action ✓ (Bilder) |
+| n14 Steuerung anpassen | iPad + Handy: Start-Überlappungen gelöst, auf anderen Knopf gezogen → nächster freier Platz, an den Rand → bleibt im Bild, Größe 130 %, Ausblenden, gespeichert, nach Neuladen da, zurücksetzen ✓; im Spiel 0 Überlappungen ✓ (Bilder) |
+| k0 Rauchtest | alter Stand ohne Kirrung ✓, Speichern/Laden ✓, 30 s Spielschleife, echter Schuss ✓, Story-Start ✓, keine Fehler |
+
+## Offene Punkte / Entscheidungen
+- Kirrung 34 m statt näher: näher verdeckt die Brüstung der Kanzel die Schale.
+- Aufbrechen ist freiwillig (Knopf), beim Fuchs nicht. Vorteil: hält länger frisch.
+- Anschüsse löschen nimmt auch angeschossene und tot liegende, noch nicht geborgene Stücke weg (steht so in der Rückfrage-Erklärung).
+- Steuerung anpassen: das Gehen-Feld (Joystick links) ist kein Knopf und bleibt, wo es ist. Der Knopf „Aktion (E)“ ist je nach Text unterschiedlich breit – er wächst nach rechts.
+- Handy-Start-Layout: „Ducken“ berührt schon bisher die Waffen-Anzeige um ein paar Pixel; im Editor wird das beim ersten Öffnen aufgelöst.
+- Lautstärke wirkt auf Schuss, Wild, Wind, Vögel – nicht auf den Quad-Motor (eigener Ton).
+- Fürs echte Spiel später: `SAVE_V`/`saveNormalize` für die neuen Felder (CLAUDE-Regel), `TL_NEWS`.
+
+## Vorschlag „Was ist neu“
+- Kirrung jetzt vor Kanzel 1 – mit Ablage für Säcke. Das Wild frisst mit dem Kopf in der Schale.
+- Neues Futter ersetzt den alten Inhalt. Schlachtreste kippst du aus der Bütt in die Schale – das lockt nachts viele Füchse.
+- Gekaufte Ware liegt offen auf der Palette hinter dem Schlachthaus.
+- Quad: Futter und Wild passen gleichzeitig drauf (vorne und hinten).
+- Aufbrechen: Organe nacheinander herausnehmen – das Wildbret hält länger.
+- Weniger Schweiß, die Fährte bleibt gut zu sehen.
+- Nachts mehr Sauen, tagsüber mehr Reh-, Rot- und Damwild.
+- Waffe schultern: schneller laufen, 2 Sekunden zum Anschlagen.
+- Einstellungen mit Reitern, Lautstärke, Bildschärfe, „Alle Anschüsse löschen“.
+- Steuerung anpassen: Knöpfe verschieben, größer/kleiner machen, ausblenden.

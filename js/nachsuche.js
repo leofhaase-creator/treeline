@@ -37,7 +37,7 @@ function nsuBettZeigen(a){
   while(NSU.betten.length>14){const o=NSU.betten.shift();scene.remove(o)}
   // etwas Schweiß im Bett
   const zone=(a.bleed&&a.bleed.zone)||'leg';
-  if(typeof bloodDrop==='function')for(let i=0;i<RI(4,6);i++)bloodDrop(p.x+R(-.45,.45)*sz,p.z+R(-.45,.45)*sz,R(.2,.42),zone);
+  if(typeof bloodDrop==='function')for(let i=0;i<RI(5,7);i++)bloodDrop(p.x+R(-.6,.6)*sz,p.z+R(-.6,.6)*sz,R(.22,.5),zone);
   return {x:p.x,z:p.z};
 }
 // ---------- Ablauf ----------

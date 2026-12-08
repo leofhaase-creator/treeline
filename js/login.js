@@ -4,6 +4,18 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  // Release Kirrung 08.12.2026 (alles seit dem Release „Mehr Wild, Verkaufen ohne Quad“)
+  {v:'2026-12-08',titel:'Kirrung, Schlachthaus, Schultern und neue Einstellungen',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Neues Schlachthaus östlich der Lodge. An der Palette dahinter bestellst du Futter: Schlachtreste (gratis), Mais, Rüben, Apfeltrester, Heu, Salzleckstein. Die Ware liegt dann auf der Palette.',
+    'Säcke und die Bütt trägst du selbst (langsamer) oder fährst sie mit dem Quad – Futter und Wild passen gleichzeitig drauf (vorne und hinten).',
+    'Kirrung vor Kanzel 1: Futter einfüllen lockt mehr und passendes Wild an, es frisst mit dem Kopf in der Schale. Neues Futter ersetzt das alte, Futter wird alt. Schlachtreste locken nachts viele Füchse.',
+    'Fuchs: Geld gibt es nur, wenn du ihn im Schlachthaus abziehst (bis 260 $).',
+    'Aufbrechen: Knopf beim erlegten Stück – das Wildbret hält dann länger.',
+    'Schweiß leuchtet in Dämmerung und Nacht leicht rot, die Fährte führt bis zum Stück. Neuer Vorteil im Forschungsbaum: „Spuren lesen“ (3 Stufen).',
+    'Nachts mehr Sauen, tagsüber mehr Reh-, Rot- und Damwild. Im Fernglas steht der Zustand des Stücks als Wort.',
+    'Waffe schultern (Knopf „Schultern“): schneller laufen, 2 Sekunden zum Anschlagen.',
+    'Einstellungen mit Reitern (Spiel, Grafik, Steuerung, Ton): Lautstärke, Bildschärfe, „Alle Anschüsse löschen“ und „Steuerung anpassen“ – Knöpfe verschieben, größer oder kleiner machen, ausblenden.']},
   // Release 12/2026: ein gemeinsamer Eintrag für alles seit dem 06.12. (fasst die Test-Einträge 07.12., 08.12. und 09.12. zusammen)
   {v:'2026-12-07',titel:'Großes Update: Story-Modus, Wildkammer, echte Geschosswirkung, Trophäen und Gläser in 3D',punkte:[
     'Dein Spielstand bleibt komplett erhalten: Geld, Ausrüstung, Strecke und Trophäen sind da – du jagst wie bisher in der Freien Jagd weiter.',
