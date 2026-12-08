@@ -3,7 +3,7 @@
 // - Futter bestellen an der Palette im Anbau hinter dem Schlachthaus (E / Knopf): Schlachtreste gratis (Bütt), Mais, Futterrüben, Apfeltrester, Heu, Salzleckstein.
 //   Alle Sorten im selben Sack-Modell, oben ein Etikett mit dem Inhalt. Gekaufte Ware liegt hinter der Hütte beim Anbau.
 // - Tragen von Hand: 1 Sack oder 1 Bütt (langsamer gehen). Quad: 4 Säcke ODER 1 volle Bütt, Ladung sichtbar.
-// - Kirrung vor Kanzel 1 (Kanzel Dickung, 34 m vor der Kanzel – näher verdeckt die Brüstung die Schale, mittig im Blick): Futterschale + Salzleckstein am Pfahl + Ablage für Säcke.
+// - Kirrung vor Kanzel 1 (Kanzel Dickung, 34 m vor der Kanzel – näher verdeckt die Brüstung die Schale, mittig im Blick): Futterschale + Salzleckstein am Pfahl; Säcke stellt man daneben auf den Boden (keine Palette an der Kirrung – Palette nur am Schlachthaus).
 //   Wild frisst mit dem Kopf in der Schale (feste Fressplätze an der Schale). Neues Futter ersetzt den alten Inhalt.
 //   Höchstens 4 Säcke (oder Inhalt einer Bütt). Füllstand sichtbar, sinkt, wenn Wild frisst. Haltbarkeit je Sorte (Spieltage), danach wirkungslos.
 //   Volle Kirrung lockt mehr Wild an, passend zur Sorte.
@@ -25,8 +25,8 @@ const K={kanzel:0,dist:34,cap:4,ware:[],carry:null,ql:[],trog:[],salz:false,last
   plaetze:[[23.65,-2.65],[24.3,-2.65],[24.95,-2.65],[25.6,-2.65],[23.65,-1.55],[24.3,-1.55],[24.95,-1.55],[25.6,-1.55]],
   altPlaetze:[[24.2,-3.4],[25.3,-3.4],[24.2,-2.3],[25.3,-2.3],[24.2,-1.2],[25.3,-1.2],[24.2,-.1],[25.3,-.1]],
   lager:{x:24.62,z:-2.1,w:2.75,d:2.15,h:.145},palette:[20.5,-1.9],
-  // Ablage für Säcke an der Kirrung (links neben der Schale, Kirrungs-Koordinaten: x quer, z zur Kanzel hin); 2 unten, 2 obendrauf
-  ablage:{x:-2.5,z:.5,h:.145,slots:[[-.3,0,0],[.3,0,0],[-.3,0,1],[.3,0,1]]},
+  // Abstellplatz für Säcke an der Kirrung (links neben der Schale, Kirrungs-Koordinaten: x quer, z zur Kanzel hin): 4 Plätze direkt auf dem Boden, keine Palette
+  ablage:{x:-2.5,z:.5,h:0,slots:[[-.3,-.3,0],[.3,-.3,0],[-.3,.3,0],[.3,.3,0]]},
   trogM:{hl:1.1,hw:.3,top:.38},qs:'h',
   essen:{sau:.012,rot:.01,dam:.008,reh:.004,fuchs:.004},   // Einheiten (Sack) je Tier und Spielminute
   hinter:1.2,                                               // ohne Zuschauer: Einheiten je Spieltag
@@ -113,8 +113,6 @@ function baue(){if(typeof isleG==='undefined'||!ISLE.lodge||!M.ready)return;
     if(M.trog){const t=M.trog.clone(true);G.add(t);t.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(t);if(isFinite(b.min.x)){K.trogM={hl:Math.max(.4,(b.max.x-b.min.x)/2),hw:Math.max(.15,(b.max.z-b.min.z)/2),top:Math.max(.2,b.max.y-b.min.y)}}}else{const t=new THREE.Mesh(new THREE.BoxGeometry(2.4,.38,.78),new THREE.MeshStandardMaterial({color:0x6b5232,roughness:.9}));t.position.y=.19;G.add(t)}
     const T=K.trogM;S.inhalt=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.5,T.hl*2-.3),1,Math.max(.2,T.hw*2-.26)),new THREE.MeshStandardMaterial({color:0xe3b11f,roughness:.9}));S.inhalt.visible=false;G.add(S.inhalt);
     S.reste=new THREE.Group();G.add(S.reste);
-    // Ablage für Säcke links neben der Schale
-    {const A=K.ablage,P=palette(1.2,.8);P.position.set(A.x,0,A.z);G.add(P)}
     // Pfahl mit Salzleckstein rechts daneben
     const P=new THREE.Group();P.position.set(2.1,0,.3);G.add(P);
     if(M.pfahl){const p=M.pfahl.clone(true);p.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(p),h=b.max.y-b.min.y,s=1.25/h;p.scale.multiplyScalar(s);p.updateMatrixWorld(true);
@@ -122,7 +120,7 @@ function baue(){if(typeof isleG==='undefined'||!ISLE.lodge||!M.ready)return;
     else{const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,1.25,8),new THREE.MeshStandardMaterial({color:0x6b5232,roughness:.95}));p.position.y=.62;P.add(p)}
     S.salzM=new THREE.Mesh(new THREE.BoxGeometry(.24,.14,.18),new THREE.MeshStandardMaterial({color:0xece6e1,roughness:.7}));S.salzM.position.set(0,1.32,0);P.add(S.salzM);
     K.dirty=true}}
-function sync(){if(!S.kir)return;
+function sync(){if(!S.kir)return;bodenAblage();
   // Inhalt der Schale: Höhe nach Füllstand, Farbe nach Mischung
   const m=menge(),f=Math.min(1,m/K.cap);S.inhalt.visible=f>.01;
   const rm=resteMenge();
@@ -176,7 +174,7 @@ function lagerPlatz(){for(const [lx,lz] of K.plaetze){const p=lw(lx,lz);p.h=K.la
 function nahAblage(d){const A=K.ablage,p=kw(A.x,A.z);return Math.hypot(p.x-PL.x,p.z-PL.z)<d}
 function nahLager(d){const p=lw(K.lager.x,K.lager.z);return Math.hypot(p.x-PL.x,p.z-PL.z)<d}
 function ablegen(){const it=K.carry;if(!it)return;K.carry=null;let p=null,wo='';
-  if(nahAblage(3.2)){p=ablagePlatz(it);wo=p?' auf die Ablage':''}else if(nahLager(3.4)){p=lagerPlatz();wo=p?' auf die Palette':''}
+  if(nahAblage(3.2)){p=ablagePlatz(it);wo=p?' neben der Schale':''}else if(nahLager(3.4)){p=lagerPlatz();wo=p?' auf die Palette':''}
   if(p){it.x=p.x;it.z=p.z;it.h=p.h;it.ry=p.ry+R(-.08,.08)}else{it.x=PL.x-Math.sin(yaw)*1.1;it.z=PL.z-Math.cos(yaw)*1.1;it.h=0;it.ry=yaw+Math.PI/2}
   it.ort='ware';K.ware.push(it);K.dirty=true;hud();msg(itName(it)+wo+' abgelegt',1.6);saveSoon('ablegen')}
 function aufsQuad(it,vonHand){const w=quadPasst(it);if(w){msg(w,2.6);return false}
@@ -221,7 +219,7 @@ function tick(dt){if(!started||typeof isIsle!=='function'||!isIsle()||!ISLE.lodg
   if(S.kir){fressPlaetze(dt);const gm=dt*(typeof TD_RATE==='function'?TD_RATE():.13);
     for(const a of animals){if(!a||!a.krgFrisst)continue;const art=artOf(a.kk);if(art&&fressen(art,(K.essen[art]||.005)*gm)>0)K.dirty=true}}
   // Ablegen-Knopf: Ziel anzeigen
-  if(K.carry){const b=$('krgDropB'),t=nahAblage(3.2)?'Auf die Ablage':nahLager(3.4)?'Auf die Palette':'Ablegen';if(b&&b.textContent!==t)b.textContent=t}
+  if(K.carry){const b=$('krgDropB'),t=nahAblage(3.2)?'Neben die Schale':nahLager(3.4)?'Auf die Palette':'Ablegen';if(b&&b.textContent!==t)b.textContent=t}
   if(K.dirty){K.dirty=false;sync()}else quadSync()
   // Kirrung zieht Wild schneller nach (Lichtung nicht lange leer)
   if(typeof WLICHT!=='undefined'){const f=amSitz()?Math.min(1,menge()/K.cap):0;WLICHT.leerMax=25-13*f}}
@@ -344,6 +342,9 @@ function klick(e){const b=e.target.closest('button');if(!b||b.disabled)return;e.
 // ---------- Spielstand ----------
 const pick=it=>({art:it.art,menge:+(+it.menge).toFixed(3),kauf:it.kauf,bis:it.bis,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),h:+(+it.h||0).toFixed(3),ry:+(+it.ry||0).toFixed(2)});
 function collect(){return {v:1,ware:K.ware.map(pick),carry:K.carry?pick(K.carry):null,ql:K.ql.map(pick),qs:K.qs,trog:K.trog.map(p=>({art:p.art,menge:+p.menge.toFixed(3),bis:p.bis,ein:p.ein==null?null:p.ein})),salz:!!K.salz,last:K.last}}
+// Säcke von der alten Ablage-Palette an der Kirrung (bis 08.12. abends, Höhe > 0) auf den Boden neben der Schale stellen – einmal nach dem Laden, sobald die Insel steht
+function bodenAblage(){if(K.bodenOk)return;try{if(!ISLE||!ISLE.kanz||!ISLE.kanz[K.kanzel])return;const A=K.ablage,c=kw(A.x,A.z),alt=K.ware.filter(w=>w.h>0&&Math.hypot(w.x-c.x,w.z-c.z)<2);
+  for(const w of alt)K.ware.splice(K.ware.indexOf(w),1);for(const w of alt){const p=ablagePlatz(w);if(p){w.x=p.x;w.z=p.z;w.ry=p.ry}w.h=0;K.ware.push(w)}if(alt.length)K.dirty=true;K.bodenOk=true}catch(e){}}
 function apply(d){const ok=x=>x&&ARTEN[x.art]&&isFinite(x.menge);const mk=x=>Object.assign({id:'f'+(K.next++)},x,{menge:+x.menge,bis:x.bis==null?null:+x.bis});
   K.ware=[];K.carry=null;K.ql=[];K.trog=[];K.salz=false;K.last=null;
   if(d&&typeof d==='object'){if(Array.isArray(d.ware))K.ware=d.ware.filter(ok).map(mk);if(ok(d.carry))K.carry=mk(d.carry);if(Array.isArray(d.ql))K.ql=d.ql.filter(ok).map(mk).slice(0,4);
@@ -351,6 +352,7 @@ function apply(d){const ok=x=>x&&ARTEN[x.art]&&isFinite(x.menge);const mk=x=>Obj
   // Ware von den alten Plätzen (flach im Gras hinter der Hütte, Stand bis 08.12.) auf die Palette umziehen
   if(ISLE&&ISLE.lodge)for(const w of K.ware){if(w.h)continue;const i=K.altPlaetze.findIndex(([lx,lz])=>{const p=lw(lx,lz);return Math.hypot(p.x-w.x,p.z-w.z)<.4});if(i<0)continue;
     const p=lw(K.plaetze[i][0],K.plaetze[i][1]);w.x=p.x;w.z=p.z;w.h=K.lager.h;w.ry=Math.PI/2}
+  K.bodenOk=false;bodenAblage();
   K.dirty=true;hud()}
 {const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.kirrung=collect()}catch(e){}return s}}
 {const _a=saveApply;saveApply=function(s){const r=_a.apply(this,arguments);try{apply((SAVE.base&&SAVE.base.kirrung)||(s&&s.kirrung))}catch(e){console.warn('Kirrung laden',e)}return r}}
