@@ -52,16 +52,34 @@ function wkStageVal(it,f){let s=0;for(const r of wkRows(it))if((it.cuts[r.k]||'d
 function wkAnimalRecs(a){return reviews.filter(r=>r.animal===a||(a.wkItem&&r.animal&&r.animal.wkItemRef===a.wkItem))}
 function wkFieldItem(a){return a.wkItem||{kk:a.kk,kg:a.kg,name:a.k.name,musLoss:a.musLoss||{},balgLoss:a.balgLoss||0,erlegt:a.wkErlegt!=null?a.wkErlegt:wkNow(),kuehl:null,abzug:0,cuts:{}}}
 window.revActions=function(r){const a=WK.revA;if(!a||!revOpen||typeof ANA==='undefined'||!isIsle())return [];if(r.animal!==a&&!(a.wkItem&&r.animal&&r.animal.wkItemRef===a.wkItem))return [];
+  return wkOptionen(a,f=>()=>{closeReview();WK.revA=null;f()})};
+// Möglichkeiten für ein liegendes Stück (Auswertung und Auswahlfenster)
+function wkOptionen(a,go){
   const it=wkFieldItem(a),kk=it.kk,small=wkSmall(kk),x=a.g.position.x,z=a.g.position.z,L=[],q=wkQuadFit(kk);
-  const go=f=>()=>{closeReview();WK.revA=null;f()};
   if(small){if(wkQuadNear(x,z,6)&&q)L.push({label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))});
     else if(WK.carry)L.push({label:'Aufnehmen',sub:'du trägst schon ein Stück',off:1});
-    else L.push({label:it.kg<=13?'Aufnehmen (tragen)':'Aufnehmen (ziehen)',cls:'prim',sub:it.kg+' kg',fn:go(()=>wkPickup(a,'trag'))})}
+    else L.push({label:it.kg<=13?'Aufnehmen (tragen)':'Aufnehmen (ziehen)',cls:'prim',sub:it.kg+' kg',fn:go(()=>wkPickup(a,'trag'))});
+    if(!(wkQuadNear(x,z,6)&&q))L.push({label:'Wildhändler bringt es',sub:'in die Wildkammer · −25 %',fn:go(()=>wkPickup(a,'haendler'))})}
   else if(wkQuadNear(x,z,8))L.push(q?{label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))}:{label:'Aufladen',sub:'Quad ist voll',off:1});
   else if(typeof VEHG!=='undefined'&&VEHG.owned)L.push({label:'Aufladen',sub:'Quad fehlt – bis 8 m heranfahren',off:1});
   else L.push({label:'Wildhändler bringt es',cls:'prim',sub:'in die Wildkammer · −25 %',fn:go(()=>wkPickup(a,'haendler'))});
   const sv=Math.round(wkStageVal(it,WK_F.revier));L.push({label:'An Wildhändler verkaufen',cls:'sell',sub:sv+' $ sofort',fn:go(()=>wkSellField(a))});
-  return L};
+  return L}
+// Auswahlfenster, wenn es zum Stück keine Schuss-Auswertung gibt (z. B. nach der Nachsuche gefunden)
+function wkWahl(a){let w=$('wkWahl');
+  if(!w){w=document.createElement('div');w.id='wkWahl';w.className='panel';
+    w.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;min-width:280px;max-width:90vw;padding:16px 18px;border-radius:16px;background:rgba(18,22,18,.78);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#eee;display:none;flex-direction:column;gap:8px';
+    document.body.appendChild(w);w.addEventListener('pointerdown',e=>e.stopPropagation());w.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true})}
+  const zu=()=>{w.style.display='none';WK.wahlA=null};WK.wahlA=a;
+  const it=wkFieldItem(a);w.innerHTML='<b style="font-size:17px">'+it.name+' · '+it.kg+' kg</b>';
+  for(const o of wkOptionen(a,f=>()=>{zu();f()})){const b=document.createElement('button');b.className='btn';
+    b.style.cssText='position:static;transform:none;width:100%;height:auto;min-height:46px;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:16px;text-align:left;'+(o.cls==='prim'?'background:rgba(70,110,45,.75);':o.cls==='sell'?'background:rgba(150,110,30,.7);':'background:rgba(255,255,255,.1);')+(o.off?'opacity:.45;':'');
+    b.innerHTML='<span>'+o.label+'</span>'+(o.sub?'<small style="opacity:.8;font-size:12px">'+o.sub+'</small>':'');if(!o.off&&o.fn)b.addEventListener('click',e=>{e.stopPropagation();o.fn()});w.appendChild(b)}
+  const c=document.createElement('button');c.className='btn';c.textContent='Schließen';c.style.cssText='position:static;transform:none;width:100%;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px';
+  c.addEventListener('click',e=>{e.stopPropagation();zu()});w.appendChild(c);w.style.display='flex'}
+// getragenes Stück gleich an den Wildhändler verkaufen
+function wkSellCarry(){const it=WK.carry;if(!it)return;const v=Math.round(wkStageVal(it,WK_F.revier));WK.carry=null;
+  const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);earn(v);wkHud();msg(it.name+' an den Wildhändler verkauft · +'+fmtD(v),3);saveSoon('verkauf')}
 // Bergen-Knopf öffnet immer zuerst die Ansicht (auch ohne Quad in der Nähe)
 function wkView(a){const mine=wkAnimalRecs(a);if(!mine.length)return false;WK.revA=a;openReview(mine[mine.length-1],mine);return true}
 {const _cr=closeReview;closeReview=function(){WK.revA=null;return _cr.apply(this,arguments)}}
@@ -81,6 +99,8 @@ function wkView(a){const mine=wkAnimalRecs(a);if(!mine.length)return false;WK.re
   if(WK.carry&&PL.onFoot&&!LODGE.in&&!(typeof VEHG!=='undefined'&&VEHG.driving)){harvestA=null;if(wkQuadNear(PL.x,PL.z,3.6)&&wkQuadFit(WK.carry.kk)){lab='Aufs Quad legen';WK.hb='quad'}}
   else if(harvestA)lab=wkAnimalRecs(harvestA).length?'Stück ansehen':'Aufnehmen';
   if(lab){if(b.textContent!==lab)b.textContent=lab;b.style.display='grid'}else if(WK.carry||harvestA===null)b.style.display='none';
+  // Anschuss-Knopf und Bergen-Knopf gleichzeitig: Anschuss-Knopf darüber setzen
+  document.body.classList.toggle('hvAn',b.style.display==='grid');
   return r}}
 function wkPickup(a,how){
   const it0=a.wkItem,kk=it0?it0.kk:a.kk;how=how||(wkSmall(kk)?'trag':'quad');
@@ -102,7 +122,7 @@ function wkSellField(a){const it0=wkFieldItem(a),v=Math.round(wkStageVal(it0,WK_
 {const _h=harvest;harvest=function(){
   if(typeof isIsle!=='function'||!isIsle()||typeof ANA==='undefined')return _h.apply(this,arguments);
   if(WK.carry&&WK.hb==='quad'){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' '+(it.qpos==='v'?'vorne':'hinten')+' aufs Quad gelegt',2);return}
-  const a=harvestA;if(!a)return;if(wkView(a))return;wkPickup(a)}}
+  const a=harvestA;if(!a)return;if(wkView(a))return;wkWahl(a)}}
 // Ablegen (getragenes Stück): liegt dann im Revier, kann wieder aufgenommen werden
 function wkDrop(){const it=WK.carry;if(!it)return;WK.carry=null;
   const x=PL.x-Math.sin(yaw)*1.3,z=PL.z-Math.cos(yaw)*1.3;it.ort='feld';it.x=x;it.z=z;it.ry=yaw;wkSpawnField(it);wkHud();msg(it.name+' abgelegt',1.6);saveSoon('ablegen')}
@@ -267,13 +287,15 @@ function wkUnloadQuad(){let n=0;for(const it of WK.ql.slice()){const h=wkHookFre
 body.wkov #act,body.wkov #harvest,body.wkov #fire,body.wkov #joy,body.wkov #joyHint,body.wkov #stance,body.wkov #glass,body.wkov #zoom,body.wkov #wpn,body.wkov #ammo,body.wkov #prone,body.wkov #lampBtn,body.wkov #swBtn,body.wkov #call,body.wkov #stick,body.wkov #gearBtn,body.wkov #breath,body.wkov #wpBtn,body.wkov #mapCard,body.wkov #hud{display:none!important}
 #wkCarry{display:none;position:fixed;left:50%;top:calc(46px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;padding:6px 8px 6px 14px;font:500 16px 'Barlow Condensed',sans-serif;color:#fff6ea;align-items:center;gap:10px;border-radius:14px}
 #wkCarry button{font:600 15px 'Barlow Condensed',sans-serif;color:#fff6ea;background:rgba(255,246,234,.12);border:1px solid rgba(255,236,210,.3);border-radius:10px;padding:5px 10px}
+body.hvAn #act{bottom:192px!important}
 body.drive #wkCarry,body.rev #wkCarry,body.inLodge #wkCarry{display:none!important}`;document.head.appendChild(c);
   const o=document.createElement('div');o.id='wkOv';o.className='panel';document.body.appendChild(o);
-  const k=document.createElement('div');k.id='wkCarry';k.className='panel';k.innerHTML='<span id="wkCarryT"></span><button id="wkDropB">Ablegen</button>';document.body.appendChild(k);
-  k.querySelector('button').addEventListener('click',e=>{e.stopPropagation();wkDrop()});
+  const k=document.createElement('div');k.id='wkCarry';k.className='panel';k.innerHTML='<span id="wkCarryT"></span><button id="wkDropB">Ablegen</button><button id="wkSellB">Verkaufen</button>';document.body.appendChild(k);
+  $('wkDropB').addEventListener('click',e=>{e.stopPropagation();wkDrop()});$('wkSellB').addEventListener('click',e=>{e.stopPropagation();wkSellCarry()});
   o.addEventListener('pointerdown',e=>e.stopPropagation());o.addEventListener('click',wkOvClick)})();
 function wkHud(){const k=$('wkCarry');if(!k)return;const it=WK.carry;if(!it){k.style.display='none';return}
-  $('wkCarryT').textContent=(it.kg<=13?'Du trägst: ':'Du ziehst: ')+it.name+' · '+it.kg+' kg · ungekühlt '+wkDur(wkNow()-it.erlegt);k.style.display='flex'}
+  $('wkCarryT').textContent=(it.kg<=13?'Du trägst: ':'Du ziehst: ')+it.name+' · '+it.kg+' kg · ungekühlt '+wkDur(wkNow()-it.erlegt);
+  const sb=$('wkSellB');if(sb)sb.textContent='Verkaufen +'+Math.round(wkStageVal(it,WK_F.revier))+' $';k.style.display='flex'}
 setInterval(()=>{if(WK.carry)wkHud();if(WK.ov)wkOvRender(true)},4000);
 function wkOvOpen(i){WK.ov=true;WK.sel=i;document.body.classList.add('wkov');$('wkOv').style.display='block';
   // vor den Haken stellen, Stück links im Bild
