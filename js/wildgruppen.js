@@ -9,7 +9,7 @@
 // Wird nach allen anderen Spiel-Skripten geladen und hängt sich an bestehende Funktionen (wie tageslauf.js).
 const WG={max:24,blickRand:22*Math.PI/180,waldMin:.6,
   mutterVon:{kitz:'ricke',kalb:'alttier',frischling:'bache'},
-  daempferWeg:50};
+  daempferWeg:50,gid:0,offenMax:.3};
 
 // ---------- Neue Wildarten ----------
 KINDS.schmaltier={need:5,body:'rot',name:'Schmaltier',s:.79,pts:15,kg:[55,75],free:yes,yearling:1};
@@ -94,7 +94,22 @@ function wgMax(){return Math.min(WG.max,typeof tdMaxWild==='function'?tdMaxWild(
   grp.forEach(a=>{if(!a.mutter)return;const mo=a.mutter.off||new THREE.Vector3();a.off=mo.clone().add(new THREE.Vector3(R(-.9,.9),0,-R(.9,1.6)))});
   const p=leader.g.position,ry=leader.g.rotation.y;
   grp.forEach(a=>{if(a===leader||!a.off)return;const o=a.off.clone().applyAxisAngle(UP,ry);a.g.position.set(p.x+o.x,0,p.z+o.z);a.g.position.y=heightAt(a.g.position.x,a.g.position.z);a.g.rotation.y=ry;if(a.home)a.home.copy(leader.home||p)});
+  // Gruppe merken (bleibt auch nach Flucht/Schuss): gemeinsame Flucht, danach wieder zusammenfinden
+  const G={id:++WG.gid,glieder:grp,lt:leader};grp.forEach(a=>{a.wgG=G;a.wgOff=a===leader?null:(a.off?a.off.clone():null)});
+  // Austreten: aus dem Wald zuerst ins Offene (Lichtung vor der Kanzel, sonst nächste Wiese/Feld)
+  if(wgInsel()){const z=wgOffen(leader.g.position);if(z){leader.wgAus=z.clone();for(const a of grp){a.target=z.clone()}
+    const ry2=Math.atan2(z.x-leader.g.position.x,z.z-leader.g.position.z);for(const a of grp)a.g.rotation.y=ry2}}
   return leader}}
+// offener Platz (forestD klein) zum Austreten
+function wgOffen(p){
+  const z=typeof isleSeatZone==='function'?isleSeatZone():null;
+  if(z)for(let n=0;n<30;n++){const an=R(0,6.28),r=Math.sqrt(Math.random())*.8,x=z.x+Math.cos(an)*z.rx*r,y=z.z+Math.sin(an)*z.rz*r;
+    if(landOK(x,y)&&Math.hypot(x-z.kx,y-z.kz)>z.min&&(!z.cl||isleClEll(z.cl,x,y)<.9)&&forestD(x,y)<WG.offenMax)return new THREE.Vector3(x,0,y)}
+  let best=null,bd=1e9;
+  for(let n=0;n<90;n++){const an=R(0,6.28),d=R(25,230),x=p.x+Math.sin(an)*d,y=p.z+Math.cos(an)*d,x2=p.x+Math.sin(an)*(d+12),y2=p.z+Math.cos(an)*(d+12);
+    if(d>=bd||Math.hypot(x,y)>ISL*.93||!landOK(x,y)||forestD(x,y)>WG.offenMax||forestD(x2,y2)>WG.offenMax)continue;
+    bd=d;best=new THREE.Vector3(x,0,y)}
+  return best}
 
 // ---------- Wild erscheint nur im Wald und außerhalb des Blickfelds ----------
 function wgImBlick(x,z){
