@@ -7,8 +7,13 @@
 if(!window.TL_TESTORDNER)throw new Error('testhilfen.js gehört nur in den Testordner');
 
 // ---------- Start ohne Anmeldung (vorher in konto.js) ----------
-{const _o=tlGateOpen;tlGateOpen=function(late){if(late){TL_LATE=false;return}TL_LATE=false;SAVE.guest=true;return tlFinish('Testordner: eigener Speicher, nichts geht auf den Server')}}
-{const _g=tlGateStart;tlGateStart=async function(){SAVE.guest=true;TL_LATE=false;return tlFinish('Testordner: eigener Speicher, nichts geht auf den Server')}}
+// Ohne Anmeldung hat das echte Spiel nur die alten Einzel-Schlüssel gespeichert (Geld, Ausrüstung, Einstellungen) – Kirrung, Futter-Ware,
+// Schlachthaus und Quad-Ladung gingen beim Neuladen verloren (deshalb war gekaufte Ware „unsichtbar“). Im Testordner liegt deshalb der
+// ganze Spielstand im Gerät (Schlüssel tltest:treeline-gast) und wird beim Start wie ein Konto-Stand geladen.
+function tGastLaden(){try{const g=JSON.parse(localStorage.getItem('treeline-gast')||'null');if(g&&typeof g==='object')saveBegin(g,'geraet')}catch(e){console.warn('Gast-Stand',e)}}
+{const _n=saveNow;saveNow=function(){const r=_n.apply(this,arguments);try{if(SAVE.guest&&!SAVE.code&&SAVE.gateDone){const s=saveCollect();s.t=Date.now();localStorage.setItem('treeline-gast',JSON.stringify(s))}}catch(e){}return r}}
+{const _o=tlGateOpen;tlGateOpen=function(late){if(late){TL_LATE=false;return}TL_LATE=false;SAVE.guest=true;tGastLaden();return tlFinish('Testordner: eigener Speicher, nichts geht auf den Server')}}
+{const _g=tlGateStart;tlGateStart=async function(){SAVE.guest=true;TL_LATE=false;tGastLaden();return tlFinish('Testordner: eigener Speicher, nichts geht auf den Server')}}
 
 // ---------- 100.000 $ Startgeld (vorher in shopgame.js) ----------
 {const _f=shopFresh;shopFresh=function(){const s=_f.apply(this,arguments);s.money=100000;return s}}
