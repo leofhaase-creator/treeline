@@ -48,7 +48,9 @@ function wkMakeItem(a){
 {const _o=openReview;openReview=function(){if(WK.noRev)return;return _o.apply(this,arguments)}}
 // ---------- Quad: hinten 1 großes oder 2 kleine, vorne 1 Stück jeder Größe ----------
 function wkQuadNear(x,z,d){return typeof VEHG!=='undefined'&&VEHG.ready&&VEHG.owned&&!VEHG.driving&&Math.hypot(VEHG.x-x,VEHG.z-z)<=d}
-function wkQuadFit(kk){if(typeof KIRRUNG!=='undefined'&&KIRRUNG.ql.length)return null;let h=0,v=0;for(const it of WK.ql){if(it.qpos==='v')v++;else h+=wkSlots(it)}if(h+(wkSmall(kk)?1:2)<=2)return 'h';if(!v)return 'v';return null}
+// Quad: zwei Ladeflächen. Liegt Futter (Kirrung) auf einer Seite, bleibt für Wild nur die andere.
+function wkQuadFit(kk){const fs=typeof KIRRUNG!=='undefined'&&KIRRUNG.ql.length?(KIRRUNG.qs||'h'):null;let h=0,v=0;for(const it of WK.ql){if(it.qpos==='v')v++;else h+=wkSlots(it)}
+  if(fs!=='h'&&h+(wkSmall(kk)?1:2)<=2)return 'h';if(fs!=='v'&&!v)return 'v';return null}
 function wkHookFree(){return WK.hooks.findIndex(h=>!h)}
 // Preise je Stufe (Anteil vom Wert zerwirkt): Revier an den Wildhändler, ganz in der Decke, abgezogen, Teilstücke
 const WK_F={revier:.45,decke:.5,abgezogen:.65};
