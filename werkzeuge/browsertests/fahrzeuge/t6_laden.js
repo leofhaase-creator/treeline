@@ -6,9 +6,9 @@ const VP=JSON.parse(process.env.VP||'{}'),TAG=process.env.TAG||'';
  // Einsteigen per Knopf (act) und per E, Aussteigen per E
  console.log(await pg.q(`(()=>{paused=false;const f=FZ.by.carry,o=[];PL.x=f.x+Math.sin(f.h)*(f.t.hl+.9);PL.z=f.z+Math.cos(f.h)*(f.t.hl+.9);updateInteract();o.push('Knopf: '+(actTarget&&actTarget.label));
    document.getElementById('act').style.display==='grid'&&doAct();o.push('nach Knopf: fährt '+(FZ.driving&&FZ.driving.id));
-   dispatchEvent(new KeyboardEvent('keydown',{key:'e'}));o.push('nach E: fährt '+(FZ.driving?FZ.driving.id:'nichts')+', Spieler '+PL.x.toFixed(1)+','+PL.z.toFixed(1));
-   const t=FZ.by.truck;PL.x=t.x+t.t.hw+1;PL.z=t.z;updateInteract();o.push('Truck-Knopf: '+(actTarget&&actTarget.label));o.push('Zustand: started '+started+' ended '+ended+' menu '+PC.menu+' act '+getComputedStyle(document.getElementById('act')).display);dispatchEvent(new KeyboardEvent('keydown',{key:'e'}));o.push('nach E: fährt '+(FZ.driving&&FZ.driving.id));
-   dispatchEvent(new KeyboardEvent('keydown',{key:'e'}));o.push('nach E: fährt '+(FZ.driving?FZ.driving.id:'nichts'));return o.join(' | ')})()`));
+   document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'e',bubbles:true}));o.push('nach E: fährt '+(FZ.driving?FZ.driving.id:'nichts')+', Spieler '+PL.x.toFixed(1)+','+PL.z.toFixed(1));
+   const t=FZ.by.truck;PL.x=t.x+t.t.hw+1;PL.z=t.z;updateInteract();o.push('Truck-Knopf: '+(actTarget&&actTarget.label));o.push('Zustand: started '+started+' ended '+ended+' menu '+PC.menu+' act '+getComputedStyle(document.getElementById('act')).display);document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'e',bubbles:true}));o.push('nach E: fährt '+(FZ.driving&&FZ.driving.id));
+   document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'e',bubbles:true}));o.push('nach E: fährt '+(FZ.driving?FZ.driving.id:'nichts'));return o.join(' | ')})()`));
  // Wild: 6 Stücke neben den Carry legen und aufladen → 5 passen, das 6. nicht
  const wild=(id,kk,n)=>pg.q(`(()=>{const f=FZ.by['${id}'],o=[];const B=['hirsch','keiler','rehbock','bache','alttier','ricke'];
    for(let i=0;i<${n};i++){const kk=${JSON.stringify(kk)}||B[i%B.length],x=f.x+Math.cos(f.h)*(f.t.hw+1.2),z=f.z-Math.sin(f.h)*(f.t.hw+1.2);PL.x=x+.8;PL.z=z;
