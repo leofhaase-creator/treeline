@@ -38,9 +38,9 @@ const SPUR=[],spGeo=new THREE.CircleGeometry(1,10);spGeo.rotateX(-Math.PI/2);
 function tritt(x,z,s,front){const m=new THREE.Mesh(spGeo,new THREE.MeshBasicMaterial({color:front?0x2a1a10:0x3a2416,transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
   m.scale.set(.045*s,1,.07*s);m.position.set(x,heightAt(x,z)+.012,z);if(a)m.rotation.y=a.g.rotation.y;scene.add(m);SPUR.push({m,t:0});if(SPUR.length>160)scene.remove(SPUR.shift().m)}
 // ---------- Stück wählen ----------
-function waehle(k){kk=k;if(a){scene.remove(a.g);animals.length=0}
+function waehle(k){kk=k;const neu=!a;if(a){scene.remove(a.g);animals.length=0}
   a=makeAnimal(kk);a.state='stand';a.v=0;a.g.position.set(0,0,kreis?0:-30);a.g.rotation.y=0;a.aware=0;scene.add(a.g);animals.push(a);
-  kreisW=0;rut.length=0;for(const f of SPUR.splice(0))scene.remove(f.m);knoepfe();messText()}
+  kreisW=0;rut.length=0;for(const f of SPUR.splice(0))scene.remove(f.m);knoepfe();messText();if(!neu){glbPose(a,0);kamPreset()}}
 let kreisW=0;const KR=14;
 function knoepfe(){const ar=$g('arten'),st=$g('stufen');ar.innerHTML='';st.innerHTML='';
   const grp=ARTEN.find(([,l])=>l.some(([k])=>k===kk))||ARTEN[0];
@@ -54,9 +54,9 @@ document.querySelectorAll('#zeit button').forEach(b=>b.onclick=()=>{zeit=+b.data
 document.querySelectorAll('#kam button').forEach(b=>b.onclick=()=>{kamA=b.dataset.k;kamPreset();document.querySelectorAll('#kam button').forEach(x=>x.classList.toggle('on',x===b))});
 $g('mit').onclick=()=>{mit=!mit;$g('mit').classList.toggle('on',mit)};
 $g('hang').onclick=()=>{hang=!hang;$g('hang').classList.toggle('on',hang);boden()};
-$g('kreis').onclick=()=>{kreis=!kreis;$g('kreis').classList.toggle('on',kreis);if(a){a.g.position.set(kreis?0:0,0,kreis?0:-30);kreisW=0;a.g.rotation.y=0;gangReset(a)}};
+$g('kreis').onclick=()=>{kreis=!kreis;$g('kreis').classList.toggle('on',kreis);if(a){a.g.position.set(0,0,kreis?0:-30);kreisW=0;a.g.rotation.y=0;gangReset(a);rut.length=0}};
 $g('messen').onclick=()=>{const m=$g('mess'),on=m.style.display!=='block';m.style.display=on?'block':'none';$g('messen').classList.toggle('on',on);messText()};
-function kamPreset(){const s=a?a.s*(a.glb&&a.glb.src==='fox'?1.6:a.glb&&a.glb.src==='boar'?1.5:1):1;cv.dist=2.2+s*3.2;
+function kamPreset(){const h=a&&a.gang?a.gang.hh*a.s:.6;cv.dist=.7+h*4.4;
   if(kamA==='seite'){cv.yaw=Math.PI/2;cv.pitch=.1}else if(kamA==='vorn'){cv.yaw=0;cv.pitch=.14}else{cv.yaw=Math.PI/2;cv.pitch=1.35}}
 // ---------- Messwerte (Weg pro Schrittfolge) ----------
 const GN={geh:'Schritt',fgeh:'Schritt',sauclip:'Schritt (Geh-Clip)',trab:'Trab',schnueren:'Schnüren',galopp:'Galopp',sprung:'Fluchtsprünge',sgalopp:'Galopp',fgalopp:'Galopp'};
@@ -129,6 +129,6 @@ const q=new URLSearchParams(location.search).get('art');if(q&&KINDS[q]&&GLB_VAR[
 const qs=new URLSearchParams(location.search).get('tempo');if(qs!=null)stufe=clamp(+qs|0,0,3);
 loadGLBAssets(t=>{$g('load').textContent=t},{noPlants:true}).then(ok=>{
   if(!ok){$g('load').textContent='Die Tiermodelle konnten nicht geladen werden.';return}
-  $g('load').style.display='none';waehle(kk);kamPreset();frame()});
+  $g('load').style.display='none';waehle(kk);glbPose(a,0);kamPreset();frame()});
 window.GANGTEST={get a(){return a},waehle,set stufe(v){stufe=v;ueb=false;knoepfe()},schritt,boden,set hang(v){hang=v;boden()},set kreis(v){if(kreis!==v)$g('kreis').click()},zeige,get rut(){return rutMax},kam:k=>{kamA=k;kamPreset()},cv,set zeit(v){zeit=v}};
 })();

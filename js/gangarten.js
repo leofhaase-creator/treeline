@@ -99,9 +99,12 @@ function gangKoerper(a,dt){
   const iA=NG.indexOf(gA),iB=NG.indexOf(gB),VN=[T.geh,T.lauf,T.flucht],vn=VN[iA]+(VN[iB]-VN[iA])*w;
   const Seff=Snom*clamp(Math.sqrt(v/Math.max(.1,vn)),.45,1.15);
   const fmin=GANG.takt0*Math.sqrt(T.A.ref/a.s);
-  const moving=v>.06&&a.state!=='down';
+  // Nachtreten im Stand: nach Drehung (Kirrung, Umschauen) oder kleinem Versatz einmal umtreten statt die Füße mitzuschieben
+  if(N.w<.05&&!(N.nach>0)){if(!N.anker)N.anker={x:g.position.x,z:g.position.z,r:g.rotation.y};
+    else if(Math.abs(wrapA(g.rotation.y-N.anker.r))>.35||Math.hypot(g.position.x-N.anker.x,g.position.z-N.anker.z)>.18*a.s)N.nach=1}
+  const moving=(v>(N.wT?.05:.1)||N.nach>0)&&a.state!=='down';
   let f=v/Math.max(.05,Seff);
-  if(moving){N.settle=0;f=Math.max(f,fmin);N.wT=1}
+  if(moving){N.settle=0;f=Math.max(f,fmin);N.wT=1;N.anker=null;if(N.nach>0)N.nach-=f*dt}
   else{// Stehenbleiben: noch einen Zyklus mit kleinem Takt, damit jeder Lauf auf seinen Platz tritt
     if(N.w>.01&&N.settle<1){f=fmin;N.settle+=f*dt}else{f=0;N.wT=0}}
   N.f=f;N.amp=Math.min(1.2,v/Math.max(.05,f*Snom));N.S=Snom;
@@ -157,10 +160,10 @@ function ik2(l,P,inv,axisW,wk,fwdW){
   const d2=wrapA(Math.atan2(_H.y+py-_J.y,_H.z+pz-_J.z)-Math.atan2(_T.y-_J.y,_T.z-_J.z))*wk;boneRotate(l.low,axisW,-d2);
   // seitlich: Lauf etwas abspreizen, damit der Fuß auch quer am Tritt bleibt (Körper pendelt, Kurven)
   if(fwdW){l.up.updateMatrixWorld(true);_T.copy(l.ft.getWorldPosition(_W)).applyMatrix4(inv);
-    const th=clamp((P.x-_T.x)/Math.max(.05,_H.y-_T.y),-.25,.25)*wk;if(th)boneRotate(l.up,fwdW,th)}
+    const q=(P.x-_T.x)/Math.max(.05,_H.y-_T.y);l.quer=q;const th=clamp(q,-.25,.25)*wk;if(th)boneRotate(l.up,fwdW,th)}
 }
 function gangBeine(a,dt){
-  const N=a.gang;if(!N)return;const g=a.g,s=a.s;
+  const N=a.gang;if(!N||!GANG.g[N.gA]||!N.off)return;const g=a.g,s=a.s;
   const far=typeof cam!=='undefined'&&cam.position&&Math.hypot(cam.position.x-g.position.x,cam.position.z-g.position.z)>GANG.far;
   if(far){for(const l of N.legs){l.plant=null;l.start=null;l.real=null}return}
   g.updateMatrixWorld(true);const inv=_gm.copy(g.matrixWorld).invert();
@@ -171,13 +174,13 @@ function gangBeine(a,dt){
     // Stand-/Schwebephase je Lauf: Standdauer wird beim Aufsetzen festgelegt (beim Bremsen/Wechsel der Gangart bleibt kein Fuß zurück)
     let st=l.st;
     if(st==null){st=win;l.sp=ph/N.duty;l.su=(ph-N.duty)/(1-N.duty);l.armed=!win;l.dTD=N.duty}
-    else if(st){l.sp+=dP/Math.max(.05,l.dTD);if(l.sp>=1||(l.short*s>.05&&l.sp>.6)){st=false;l.su=0;l.armed=!win}}
+    else if(st){l.sp+=dP/Math.max(.05,l.dTD);if(l.sp>=1||(l.short*s>.05&&l.sp>.6)||(Math.abs(l.quer||0)>.22&&l.sp>.25)){st=false;l.su=0;l.armed=!win}}
     else{l.su+=dP/Math.max(.05,1-N.duty);if(!win)l.armed=true;if((l.armed&&win)||l.su>1.6){st=true;l.sp=0;l.dTD=N.duty}}
     l.up.updateMatrixWorld(true);l.ft.getWorldPosition(_P);  // Fußspitze nach Animation
     // Standbild: Fuß auf den Boden unter ihm (auch am Hang); angehobene Läufe (Stampfen, Zusammenbrechen) bleiben frei
     _W.copy(_P).applyMatrix4(inv);const lift=Math.max(0,(_W.y-l.ty)*s),kS=1-smooth(.025,.07,lift);
-    const sx=_P.x,sz=_P.z,sy=heightAt(sx,sz)+yR+lift;
-    if(w<=.01){l.plant=null;l.start=null;l.st=null;l.real=null;if(kS>0){_P.set(sx,sy,sz);ik2(l,_P.applyMatrix4(inv),inv,_lat,kS*.999)}return}
+    const sx=_P.x,sz=_P.z,sh=heightAt(sx,sz)+yR+lift;
+    if(w<=.01){l.plant=null;l.start=null;l.st=null;l.real=null;if(kS>0){_P.set(sx,sh,sz);ik2(l,_P.applyMatrix4(inv),inv,_lat,kS*.999)}return}
     if(st){if(!l.st||!l.plant){const q=l.real||_P;l.plant={x:q.x,z:q.z,y:heightAt(q.x,q.z)+yR}}   // Aufsetzen: Tritt dort, wo der Fuß wirklich ist
       l.start=null;_P.set(l.plant.x,l.plant.y,l.plant.z)}
     else{if(l.st||!l.start)l.start=l.plant?{x:l.plant.x,z:l.plant.z}:{x:_P.x,z:_P.z};   // Abheben am Tritt
@@ -187,7 +190,7 @@ function gangBeine(a,dt){
       const k=smooth(0,1,u),x=l.start.x+(tdx-l.start.x)*k,z=l.start.z+(tdz-l.start.z)*k;
       _P.set(x,heightAt(x,z)+yR+hubG*Math.pow(Math.sin(Math.PI*u),.85),z)}
     l.st=st;
-    if(w<.999)_P.lerp(_W.set(sx,sy,sz),1-w);   // Übergang Stehen ↔ Gehen
+    if(w<.999)_P.lerp(_W.set(sx,sh,sz),1-w);   // Übergang Stehen ↔ Gehen
     ik2(l,_P.applyMatrix4(inv),inv,_lat,w<.999?Math.max(w,kS):1,_fw);
     l.up.updateMatrixWorld(true);l.real=l.ft.getWorldPosition(l.real||new THREE.Vector3())});
 }
