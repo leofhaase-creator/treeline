@@ -9,12 +9,12 @@
 const FZT={
   // hw/hl = halbe Breite/Länge (Kollision, Abstand), fz/rz = Vorder-/Hinterachse (z), track = Spurweite, eye = Fahreraugen, aussen = [Abstand, Höhe] der Kamera hinten
   quad:{id:'quad',name:'Quad',lang:'Quad MXU 550',file:'quad.b64.txt',vmax:40,VREV:8/3.6,WR:.31,STEER:.55,AC:3.6,BR:8.5,kg:300,plaetze:0,
-    auf:'aufs Quad',vom:'vom Quad',der:'Das Quad',ein:'Aufsitzen',aus:'Absteigen',eye:[0,1.68,.2],pitch:-.36,aussen:[4.4,1.6],hw:.62,hl:1.1,track:1,fz:-.6,rz:.65,tacho:40},
+    auf:'aufs Quad',vom:'vom Quad',der:'Das Quad',ein:'Aufsitzen',aus:'Absteigen',eye:[0,1.68,.2],pitch:-.36,aussen:[4.0,1.5],hw:.62,hl:1.1,track:1,fz:-.6,rz:.65,tacho:40},
   carry:{id:'carry',name:'Carry',lang:'Carry Pick-up',file:'carry.b64.txt',vmax:35,VREV:7/3.6,WR:.257,STEER:.6,AC:2.5,BR:7.5,kg:400,plaetze:5,
-    auf:'auf den Carry',vom:'vom Carry',der:'Der Carry',ein:'Einsteigen',aus:'Aussteigen',eye:[-.33,1.31,-.68],pitch:-.1,aussen:[6.2,2.1],hw:.74,hl:1.73,track:1.24,fz:-.925,rz:.925,tacho:40,
+    auf:'auf den Carry',vom:'vom Carry',der:'Der Carry',ein:'Einsteigen',aus:'Aussteigen',eye:[-.33,1.3,-.62],pitch:-.1,aussen:[5.2,1.9],hw:.74,hl:1.73,track:1.24,fz:-.925,rz:.925,tacho:40,
     bed:{y:.56,x:0,z:[-.18,.22,.62,1.02,1.42]}},
   truck:{id:'truck',name:'Truck',lang:'Pick-up Truck',file:'truck.b64.txt',vmax:55,VREV:9/3.6,WR:.36,STEER:.6,AC:2.8,BR:8,kg:500,plaetze:3,
-    auf:'auf den Truck',vom:'vom Truck',der:'Der Truck',ein:'Einsteigen',aus:'Aussteigen',eye:[-.39,1.37,.02],pitch:-.08,aussen:[7.4,2.4],hw:.87,hl:2.4,track:1.39,fz:-1.426,rz:1.426,tacho:60,
+    auf:'auf den Truck',vom:'vom Truck',der:'Der Truck',ein:'Einsteigen',aus:'Aussteigen',eye:[-.39,1.37,.02],pitch:-.08,aussen:[6.4,2.2],hw:.87,hl:2.4,track:1.39,fz:-1.426,rz:1.426,tacho:60,
     bed:{y:.73,x:0,z:[1.05,1.6,2.15]}}};
 for(const k in FZT){const t=FZT[k];t.VMAX=t.vmax/3.6;t.WB=t.rz-t.fz}
 // Parkplätze vor der Lodge (relativ zur Tür, alle mit der Nase von der Lodge weg, nebeneinander ohne Überlappung)
@@ -89,7 +89,7 @@ function fzInnenBauen(f,root){
   const ax=new THREE.Vector3(0,.62,.78).normalize(),c=new THREE.Vector3(-.33,1.02,-1.1);
   const col=new THREE.Mesh(new THREE.CylinderGeometry(.03,.035,.4,10),dk);col.position.copy(c).addScaledVector(ax,-.2);col.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),ax);G.add(col);
   const L=new THREE.Group();L.position.copy(c);L.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ax);G.add(L);
-  L.add(new THREE.Mesh(new THREE.TorusGeometry(.18,.017,8,32),dk));const hub=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.04,14),gr);hub.rotation.x=Math.PI/2;L.add(hub);
+  L.add(new THREE.Mesh(new THREE.TorusGeometry(.17,.017,8,32),dk));const hub=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.04,14),gr);hub.rotation.x=Math.PI/2;L.add(hub);
   for(const a of [0,Math.PI*.83,Math.PI*1.17]){const sp=new THREE.Mesh(new THREE.BoxGeometry(.16,.022,.012),dk);sp.position.set(Math.sin(a)*.09,-Math.cos(a)*.09,0);sp.rotation.z=a+Math.PI/2;L.add(sp)}
   f.lenk={g:L,q0:L.quaternion.clone()};
   // Sitzbank
@@ -335,7 +335,7 @@ function vehDismount(){
 {const _u=updateViewmodel;updateViewmodel=function(dt,sm){
   _u.apply(this,arguments);
   const f=FZ.driving;if(!f)return;
-  rifle.visible=false;optWant=null;if(cam.fov!==72){cam.fov=72;cam.updateProjectionMatrix()}
+  rifle.visible=false;optWant=null;const fov=FZ.kamera==='aussen'?62:72;if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
   if(FZ.kamera==='aussen'){const a=f.t.aussen,p=Math.min(.35,Math.max(-.9,pitch)),cp=Math.cos(p),d=new THREE.Vector3(-Math.sin(yaw)*cp,Math.sin(p),-Math.cos(yaw)*cp);
     const tg=new THREE.Vector3(f.x,f.y+a[1]*.6,f.z),pos=tg.clone().addScaledVector(d,-a[0]);pos.y+=a[1]*.4;
     const gy=heightAt(pos.x,pos.z)+.5;if(pos.y<gy)pos.y=gy;cam.position.copy(pos);cam.lookAt(tg.x,tg.y+a[1]*.15,tg.z);cam.updateMatrixWorld(true)}
