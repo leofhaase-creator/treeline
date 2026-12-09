@@ -184,7 +184,9 @@ if(!Array.isArray(S.pair))S.pair=[S.active,null];if(!S.weapons.includes(S.pair[0
 // Zubehör (Teil 3, 05.12.): Taschenlampe. Später mehr (Story-Modus kann sie früh freischalten).
 const EXTRAS=[{id:'lampe',name:'Taschenlampe LED 800',price:100,kind:'Lampe · 800 Lumen',desc:'Für die Nachsuche im Dunkeln: Schweißtropfen leuchten im Lichtkegel auf. Geht nur zu Fuß – Knopf mit der Lampe (Laptop: Taste L). Achtung: Mit Licht sieht dich das Wild viel früher.'}];
 // Fahrzeuge (eigene Spalte, es kommen weitere dazu)
-const VEHICLES=[{id:'quad',name:'Quad MXU 550 · 4×4',price:20000,vmax:40,seats:1,noise:70,img:'img/quad.jpg',desc:'Geländegängiges Quad für die schnellen Wege zwischen Lodge und Kanzeln. Bis 40 km/h. Achtung: Wild hört den Motor weit – die letzten Meter zur Kanzel zu Fuß.'}];
+const VEHICLES=[{id:'quad',name:'Quad MXU 550 · 4×4',price:20000,vmax:40,seats:1,noise:70,lade:'2 Ladeflächen',img:'img/quad.jpg',desc:'Geländegängiges Quad für die schnellen Wege zwischen Lodge und Kanzeln. 20.000 $ · bis 40 km/h. Ladung: hinten 1 großes oder 2 kleine Stücke, vorne 1 Stück; Futter auf einer Seite (4 Säcke oder 1 Bütt). Achtung: Wild hört den Motor weit – die letzten Meter zur Kanzel zu Fuß.'},
+  {id:'carry',name:'Carry Pick-up · Kleinlaster',price:30000,vmax:35,seats:2,noise:62,lade:'Ladefläche 5 Plätze',img:'img/carry.jpg',desc:'Kleiner Pritschenwagen mit großer Ladefläche. 30.000 $ · bis 35 km/h. Ladeplatz für 5 Stücke Wild – gemischt mit Futter: je Platz 1 Stück, 1 Bütt oder 2 Futtersäcke. Fährt mit Fahrersicht oder Blick von hinten.'},
+  {id:'truck',name:'Pick-up Truck · 4×4',price:50000,vmax:55,seats:2,noise:66,lade:'Ladefläche 3 Plätze',img:'img/truck.jpg',desc:'Kräftiger Geländewagen mit Überrollbügel, der schnellste Weg durchs Revier. 50.000 $ · bis 55 km/h. Ladeplatz für 3 Stücke Wild – gemischt mit Futter: je Platz 1 Stück, 1 Bütt oder 2 Futtersäcke. Fährt mit Fahrersicht oder Blick von hinten.'}];
 addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window)window.parent.postMessage({t:'shop-close'},'*')});
 // Entdecken: eigener Knopf neben der Überschrift (kein Reiter); nochmal tippen → zurück zum Laden
 document.getElementById('entBtn').addEventListener('click',()=>{
@@ -369,10 +371,10 @@ function viewVehicles(m){
   const g=el('div','grid');
   for(const v of VEHICLES){const own=S.vehicles.includes(v.id),c=el('div','card'+(own?' own':''));
     const p=el('div','pic');p.style.background='#d9d3c8';p.style.overflow='hidden';const im=document.createElement('img');im.src=v.img;im.alt=v.name;im.style.width='100%';im.style.height='100%';im.style.objectFit='cover';p.appendChild(im);c.appendChild(p);
-    c.appendChild(el('h3',null,v.name));c.appendChild(el('div','cal','Fahrzeug · '+v.seats+' Sitz · bis '+v.vmax+' km/h'));
-    const st=el('div','stats');st.appendChild(bar('Tempo',v.vmax,60,v.vmax+' km/h'));st.appendChild(bar('Gelände',8,10,'gut'));st.appendChild(bar('Lautstärke',v.noise,100,'laut'));c.appendChild(st);
+    c.appendChild(el('h3',null,v.name));c.appendChild(el('div','cal','Fahrzeug · '+v.seats+(v.seats>1?' Sitze':' Sitz')+' · bis '+v.vmax+' km/h · '+v.lade));
+    const st=el('div','stats');st.appendChild(bar('Tempo',v.vmax,60,v.vmax+' km/h'));st.appendChild(bar('Gelände',8,10,'gut'));st.appendChild(bar('Ladeplatz',v.id==='quad'?3:v.id==='carry'?5:3,5,v.id==='quad'?'3 Stücke':v.id==='carry'?'5 Stücke':'3 Stücke'));st.appendChild(bar('Lautstärke',v.noise,100,'laut'));c.appendChild(st);
     c.appendChild(el('p','desc',v.desc));
-    c.appendChild(buyBtnL(LOCK('vehicles',v.id),v.price,own,()=>{S.money-=v.price;S.vehicles.push(v.id);save();toast(v.name+' gekauft – fahren kannst du es bald an der Lodge');render()}));g.appendChild(c)}
+    c.appendChild(buyBtnL(LOCK('vehicles',v.id),v.price,own,()=>{S.money-=v.price;S.vehicles.push(v.id);save();toast(v.name+' gekauft – steht vor der Lodge bereit');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
 // ---------- Werkbank: Waffe groß im Studio, Teile mit Beschriftung ----------

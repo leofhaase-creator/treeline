@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><body style="margin:0;background:#888"><script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="GLTFExporter.js"></script><script src="BufferGeometryUtils.js"></script><script src="proc.js"></script><script src="conv.js"></script><script>
+const P=new URLSearchParams(location.search),W=+P.get('w')||900,H=+P.get('h')||600;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);r.outputEncoding=THREE.sRGBEncoding;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x9ab);sc.add(new THREE.HemisphereLight(0xffffff,0x444444,1.1));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(3,5,2);sc.add(dl);
+const cam=new THREE.PerspectiveCamera(+P.get('fov')||35,W/H,.01,500);
+window.load=f=>new Promise(res=>new THREE.GLTFLoader().load(f,g=>{window.G=g;sc.add(g.scene);g.scene.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g.scene);window.B=b;res({min:b.min.toArray(),max:b.max.toArray()})}));
+window.shot=(px,py,pz,tx,ty,tz)=>{cam.position.set(px,py,pz);cam.lookAt(tx,ty,tz);r.render(sc,cam)};
+const grid=new THREE.GridHelper(20,20);sc.add(grid);const ax=new THREE.AxesHelper(3);sc.add(ax);
+</script></body></html>
