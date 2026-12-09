@@ -308,7 +308,8 @@ function vehMount(f){
   FZ.driving=f;f.driving=true;actTarget=null;const b=$('act');if(b)b.style.display='none';$('harvest').style.display='none';
   optWant=null;yaw=f.h;pitch=FZ.kamera==='aussen'?-.22:f.t.pitch;f.v=0;QIN.wheel=0;QIN.gas=QIN.brake=0;
   document.body.classList.add('drive');if(joy){joy.id=null;joy.x=joy.y=0}FZ.hudSetup&&FZ.hudSetup(f);
-  msg((f.id==='quad'?'Aufgesessen':'Eingestiegen')+' – Gas rechts, lenken links, Kamera-Knopf wechselt die Sicht. Das Wild hört den Motor weit!',3);
+  const pc=document.body.classList.contains('pc');
+  msg((f.id==='quad'?'Aufgesessen':'Eingestiegen')+(pc?' – W/S Gas und Bremse, A/D lenken, V Kamera, E '+f.t.aus.toLowerCase():' – Gas rechts, lenken links, Kamera-Knopf wechselt die Sicht')+'. Das Wild hört den Motor weit!',3);
 }
 function vehDismount(){
   const f=FZ.driving;if(!f)return;

@@ -52,7 +52,9 @@ function wkQuadNear(x,z,d){if(typeof FZ==='undefined')return false;const f=fzCur
 const wkFz=()=>typeof fzCur==='function'?fzCur():{id:'quad',t:{auf:'aufs Quad',der:'Das Quad',name:'Quad',vom:'vom Quad'}};
 const wkAuf=()=>{const a=wkFz().t.auf;return a[0].toUpperCase()+a.slice(1)};
 const wkSeite=q=>wkFz().id==='quad'?(q==='v'?'vorne':'hinten'):'auf der Ladefläche';
-const wkAufQ=()=>WK.ql.filter(it=>(it.fz||'quad')===wkFz().id);
+const wkAufQ=id=>{id=id||wkFz().id;return WK.ql.filter(it=>(it.fz||'quad')===id)};
+// Am Schlachthaus: das nächste Fahrzeug, auf dem Wild liegt (auch wenn ein leeres näher steht)
+function wkUnloadFz(x,z,d){if(typeof FZ==='undefined'||FZ.driving)return null;let b=null,bd=d;for(const f of FZ.list){if(!f.ready||!f.owned||!wkAufQ(f.id).length)continue;const e=fzDist(f,x,z);if(e<=bd){bd=e;b=f}}return b}
 // Quad: zwei Ladeflächen. Liegt Futter (Kirrung) auf einer Seite, bleibt für Wild nur die andere.
 function wkQuadFit(kk){const f=wkFz();if(f.id!=='quad')return fzPlatz(f,'wild')?'h':null;
   const fs=typeof KIRRUNG!=='undefined'&&KIRRUNG.ql.some(i=>(i.fz||'quad')==='quad')?(KIRRUNG.qs||'h'):null;let h=0,v=0;for(const it of WK.ql){if((it.fz||'quad')!=='quad')continue;if(it.qpos==='v')v++;else h+=wkSlots(it)}
@@ -341,7 +343,7 @@ function wkLeave(){fadeDo(()=>{wkRestoreLodge();LODGE.in=false;document.body.cla
   const d=wkDoorW();PL.x=d.x;PL.z=d.z+.4;yaw=Math.PI;pitch=-.05;cam.position.set(PL.x,heightAt(PL.x,PL.z)+1.68,PL.z);scatterGrass(PL.x,PL.z,52,grassFilter);placeSun(PL.x,PL.z);try{lodgeLight()}catch(e){}})}
 {const _l=lodgeLeave;lodgeLeave=function(quick){if(WK.in){wkRestoreLodge();LODGE.in=false;document.body.classList.remove('inLodge');return}return _l.apply(this,arguments)}}
 // Quad an der Wildkammer abladen
-function wkUnloadQuad(){let n=0;const fz=wkFz();for(const it of wkAufQ()){const h=wkHookFree();if(h<0)break;WK.ql.splice(WK.ql.indexOf(it),1);wkToHook(it,h);n++}
+function wkUnloadQuad(id){let n=0;const fz=id&&FZ.by[id]||wkFz();for(const it of wkAufQ(fz.id)){const h=wkHookFree();if(h<0)break;WK.ql.splice(WK.ql.indexOf(it),1);wkToHook(it,h);n++}
   wkQuadLook();if(n)msg(n+(n>1?' Stücke':' Stück')+' im Schlachthaus an die Haken gehängt – ab jetzt gekühlt',3);if(WK.ql.some(it=>(it.fz||'quad')===fz.id))msg('Alle Haken belegt – Rest bleibt '+fz.t.auf.replace(/^auf(s| den)/,'auf dem'),3);saveSoon('abladen')}
 // ---------- Antippen ----------
 {const _ui=updateInteract;updateInteract=function(){
@@ -349,11 +351,11 @@ function wkUnloadQuad(){let n=0;const fz=wkFz();for(const it of wkAufQ()){const 
   if(WK.in){wkSpotLabels();return}
   if(actTarget||!isIsle()||!started||ended||paused||!PL.onFoot||LODGE.in||optKind==='scope'||optKind==='glass'||(typeof VEHG!=='undefined'&&VEHG.driving)||!ISLE.lodge)return;
   const d=wkDoorW();if(Math.hypot(d.x-PL.x,d.z-PL.z)>3.4)return;
-  let t;const aq=wkAufQ();if(aq.length&&wkQuadNear(d.x,d.z,14))t={k:'wk_unload',label:wkFz().t.name+' abladen ('+aq.length+(aq.length>1?' Stücke)':' Stück)')};
+  let t;const uf=wkUnloadFz(d.x,d.z,14),aq=uf?wkAufQ(uf.id):[];if(uf)t={k:'wk_unload',fz:uf.id,label:uf.t.name+' abladen ('+aq.length+(aq.length>1?' Stücke)':' Stück)')};
   else t={k:'wk_in',label:WK.carry?WK.carry.name+' ins Schlachthaus bringen':'Schlachthaus betreten'};
   actTarget=t;const b=$('act');if(b.textContent!==t.label)b.textContent=t.label;if(b.style.display!=='grid')b.style.display='grid'}}
 {const _da=doAct;doAct=function(){const t=actTarget;if(!t)return _da.apply(this,arguments);
-  if(t.k==='wk_in')return wkEnter();if(t.k==='wk_unload')return wkUnloadQuad();
+  if(t.k==='wk_in')return wkEnter();if(t.k==='wk_unload')return wkUnloadQuad(t.fz);
   if(t.k==='isle_wkout')return wkLeave();
   const m=/^isle_wkh(\d)$/.exec(t.k);if(m){const i=+m[1];if(!WK.hooks[i]){msg('Haken '+(i+1)+' ist frei – Stücke bringst du durch die Tür herein oder lädst sie vom Fahrzeug ab',3);return}return wkOvOpen(i)}
   if(t.k==='isle_wkkuehl'||t.k==='isle_wktisch'){const i=WK.hooks.findIndex(Boolean);return wkOvOpen(t.k==='isle_wktisch'&&i>=0?i:-1)}
