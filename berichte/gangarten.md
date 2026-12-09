@@ -1,7 +1,7 @@
 # Gangarten der Stücke: gehend · laufend · flüchtend ohne Rutschen (09.12.2026)
 
 Branch `feature/gangarten` (von `entwicklung`) → `entwicklung` → nur Testordner `test/` nach `main`.
-**Rückweg-Commit:** `3964296` (letzter `main`-Stand vor diesem Test-Update). Das echte Spiel (Hauptordner) ist nicht verändert.
+**Rückweg-Commit:** `3964296` (letzter `main`-Stand vor diesem Test-Update). Merge in `entwicklung`: `64b4fbc`. Testordner auf `main`: `65e02b8` (nur `test/js`, `test/index.html`, `test/gangarten.html`, `test/gangarten.js`; `test/shop.html` unverändert, Test-App `test/app` erhalten). Das echte Spiel (Hauptordner) ist nicht verändert.
 Prüfen: …/treeline/test/gangarten.html (Prüfseite) und …/treeline/test/ (Spiel im Testordner).
 
 ## 1. Bestand: Clips und Ursache
