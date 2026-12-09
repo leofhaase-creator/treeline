@@ -6,7 +6,7 @@
 //   2. Gangart nach Tempo wählen (Tabelle GANG, kleinere Stücke wechseln früher), Übergänge weich überblenden
 //   3. Takt = Tempo / Weg pro Schrittfolge (gemessen, × Modell-Maßstab) – die Beine laufen genau so schnell wie der Boden
 //   4. Füße in der Standphase fest am Boden (Zwei-Gelenk-Rechnung je Lauf), Körper hebt/senkt sich danach, auch am Hang
-// Neue globale Namen: GANG, gangArt, gangTempo, gangMix, gangInit, gangKoerper, gangBeine, gangMessen, gangReset
+// Neue globale Namen: GANG, gangArt, gangTempo, gangMix, gangInit, gangKoerper, gangBeine, gangMessen, gangReset (Hilfen gekapselt)
 const GANG={
   // Tempo in m/s für ein ausgewachsenes Stück (ref = Modell-Maßstab dieses Stücks). geh = ziehen, lauf = beunruhigt (Trab, Fuchs schnürt), flucht
   // gaits: [gehend, laufend, flüchtend] (Gangarten unten in GANG.g), weit: längere Fluchtschritte, sprung: Höhe der Fluchtsprünge (0 = flach)
@@ -39,6 +39,8 @@ const GANG={
 (function(){const set=(b,a)=>{if(!b)return;b.walk=a.geh;b.trot=a.lauf;b.run=a.flucht;b.sm={walk:1,trot:1,run:1}};
   set(BODY.rehG,GANG.art.reh);set(BODY.deerG,GANG.art.rot);set(BODY.boarG,GANG.art.sau);set(BODY.foxG,GANG.art.fuchs)})();
 
+// Alles Weitere gekapselt; nach außen nur die gang…-Funktionen (Namen oben)
+(()=>{
 function gangArt(a){if(a.kk&&/^dam/.test(a.kk))return 'dam';const b=a.k&&a.k.body;return GANG.art[b]?b:(a.glb&&a.glb.src==='boar'?'sau':a.glb&&a.glb.src==='fox'?'fuchs':'rot')}
 // Tempo-Stufen dieses Stücks (kleinere Stücke: Übergänge früher, wie bei echten Tieren – Wurzel der Größe)
 function gangTempo(a){const A=GANG.art[gangArt(a)],r=clamp(a.s/A.ref,.3,1.4),k=Math.sqrt(r);return {geh:A.geh*k,lauf:A.lauf*k,flucht:A.flucht*Math.pow(r,.25),A}}
@@ -209,3 +211,5 @@ function gangMessen(a,gname,n,A){n=n||64;const G=a.glb,gp=A?Object.assign({},GAN
   G.aff.forEach((bn,k)=>bn.quaternion.copy(G.rest[k]));
   const tr=out.map((o,j)=>{const s0=Math.round(fr(-gp.off[j])*n),s1=Math.round(fr(-gp.off[j]+gp.duty)*n);return o[s0].z-o[s1].z});
   return {S:+(tr.reduce((x,y)=>x+y,0)/4/gp.duty).toFixed(3),travel:tr.map(x=>+x.toFixed(3)),hh:+N.hh.toFixed(3),bahn:out.map(o=>o.map(v=>[+v.z.toFixed(3),+v.y.toFixed(3)]))}}
+Object.assign(window,{gangArt,gangTempo,gangMix,gangInit,gangReset,gangKoerper,gangBeine,gangMessen});
+})();

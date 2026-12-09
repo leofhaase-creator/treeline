@@ -222,6 +222,9 @@ function gaitMix(a){
 function gaitStride(t,gp){const m=t.sm||{};return gp.stride*(gp.kind===0?m.walk||1:gp.kind===1?m.trot||1:m.run||1)}
 function bobShape(gp,p){const x=p*Math.PI*2;return gp.kind===2?Math.max(0,Math.sin(x+.4)):gp.kind===1?.5+.5*Math.cos(2*x):.5+.5*Math.cos(2*x+.5)}
 function animateGait(a,dt){
+  // Wild mit echtem Modell: Takt, Beine und Körperhöhe rechnet gangarten.js (gangKoerper/gangBeine in glbPose); hier nur das Kopfnicken
+  if(a.glb&&a.gang&&typeof GANG!=='undefined'){const N=a.gang,p=N.phase,fl=gangTempo(a).A.gaits,fw=(N.gA===fl[2]?1-N.mixW:0)+(N.gB===fl[2]?N.mixW:0),mv=clamp(N.vr/.6,0,1);
+    return {bob:0,pitch:0,nod:((1-fw)*.05*Math.sin(p*Math.PI*4+.6)+fw*.09*Math.sin(p*Math.PI*2+2.5))*mv}}
   const t=a.t,s=a.s,[gA,gB,w]=gaitMix(a);
   const stride=(gaitStride(t,gA)+(gaitStride(t,gB)-gaitStride(t,gA))*w)*t.leg*s;
   a.phase+=a.v/Math.max(.2,stride)*dt;a.phase-=Math.floor(a.phase);
@@ -423,7 +426,7 @@ function updateAnimals(dt){
       else lerp(a.hp.rotation,'y',(up||a.sich>0)?scanHead(a):0,Math.min(1,dt*2*P.head));
       if(!up&&P.lookT===0)P.lookD=R(.2,2.2);
       idleLegs(a,f);
-      a.v*=Math.pow(.05,dt);
+      if(typeof GANG!=='undefined'&&a.glb)a.v=Math.max(0,a.v-dt*Math.min(GANG.beschl.brems,1.5+a.v*.8));else a.v*=Math.pow(.05,dt);
       if(a.v>.25){g.position.x+=Math.sin(g.rotation.y)*a.v*dt;g.position.z+=Math.cos(g.rotation.y)*a.v*dt}
       // beim Äsen ab und zu einen Schritt weiter
       if(a.state==='graze'&&!a.leader&&Math.random()<dt*.15){a.v=.5}
@@ -433,8 +436,11 @@ function updateAnimals(dt){
       if((a.wait-=dt)<=0){if(al){a.state='flee';a.target=exitFor(a,true)}else if(st)a.state=a.after==='stand'?'walk':a.after;else nextWaypoint(a)}
       continue}
     const run=a.state==='flee'||a.state==='deathrun';
-    const sp=(run?t.run*(a.wounded?.72:1):t.walk*(a.catchup||1))*pers(a).sp;
-    a.v+=(sp-a.v)*Math.min(1,dt*(run?2.4:1.4));
+    // beunruhigt (ziehend, aber stark aufmerksam): laufend (Trab) statt gehend
+    const unruhig=!run&&!a.wounded&&(a.state==='walk'||a.state==='leave')&&(a.aware||0)>=.8;
+    const sp=(run?t.run*(a.wounded?.72:1):unruhig?(t.trot||Math.max(t.walk*2.2,t.run*.35)):t.walk*(a.catchup||1))*pers(a).sp;
+    {const dv=(sp-a.v)*Math.min(1,dt*(run?2.4:1.4)),B=typeof GANG!=='undefined'&&a.glb?GANG.beschl:null;   // sanft anfahren und bremsen
+     a.v+=B?clamp(dv,-B.brems*dt,(run?B.flucht:sp>2?3:B.geh)*dt):dv}
     lerp(a.hp.rotation,'y',0,f);
     if(a.state==='deathrun'&&(a.wait-=dt)<=0){knockDown(a,'run');if(typeof bloodPool==='function')bloodPool(a);continue}
     const dx=a.target.x-g.position.x,dz=a.target.z-g.position.z,dist=Math.hypot(dx,dz);

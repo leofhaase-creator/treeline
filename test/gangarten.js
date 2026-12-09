@@ -63,8 +63,8 @@ const GN={geh:'Schritt',fgeh:'Schritt',sauclip:'Schritt (Geh-Clip)',trab:'Trab',
 function messText(){const m=$g('mess');if(m.style.display!=='block'||!a||!a.glb)return;
   const b=makeAnimal(kk),src=b.glb.src,L=['Weg pro Schrittfolge, Modellgröße 1:'];b.g.scale.setScalar(1);b.s=1;
   for(const gn of gangTempo(b).A.gaits){const r=gangMessen(b,gn);if(!r)continue;const tab=GANG.schritt[src][gn];
-    L.push(GN[gn]+': gemessen '+r.S.toFixed(2)+' m · Tabelle '+(+tab).toFixed(2)+' m')}
-  const T=gangTempo(a);L.push('Dieses Stück (Größe '+a.s.toFixed(2)+'): gehend bis '+(T.geh*1.1).toFixed(1)+' · Trab ab '+(T.lauf*.8).toFixed(1)+' · Galopp ab '+(T.lauf*1.9).toFixed(1)+' m/s');
+    L.push(GN[gn]+': gemessen '+de(r.S,2)+' m · Tabelle '+de(tab,2)+' m')}
+  const T=gangTempo(a);L.push('Dieses Stück (Größe '+de(a.s,2)+'): gehend bis '+de(T.geh*1.1,1)+' · Trab ab '+de(T.lauf*.8,1)+' · Galopp ab '+de(T.lauf*1.9,1)+' m/s');
   m.textContent=L.join('\n')}
 // ---------- Kamera: Finger und Maus ----------
 const el=renderer.domElement,P=new Map();let pinch0=0,dist0=0;
@@ -85,7 +85,7 @@ function schritt(dt){
   const st=a.v*dt;let yaw0=g.rotation.y;
   if(kreis){kreisW+=st/KR;g.position.x=KR*Math.sin(kreisW)-0;g.position.z=KR*Math.cos(kreisW)-KR;g.rotation.y=kreisW+Math.PI/2}
   else{g.position.z+=st;if(g.position.z>60){g.position.z=-60}}
-  const yr=wrapA(g.rotation.y-yaw0)/Math.max(dt,1e-4);a.yawRate+=(yr-a.yawRate)*Math.min(1,dt*5);
+  const yr=Math.atan2(Math.sin(g.rotation.y-yaw0),Math.cos(g.rotation.y-yaw0))/Math.max(dt,1e-4);a.yawRate+=(yr-a.yawRate)*Math.min(1,dt*5);
   const gm=animateGait(a,dt);animateDetails(a,dt,a.v>.1);
   if(sp>0){lerp(a.hp.rotation,'x',(run?t.tilt+.22:t.tilt)+gm.nod,Math.min(1,dt*6))}else{lerp(a.hp.rotation,'x',t.tilt-.3,Math.min(1,dt*3));idleLegs(a,f)}
   lerp(a.hd.rotation,'x',t.headTilt,f);lerp(a.hp.rotation,'y',0,f);
