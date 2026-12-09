@@ -11,7 +11,7 @@ const VP=JSON.parse(process.env.VP||'{}'),TAG=process.env.TAG||'';
  await pg.shot('t4_laden'+TAG);
  // Carry + Truck kaufen
  for(const n of ['Carry','Pick-up Truck'])await F.evaluate(n=>{const c=[...document.querySelectorAll('.card')].find(c=>c.querySelector('h3').textContent.startsWith(n));c.querySelector('button.btn').click()},n);
- await W(500);console.log('nach dem Kauf:',await F.evaluate(()=>'Geld '+S.money+', Fahrzeuge '+S.vehicles.join(',')));
+ await W(500);console.log('nach dem Kauf:',await pg.q(`(()=>{shopLoad();return 'Geld '+SH.money+', Fahrzeuge '+SH.vehicles.join(',')})()`));
  await pg.q('closeShop();lodgeLeave(true)');await pg.until('FZ.by.carry.ready&&FZ.by.truck.ready',180);
  console.log('im Spiel:',await pg.q(`FZ.list.map(f=>f.id+(f.owned?' gekauft':' –')+(f.ready?' an '+f.x.toFixed(1)+','+f.z.toFixed(1):'')).join(' · ')+' | Meldung: '+(document.getElementById('msg')||{}).textContent`));
  // Story-Modus: Sperre
