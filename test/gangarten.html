@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de"><head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>TEST – Treeline · Gangarten</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon180.png">
+<style>
+/* Prüfseite Gangarten: dunkle Milchglas-Leisten über dem Boden mit 1-m-Raster */
+:root{color-scheme:dark;--ink:#fff6ea;--acc:#c8461f;--sand:#ffd9a8;--glass:rgba(20,16,13,.62);--line:rgba(255,236,210,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1714;color:var(--ink);font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0;touch-action:none}
+#game canvas{display:block}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button{font:inherit;color:var(--ink);background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:17px;font-weight:600;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button.on{background:var(--acc);border-color:#ff9a6a;color:#fff}
+button:active{transform:scale(.97)}
+.bar{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:5px}
+.bar::-webkit-scrollbar{display:none}
+.bar button{flex:0 0 auto}
+#top{position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:4px}
+#arten,#stufen{display:flex}
+#tempo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));max-width:calc(100% - 16px)}
+#tempo button{font-size:19px;padding:8px 14px}
+#tempo #ueb{background:rgba(200,70,31,.3);border-color:#ff9a6a}
+#tempo #ueb.on{background:var(--acc)}
+#side{position:fixed;right:calc(8px + env(safe-area-inset-right));top:104px;width:186px;padding:8px;display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 170px);overflow-y:auto}
+#side h3{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sand);opacity:.85;font-weight:700}
+.row{display:flex;gap:4px}
+.row button{flex:1;padding:6px 2px;font-size:16px}
+#info{position:fixed;left:calc(8px + env(safe-area-inset-left));top:104px;width:230px;padding:8px 10px;font-size:16px;line-height:1.3}
+#info b{color:var(--sand);font-weight:700}
+#info .big{font-size:26px;font-weight:700;line-height:1.05}
+#info .gr{display:grid;grid-template-columns:auto 1fr;gap:0 8px}
+#info .gr span:nth-child(odd){opacity:.7}
+#mess{display:none;margin-top:6px;font-size:13px;line-height:1.25;white-space:pre-wrap;opacity:.9}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:22px;background:#1a1714;z-index:5}
+#back{text-decoration:none}
+@media (max-height:480px){
+  #top{top:calc(4px + env(safe-area-inset-top));gap:2px}
+  .bar{padding:3px;gap:4px}
+  button{font-size:14px;padding:4px 8px;border-radius:8px}
+  #tempo button{font-size:15px;padding:5px 9px}
+  #side{top:78px;width:150px;padding:5px;gap:3px;max-height:calc(100% - 122px)}
+  #side h3{font-size:10px}
+  .row button{font-size:13px;padding:4px 1px}
+  #info{top:78px;width:172px;padding:5px 7px;font-size:13px}
+  #info .big{font-size:19px}
+}
+</style>
+</head><body>
+<div id="game"></div>
+<div id="top">
+  <div class="bar glass" id="arten"></div>
+  <div class="bar glass" id="stufen"></div>
+</div>
+<div id="info" class="glass">
+  <div class="big" id="iArt">–</div>
+  <div id="iGang" style="font-weight:700;color:var(--sand)">–</div>
+  <div class="gr">
+    <span>Tempo</span><span id="iV">–</span>
+    <span>Takt</span><span id="iF">–</span>
+    <span>timeScale</span><span id="iTs">–</span>
+    <span>Clip</span><span id="iClip">–</span>
+    <span>Rutschen</span><span id="iRut">–</span>
+  </div>
+  <div id="mess"></div>
+</div>
+<div id="side" class="glass">
+  <h3>Zeit</h3>
+  <div class="row" id="zeit"><button data-z="1" class="on">1×</button><button data-z=".5">½×</button><button data-z=".25">¼×</button><button data-z="0">Pause</button></div>
+  <h3>Kamera</h3>
+  <div class="row" id="kam"><button data-k="seite" class="on">Seite</button><button data-k="vorn">Vorn</button><button data-k="oben">Oben</button></div>
+  <div class="row"><button id="mit" class="on">Mitfahren</button></div>
+  <h3>Boden · Weg</h3>
+  <div class="row"><button id="hang">Hang</button><button id="kreis">Kurve</button></div>
+  <div class="row"><button id="messen">Messwerte</button><a id="back" href="test/" style="display:flex;flex:1"><button style="flex:1">Spiel</button></a></div>
+</div>
+<div id="tempo" class="bar glass">
+  <button data-t="0">Stehen</button><button data-t="1" class="on">Gehend</button><button data-t="2">Laufend</button><button data-t="3">Flüchtend</button><button id="ueb">Übergänge zeigen</button>
+</div>
+<div id="load">Wild wird geladen…</div>
+<script>window.TL_TESTORDNER=true</script>
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/SkeletonUtils.js"></script>
+<script src="test/js/world.js"></script>
+<script src="test/js/animals.js"></script>
+<script src="test/js/boar3d.js"></script>
+<script src="test/js/glbassets.js"></script>
+<script src="test/js/gangarten.js"></script>
+<script src="test/js/damwild.js"></script>
+<script src="test/js/damwild_scanschaufel.js"></script>
+<script src="test/js/damwild_spiel.js"></script>
+<script src="test/gangarten.js"></script>
+</body></html>
