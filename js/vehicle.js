@@ -241,7 +241,7 @@ function vehArmsUpdate(){
 // ---------- Anzeigen: Lenkrad, Pedale, Tacho, Aussteigen, Kamera ----------
 (function vehHud(){
   const css=document.createElement('style');css.textContent=`
-body.drive #joy,body.drive #joyHint,body.drive #call,body.drive #stance,body.drive #glass,body.drive #zoom,body.drive #breath,body.drive #fire,body.drive #harvest,body.drive #act,body.drive #wpn,body.drive #prone,body.drive #ammo,body.drive #wpBtn,body.drive #thBtn{display:none!important}
+body.drive #joy,body.drive #joyHint,body.drive #call,body.drive #stance,body.drive #glass,body.drive #zoom,body.drive #breath,body.drive #fire,body.drive #harvest,body.drive #act,body.drive #wpn,body.drive #prone,body.drive #stick,body.drive #lampBtn,body.drive #ammo,body.drive #wpBtn,body.drive #thBtn{display:none!important}
 .drv{display:none}body.drive .drv{display:block}
 #drvWheel{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:22px;width:min(34vh,220px);height:min(34vh,220px);touch-action:none;z-index:3}
 #drvWheel .bg{position:absolute;inset:6%;border-radius:50%;background:rgba(12,14,12,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}

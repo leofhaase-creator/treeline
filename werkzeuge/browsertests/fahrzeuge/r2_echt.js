@@ -4,6 +4,9 @@
 const {W,neu,start,anmelden}=require('../release/h.js');const cp=require('child_process');
 const URL='http://localhost:8001/index.html?server=http://localhost:8787';
 const db=m=>JSON.parse(cp.execFileSync('psql',['-X','-At','-h','/tmp','-p','5433','-U','postgres','-c',`select json_build_object('version',k.version,'s',k.spielstand) from treeline_konten k join auth.users u on u.id=k.user_id where u.email='${m}'`]).toString());
+const gate='(document.getElementById("kM")&&document.getElementById("tlGate").classList.contains("on"))';
+// Nach dem Neuladen: angemeldet bleibt man (dann startet das Spiel von selbst), sonst neu anmelden
+async function neustartFertig(pg){await pg.until(bereit+'||'+gate,400);await W(3000);if(await pg.q(gate+'&&!('+bereit+')')){await anmelden(pg,'alt6@test.de')}await pg.until(bereit,400)}
 const bereit='started&&SAVE.gateDone&&HS.ready&&typeof WK!=="undefined"&&!!WK.ext&&GLBA.ready&&typeof FZ!=="undefined"&&FZ.by.quad.ready';
 (async()=>{const b=await start();const {pg}=await neu(b,{w:1180,h:820,touch:true});try{
   await pg.addInitScript(()=>{if(!localStorage.getItem('treeline-neu'))localStorage.setItem('treeline-neu','2026-12-08')});
@@ -37,9 +40,7 @@ const bereit='started&&SAVE.gateDone&&HS.ready&&typeof WK!=="undefined"&&!!WK.ex
   await pg.q('saveNow&&saveNow("test")');await W(5000);
   const s=db('alt6@test.de');console.log('Server: Version',s.version,'Stand v',s.s.v,'Fahrzeuge',s.s.ausruestung.vehicles.join(','),'Wild',JSON.stringify((s.s.wildkammer&&s.s.wildkammer.items||[]).filter(i=>i.ort==='quad').map(i=>i.kk+'/'+i.fz)),'Futter',JSON.stringify(s.s.kirrung.ql.map(i=>i.fz)));
   // Neustart: Seite neu laden
-  await pg.reload();await pg.until(bereit+'||(document.getElementById("tlGate")&&document.getElementById("tlGate").classList.contains("on"))',400);
-  if(await pg.q('!started||!SAVE.gateDone')){await anmelden(pg,'alt6@test.de');}
-  await pg.until(bereit,400);await pg.q('paused=false;ISLE.cur=0;ISLE.arrive="lodge";isleSetup()');await W(2500);
+  await pg.reload();await neustartFertig(pg);await pg.q('paused=false;ISLE.cur=0;ISLE.arrive="lodge";isleSetup()');await W(2500);
   await pg.until('ISLE.lodge&&FZ.list.filter(f=>f.owned).every(f=>f.ready)',240);await W(1500);
   console.log('Nach Neustart:',await pg.q(`(()=>{const L=FZ.list.filter(f=>f.owned);const o=L.map(f=>{const p=fzParkSpot(f.id);return f.id+(Math.hypot(f.x-p.x,f.z-p.z)<.05&&Math.abs(f.h-p.h)<.01?' an der Lodge':' NICHT an der Lodge')});let ov=[];
     for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(new THREE.Box3().setFromObject(L[i].g).intersectsBox(new THREE.Box3().setFromObject(L[j].g)))ov.push(L[i].id+'/'+L[j].id);
