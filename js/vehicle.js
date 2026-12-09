@@ -13,7 +13,7 @@ const FZT={
   carry:{id:'carry',name:'Carry',lang:'Carry Pick-up',file:'carry.b64.txt',vmax:35,VREV:7/3.6,WR:.257,STEER:.6,AC:2.5,BR:7.5,kg:400,plaetze:5,
     auf:'auf den Carry',vom:'vom Carry',der:'Der Carry',ein:'Einsteigen',aus:'Aussteigen',eye:[-.33,1.31,-.68],pitch:-.1,aussen:[6.2,2.1],hw:.74,hl:1.73,track:1.24,fz:-.925,rz:.925,tacho:40,
     bed:{y:.56,x:0,z:[-.18,.22,.62,1.02,1.42]}},
-  truck:{id:'truck',name:'Truck',lang:'Pick-up Truck',file:'truck.b64.txt',vmax:55,VREV:9/3.6,WR:.36,STEER:.6,AC:3.0,BR:8,kg:500,plaetze:3,
+  truck:{id:'truck',name:'Truck',lang:'Pick-up Truck',file:'truck.b64.txt',vmax:55,VREV:9/3.6,WR:.36,STEER:.6,AC:2.8,BR:8,kg:500,plaetze:3,
     auf:'auf den Truck',vom:'vom Truck',der:'Der Truck',ein:'Einsteigen',aus:'Aussteigen',eye:[-.39,1.37,.02],pitch:-.08,aussen:[7.4,2.4],hw:.87,hl:2.4,track:1.39,fz:-1.426,rz:1.426,tacho:60,
     bed:{y:.73,x:0,z:[1.05,1.6,2.15]}}};
 for(const k in FZT){const t=FZT[k];t.VMAX=t.vmax/3.6;t.WB=t.rz-t.fz}
