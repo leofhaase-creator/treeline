@@ -137,15 +137,20 @@ function sync(){if(!S.kir)return;bodenAblage();
     g.position.set(w.x,heightAt(w.x,w.z)+(w.h||0),w.z);g.rotation.y=w.ry||0;if(ARTEN[w.art].butt)buttFill(g,w)}
   quadSync()}
 // Quad-Ladung: Futter liegt auf EINER Ladefläche (hinten oder vorne, K.qs), die andere bleibt frei für Wild
-function quadSync(){if(typeof VEHG==='undefined'||!VEHG.g)return;
-  if(!S.quad){S.quad=new THREE.Group();S.quad.userData.key=''}
-  if(S.quad.parent!==VEHG.g)VEHG.g.add(S.quad);
-  const key=K.ql.map(i=>i.id+':'+i.art+':'+Math.round(i.menge*10)).join(',')+'|'+M.ready;if(S.quad.userData.key===key)return;S.quad.userData.key=key;
+function quadSync(){if(typeof FZ==='undefined')return;
+  const Q=FZQ,QL=K.ql.filter(i=>(i.fz||'quad')==='quad');
+  if(Q.g){if(!S.quad){S.quad=new THREE.Group();S.quad.userData.key=''}
+  if(S.quad.parent!==Q.g)Q.g.add(S.quad);
+  const key=QL.map(i=>i.id+':'+i.art+':'+Math.round(i.menge*10)).join(',')+'|'+M.ready+'|'+K.qs;if(S.quad.userData.key!==key){S.quad.userData.key=key;
   while(S.quad.children.length)S.quad.remove(S.quad.children[0]);
   const v=K.qs==='v',y0=v?.87:.95,z0=v?-.78:.71;
-  K.ql.forEach((it,i)=>{const g=itMesh(it);if(ARTEN[it.art].butt){g.position.set(0,y0,z0);S.quad.add(g);return}
-    const h=g.userData.h||.15;if(v){g.rotation.y=0;g.position.set(0,y0+i*h*.85,z0)}else{g.rotation.y=Math.PI/2;g.position.set(i%2?.23:-.23,y0+Math.floor(i/2)*h*.85,z0)}S.quad.add(g)});
-  if(typeof VEHG!=='undefined')VEHG.loadKirr=K.ql.length}
+  QL.forEach((it,i)=>{const g=itMesh(it);if(ARTEN[it.art].butt){g.position.set(0,y0,z0);S.quad.add(g);return}
+    const h=g.userData.h||.15;if(v){g.rotation.y=0;g.position.set(0,y0+i*h*.85,z0)}else{g.rotation.y=Math.PI/2;g.position.set(i%2?.23:-.23,y0+Math.floor(i/2)*h*.85,z0)}S.quad.add(g)})}}
+  // Carry/Truck: Säcke zu zweit auf einem Platz, Bütt allein (Plätze aus fzBelegung, js/vehicle.js)
+  for(const f of FZ.list){if(f.id==='quad'||!f.g)continue;const g=fzLadeGruppe(f,'futter'),B=fzBelegung(f),L=K.ql.filter(i=>i.fz===f.id);
+    const key=L.map(i=>i.id+':'+i.art+':'+Math.round(i.menge*10)+':'+B.pos.get(i).slot).join(',')+'|'+M.ready;if(g.userData.key===key)continue;g.userData.key=key;
+    while(g.children.length)g.remove(g.children[0]);
+    for(const it of L){const p=B.pos.get(it),m=itMesh(it),sp=fzSlotPos(f,p.slot);if(ARTEN[it.art].butt)m.position.copy(sp);else{m.rotation.y=Math.PI/2;m.position.set(sp.x+(p.sub?.25:-.25),sp.y,sp.z)}g.add(m)}}}
 // ---------- Bestellen ----------
 function freierPlatz(){return lagerPlatz()}
 function bestellen(art){const A=ARTEN[art];if(!A)return;const p=freierPlatz();
@@ -154,13 +159,19 @@ function bestellen(art){const A=ARTEN[art];if(!A)return;const p=freierPlatz();
   const t=now(),it={id:'f'+Date.now().toString(36)+(K.next++),art,menge:A.butt?4:1,kauf:t,bis:A.tage?t+A.tage*1440:null,x:p.x,z:p.z,h:p.h,ry:Math.PI/2+R(-.08,.08)};
   K.ware.push(it);K.dirty=true;msg((A.butt?'Bütt mit Schlachtresten (gratis)':A.name+(art==='salz'?'':'-Sack')+' · −'+fmtD(A.preis))+' – liegt auf der Palette hinter der Hütte',2.8);saveSoon('futter');return true}
 // ---------- Tragen / Ablegen / Quad ----------
-function quadNah(d){return typeof VEHG!=='undefined'&&VEHG.ready&&VEHG.owned&&!VEHG.driving&&Math.hypot(VEHG.x-PL.x,VEHG.z-PL.z)<=d}
+// Fahrzeuge (12/2026): Quad wie bisher (eine Seite für Futter); Carry/Truck: Ladefläche mit Plätzen, 2 Säcke oder 1 Bütt je Platz. Es zählt das nächste gekaufte Fahrzeug (fzCur).
+function quadNah(d){if(typeof FZ==='undefined')return false;const f=fzCur();return f.ready&&f.owned&&!FZ.driving&&fzDist(f,PL.x,PL.z)<=d}
+const FQ=()=>typeof fzCur==='function'?fzCur():{id:'quad',t:{auf:'aufs Quad',vom:'vom Quad',der:'Das Quad',name:'Quad',plaetze:0}};
+const QLf=()=>{const id=FQ().id;return K.ql.filter(i=>(i.fz||'quad')===id)};
+const aufDem=()=>FQ().t.auf.replace(/^auf(s| den)/,'auf dem');
 // freie Ladefläche fürs Futter: liegt schon Futter, dieselbe Seite; sonst hinten, wenn dort kein Wild liegt, sonst vorne
-function quadSeite(){if(K.ql.length)return K.qs;const L=typeof WK!=='undefined'&&WK.ql?WK.ql:[];const h=L.some(x=>x.qpos!=='v'),v=L.some(x=>x.qpos==='v');return !h?'h':!v?'v':null}
-function quadPasst(it){if(!quadSeite())return 'Auf dem Quad liegt vorne und hinten Wild – erst am Schlachthaus abladen';
-  if(K.ql.some(i=>ARTEN[i.art].butt))return 'Auf dem Quad steht schon eine Bütt';
-  if(ARTEN[it.art].butt){if(K.ql.length)return 'Die Bütt passt nur aufs leere Quad';if(it.menge<3.95)return 'Nur eine volle Bütt kommt aufs Quad';return null}
-  if(K.ql.length>=4)return 'Das Quad ist voll (4 Säcke)';return null}
+function quadSeite(){const QL=K.ql.filter(i=>(i.fz||'quad')==='quad');if(QL.length)return K.qs;const L=typeof WK!=='undefined'&&WK.ql?WK.ql.filter(x=>(x.fz||'quad')==='quad'):[];const h=L.some(x=>x.qpos!=='v'),v=L.some(x=>x.qpos==='v');return !h?'h':!v?'v':null}
+function quadPasst(it){const f=FQ();if(f.id!=='quad')return fzPlatz(f,ARTEN[it.art].butt?'butt':'sack')?null:f.t.der+' ist voll ('+f.t.plaetze+' Plätze)';
+  const QL=K.ql.filter(i=>(i.fz||'quad')==='quad');
+  if(!quadSeite())return 'Auf dem Quad liegt vorne und hinten Wild – erst am Schlachthaus abladen';
+  if(QL.some(i=>ARTEN[i.art].butt))return 'Auf dem Quad steht schon eine Bütt';
+  if(ARTEN[it.art].butt){if(QL.length)return 'Die Bütt passt nur aufs leere Quad';if(it.menge<3.95)return 'Nur eine volle Bütt kommt aufs Quad';return null}
+  if(QL.length>=4)return 'Das Quad ist voll (4 Säcke)';return null}
 function aufnehmen(it){if(K.carry){msg('Du trägst schon etwas',2);return}if(typeof WK!=='undefined'&&WK.carry){msg('Du trägst schon ein Stück Wild',2);return}
   const i=K.ware.indexOf(it);if(i>=0)K.ware.splice(i,1);it.ort='trag';K.carry=it;K.dirty=true;hud();msg(itName(it)+' aufgenommen – du gehst langsamer',2.2);saveSoon('tragen')}
 // freie Plätze: Ablage an der Kirrung (unten zuerst, oben nur auf einem Sack) und Palette hinter der Hütte
@@ -179,9 +190,11 @@ function ablegen(){const it=K.carry;if(!it)return;K.carry=null;let p=null,wo='';
   it.ort='ware';K.ware.push(it);K.dirty=true;hud();msg(itName(it)+wo+' abgelegt',1.6);saveSoon('ablegen')}
 function aufsQuad(it,vonHand){const w=quadPasst(it);if(w){msg(w,2.6);return false}
   if(vonHand)K.carry=null;else{const i=K.ware.indexOf(it);if(i>=0)K.ware.splice(i,1)}
-  if(!K.ql.length)K.qs=quadSeite()||'h';
-  it.ort='quad';K.ql.push(it);K.dirty=true;hud();msg(itName(it)+(K.qs==='v'?' vorne':' hinten')+' aufs Quad geladen ('+K.ql.length+(ARTEN[it.art].butt?'':'/4')+')',2.2);saveSoon('quad');return true}
-function vomQuad(){if(K.carry||(typeof WK!=='undefined'&&WK.carry)){msg('Du trägst schon etwas',2);return}const it=K.ql.pop();if(!it)return;it.ort='trag';K.carry=it;K.dirty=true;hud();msg(itName(it)+' vom Quad genommen',1.8);saveSoon('quad')}
+  const f=FQ();it.fz=f.id;
+  if(f.id==='quad'){if(!K.ql.some(i=>(i.fz||'quad')==='quad'))K.qs=quadSeite()||'h';
+    it.ort='quad';K.ql.push(it);const n=QLf().length;K.dirty=true;hud();msg(itName(it)+(K.qs==='v'?' vorne':' hinten')+' aufs Quad geladen ('+n+(ARTEN[it.art].butt?'':'/4')+')',2.2);saveSoon('quad');return true}
+  it.ort='quad';K.ql.push(it);K.dirty=true;hud();const B=fzBelegung(f);msg(itName(it)+' '+f.t.auf+' geladen (Platz '+B.used+'/'+f.t.plaetze+')',2.2);saveSoon('quad');return true}
+function vomQuad(){if(K.carry||(typeof WK!=='undefined'&&WK.carry)){msg('Du trägst schon etwas',2);return}const L=QLf(),it=L[L.length-1];if(!it)return;K.ql.splice(K.ql.indexOf(it),1);it.ort='trag';delete it.fz;K.carry=it;K.dirty=true;hud();msg(itName(it)+' '+FQ().t.vom+' genommen',1.8);saveSoon('quad')}
 // ---------- Einfüllen ----------
 function einfuellen(it){const t=now();
   if(abgelaufen(it)){it.menge=0;msg(itName(it)+' war abgelaufen – entsorgt (keine Wirkung mehr)',3);return true}
@@ -200,8 +213,8 @@ function kippen(leer){if(!S.kir)return;const g=buttMesh({menge:4}),T=K.trogM;g.p
     const k=u<.45?u/.45:u<.75?1:1-(u-.75)/.25;g.rotation.x=1.9*Math.sin(k*Math.PI/2);g.position.y=T.top*.6+.25*Math.sin(k*Math.PI/2);buttFill(g,{menge:4*(1-Math.min(1,u/.6))});
     if(u<1)requestAnimationFrame(an);else{S.kir.remove(g);S.kipp=null}})()}
 function fuellenHand(){const it=K.carry;if(!it)return;einfuellen(it);if(it.menge<=.05){K.carry=null}hud();saveSoon('kirrung')}
-function fuellenQuad(){let n=0;for(const it of K.ql.slice()){if(menge()>=K.cap-.05&&it.art!=='salz'&&!abgelaufen(it))break;const ok=einfuellen(it);if(ok)n++;if(it.menge<=.05)K.ql.splice(K.ql.indexOf(it),1)}
-  K.dirty=true;if(n)msg(n+(n>1?' Ladungen':' Ladung')+' eingefüllt · Füllstand '+Math.round(menge()/K.cap*100)+' %'+(K.ql.length?' · Rest bleibt auf dem Quad':''),3);saveSoon('kirrung')}
+function fuellenQuad(){let n=0;for(const it of QLf()){if(menge()>=K.cap-.05&&it.art!=='salz'&&!abgelaufen(it))break;const ok=einfuellen(it);if(ok)n++;if(it.menge<=.05)K.ql.splice(K.ql.indexOf(it),1)}
+  K.dirty=true;if(n)msg(n+(n>1?' Ladungen':' Ladung')+' eingefüllt · Füllstand '+Math.round(menge()/K.cap*100)+' %'+(QLf().length?' · Rest bleibt '+aufDem():''),3);saveSoon('kirrung')}
 // ---------- Fressen, Haltbarkeit ----------
 function fressen(art,ein){// aus der Portion mit der stärksten Wirkung für diese Wildart
   let rest=ein;const L=K.trog.filter(p=>(ARTEN[p.art].w[art]||0)>=.2).sort((a,b)=>(ARTEN[b.art].w[art]||0)-(ARTEN[a.art].w[art]||0));
@@ -272,15 +285,15 @@ function setAct(t){actTarget=t;const b=$('act');if(b.textContent!==t.label)b.tex
   const st=stelle(),dk=Math.hypot(st.x-PL.x,st.z-PL.z);
   if(K.carry){const it=K.carry;
     if(dk<3.4)return setAct({k:'krg_fill',label:it.art==='salz'?'Salzleckstein aufsetzen':ARTEN[it.art].name+' einfüllen'});
-    if(quadNah(3.6)&&!quadPasst(it))return setAct({k:'krg_qload',label:itName(it)+' aufs Quad laden'});
+    if(quadNah(3.6)&&!quadPasst(it))return setAct({k:'krg_qload',label:itName(it)+' '+FQ().t.auf+' laden'});
     return}
   if(typeof WK!=='undefined'&&WK.carry)return;
   const pp=lw(K.palette[0],K.palette[1]);if(Math.hypot(pp.x-PL.x,pp.z-PL.z)<3.2)return setAct({k:'krg_order',label:'Futter bestellen'});
   let best=null,bd=1.6;for(const w of K.ware){const d=Math.hypot(w.x-PL.x,w.z-PL.z);if(d<bd){bd=d;best=w}}
-  if(best){K.ziel=best;return setAct(quadNah(5)&&!quadPasst(best)?{k:'krg_wq',label:itName(best)+' aufs Quad laden'}:{k:'krg_take',label:itName(best)+' aufnehmen'})}
-  if(dk<3.4&&K.ql.length&&quadNah(12))return setAct({k:'krg_qfill',label:'Quad entladen: einfüllen ('+K.ql.length+')'});
+  if(best){K.ziel=best;return setAct(quadNah(5)&&!quadPasst(best)?{k:'krg_wq',label:itName(best)+' '+FQ().t.auf+' laden'}:{k:'krg_take',label:itName(best)+' aufnehmen'})}
+  if(dk<3.4&&QLf().length&&quadNah(12))return setAct({k:'krg_qfill',label:FQ().t.name+' entladen: einfüllen ('+QLf().length+')'});
   if(dk<3.4)return setAct({k:'krg_info',label:'Kirrung ansehen'});
-  if(K.ql.length&&quadNah(3.2))return setAct({k:'krg_qtake',label:'Vom Quad nehmen: '+itName(K.ql[K.ql.length-1])})}}
+  const ql=QLf();if(ql.length&&quadNah(3.2))return setAct({k:'krg_qtake',label:'V'+FQ().t.vom.slice(1)+' nehmen: '+itName(ql[ql.length-1])})}}
 {const _da=doAct;doAct=function(){const t=actTarget;if(!t||!/^krg_/.test(t.k))return _da.apply(this,arguments);
   if(t.k==='krg_order')return panel('order');if(t.k==='krg_info')return panel('kirrung');
   if(t.k==='krg_take'&&K.ziel)return aufnehmen(K.ziel);if(t.k==='krg_wq'&&K.ziel)return aufsQuad(K.ziel,false);
@@ -327,7 +340,7 @@ function render(){const o=$('krgOv');if(!o||!K.ov)return;let h='';shopLoad();
       h+='<div class="it"><div class="t"><b><i class="c" style="background:'+A.farbe+'"></i>'+A.name+(A.butt?' (Bütt)':art==='salz'?'':' (Sack)')+'</b><div class="sub">'+wirkText(art)+' · '+(A.tage?'hält '+A.tage+' Spieltage':'dauerhaft, steht fest')+'</div></div>'+
         '<button class="buy" data-a="buy" data-k="'+art+'"'+((A.preis>SH.money)?' disabled':'')+'>'+(A.preis?fmtD(A.preis):'gratis')+'</button></div>'}
     const alt=K.ware.filter(abgelaufen).length;if(alt)h+='<div class="it"><div class="t">'+alt+' abgelaufen (wirkungslos)</div><button data-a="weg">Entsorgen</button></div>';
-    h+='<div class="sub" style="margin-top:6px">Tragen: 1 Sack oder 1 Bütt · Quad: 4 Säcke oder 1 volle Bütt · Kirrung an der '+ISLE.kanz[K.kanzel].name+': höchstens 4 Säcke</div>'}
+    h+='<div class="sub" style="margin-top:6px">Tragen: 1 Sack oder 1 Bütt · Quad: 4 Säcke oder 1 volle Bütt · Carry/Truck: je Platz 2 Säcke oder 1 Bütt · Kirrung an der '+ISLE.kanz[K.kanzel].name+': höchstens 4 Säcke</div>'}
   else{const m=menge(),f=Math.min(1,m/K.cap),e=wirkung();
     h+='<div class="row"><h2>Kirrung · '+ISLE.kanz[K.kanzel].name+'</h2><button class="x" data-a="zu">✕ Schließen</button></div>';
     h+='<div class="row"><span>Füllstand '+Math.round(f*100)+' %</span><div class="bar" style="flex:1"><b style="width:'+Math.round(f*100)+'%"></b></div></div>';
@@ -340,14 +353,14 @@ function klick(e){const b=e.target.closest('button');if(!b||b.disabled)return;e.
   if(a==='zu')return zu();if(a==='buy'){bestellen(b.dataset.k);render();return}
   if(a==='weg'){const n=K.ware.filter(abgelaufen).length;K.ware=K.ware.filter(w=>!abgelaufen(w));K.dirty=true;sync();msg(n+' abgelaufene Ware entsorgt',2);saveSoon('futter');render()}}
 // ---------- Spielstand ----------
-const pick=it=>({art:it.art,menge:+(+it.menge).toFixed(3),kauf:it.kauf,bis:it.bis,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),h:+(+it.h||0).toFixed(3),ry:+(+it.ry||0).toFixed(2)});
+const pick=it=>({art:it.art,menge:+(+it.menge).toFixed(3),kauf:it.kauf,bis:it.bis,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),h:+(+it.h||0).toFixed(3),ry:+(+it.ry||0).toFixed(2),fz:it.ort==='quad'||it.fz?(it.fz||'quad'):undefined});
 function collect(){return {v:1,ware:K.ware.map(pick),carry:K.carry?pick(K.carry):null,ql:K.ql.map(pick),qs:K.qs,trog:K.trog.map(p=>({art:p.art,menge:+p.menge.toFixed(3),bis:p.bis,ein:p.ein==null?null:p.ein})),salz:!!K.salz,last:K.last}}
 // Säcke von der alten Ablage-Palette an der Kirrung (bis 08.12. abends, Höhe > 0) auf den Boden neben der Schale stellen – einmal nach dem Laden, sobald die Insel steht
 function bodenAblage(){if(K.bodenOk)return;try{if(!ISLE||!ISLE.kanz||!ISLE.kanz[K.kanzel])return;const A=K.ablage,c=kw(A.x,A.z),alt=K.ware.filter(w=>w.h>0&&Math.hypot(w.x-c.x,w.z-c.z)<2);
   for(const w of alt)K.ware.splice(K.ware.indexOf(w),1);for(const w of alt){const p=ablagePlatz(w);if(p){w.x=p.x;w.z=p.z;w.ry=p.ry}w.h=0;K.ware.push(w)}if(alt.length)K.dirty=true;K.bodenOk=true}catch(e){}}
 function apply(d){const ok=x=>x&&ARTEN[x.art]&&isFinite(x.menge);const mk=x=>Object.assign({id:'f'+(K.next++)},x,{menge:+x.menge,bis:x.bis==null?null:+x.bis});
   K.ware=[];K.carry=null;K.ql=[];K.trog=[];K.salz=false;K.last=null;
-  if(d&&typeof d==='object'){if(Array.isArray(d.ware))K.ware=d.ware.filter(ok).map(mk);if(ok(d.carry))K.carry=mk(d.carry);if(Array.isArray(d.ql))K.ql=d.ql.filter(ok).map(mk).slice(0,4);
+  if(d&&typeof d==='object'){if(Array.isArray(d.ware))K.ware=d.ware.filter(ok).map(mk);if(ok(d.carry))K.carry=mk(d.carry);if(Array.isArray(d.ql)){K.ql=d.ql.filter(ok).map(mk).slice(0,24);for(const it of K.ql){it.ort='quad';if(!it.fz||(typeof FZT!=='undefined'&&!FZT[it.fz]))it.fz='quad'}}
     if(Array.isArray(d.trog))K.trog=d.trog.filter(ok).map(p=>({art:p.art,menge:Math.max(0,+p.menge),bis:p.bis==null?null:+p.bis,ein:isFinite(p.ein)&&p.ein!==null?+p.ein:null}));K.salz=!!d.salz;K.last=isFinite(d.last)?+d.last:null;K.qs=d.qs==='v'?'v':'h'}
   // Ware von den alten Plätzen (flach im Gras hinter der Hütte, Stand bis 08.12.) auf die Palette umziehen
   if(ISLE&&ISLE.lodge)for(const w of K.ware){if(w.h)continue;const i=K.altPlaetze.findIndex(([lx,lz])=>{const p=lw(lx,lz);return Math.hypot(p.x-w.x,p.z-w.z)<.4});if(i<0)continue;
@@ -360,6 +373,6 @@ if(typeof grassFilter==='function'){const _gf=grassFilter;grassFilter=function(x
   const st=stelle();if(Math.hypot(x-st.x,z-st.z)<4.6)return 0}}catch(e){}return _gf.apply(this,arguments)}}
 // an die Hauptschleife hängen (über updateAnimals, wie die anderen Erweiterungen)
 if(typeof updateAnimals==='function'){const _ua=updateAnimals;updateAnimals=function(dt){const r=_ua.apply(this,arguments);try{tick(dt)}catch(e){console.warn('Kirrung',e)}return r}}
-Object.assign(K,{kw,plaetzeF,resteMenge,kippen,quadSeite,ablagePlatz,lagerPlatz,stelle,wirkung,menge,bestellen,aufnehmen,ablegen,aufsQuad,vomQuad,einfuellen,fuellenHand,fuellenQuad,panel,zu,sync,artOf,amSitz,collect,apply,quadPasst,itName,restTage});
+Object.assign(K,{ARTEN,kw,plaetzeF,resteMenge,kippen,quadSeite,ablagePlatz,lagerPlatz,stelle,wirkung,menge,bestellen,aufnehmen,ablegen,aufsQuad,vomQuad,einfuellen,fuellenHand,fuellenQuad,panel,zu,sync,artOf,amSitz,collect,apply,quadPasst,itName,restTage});
 return K;
 })();

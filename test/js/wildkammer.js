@@ -47,9 +47,17 @@ function wkMakeItem(a){
 // Nach dem Ansehen nicht noch einmal die Auswertung öffnen
 {const _o=openReview;openReview=function(){if(WK.noRev)return;return _o.apply(this,arguments)}}
 // ---------- Quad: hinten 1 großes oder 2 kleine, vorne 1 Stück jeder Größe ----------
-function wkQuadNear(x,z,d){return typeof VEHG!=='undefined'&&VEHG.ready&&VEHG.owned&&!VEHG.driving&&Math.hypot(VEHG.x-x,VEHG.z-z)<=d}
+// Fahrzeuge (12/2026): Quad wie bisher; Carry/Truck haben eine Ladefläche mit Plätzen (fzPlatz, js/vehicle.js). Das nächste gekaufte Fahrzeug zählt (fzCur).
+function wkQuadNear(x,z,d){if(typeof FZ==='undefined')return false;const f=fzCur();return f.ready&&f.owned&&!FZ.driving&&fzDist(f,x,z)<=d}
+const wkFz=()=>typeof fzCur==='function'?fzCur():{id:'quad',t:{auf:'aufs Quad',der:'Das Quad',name:'Quad',vom:'vom Quad'}};
+const wkAuf=()=>{const a=wkFz().t.auf;return a[0].toUpperCase()+a.slice(1)};
+const wkSeite=q=>wkFz().id==='quad'?(q==='v'?'vorne':'hinten'):'auf der Ladefläche';
+const wkAufQ=id=>{id=id||wkFz().id;return WK.ql.filter(it=>(it.fz||'quad')===id)};
+// Am Schlachthaus: das nächste Fahrzeug, auf dem Wild liegt (auch wenn ein leeres näher steht)
+function wkUnloadFz(x,z,d){if(typeof FZ==='undefined'||FZ.driving)return null;let b=null,bd=d;for(const f of FZ.list){if(!f.ready||!f.owned||!wkAufQ(f.id).length)continue;const e=fzDist(f,x,z);if(e<=bd){bd=e;b=f}}return b}
 // Quad: zwei Ladeflächen. Liegt Futter (Kirrung) auf einer Seite, bleibt für Wild nur die andere.
-function wkQuadFit(kk){const fs=typeof KIRRUNG!=='undefined'&&KIRRUNG.ql.length?(KIRRUNG.qs||'h'):null;let h=0,v=0;for(const it of WK.ql){if(it.qpos==='v')v++;else h+=wkSlots(it)}
+function wkQuadFit(kk){const f=wkFz();if(f.id!=='quad')return fzPlatz(f,'wild')?'h':null;
+  const fs=typeof KIRRUNG!=='undefined'&&KIRRUNG.ql.some(i=>(i.fz||'quad')==='quad')?(KIRRUNG.qs||'h'):null;let h=0,v=0;for(const it of WK.ql){if((it.fz||'quad')!=='quad')continue;if(it.qpos==='v')v++;else h+=wkSlots(it)}
   if(fs!=='h'&&h+(wkSmall(kk)?1:2)<=2)return 'h';if(fs!=='v'&&!v)return 'v';return null}
 function wkHookFree(){return WK.hooks.findIndex(h=>!h)}
 // Preise je Stufe (Anteil vom Wert zerwirkt): Revier an den Wildhändler, ganz in der Decke, abgezogen, Teilstücke
@@ -64,12 +72,12 @@ window.revActions=function(r){const a=WK.revA;if(!a||!revOpen||typeof ANA==='und
 function wkOptionen(a,go){
   const it=wkFieldItem(a),kk=it.kk,small=wkSmall(kk),x=a.g.position.x,z=a.g.position.z,L=[],q=wkQuadFit(kk);
   if(kk!=='fuchs'&&!a.aufgebrochen&&!it.aufg)L.push({label:'Aufbrechen',sub:'Organe herausnehmen · hält länger frisch',fn:go(()=>wkAufbrechen(a))});
-  if(small){if(wkQuadNear(x,z,6)&&q)L.push({label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))});
+  if(small){if(wkQuadNear(x,z,6)&&q)L.push({label:wkAuf()+' laden',cls:'prim',sub:wkSeite(q),fn:go(()=>wkPickup(a,'quad'))});
     else if(WK.carry)L.push({label:'Aufnehmen',sub:'du trägst schon ein Stück',off:1});
     else L.push({label:it.kg<=13?'Aufnehmen (tragen)':'Aufnehmen (ziehen)',cls:'prim',sub:it.kg+' kg',fn:go(()=>wkPickup(a,'trag'))});
     if(!(wkQuadNear(x,z,6)&&q))L.push({label:'Wildhändler bringt es',sub:'ins Schlachthaus · −25 %',fn:go(()=>wkPickup(a,'haendler'))})}
-  else if(wkQuadNear(x,z,8))L.push(q?{label:'Aufs Quad laden',cls:'prim',sub:q==='v'?'vorne':'hinten',fn:go(()=>wkPickup(a,'quad'))}:{label:'Aufladen',sub:'Quad ist voll',off:1});
-  else if(typeof VEHG!=='undefined'&&VEHG.owned)L.push({label:'Aufladen',sub:'Quad fehlt – bis 8 m heranfahren',off:1});
+  else if(wkQuadNear(x,z,8))L.push(q?{label:wkAuf()+' laden',cls:'prim',sub:wkSeite(q),fn:go(()=>wkPickup(a,'quad'))}:{label:'Aufladen',sub:wkFz().t.name+' ist voll',off:1});
+  else if(typeof VEHG!=='undefined'&&VEHG.owned)L.push({label:'Aufladen',sub:'Fahrzeug fehlt – bis 8 m heranfahren',off:1});
   else L.push({label:'Wildhändler bringt es',cls:'prim',sub:'ins Schlachthaus · −25 %',fn:go(()=>wkPickup(a,'haendler'))});
   if(kk==='fuchs'){L.push({label:'An Wildhändler verkaufen',sub:'Fuchs: 0 $ – Geld nur abgezogen im Schlachthaus',off:1});return L}
   const sv=Math.round(wkStageVal(it,WK_F.revier));L.push({label:'An Wildhändler verkaufen',cls:'sell',sub:sv+' $ sofort',fn:go(()=>wkSellField(a))});
@@ -137,7 +145,7 @@ function wkView(a){const mine=wkAnimalRecs(a);if(!mine.length)return false;WK.re
   // Bergen-Knopf: auch abgelegte Stücke, Beschriftung je nach Lage
   if(!harvestA&&PL.onFoot&&!LODGE.in&&!WK.carry){for(const a of animals)if(a.wkDropped&&a.g.visible&&Math.hypot(a.g.position.x-PL.x,a.g.position.z-PL.z)<4.5){harvestA=a;break}}
   const b=$('harvest');let lab=null;WK.hb=null;
-  if(WK.carry&&PL.onFoot&&!LODGE.in&&!(typeof VEHG!=='undefined'&&VEHG.driving)){harvestA=null;if(wkQuadNear(PL.x,PL.z,3.6)&&wkQuadFit(WK.carry.kk)){lab='Aufs Quad legen';WK.hb='quad'}}
+  if(WK.carry&&PL.onFoot&&!LODGE.in&&!(typeof VEHG!=='undefined'&&VEHG.driving)){harvestA=null;if(wkQuadNear(PL.x,PL.z,3.6)&&wkQuadFit(WK.carry.kk)){lab=wkAuf()+' legen';WK.hb='quad'}}
   else if(harvestA)lab=wkAnimalRecs(harvestA).length?'Stück ansehen':'Aufnehmen';
   if(lab){if(b.textContent!==lab)b.textContent=lab;b.style.display='grid'}else if(WK.carry||harvestA===null)b.style.display='none';
   // Anschuss-Knopf und Bergen-Knopf gleichzeitig: Anschuss-Knopf darüber setzen
@@ -145,9 +153,9 @@ function wkView(a){const mine=wkAnimalRecs(a);if(!mine.length)return false;WK.re
   return r}}
 function wkPickup(a,how){
   const it0=a.wkItem,kk=it0?it0.kk:a.kk;how=how||(wkSmall(kk)?'trag':'quad');
-  if(how==='quad'){const q=wkQuadFit(kk);if(!q||!wkQuadNear(a.g.position.x,a.g.position.z,wkSmall(kk)?6:8)){msg(q?'Fahr mit dem Quad bis an das Stück heran (unter 8 m)':'Das Quad ist voll – erst am Schlachthaus abladen',2.8);return}
-    const it=wkTake(a);wkToQuad(it);msg(it.name+' '+(it.qpos==='v'?'vorne':'hinten')+' aufs Quad geladen ('+it.kg+' kg)',2.8);return}
-  if(how==='trag'){if(!wkSmall(kk)){msg('Zu schwer zum Tragen – nur mit dem Quad',2.6);return}if(WK.carry){msg('Du trägst schon ein Stück',2);return}
+  if(how==='quad'){const q=wkQuadFit(kk);if(!q||!wkQuadNear(a.g.position.x,a.g.position.z,wkSmall(kk)?6:8)){msg(q?'Fahr mit dem Fahrzeug bis an das Stück heran (unter 8 m)':wkFz().t.der+' ist voll – erst am Schlachthaus abladen',2.8);return}
+    const it=wkTake(a);wkToQuad(it);msg(it.name+' '+wkSeite(it.qpos)+' '+wkFz().t.auf+' geladen ('+it.kg+' kg)',2.8);return}
+  if(how==='trag'){if(!wkSmall(kk)){msg('Zu schwer zum Tragen – nur mit einem Fahrzeug',2.6);return}if(WK.carry){msg('Du trägst schon ein Stück',2);return}
     const it=wkTake(a);it.ort='trag';WK.carry=it;wkHud();msg(it.name+(it.kg<=13?' aufgenommen – du trägst ':' – du ziehst ')+it.kg+' kg. Bring es zum Schlachthaus östlich der Lodge.',3.6);saveSoon('bergen');return}
   if(how==='haendler'){const h=wkHookFree();if(h<0){msg('Alle Haken im Schlachthaus sind belegt – erst zerwirken oder verkaufen',3);return}
     const it=wkTake(a);it.abzug=WK_ABHOL;wkToHook(it,h,true);msg('Der Wildhändler bringt '+it.name+' in dein Schlachthaus (−25 % für die Abholung)',3.6)}}
@@ -162,7 +170,7 @@ function wkSellField(a){const it0=wkFieldItem(a),v=Math.round(wkStageVal(it0,WK_
   const it=wkTake(a,true);WK.soldNote=null;const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);earn(v);msg(it.name+' an den Wildhändler verkauft · +'+fmtD(v),3);saveSoon('verkauf')}
 {const _h=harvest;harvest=function(){
   if(typeof isIsle!=='function'||!isIsle()||typeof ANA==='undefined')return _h.apply(this,arguments);
-  if(WK.carry&&WK.hb==='quad'){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' '+(it.qpos==='v'?'vorne':'hinten')+' aufs Quad gelegt',2);return}
+  if(WK.carry&&WK.hb==='quad'){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' '+wkSeite(it.qpos)+' '+wkFz().t.auf+' gelegt',2);return}
   const a=harvestA;if(!a)return;if(wkView(a))return;wkWahl(a)}}
 // Ablegen (getragenes Stück): liegt dann im Revier, kann wieder aufgenommen werden
 function wkDrop(){const it=WK.carry;if(!it)return;WK.carry=null;
@@ -171,11 +179,11 @@ function wkSpawnField(it){if(typeof makeAnimal!=='function')return null;let a=nu
   a.g.scale.setScalar(it.s||a.s);a.s=it.s||a.s;a.kg=it.kg;a.g.position.set(it.x,heightAt(it.x,it.z),it.z);a.g.rotation.y=it.ry||0;a.g.userData.animal=a;
   scene.add(a.g);animals.push(a);knockDown(a,'fold');a.fall=1;a.harvested=true;a.wkItem=it;a.wkDropped=true;a.v=0;return a}
 // ---------- Quad-Ladung ----------
-function wkToQuad(it){it.ort='quad';it.qpos=wkQuadFit(it.kk)||'h';WK.ql.push(it);wkQuadLook();saveSoon('quad laden')}
+function wkToQuad(it){it.ort='quad';it.fz=wkFz().id;it.qpos=wkQuadFit(it.kk)||'h';WK.ql.push(it);wkQuadLook();saveSoon('quad laden')}
 function wkQuadLook(){
-  if(typeof VEHG==='undefined')return;VEHG.load=WK.ql.reduce((s,it)=>s+it.kg,0);
-  if(!VEHG.g)return;
-  if(!WK.qlG){WK.qlG=new THREE.Group();VEHG.g.add(WK.qlG);
+  if(typeof FZ==='undefined')return;wkFzLook();const Q=FZQ;
+  if(!Q.g)return;
+  if(!WK.qlG){WK.qlG=new THREE.Group();Q.g.add(WK.qlG);
     // Gepäckträger hinten und vorn: Gitter aus Rohren (vorn = −z)
     const m=new THREE.MeshStandardMaterial({color:0x22262a,roughness:.6,metalness:.4}),bx=(w,h,d,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);WK.qlG.add(b)};
     bx(.96,.03,.03,0,.93,.42);bx(.96,.03,.03,0,.93,1.0);bx(.03,.03,.6,-.47,.93,.71);bx(.03,.03,.6,.47,.93,.71);for(const x of [-.24,0,.24])bx(.02,.02,.58,x,.925,.71);
@@ -183,15 +191,21 @@ function wkQuadLook(){
     bx(.86,.03,.03,0,.86,-.58);bx(.86,.03,.03,0,.86,-.98);bx(.03,.03,.42,-.42,.86,-.78);bx(.03,.03,.42,.42,.86,-.78);for(const x of [-.2,0,.2])bx(.02,.02,.4,x,.855,-.78);
     bx(.03,.1,.03,-.42,.9,-.98);bx(.03,.1,.03,.42,.9,-.98);bx(.86,.03,.03,0,.95,-.98);
     WK.cargo=new THREE.Group();WK.qlG.add(WK.cargo)}
-  if(WK.qlG.parent!==VEHG.g)VEHG.g.add(WK.qlG);
+  if(WK.qlG.parent!==Q.g)Q.g.add(WK.qlG);
   while(WK.cargo.children.length)WK.cargo.remove(WK.cargo.children[0]);
-  const hin=WK.ql.filter(x=>x.qpos!=='v');let zc=hin.length>1?.5:.71;
-  for(const it of WK.ql){const m=wkModel(it,'quer');if(!m)continue;WK.cargo.add(m.g);const bb=wkBox(m.g);
+  const QL=WK.ql.filter(x=>(x.fz||'quad')==='quad'),hin=QL.filter(x=>x.qpos!=='v');let zc=hin.length>1?.5:.71;
+  for(const it of QL){const m=wkModel(it,'quer');if(!m)continue;WK.cargo.add(m.g);const bb=wkBox(m.g);
     if(it.qpos==='v')m.g.position.set(-(bb.min.x+bb.max.x)/2,.88-bb.min.y,-.8-(bb.min.z+bb.max.z)/2);
     else{m.g.position.set(-(bb.min.x+bb.max.x)/2,.95-bb.min.y,zc-(bb.min.z+bb.max.z)/2);zc+=.42}}
-  VEHG.g.updateMatrixWorld(true)}
+  Q.g.updateMatrixWorld(true)}
+// Carry/Truck: Wild liegt quer auf der Ladefläche, je Stück ein Platz (Reihenfolge aus fzBelegung)
+function wkFzLook(){for(const f of FZ.list){if(f.id==='quad'||!f.g)continue;const g=fzLadeGruppe(f,'wild');while(g.children.length)g.remove(g.children[0]);
+  const B=fzBelegung(f);f.g.updateMatrixWorld(true);
+  for(const [it,p] of B.pos){if(!WK.ql.includes(it))continue;const m=wkModel(it,'quer');if(!m)continue;g.add(m.g);const bb=wkBox(m.g),sp=fzSlotPos(f,p.slot);
+    m.g.position.set(sp.x-(bb.min.x+bb.max.x)/2,sp.y+.01-bb.min.y,sp.z-(bb.min.z+bb.max.z)/2)}
+  f.g.updateMatrixWorld(true)}}
 // Fahren: Ladung fährt mit; getragenes Stück beim Aufsitzen aufs Quad
-{const _m=vehMount;vehMount=function(){if(WK.carry){if(wkQuadFit(WK.carry.kk)){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' aufs Quad gelegt',1.8)}else{msg('Erst das Stück ablegen – auf dem Quad ist kein Platz mehr',2.6);return}}
+{const _m=vehMount;vehMount=function(){if(WK.carry){if(wkQuadFit(WK.carry.kk)){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' '+wkFz().t.auf+' gelegt',1.8)}else{msg('Erst das Stück ablegen – '+wkFz().t.auf.replace(/^auf(s| den)/,m=>m==='aufs'?'auf dem':'auf dem')+' ist kein Platz mehr',2.6);return}}
   return _m.apply(this,arguments)}}
 // ---------- Statisches Modell (Haken, Quad) ----------
 function wkModel(it,how){if(typeof GLBA==='undefined'||!GLBA.ready||typeof makeGLBAnimal!=='function'||!GLB_VAR[it.kk]||!GLBA[GLB_VAR[it.kk].src])return null;let a;
@@ -329,21 +343,21 @@ function wkLeave(){fadeDo(()=>{wkRestoreLodge();LODGE.in=false;document.body.cla
   const d=wkDoorW();PL.x=d.x;PL.z=d.z+.4;yaw=Math.PI;pitch=-.05;cam.position.set(PL.x,heightAt(PL.x,PL.z)+1.68,PL.z);scatterGrass(PL.x,PL.z,52,grassFilter);placeSun(PL.x,PL.z);try{lodgeLight()}catch(e){}})}
 {const _l=lodgeLeave;lodgeLeave=function(quick){if(WK.in){wkRestoreLodge();LODGE.in=false;document.body.classList.remove('inLodge');return}return _l.apply(this,arguments)}}
 // Quad an der Wildkammer abladen
-function wkUnloadQuad(){let n=0;for(const it of WK.ql.slice()){const h=wkHookFree();if(h<0)break;WK.ql.splice(WK.ql.indexOf(it),1);wkToHook(it,h);n++}
-  wkQuadLook();if(n)msg(n+(n>1?' Stücke':' Stück')+' im Schlachthaus an die Haken gehängt – ab jetzt gekühlt',3);if(WK.ql.length)msg('Alle Haken belegt – Rest bleibt auf dem Quad',3);saveSoon('abladen')}
+function wkUnloadQuad(id){let n=0;const fz=id&&FZ.by[id]||wkFz();for(const it of wkAufQ(fz.id)){const h=wkHookFree();if(h<0)break;WK.ql.splice(WK.ql.indexOf(it),1);wkToHook(it,h);n++}
+  wkQuadLook();if(n)msg(n+(n>1?' Stücke':' Stück')+' im Schlachthaus an die Haken gehängt – ab jetzt gekühlt',3);if(WK.ql.some(it=>(it.fz||'quad')===fz.id))msg('Alle Haken belegt – Rest bleibt '+fz.t.auf.replace(/^auf(s| den)/,'auf dem'),3);saveSoon('abladen')}
 // ---------- Antippen ----------
 {const _ui=updateInteract;updateInteract=function(){
   _ui.apply(this,arguments);
   if(WK.in){wkSpotLabels();return}
   if(actTarget||!isIsle()||!started||ended||paused||!PL.onFoot||LODGE.in||optKind==='scope'||optKind==='glass'||(typeof VEHG!=='undefined'&&VEHG.driving)||!ISLE.lodge)return;
   const d=wkDoorW();if(Math.hypot(d.x-PL.x,d.z-PL.z)>3.4)return;
-  let t;if(WK.ql.length&&wkQuadNear(d.x,d.z,14))t={k:'wk_unload',label:'Quad abladen ('+WK.ql.length+(WK.ql.length>1?' Stücke)':' Stück)')};
+  let t;const uf=wkUnloadFz(d.x,d.z,14),aq=uf?wkAufQ(uf.id):[];if(uf)t={k:'wk_unload',fz:uf.id,label:uf.t.name+' abladen ('+aq.length+(aq.length>1?' Stücke)':' Stück)')};
   else t={k:'wk_in',label:WK.carry?WK.carry.name+' ins Schlachthaus bringen':'Schlachthaus betreten'};
   actTarget=t;const b=$('act');if(b.textContent!==t.label)b.textContent=t.label;if(b.style.display!=='grid')b.style.display='grid'}}
 {const _da=doAct;doAct=function(){const t=actTarget;if(!t)return _da.apply(this,arguments);
-  if(t.k==='wk_in')return wkEnter();if(t.k==='wk_unload')return wkUnloadQuad();
+  if(t.k==='wk_in')return wkEnter();if(t.k==='wk_unload')return wkUnloadQuad(t.fz);
   if(t.k==='isle_wkout')return wkLeave();
-  const m=/^isle_wkh(\d)$/.exec(t.k);if(m){const i=+m[1];if(!WK.hooks[i]){msg('Haken '+(i+1)+' ist frei – Stücke bringst du durch die Tür herein oder lädst sie vom Quad ab',3);return}return wkOvOpen(i)}
+  const m=/^isle_wkh(\d)$/.exec(t.k);if(m){const i=+m[1];if(!WK.hooks[i]){msg('Haken '+(i+1)+' ist frei – Stücke bringst du durch die Tür herein oder lädst sie vom Fahrzeug ab',3);return}return wkOvOpen(i)}
   if(t.k==='isle_wkkuehl'||t.k==='isle_wktisch'){const i=WK.hooks.findIndex(Boolean);return wkOvOpen(t.k==='isle_wktisch'&&i>=0?i:-1)}
   return _da.apply(this,arguments)}}
 // ---------- Zerwirken & Verkauf (Fenster rechts) ----------
@@ -450,7 +464,7 @@ function wkAfterCut(it,quiet){const rows=wkRows(it),done=rows.every(r=>(it.cuts[
   else{wkRefreshHook(it.haken);if(WK.ov&&!quiet)wkOvRender()}saveSoon('zerwirken')}
 function wkSell(L){if(!L.length)return;const s=Math.round(L.reduce((a,x)=>a+x.wert,0));earn(s);msg((L.length>1?L.length+' Teile':L[0].n)+' verkauft · +'+fmtD(s),2.6);wkOvRender();saveSoon('verkauf')}
 // ---------- Spielstand ----------
-function wkCollect(){const pick=it=>({id:it.id,kk:it.kk,name:it.name,age:it.age,kg:it.kg,s:it.s,musLoss:it.musLoss,balgLoss:it.balgLoss,erlegt:it.erlegt,kuehl:it.kuehl,abzug:it.abzug,skinned:it.skinned,cuts:it.cuts,ort:it.ort,haken:it.haken,qpos:it.qpos||null,aufg:!!it.aufg,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),ry:+(+it.ry||0).toFixed(3)});
+function wkCollect(){const pick=it=>({id:it.id,kk:it.kk,name:it.name,age:it.age,kg:it.kg,s:it.s,musLoss:it.musLoss,balgLoss:it.balgLoss,erlegt:it.erlegt,kuehl:it.kuehl,abzug:it.abzug,skinned:it.skinned,cuts:it.cuts,ort:it.ort,haken:it.haken,qpos:it.qpos||null,fz:it.ort==='quad'?(it.fz||'quad'):undefined,aufg:!!it.aufg,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),ry:+(+it.ry||0).toFixed(3)});
   const items=[];for(const it of WK.hooks)if(it)items.push(pick(it));for(const it of WK.ql)items.push(pick(it));if(WK.carry)items.push(pick(WK.carry));
   for(const a of animals)if(a.wkDropped&&a.wkItem){const it=a.wkItem;it.x=a.g.position.x;it.z=a.g.position.z;items.push(pick(it))}
   return {v:1,items,lager:WK.lager.map(x=>({k:x.k,n:x.n,von:x.von,kg:+x.kg.toFixed(3),wert:+x.wert.toFixed(2)})),abfallKg:+WK.abfallKg.toFixed(2)}}
@@ -463,14 +477,15 @@ function wkTryRestore(){if(WK.restored)return;
   WK.hooks=[null,null,null,null];WK.items=[];WK.ql=[];WK.carry=null;WK.lager=[];WK.abfallKg=0;
   if(d&&Array.isArray(d.items))for(const x of d.items){if(!x||!GLB_VAR[x.kk]||!ANA.GROUP_OF[x.kk])continue;const it=Object.assign({cuts:{},musLoss:{}},x);WK.items.push(it);
     if(it.ort==='haken'&&it.haken>=0&&it.haken<4&&!WK.hooks[it.haken])WK.hooks[it.haken]=it;
-    else if(it.ort==='quad'&&(it.qpos||wkQuadFit(it.kk))){it.qpos=it.qpos||wkQuadFit(it.kk);WK.ql.push(it)}
+    else if(it.ort==='quad'&&it.fz&&it.fz!=='quad'&&typeof FZT!=='undefined'&&FZT[it.fz]){it.qpos='h';WK.ql.push(it)}
+    else if(it.ort==='quad'&&(it.qpos||wkQuadFit(it.kk))){it.fz='quad';it.qpos=it.qpos||wkQuadFit(it.kk);WK.ql.push(it)}
     else if(it.ort==='trag'&&!WK.carry)WK.carry=it;
     else{it.ort='feld';wkSpawnField(it)}}
   if(d&&Array.isArray(d.lager))WK.lager=d.lager.map(x=>Object.assign({id:'l'+(WK.next++)},x));WK.abfallKg=d&&+d.abfallKg||0;
   wkQuadLook();wkHud();if(WK.int)wkHooksBuild()}
-setTimeout(function wkStart(){if(typeof started!=='undefined'&&started&&typeof isIsle==='function'&&isIsle()&&ISLE.lodge){wkBuildExt();if(!WK.save)WK.restored=true;wkTryRestore();if(typeof VEHG!=='undefined'&&VEHG.ready)wkQuadLook()}else setTimeout(wkStart,1500)},1500);
+setTimeout(function wkStart(){if(typeof started!=='undefined'&&started&&typeof isIsle==='function'&&isIsle()&&ISLE.lodge){wkBuildExt();if(!WK.save)WK.restored=true;wkTryRestore();if(typeof FZ!=='undefined'&&FZ.list.some(f=>f.ready))wkQuadLook()}else setTimeout(wkStart,1500)},1500);
 // Quad wird später geladen → Ladung nachziehen
-{const _s=vehSync;vehSync=function(){const r=_s.apply(this,arguments);try{if(VEHG.ready&&WK.ql.length&&(!WK.qlG||WK.qlG.parent!==VEHG.g||WK.cargo.children.length!==WK.ql.length))wkQuadLook()}catch(e){}return r}}
+{const _s=vehSync;vehSync=function(){const r=_s.apply(this,arguments);try{if(WK.ql.length&&FZ.list.some(f=>f.ready&&WK.ql.some(it=>(it.fz||'quad')===f.id)&&(f.id==='quad'?(!WK.qlG||WK.qlG.parent!==f.g):!(f.lg&&f.lg.wild&&f.lg.wild.children.length))))wkQuadLook()}catch(e){}return r}}
 // Neuer Bau der Welt (Reisen): Anbau wieder in die Szene
 {const _b=buildWorld;buildWorld=function(){const r=_b.apply(this,arguments);try{if(WK.ext&&WK.ext.parent!==isleG)isleG.add(WK.ext);if(WK.int&&WK.int.parent!==isleG)isleG.add(WK.int)}catch(e){}return r}}
 

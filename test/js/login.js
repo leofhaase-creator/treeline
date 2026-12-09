@@ -4,6 +4,13 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  // Fahrzeuge 09.12.2026: Carry Pick-up und Truck
+  {v:'2026-12-09',titel:'Neue Fahrzeuge: Carry Pick-up und Truck',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Im Laden unter „Fahrzeuge“: Carry Pick-up (30.000 $, bis 35 km/h, 5 Ladeplätze) und Truck (50.000 $, bis 55 km/h, 3 Ladeplätze). Im Story-Modus nach dem Quad im Forschungsbaum.',
+    'Auf die Ladefläche passen Wild, Futtersäcke und die Bütt gemischt: je Platz 1 Stück, 1 Bütt oder 2 Säcke.',
+    'Neuer Kamera-Knopf beim Fahren (PC: Taste V): Fahrersicht mit Lenkrad oder Blick von hinten – auch beim Quad. Aussteigen am PC mit E.',
+    'Nach jedem Spielstart stehen alle deine Fahrzeuge ordentlich nebeneinander vor der Lodge.']},
   // Release Kirrung 08.12.2026 (alles seit dem Release „Mehr Wild, Verkaufen ohne Quad“)
   {v:'2026-12-08',titel:'Kirrung, Schlachthaus, Schultern und neue Einstellungen',punkte:[
     'Dein Spielstand bleibt komplett erhalten.',

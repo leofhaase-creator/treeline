@@ -7,10 +7,11 @@
 //   v4 = nur im Testordner (+ wildkammer) bzw. Test-Kanal test-modi (+ spielmodus, story, modusAblage)
 //   v5 = Release 12/2026: wildkammer + spielmodus ('frei'|'story') + story (XP, Forschung, story.tut = Jagdschein) + modusAblage
 //   v6 = Release Kirrung 08.12.2026: + kirrung (Futter-Ware, Tragen, Quad-Ladung, Schale, Salz); wildkammer.items[].aufg; Einstellungen autoSch/lay/gfx/vol (fehlen sie, gilt der Standard)
+//   v7 = Fahrzeuge 09.12.2026: Carry + Truck (ausruestung.vehicles 'carry'/'truck'); Ladung gehört einem Fahrzeug: wildkammer.items[].fz und kirrung.ql[].fz ('quad'|'carry'|'truck', alte Ladung = 'quad')
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=6;
+const SAVE_V=7;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
 // Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server, nur localhost) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
@@ -104,7 +105,13 @@ const SAVE_MIGR={
     if(n.modusAblage.story&&n.modusAblage.story.story)n.modusAblage=Object.assign({},n.modusAblage,{story:Object.assign({},n.modusAblage.story,{story:f(n.modusAblage.story.story)})});
     return n},
   // v6 (Release Kirrung 08.12.2026): Kirrung neu (leer = nichts gekauft). Wildkammer, Einstellungen und alles andere bleiben, wie sie sind.
-  5:o=>{const n=Object.assign({},o,{v:6});if(!n.kirrung||typeof n.kirrung!=='object'||Array.isArray(n.kirrung))n.kirrung=null;return n}
+  5:o=>{const n=Object.assign({},o,{v:6});if(!n.kirrung||typeof n.kirrung!=='object'||Array.isArray(n.kirrung))n.kirrung=null;return n},
+  // v7 (Fahrzeuge 09.12.2026): jede Ladung bekommt ihr Fahrzeug (fz). Bis jetzt gab es nur das Quad → alte Ladung liegt auf dem Quad. Gilt auch für die abgelegten Stände des anderen Spielmodus.
+  6:o=>{const n=Object.assign({},o,{v:7});n.modusAblage=n.modusAblage&&typeof n.modusAblage==='object'&&!Array.isArray(n.modusAblage)?Object.assign({},n.modusAblage):n.modusAblage;
+    const fz=s=>{if(!s||typeof s!=='object')return s;const r=Object.assign({},s);
+      if(r.wildkammer&&typeof r.wildkammer==='object'&&Array.isArray(r.wildkammer.items))r.wildkammer=Object.assign({},r.wildkammer,{items:r.wildkammer.items.map(it=>it&&typeof it==='object'&&it.ort==='quad'&&!it.fz?Object.assign({},it,{fz:'quad'}):it)});
+      if(r.kirrung&&typeof r.kirrung==='object'&&Array.isArray(r.kirrung.ql))r.kirrung=Object.assign({},r.kirrung,{ql:r.kirrung.ql.map(it=>it&&typeof it==='object'&&!it.fz?Object.assign({},it,{fz:'quad'}):it)});return r};
+    const m=fz(n);if(m.modusAblage&&typeof m.modusAblage==='object')for(const k of Object.keys(m.modusAblage))m.modusAblage[k]=fz(m.modusAblage[k]);return m}
 };
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}
@@ -152,6 +159,9 @@ function saveNormalize(s){
   if(!s.ausruestung.vehicles||!Array.isArray(s.ausruestung.vehicles))s.ausruestung.vehicles=[];   // fehlte in alten Ständen
   if(!('wildkammer' in s))s.wildkammer=null;
   if(!s.kirrung||typeof s.kirrung!=='object'||Array.isArray(s.kirrung))s.kirrung=null;
+  // Ladung ohne Fahrzeug (fz) liegt auf dem Quad
+  if(s.kirrung&&Array.isArray(s.kirrung.ql))for(const it of s.kirrung.ql)if(it&&typeof it==='object'&&!it.fz)it.fz='quad';
+  if(s.wildkammer&&typeof s.wildkammer==='object'&&Array.isArray(s.wildkammer.items))for(const it of s.wildkammer.items)if(it&&typeof it==='object'&&it.ort==='quad'&&!it.fz)it.fz='quad';
   if(s.einstellungen!=null&&(typeof s.einstellungen!=='object'||Array.isArray(s.einstellungen)))s.einstellungen=null;
   if(s.sicherung!=null&&!Array.isArray(s.sicherung))s.sicherung=[s.sicherung];
   s.t=num(s.t,0);return s;
@@ -178,7 +188,8 @@ function saveApply(s){
   SAVE.shots=s.schuesse.gesamt;SAVE.tag=s.tag;SAVE.ptsAlt=Math.max(0,s.punkteGesamt-s.punkte);
   SAVE.streckeAlt=s.strecke.filter(r=>r.tag!==s.tag);
   try{applyShop();buildRifle();buildReticle();renderAmmo();if(typeof vehSync==='function')vehSync()}catch(x){console.warn('Spielstand anwenden:',x&&x.message)}
-  if(typeof VEHG!=='undefined'&&VEHG.ready){try{const p=vehLoadPark();VEHG.x=p.x;VEHG.z=p.z;VEHG.h=p.h;vehPose(1)}catch(x){}}
+  // Fahrzeuge: nach dem Laden eines Spielstands stehen alle nebeneinander vor der Lodge
+  if(typeof fzParkAll==='function'){try{fzParkAll()}catch(x){}}
   SAVE.after=s;
 }
 // Teil 2 (nach dem Start): Punkte, Uhrzeit, heutige Strecke, Modus

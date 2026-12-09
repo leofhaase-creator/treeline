@@ -59,6 +59,9 @@ const TLPROG=(()=>{
     {id:'zweitwaffe',ast:'ausr',col:7,lv:7,fp:2,name:'Zweitwaffe',text:'Eine zweite Büchse mitnehmen und im Spiel wechseln.'},
     // Fahrzeuge
     {id:'quad',ast:'fahrz',col:8,lv:15,fp:4,name:'Quad',text:'Schnell zwischen Lodge und Kanzeln – aber laut.',dinge:{vehicles:['quad']}},
+    // Fahrzeuge 12/2026: Carry Pick-up (5 Ladeplätze, 35 km/h) und Truck (3 Ladeplätze, 55 km/h) nach dem Quad
+    {id:'carry',ast:'fahrz',col:8,lv:17,fp:4,req:['quad'],name:'Carry Pick-up',text:'Kleinlaster: 5 Ladeplätze für Wild und Futter, bis 35 km/h.',dinge:{vehicles:['carry']}},
+    {id:'truck',ast:'fahrz',col:8,lv:19,fp:5,req:['carry'],name:'Pick-up Truck',text:'Schnell im Gelände: bis 55 km/h, 3 Ladeplätze.',dinge:{vehicles:['truck']}},
     // Wildverwertung
     {id:'schlachterei',ast:'verw',col:9,lv:8,fp:2,name:'Schlachterei',text:'Wildbret verarbeiten und verkaufen.',bald:true},
     // Können (kleine Vorteile)
