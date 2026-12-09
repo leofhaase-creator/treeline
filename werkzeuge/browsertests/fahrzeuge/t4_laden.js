@@ -6,7 +6,7 @@ const VP=JSON.parse(process.env.VP||'{}'),TAG=process.env.TAG||'';
  await pg.until('LODGE.int',240);await pg.q('shopLoad();SH.vehicles=[];SH.money=120000;shopSave();vehSync();lodgeEnter(true,"stand")');await pg.until('LODGE.in',60);await W(1500);await pg.q('openShop()');
  const fr=()=>pg.frames().find(f=>/shop\.html/.test(f.url()));
  await pg.until('document.getElementById("shopFr").contentWindow.document.querySelector(".card")',120);await W(800);
- const F=fr();await F.evaluate(()=>{tab='vehicles';render()});await W(600);
+ const F=fr();await F.evaluate(()=>{[...document.querySelectorAll('#tabs button')].find(b=>b.textContent.startsWith('Fahrzeuge')).click()});await W(600);
  console.log('Karten:',await F.evaluate(()=>[...document.querySelectorAll('.card')].map(c=>c.querySelector('h3').textContent+' | '+c.querySelector('.cal').textContent+' | '+c.querySelector('.price').textContent+' | '+c.querySelector('.desc').textContent.slice(0,95)+'…').join('\n')));
  await pg.shot('t4_laden'+TAG);
  // Carry + Truck kaufen
