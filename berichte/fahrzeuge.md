@@ -1,7 +1,7 @@
 # Neue Fahrzeuge: Carry Pick-up und Truck (09.12.2026)
 
 Branch `feature/fahrzeuge` (von `entwicklung`) → `entwicklung` → `main` (echtes Spiel, ohne Testrunde, wie von Leopold gewünscht).
-**Rückweg-Commit:** `1a9d7f6` (letzter `main`-Stand vor diesem Release). Bei einem Fehler: `git revert` des Release-Merges zurück auf diesen Stand.
+**Rückweg-Commit:** `1a9d7f6` (letzter `main`-Stand vor diesem Release). Release-Merge auf `main`: `c296e20` (aus `entwicklung` `17ce1bd`). Testordner `test/` aus `entwicklung` neu gebaut, Test-App `test/app/` ist da. Bei einem Fehler: `git revert` des Release-Merges zurück auf diesen Stand.
 
 ## Was gebaut wurde
 
