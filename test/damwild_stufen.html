@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de"><head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>TEST – Treeline · Damwild-Stufen</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<style>
+:root{color-scheme:dark;--ink:#fff6ea;--acc:#c8461f;--glass:rgba(20,16,13,.66);--line:rgba(255,236,210,.22)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1714;color:var(--ink);font-family:'Barlow Condensed',system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#view{position:fixed;inset:0;touch-action:none}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button{font:inherit;color:var(--ink);background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button.on{background:var(--acc);border-color:#ff9a6a;color:#fff}
+button:disabled{opacity:.35}
+#side{position:fixed;left:max(8px,env(safe-area-inset-left));top:8px;width:212px;max-height:calc(100% - 78px);overflow:auto;padding:8px 9px;-webkit-overflow-scrolling:touch}
+#side h1{margin:0 0 2px;font-size:21px;letter-spacing:.3px}
+#side .q{font-size:12.5px;opacity:.65;margin-bottom:6px;line-height:1.25}
+.st{display:flex;width:100%;text-align:left;margin:3px 0;padding:5px 8px;line-height:1.1;align-items:center;gap:6px}
+.st b{font-size:16px;font-weight:600;flex:1}.st i{font-style:normal;font-size:13px;opacity:.85}
+.st.sep{margin-top:8px}
+#info{position:fixed;right:max(8px,env(safe-area-inset-right));top:8px;width:270px;max-height:calc(100% - 78px);overflow:auto;padding:10px 12px;font-size:15px;line-height:1.3;display:none;-webkit-overflow-scrolling:touch}
+#info h2{margin:0;font-size:22px}
+#info .w{opacity:.7;font-size:13.5px;margin-bottom:6px}
+#info table{width:100%;border-collapse:collapse;font-size:14px}
+#info td{padding:2px 0;vertical-align:top}#info td:last-child{text-align:right;white-space:nowrap}
+#info .big{font-size:26px;font-weight:700;line-height:1}
+.medal{display:inline-block;padding:2px 9px;border-radius:9px;font-weight:700;color:#1a1714;font-size:15px}
+#info .box{margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
+#mess{display:none;margin-top:6px}#mess td{font-size:12.5px;padding:2px 0;border-bottom:1px solid rgba(255,236,210,.08)}
+#mess td.f{opacity:.6;padding:0 6px}
+#bot{position:fixed;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));display:flex;gap:5px;flex-wrap:nowrap;justify-content:center;padding:6px;max-width:calc(100% - 16px);overflow-x:auto}
+#bot .g{display:flex;gap:4px}#bot .sp{width:8px;flex:0 0 8px}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;font-size:18px;text-align:center}
+#build{position:fixed;left:50%;top:10px;transform:translateX(-50%);padding:4px 12px;font-size:14px;display:none}
+#labels{position:fixed;inset:0;pointer-events:none}
+.lab{position:absolute;transform:translate(-50%,-100%);font-size:13px;padding:2px 7px;border-radius:8px;background:rgba(20,16,13,.62);border:1px solid var(--line);white-space:nowrap;pointer-events:none}
+#glas{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 35% 50%,transparent 0,transparent 30vh,rgba(0,0,0,.0) 30.5vh),radial-gradient(circle at 65% 50%,transparent 0,transparent 30vh,rgba(0,0,0,0) 30.5vh)}
+#glas canvas{position:absolute;inset:0;width:100%;height:100%}
+#glasT{position:fixed;left:50%;top:50%;transform:translate(-50%,24px);color:#ffd84a;font-size:18px;font-weight:700;display:none;text-shadow:0 1px 2px #000}
+#hint{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);font-size:13px;opacity:.7;padding:3px 10px;pointer-events:none}
+body.glas #side,body.glas #hint,body.glas #info{opacity:.3}
+</style>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/SkeletonUtils.js"></script>
+</head><body>
+<div id="view"></div>
+<div id="labels"></div>
+<div id="glas"><canvas id="glasC"></canvas></div><div id="glasT">80,00 m</div>
+<div id="side" class="glass"><h1>Damwild</h1><div class="q">Prüfseite – noch nicht im Spiel. Stück antippen = groß, drehen mit einem Finger, zoomen mit zwei.</div><div id="list"></div>
+ <div class="q" style="margin-top:8px">Modell: „Realistic Deer 3D Model 2.0“ (WildMesh 3D), zu Damwild umgebaut. Schaufeln aus dem Damhirsch-Scan „NSMT-M32070 Fallow Deer (Taxidermy)“ von Kent MORI (Sketchfab), CC BY-NC 4.0 – bearbeitet. <span id="fassung"></span> Alte Fassung (Rotwild-Scan-Stangen) mit ?alt=1. Rothirsch-Geweih: „Deer skull“ von Giebel (Sketchfab), CC BY-SA 4.0.</div></div>
+<div id="info" class="glass"></div>
+<div id="bot" class="glass">
+ <div class="g"><button id="fN" class="on">normal</button><button id="fD">dunkler</button><button id="fS">sehr dunkel</button></div><span class="sp"></span>
+ <button id="roll">🎲 Neu würfeln</button><span class="sp"></span>
+ <div class="g"><button id="mA" class="on">Am Stück</button><button id="mS">Nur Schaufel</button><button id="mG">Fernglas 80 m</button></div><span class="sp"></span>
+ <button id="rh" class="on">Rothirsch daneben</button><button id="spin">Drehen</button><button id="all">Alle</button>
+</div>
+<div id="hint" class="glass">Stück antippen</div>
+<div id="build" class="glass"></div>
+<div id="load" class="glass">Modell wird geladen…</div>
+<script src="test/js/trophaeen.js"></script>
+<script src="test/js/damwild_schaufel.js"></script>
+<script src="test/js/damwild.js"></script>
+<script src="test/js/damwild_trophaeen.js"></script>
+<script src="test/js/damwild_scanschaufel.js"></script>
+<script src="test/damwild_stufen.js"></script>
+</body></html>
