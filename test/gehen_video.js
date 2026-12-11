@@ -1,4 +1,5 @@
 'use strict';
+// Stand: 11.12.2026 13:55
 // ===================== Treeline – Prüfseite „Gehen aus Video“ (nur Testordner) =====================
 // Der Rothirsch geht mit der Bewegung aus dem Reh-Video (Bildschirmaufnahme 11.12.2026).
 // Übertragen werden Winkel, nicht Positionen: Unterarm, Röhre, Fessel und Huf je Bild aus dem Video,
@@ -53,7 +54,7 @@ function pose(s){
 function welt(P,mx,my,mz,out){const lx=-mz*WS,lz=mx*WS,c=Math.cos(P.yaw),s=Math.sin(P.yaw);return out.set(P.x+lx*c+lz*s,my*WS,P.z-lx*s+lz*c)}
 
 // ---------- Modell ----------
-const RUHE={nick:.25,heb:.35,kopf:.35};
+const RUHE={nick:.05,heb:.08,kopf:.08};
 let g,rumpf,root,LEGS=[],NECK=[],HEAD=null,ready=false;
 function b64buf(t){const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 fetch('models/deer.glb.b64.txt').then(r=>{if(!r.ok)throw new Error('deer.glb');return r.text()})
