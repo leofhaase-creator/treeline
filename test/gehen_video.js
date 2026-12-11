@@ -53,6 +53,7 @@ function pose(s){
 function welt(P,mx,my,mz,out){const lx=-mz*WS,lz=mx*WS,c=Math.cos(P.yaw),s=Math.sin(P.yaw);return out.set(P.x+lx*c+lz*s,my*WS,P.z-lx*s+lz*c)}
 
 // ---------- Modell ----------
+const RUHE={nick:.25,heb:.35,kopf:.35};
 let g,rumpf,root,LEGS=[],NECK=[],HEAD=null,ready=false;
 function b64buf(t){const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 fetch('models/deer.glb.b64.txt').then(r=>{if(!r.ok)throw new Error('deer.glb');return r.text()})
@@ -126,12 +127,12 @@ function stellen(tt,messen){
   const phi=tt/T_CYC,s=V*tt,P=pose(s);
   g.position.set(P.x,0,P.z);g.rotation.y=P.yaw;
   // Rumpf: Nicken und Heben wie im Video (Drehpunkt Rückenmitte), dazu tiefer gestellt (Beine erreichen den Boden)
-  const R=DAT.rumpf,a=-cyc(R.nicken,phi)*D2R,heb=(cyc(R.heben,phi)+DAT.tief)*.01,py=.95,pz=-.05;
+  const R=DAT.rumpf,a=-cyc(R.nicken,phi)*D2R*RUHE.nick,heb=(cyc(R.heben,phi)*RUHE.heb+DAT.tief)*.01,py=.95,pz=-.05;
   rumpf.rotation.x=a;rumpf.position.set(0,py-(py*Math.cos(a)-pz*Math.sin(a))+heb,pz-(py*Math.sin(a)+pz*Math.cos(a)));
   fw.set(Math.sin(P.yaw),0,Math.cos(P.yaw));lat.set(Math.cos(P.yaw),0,-Math.sin(P.yaw));
   // Hals und Kopf: Kopf nickt gegenüber dem Widerrist wie im Video, Kopf bleibt dabei waagrecht
   NECK.forEach((b,i)=>b.quaternion.copy(NECK.restQ[i]));if(HEAD)HEAD.quaternion.copy(HEAD.restQ);
-  const al=cyc(R.kopf_hoch,phi)/40;
+  const al=cyc(R.kopf_hoch,phi)/40*RUHE.kopf;
   if(NECK[0]){g.updateMatrixWorld(true);worldRot(NECK[0],lat,-al);if(HEAD){HEAD.parent.updateMatrixWorld(true);worldRot(HEAD,lat,al)}}
   for(const L of LEGS)L.bones.forEach((b,i)=>{if(L.rest[i])b.quaternion.copy(L.rest[i])});
   g.updateMatrixWorld(true);
