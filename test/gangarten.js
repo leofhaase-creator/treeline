@@ -62,7 +62,8 @@ function kamPreset(){const h=a&&a.gang?a.gang.hh*a.s:.6;cv.dist=.7+h*4.4;
 const GN={geh:'Schritt',fgeh:'Schritt',sauclip:'Schritt (Geh-Clip)',trab:'Trab',schnueren:'Schnüren',galopp:'Galopp',sprung:'Fluchtsprünge',sgalopp:'Galopp',fgalopp:'Galopp'};
 function messText(){const m=$g('mess');if(m.style.display!=='block'||!a||!a.glb)return;
   const b=makeAnimal(kk),src=b.glb.src,L=['Weg pro Schrittfolge, Modellgröße 1:'];b.g.scale.setScalar(1);b.s=1;
-  for(const gn of gangTempo(b).A.gaits){const r=gangMessen(b,gn);if(!r)continue;const tab=GANG.schritt[src][gn];
+  for(const gn of gangTempo(b).A.gaits){const tab=GANG.schritt[src][gn];if(gn==='geh'&&src==='deer'&&typeof GEHV!=='undefined'){L.push('Schritt (aus dem Video): '+de(tab,2)+' m');continue}
+    const r=gangMessen(b,gn);if(!r)continue;
     L.push(GN[gn]+': gemessen '+de(r.S,2)+' m · Tabelle '+de(tab,2)+' m')}
   const T=gangTempo(a);L.push('Dieses Stück (Größe '+de(a.s,2)+'): gehend bis '+de(T.geh*1.1,1)+' · Trab ab '+de(T.lauf*.8,1)+' · Galopp ab '+de(T.lauf*1.9,1)+' m/s');
   m.textContent=L.join('\n')}

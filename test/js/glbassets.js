@@ -214,7 +214,8 @@ function glbPose(a,dt){
       else if(!moving&&G.walking){idle.reset();idle.play();idle.time=Math.random()*idle.getClip().duration;idle.crossFadeFrom(walk,.3,false);G.walking=false}
       walk.timeScale=boarClipScale(a);
     }
-    else if(N){N.ts=0;N.clip=idle?idle.getClip().name.split('|').pop():''}
+    else if(N){N.ts=0;N.clip=idle?idle.getClip().name.split('|').pop():'';
+      if(idle&&N.vid)idle.setEffectiveWeight(1-(N.vw||0)*N.w)}   // Gehen aus Video: Rumpf ohne Steh-Animation (Schulter/Hüfte wie im Video)
     if(a.state==='down'&&a.fall>=1){if(!G.done){G.done=true;G.mixer.timeScale=0}}
   }
   // Ruhelage wiederherstellen, dann Animation, dann Zusatzbewegung (verhindert Aufsummieren)

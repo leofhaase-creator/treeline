@@ -197,14 +197,25 @@ function makeGLBAnimal(kk){
 const _lat=new THREE.Vector3(),_up=new THREE.Vector3();
 function glbPose(a,dt){
   const G=a.glb,V=G.V,boar=G.src==='boar',moving=a.v>.15&&a.state!=='down';
+  // Gangarten (gangarten.js): Takt nach echter Geschwindigkeit, Körperhöhe und Neigung, später Füße am Boden
+  const N=typeof gangKoerper==='function'&&a.state!=='down'&&!a.gangAus?gangKoerper(a,dt):null;
+  if(a.state==='down'&&a.gang)a.gang.w=0;
+  if(N&&N.yW>0){const gy=heightAt(a.g.position.x,a.g.position.z),extra=a.g.position.y-gy;
+    a.g.position.y=gy*(1-N.yW)+N.y+extra;a.g.rotation.x=a.g.rotation.x*(1-N.yW)+N.pitch}
   // Clip-Auswahl: Wildschwein nutzt die eigene Geh-Animation, sonst Stehen/Atmen
   if(G.mixer){
     const walk=G.acts.Boar_WalkFast_F,idle=G.acts.Boar_Idle||G.acts.Deer_Idle;
-    if(boar&&walk&&idle){
+    if(boar&&walk&&idle&&N){// Geh-Animation im Takt der Beine (Phase fest gekoppelt), Überblenden über das Gewicht
+      const wc=N.wc*N.w;if(!G.walking){walk.reset();walk.play();G.walking=true}
+      walk.timeScale=0;walk.time=(((N.phase+GANG.clipTd)%1)+1)%1*walk.getClip().duration;
+      walk.setEffectiveWeight(wc);idle.setEffectiveWeight(1-wc);N.ts=N.f*walk.getClip().duration;N.clip=wc>.05?'Boar_WalkFast_F':idle.getClip().name.split('|').pop()}
+    else if(boar&&walk&&idle){
       if(moving&&!G.walking){walk.reset();walk.play();walk.time=Math.random()*walk.getClip().duration;walk.crossFadeFrom(idle,.25,false);G.walking=true}
       else if(!moving&&G.walking){idle.reset();idle.play();idle.time=Math.random()*idle.getClip().duration;idle.crossFadeFrom(walk,.3,false);G.walking=false}
       walk.timeScale=boarClipScale(a);
     }
+    else if(N){N.ts=0;N.clip=idle?idle.getClip().name.split('|').pop():'';
+      if(idle&&N.vid)idle.setEffectiveWeight(1-(N.vw||0)*N.w)}   // Gehen aus Video: Rumpf ohne Steh-Animation (Schulter/Hüfte wie im Video)
     if(a.state==='down'&&a.fall>=1){if(!G.done){G.done=true;G.mixer.timeScale=0}}
   }
   // Ruhelage wiederherstellen, dann Animation, dann Zusatzbewegung (verhindert Aufsummieren)
@@ -216,11 +227,14 @@ function glbPose(a,dt){
   // Skelett-Zusatzbewegung: Beine (Gangarten), Hals/Kopf (Äsen, Sichern), Zusammenbrechen
   a.g.updateMatrixWorld(true);
   _lat.set(1,0,0).applyQuaternion(a.g.quaternion);_up.set(0,1,0).applyQuaternion(a.g.quaternion);
-  const useLegs=!(boar&&moving);
+  const useLegs=!(boar&&moving&&!N);
   a.legs.forEach((L,j)=>{const lb=G.legBones[j];if(!lb)return;const k=useLegs?1:0;
-    boneRotate(lb.up,_lat,(L.hip.rotation.x-L.hb)*k);boneRotate(lb.low,_lat,(L.knee.rotation.x-L.kb)*k*(L.front?1:-1)*.8)});
+    let h=(L.hip.rotation.x-L.hb)*k,kn=(L.knee.rotation.x-L.kb)*k;
+    if(N&&N.legs[j].ang){const w=N.w,wp=1-N.wc;h=h*(1-w)+N.legs[j].ang[0]*w*wp;kn=kn*(1-w)+N.legs[j].ang[1]*w*wp}
+    boneRotate(lb.up,_lat,h);boneRotate(lb.low,_lat,kn*(L.front?1:-1)*.8)});
   const px=a.hp.rotation.x-a.t.tilt,py=a.hp.rotation.y,hx=a.hd.rotation.x-a.t.headTilt;
   const nb=G.neck,w=[.5,.3,.2];nb.forEach((b,i)=>{boneRotate(b,_lat,px*w[i]*(3/Math.max(3,nb.length+0)));boneRotate(b,_up,py*.6/nb.length)});
   boneRotate(G.head,_lat,hx+(nb.length<3?px*.2:0));boneRotate(G.head,_up,py*.4);
+  if(N)gangBeine(a,dt);
 }
 function glbUpdateAll(dt){for(const a of animals)if(a.glb)glbPose(a,dt)}
