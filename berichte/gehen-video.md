@@ -1,7 +1,7 @@
 # Gehbewegung aus dem Video auf den Rothirsch (nur Prüfseite) – 11.12.2026
 
 Branch `feature/gehen-video` (von `origin/entwicklung`). Das Spiel ist **nicht** geändert – nur die Prüfseite `test/gehen_video.html` (+ `.js`).
-**Rückweg-Commit (letzter `main`-Stand vorher):** `ad5ce35`. Bei Fehlern: `git revert` der Testordner-Commits auf `main` zurück auf `ad5ce35`.
+**Rückweg-Commit (letzter `main`-Stand vorher):** `ad5ce35`. Testordner auf `main`: `8eff7ce` (nur `test/gehen_video.html`, `test/gehen_video.js`). Bei Fehlern: `git revert` der Testordner-Commits auf `main` zurück auf `ad5ce35`.
 Prüfen: …/treeline/test/gehen_video.html
 
 ![Vergleich gerade](bilder_gehen_video/vergleich_gerade.jpg)
