@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de"><head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>TEST – Treeline · Gehen aus Video (20 %)</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon180.png">
+<style>
+/* Prüfseite „Gehen aus Video“: nur der Rothirsch, dunkle Milchglas-Leisten über dem Boden mit 1-m-Raster */
+:root{color-scheme:dark;--ink:#fff6ea;--acc:#c8461f;--sand:#ffd9a8;--glass:rgba(20,16,13,.62);--line:rgba(255,236,210,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1714;color:var(--ink);font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#welt{position:fixed;inset:0;touch-action:none}
+#welt canvas{display:block}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button{font:inherit;color:var(--ink);background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:19px;font-weight:600;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button.on{background:var(--acc);border-color:#ff9a6a;color:#fff}
+button:active{transform:scale(.97)}
+#leiste{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));display:flex;gap:10px;padding:6px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
+#leiste::-webkit-scrollbar{display:none}
+#leiste .grp{display:flex;gap:5px;flex:0 0 auto}
+#leiste .sep{width:1px;background:var(--line);flex:0 0 auto}
+#info{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-width:360px;padding:8px 11px;font-size:16px;line-height:1.3}
+#info b{color:var(--sand);font-weight:700}
+#info .gr{display:grid;grid-template-columns:auto 1fr;gap:0 10px}
+#info .gr span:nth-child(odd){opacity:.7}
+#info .gr span{white-space:nowrap}
+#pruef{margin-top:5px;font-weight:700}
+#pruef.ok{color:#a9e08a}
+#pruef.bad{color:#ff8a6a}
+#hilfe{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));padding:6px 10px;font-size:14px;opacity:.85;display:flex;gap:8px;align-items:center}
+#hilfe button{font-size:15px;padding:4px 10px}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:22px;background:#1a1714;z-index:5}
+@media (max-height:480px){
+  button{font-size:15px;padding:5px 9px}
+  #info{width:200px;font-size:13px;padding:5px 8px}
+}
+</style>
+</head><body>
+<div id="welt"></div>
+<div id="leiste" class="glass">
+  <div class="grp" id="wege"><button data-w="gerade" class="on">Gerade</button><button data-w="kreis">Kreis</button><button data-w="acht">Acht</button></div>
+  <div class="sep"></div>
+  <div class="grp" id="zeit"><button data-z="1" class="on">1×</button><button data-z=".5">0,5×</button><button data-z=".25">0,25×</button><button data-z="0">❚❚ Pause</button></div>
+</div>
+<div id="info" class="glass">
+  <div><b>Rothirsch · gehend</b> (Bewegung aus dem Reh-Video)</div>
+  <div class="gr">
+    <span>Tempo</span><span id="iV">–</span>
+    <span>Schrittfolge · Weg</span><span id="iT">–</span>
+    <span>Schritt innen/außen</span><span id="iS">–</span>
+    <span>Rutschen</span><span id="iR">–</span>
+    <span>Einsinken</span><span id="iE">–</span>
+  </div>
+  <div id="pruef">Gelenke werden geprüft…</div>
+</div>
+<div id="hilfe" class="glass"><span>1 Finger drehen · 2 Finger zoomen</span><button id="seite">Seitenansicht</button></div>
+<div id="load">Rothirsch wird geladen…</div>
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script>window.GEHEN_RUHE={nick:.2,heb:.2,kopf:.2}</script>
+<script src="test/gehen_video.js?v=202612111400"></script>
+</body></html>
