@@ -1,7 +1,7 @@
 # Gehen aus Video im Spiel – für alles Wild aus dem Hirsch-Modell, mit den neuen Damschaufeln (11.12.2026)
 
 Branch `feature/gehen-spiel` (von `origin/entwicklung` 2e9e6bc, dazu `feature/damwild-scan` und `feature/gehen-video`) → `entwicklung` → `main` (echtes Spiel und Testordner).
-**Rückweg-Commit:** `a590db2` (letzter `main`-Stand vor diesem Release). Bei einem Fehler: `git revert -m 1 <Release-Commit>` → zurück auf `a590db2`.
+**Rückweg-Commit:** `a590db2` (letzter `main`-Stand vor diesem Release). Branch-Commits `2783e33`, `56a5929`; Release-Merge auf `main`: `174f90c`. Bei einem Fehler: `git revert -m 1 174f90c` → zurück auf den Stand von `a590db2`.
 
 ## Was gebaut wurde
 - **Video-Schritt im Spiel:** Rotwild (Hirsch, Alttier, Schmaltier, Kalb), Rehwild (Bock, Ricke, Schmalreh, Kitz) und Damwild (Damhirsch, Damtier, Schmaltier, Kalb) gehen jetzt mit der Bewegung aus dem Reh-Video (wie auf der Prüfseite `test/gehen_20.html`).
