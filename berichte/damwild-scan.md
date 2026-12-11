@@ -1,7 +1,7 @@
 # Damhirsch-Schaufeln aus dem Scan (11.12.2026)
 
 Branch `feature/damwild-scan` (von `origin/entwicklung` 2e9e6bc) → nur Testordner `test/` nach `main`.
-**Rückweg-Commit:** `65e02b8` (letzter `main`-Stand vor diesem Test-Update). Das echte Spiel (Hauptordner auf `main`) ist nicht verändert.
+**Rückweg-Commit:** `65e02b8` (letzter `main`-Stand vor diesem Test-Update). Branch-Commit: `0123f4b`. Testordner auf `main`: `ad5ce35` (nur die 8 Dateien unter `test/` aus diesem Auftrag). Das echte Spiel (Hauptordner auf `main`) ist nicht verändert.
 Prüfen: …/treeline/test/damhirsch_scan.html (Scan-Hirsch), …/treeline/test/damwild_stufen.html (Stufen, mit `?alt=1` die alte Fassung) und …/treeline/test/ (Spiel im Testordner).
 
 ## Lizenz – wichtig
