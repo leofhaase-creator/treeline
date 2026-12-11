@@ -41,7 +41,7 @@ Branch `feature/gehen-spiel` (von `origin/entwicklung` 2e9e6bc, dazu `feature/da
   - `models/trophaeen/damhirsch_schaufeln.bin`
   - `models/damwild_scan/`
   - Prüfseiten `test/gehen_*.html`, `test/damhirsch_scan.html`, `test/damwild_stufen.html`
-- Tests: `werkzeuge/browsertests/gehen_spiel/` (`s1_pruefung.js`, `s2_bilder.js`, `s3_spiel_bild.js`).
+- Tests: `werkzeuge/browsertests/gehen_spiel/` (`s1_pruefung.js`, `s2_bilder.js`, `s3_spiel_bild.js`, `s4_echtes_spiel.js`).
 
 ## Neue Spielstand-Felder
 Keine. `SAVE_V` bleibt 7.
@@ -64,6 +64,10 @@ Keine. `SAVE_V` bleibt 7.
   - Hirsch, Alttier, Damhirsch, Damtier, Rehbock und Ricke ziehen mit der Spiel-Logik.
   - 0 Verstöße bei 9 608 Prüfungen.
   - Bild: `bilder_gehen_spiel/spiel_hirsch_dam_reh.jpg` (Damhirsch mit Scan-Schaufeln).
+- **`s4_echtes_spiel.js`** (echtes Spiel im Hauptordner, neues Konto über den Ersatz-Server mit PostgreSQL):
+  - Keine Test-Knöpfe, kein Testordner.
+  - `GEHV` und Gangarten geladen, Scan-Schaufeln geladen, Lizenz in `#credits`.
+  - Hirsch, Damhirsch und Rehbock gehen mit dem Video-Schritt: 0 Verstöße bei 2 756 Prüfungen, keine Fehler.
 - **`gangarten/g1_spiel.js`** (Revier 180 s, Rudel, Kurzflucht, Kirrung):
   - Keine Fehler. Rudel bleibt zusammen, Kurzflucht 54–67 m, danach stehen 7/7, Kirrung frisst.
   - Rutschen im groben 20-Bilder/s-Ablauf 6,2 cm (alter Stand 6,3 cm).
