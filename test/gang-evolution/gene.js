@@ -32,6 +32,10 @@ const BASIS={
   },
   video:{an:true,heben:.2,nicken:.2,kopf:.2},    // Ziehen aus dem Reh-Video (gehen.js); Anteile der Rumpf-/Kopfbewegung aus dem Video
   ik:{an:true},                                  // Huf fest am Boden in der Stützphase (Zwei-Gelenk-Rechnung); aus = nur Winkel, Hufe rutschen
+                                                 // ab Runde 2 auch je Gangart: ik.ziehen / ik.trab / ik.flucht (true/false, sonst gilt ik.an);
+                                                 // ik.wechsel: ab diesem Anteil der Gangarten mit IK wird die Fußrechnung eingeschaltet (Standard 0,5)
+                                                 // ik.weich (0…1): weiches Foot-Lock statt Umschalten – zieht den Huf in der Stützphase zu seinem Tritt,
+                                                 //   Stärke × Anteil der Gangarten mit IK; ik.rampe: Anteil der Stützphase zum Ein-/Ausblenden (Standard 0,15)
   koerper:{                                      // Zusatzbewegung des Rumpfs (alle Werte je Gangart: ziehen/trab/flucht)
     tiefer:  {ziehen:0,trab:0,flucht:0},         // m (Größe 1): Rumpf beim Laufen tiefer (Läufe gebeugter, mehr Reichweite)
     heben:   {ziehen:0,trab:0,flucht:0},         // m: Rumpf heben/senken (Schritt/Trab 2× je Schrittfolge, Flucht 1×)
@@ -54,7 +58,11 @@ const BASIS={
     weich:2.4,                                   // 1/s: wie weich das Tempo dem Ziel folgt (kleiner = sanfter)
     einblend:.65,                                // s: Video-Schritt ein-/ausblenden
     crossFade:.3,                                // s: Überblenden von Kopfhaltung und Zusatzbewegung zwischen den Gangarten
-    takt0:.9                                     // kleinster Takt beim Anlaufen/Stehenbleiben (Schrittfolgen/s)
+    takt0:.9,                                    // kleinster Takt beim Anlaufen/Stehenbleiben (Schrittfolgen/s)
+    stehen:null,                                 // m/s²: Auslaufen beim Stehenbleiben (null = wie im Spiel: 1,5 + 0,8 × Tempo, höchstens brems)
+    nachtritt:null,                              // Anteil einer Schrittfolge, den der Hirsch nach dem Anhalten noch tritt (null = wie im Spiel: 1)
+    ruckGrenze:null,                             // °/s: schnellste erlaubte Drehung eines Laufknochens (Ruck-Bremse), Zahl oder {ziehen,trab,flucht,anhalten} (anhalten = nur beim Stehenbleiben statt ziehen); null = aus
+    stehAnim:null                                // Anteil der Steh-Animation (Deer_Idle) beim Laufen (null = wie im Spiel: im Trab/Galopp voll, beim Video-Schritt aus)
   }
 };
 // Tiefe Mischung: Erbgut b überschreibt a (nur die genannten Werte)
@@ -68,7 +76,7 @@ function zuGANG(e){const T=e.tempo;
     g:{geh:gAus(e.fuss.ziehen),trab:gAus(e.fuss.trab),galopp:gAus(e.fuss.flucht)},
     schritt:{deer:{geh:e.schritt.ziehen,trab:e.schritt.trab,galopp:e.schritt.flucht}},
     beschl:{geh:e.uebergang.beschl.ziehen,flucht:e.uebergang.beschl.flucht,brems:e.uebergang.brems},einblend:e.uebergang.einblend,takt0:e.uebergang.takt0,
-    far:e.ik.an?110:0}}
+    far:e.ik.an?110:0,ik:{ziehen:e.ik.ziehen!=null?!!e.ik.ziehen:!!e.ik.an,trab:e.ik.trab!=null?!!e.ik.trab:!!e.ik.an,flucht:e.ik.flucht!=null?!!e.ik.flucht:!!e.ik.an}}}
 // Abgeleitete Werte (zur Anzeige): Schrittlänge und Zyklusdauer je Gangart beim reifen Hirsch
 function abgeleitet(e){const o={};for(const k of ['ziehen','trab','flucht']){const S=e.schritt[k]*e.groesse*(k==='flucht'?e.fuss.weit:1);o[k]={schrittlaenge:+S.toFixed(2),zyklus:+(S/e.tempo[k]).toFixed(3),takt:+(e.tempo[k]/S).toFixed(3)}}return o}
 // Vor dem Rechnen eines Hirsches: seine Werte in die Spiel-Tabellen schreiben (alle Hirsche teilen sich GANG/GEHV)
