@@ -15,9 +15,11 @@ const TLPROG=(()=>{
   // ---------- XP je Wildart (Grundwert beim Bergen) ----------
   const XP_WILD={kitz:30,frischling:30,fuchs:40,ricke:50,rehbock:60,ueberl:60,kalb:60,alttier:90,bache:90,keiler:120,hirsch:150};
   // ---------- Level: XP, die man für jeden Aufstieg braucht (wächst um 17 % je Level) ----------
-  const LV_MAX=20,FP_JE_LEVEL=3,FP_BONUS_LV=[5,10,15,20];
+  // Liste 3 (12.12.2026): 50 statt 20 Level. Bis Level 20 bleibt alles wie bisher; danach wächst der Schritt nur noch um 4 % je Level.
+  // Jedes Level bringt weiter 3 Forschungspunkte (alle 5 Level +1): Wer länger spielt, hat Punkte übrig für Forschung aus späteren Updates.
+  const LV_MAX=50,FP_JE_LEVEL=3,FP_BONUS_LV=[5,10,15,20,25,30,35,40,45,50];
   const XP_AB=[0,0];   // XP_AB[L] = gesamte XP, ab der man Level L hat
-  for(let L=2;L<=LV_MAX;L++)XP_AB[L]=XP_AB[L-1]+Math.round(120*Math.pow(1.17,L-2)/10)*10;
+  for(let L=2;L<=LV_MAX;L++)XP_AB[L]=XP_AB[L-1]+(L<=20?Math.round(120*Math.pow(1.17,L-2)/10)*10:Math.round((XP_AB[20]-XP_AB[19])*Math.pow(1.04,L-20)/10)*10);
   const levelVon=xp=>{let L=1;while(L<LV_MAX&&xp>=XP_AB[L+1])L++;return L};
   const fpBis=L=>(L-1)*FP_JE_LEVEL+FP_BONUS_LV.filter(x=>x<=L).length;
 
@@ -371,7 +373,7 @@ function TLMODUS_zoom(f,cx,cy){
 }
 function TLMODUS_baumMalen(){
   const B=TLMODUS_B,P=TLPROG,L=P.level(),i=document.getElementById('tlmInner');if(!i)return;
-  const ncol=Math.max(...P.knoten.map(k=>k.col))+1;B.W=B.LEFT+ncol*B.COLW+10;B.H=B.TOP+P.LV_MAX*B.ROWH+10;
+  const ncol=Math.max(...P.knoten.map(k=>k.col))+1,ROWS=Math.min(P.LV_MAX,Math.max(L,...P.knoten.map(k=>k.lv))+2);B.W=B.LEFT+ncol*B.COLW+10;B.H=B.TOP+ROWS*B.ROWH+10;
   const pos=k=>({x:B.LEFT+k.col*B.COLW+(B.COLW-132)/2,y:B.TOP+(k.lv-1)*B.ROWH+7});
   let h='<svg width="'+B.W+'" height="'+B.H+'">';
   for(const k of P.knoten){const b=pos(k);
@@ -380,7 +382,7 @@ function TLMODUS_baumMalen(){
     for(const r of reqs){const a=pos(r),ok=P.hat(r.id),x1=a.x+66,y1=a.y+52,x2=b.x+66,y2=b.y,my=(y1+y2)/2;
       h+='<path d="M'+x1+' '+y1+' C'+x1+' '+my+' '+x2+' '+my+' '+x2+' '+y2+'" fill="none" stroke="'+(ok?'rgba(159,220,140,.85)':'rgba(255,255,255,.35)')+'" stroke-width="'+(ok?3:2)+'"/>'}}
   h+='</svg>';
-  for(let l=1;l<=P.LV_MAX;l++)h+='<div class="tlmRow'+(l===L?' ich':'')+'" style="top:'+(B.TOP+(l-1)*B.ROWH)+'px;width:'+B.W+'px"><b>'+(l===L?'Lv '+l+' · du':'Lv '+l)+'</b></div>';
+  for(let l=1;l<=ROWS;l++)h+='<div class="tlmRow'+(l===L?' ich':'')+'" style="top:'+(B.TOP+(l-1)*B.ROWH)+'px;width:'+B.W+'px"><b>'+(l===L?'Lv '+l+' · du':'Lv '+l)+(l===ROWS&&ROWS<P.LV_MAX?' · weiter bis Level '+P.LV_MAX+' – übrige Forschungspunkte bleiben dir für spätere Updates':'')+'</b></div>';
   for(const a of P.aeste){const x=B.LEFT+a.cols[0]*B.COLW+6,w=(a.cols[1]-a.cols[0]+1)*B.COLW-12;h+='<div class="tlmAst" style="left:'+x+'px;width:'+w+'px">'+a.name+'</div>'}
   for(const k of P.knoten){const b=pos(k),w=P.warumNicht(k);
     const cls=w==='erforscht'?'ok':w===''?'kann':k.bald?'bald':w.indexOf('ab Level')===0?'zu':'';

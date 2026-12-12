@@ -167,9 +167,10 @@ let ISL=520,TG=null,mapImg=null; // Insel ca. 1 × 1 km
 // Kanzel: x,z = Standort, yaw = Blickrichtung, cl = Lichtung (Mitte, Halbachsen), ring = dichter Wald rundherum
 const ISLE={lodge:{x:0,z:0,r:40},cur:1,arrive:null,
   // Plätze per Flachheits-Suche bestimmt (Kanzeln 250–400 m von der Lodge)
-  kanz:[{id:'k1',name:'Kanzel Dickung',kurz:'nah · 10–50 m',x:-2,z:320,yaw:Math.PI/2,cl:{x:-30,z:320,rx:27,rz:22},ring:4.4,dense:.86},
-        {id:'k2',name:'Kanzel Waldwiese',kurz:'mittel · 30–110 m',x:-256,z:91,yaw:-.936,cl:{x:-200,z:50,rx:76,rz:56},ring:1.45,dense:.64},
-        {id:'k3',name:'Kanzel Feldwiese',kurz:'weit · 120–300 m',x:106,z:-230,yaw:Math.PI/2,cl:{x:-50,z:-230,rx:150,rz:100},ring:0,dense:0}]};
+  // Liste 3 (12.12.2026): typ = Hochsitz-Modell aus dem Bauen-Update (models/bauen/), die alte Scan-Kanzel ist raus
+  kanz:[{id:'k1',typ:'hs_spitzdach',name:'Kanzel Dickung',kurz:'nah · 10–50 m',x:-2,z:320,yaw:Math.PI/2,cl:{x:-30,z:320,rx:27,rz:22},ring:4.4,dense:.86},
+        {id:'k2',typ:'hs_spitzdach',name:'Kanzel Waldwiese',kurz:'mittel · 30–110 m',x:-256,z:91,yaw:-.936,cl:{x:-200,z:50,rx:76,rz:56},ring:1.45,dense:.64},
+        {id:'k3',typ:'hs_wellblech',name:'Kanzel Feldwiese',kurz:'weit · 120–300 m',x:106,z:-230,yaw:Math.PI/2,cl:{x:-50,z:-230,rx:150,rz:100},ring:0,dense:0}]};
 function isleEll(c,x,z){return Math.hypot((x-c.x)/c.rx,(z-c.z)/c.rz)}
 // Lichtung mit unregelmäßiger Waldkante: Ellipse, deren Rand durch Rauschen Buchten und Zungen bekommt
 function isleClEll(c,x,z){const e=isleEll(c,x,z);if(e>2.6)return e;

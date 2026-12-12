@@ -209,7 +209,10 @@ function ablegen(){const it=K.carry;if(!it)return;K.carry=null;let p=null,wo='';
   if(nahAblage(3.2)){p=ablagePlatz(it);wo=p?' neben der Schale':''}else if(nahLager(3.4)){p=lagerPlatz();wo=p?' auf die Palette':''}
   if(p){it.x=p.x;it.z=p.z;it.h=p.h;it.ry=p.ry+R(-.08,.08)}else{it.x=PL.x-Math.sin(yaw)*1.1;it.z=PL.z-Math.cos(yaw)*1.1;it.h=0;it.ry=yaw+Math.PI/2}
   it.ort='ware';K.ware.push(it);K.dirty=true;hud();msg(itName(it)+wo+' abgelegt',1.6);saveSoon('ablegen')}
-function aufsQuad(it,vonHand){const w=quadPasst(it);if(w){msg(w,2.6);return false}
+function aufsQuad(it,vonHand){const w=quadPasst(it);if(w){const f=FQ();
+    // Liste 3: Holz auf dem Fahrzeug → fragen, ob es hier abgeladen werden soll
+    if(typeof BAU!=='undefined'&&BAU.holzAuf(f.id)&&typeof STEU!=='undefined'&&STEU.frage){STEU.frage('Ladung ablegen?',f.t.der+' hat Holz geladen ('+BAU.ladung(f.id)+'). Futter geht erst, wenn es abgeladen ist.',[['Nein',null],['Holz abladen, Futter laden',()=>{BAU.abladen(f);if(!BAU.holzAuf(f.id))aufsQuad(it,vonHand)}]]);return false}
+    msg(w,2.6);return false}
   if(vonHand)K.carry=null;else{const i=K.ware.indexOf(it);if(i>=0)K.ware.splice(i,1)}
   const f=FQ();it.fz=f.id;
   if(f.id==='quad'){if(!K.ql.some(i=>(i.fz||'quad')==='quad'))K.qs=quadSeite()||'h';
@@ -416,7 +419,7 @@ if(typeof updateAnimals==='function'){const _ua=updateAnimals;updateAnimals=func
 // Gebaute Stelle anmelden: def={id,typ:'schale'|'salz',name,x,z,yaw,g (Gruppe des fertigen Objekts)}. Inhalt aus dem Spielstand (stellenDaten) kommt dazu.
 function stelleNeu(def,neu){let st=K.stellen.find(s=>s.id===def.id);
   if(!st){st={id:def.id,typ:def.typ,name:def.name,x:def.x,z:def.z,yaw:def.yaw,trog:[],salz:false,salzBis:null,last:null,S:{},trogM:null};const x=K.stellenDaten[def.id];if(x)Object.assign(st,x);
-    else if(neu&&def.typ==='salz'){st.salz=true;st.salzBis=now()+K.salzTage*1440}K.stellen.push(st)}
+    K.stellen.push(st)}   // Salzlecke wird ohne Salzleckstein gebaut (Liste 3) – den Stein setzt man selbst auf
   Object.assign(st,{name:def.name,x:def.x,z:def.z,yaw:def.yaw});
   const G=def.g;if(G&&st.S.kir!==G){st.S={kir:G};
     if(def.typ==='schale'){const b=new THREE.Box3().setFromObject(G);st.trogM=def.trogM||{hl:Math.max(.4,(b.max.x-b.min.x)/2),hw:Math.max(.15,(b.max.z-b.min.z)/2),top:Math.max(.2,b.max.y-b.min.y)};
@@ -426,6 +429,16 @@ function stelleNeu(def,neu){let st=K.stellen.find(s=>s.id===def.id);
     else{st.S.salzM=new THREE.Mesh(new THREE.BoxGeometry(.24,.14,.18),new THREE.MeshStandardMaterial({color:0xece6e1,roughness:.7}));st.S.salzM.position.set(0,1.32,0);G.add(st.S.salzM)}
     K.dirty=true}
   return st}
-Object.assign(K,{stelleNeu,mit,paletteMesh:palette,ARTEN,kw,plaetzeF,resteMenge,kippen,quadSeite,ablagePlatz,lagerPlatz,stelle,wirkung,menge,bestellen,aufnehmen,ablegen,aufsQuad,vomQuad,einfuellen,fuellenHand,fuellenQuad,panel,zu,sync,artOf,amSitz,collect,apply,quadPasst,itName,restTage});
+// ---------- Liste 3: „Ladung ablegen?“ – Futter vom Fahrzeug in die nächste Kirrung/Futterstelle füllen oder neben das Fahrzeug legen ----------
+function stelleNah(x,z,d){let best=null,bd=d;const b=stelle();if(S.kir&&Math.hypot(b.x-x,b.z-z)<bd){bd=Math.hypot(b.x-x,b.z-z);best={st:null,d:bd}}
+  for(const q of K.stellen){if(!q.S.kir)continue;const e=Math.hypot(q.x-x,q.z-z);if(e<bd){bd=e;best={st:q,d:e}}}return best}
+const fzFutter=fid=>K.ql.filter(i=>(i.fz||'quad')===fid);
+function fzPasst(fid,st){return mit(st,()=>fzFutter(fid).filter(it=>!passtHin(it)).length)}
+function fzEinfuellen(st){const vor=K.ql.length;let m0=0;mit(st,()=>{m0=menge();fuellenQuad()});return K.ql.length!==vor||mit(st,menge)!==m0}
+function fzAblegen(f){const L=fzFutter(f.id);if(!L.length)return 0;const t=f.t,hl=(t&&t.hl)||1.1;let i=0;
+  for(const it of L){K.ql.splice(K.ql.indexOf(it),1);const lx=-.8+(i%3)*.8,lz=hl+1.1+Math.floor(i/3)*.8;i++;
+    it.x=f.x+Math.cos(f.h)*lx+Math.sin(f.h)*lz;it.z=f.z-Math.sin(f.h)*lx+Math.cos(f.h)*lz;it.h=0;it.ry=f.h+Math.PI/2+R(-.1,.1);delete it.fz;it.ort='ware';K.ware.push(it)}
+  K.dirty=true;hud();saveSoon('ablegen');return i}
+Object.assign(K,{stelleNeu,stelleNah,fzFutter,fzPasst,fzEinfuellen,fzAblegen,mit,paletteMesh:palette,ARTEN,kw,plaetzeF,resteMenge,kippen,quadSeite,ablagePlatz,lagerPlatz,stelle,wirkung,menge,bestellen,aufnehmen,ablegen,aufsQuad,vomQuad,einfuellen,fuellenHand,fuellenQuad,panel,zu,sync,artOf,amSitz,collect,apply,quadPasst,itName,restTage});
 return K;
 })();
