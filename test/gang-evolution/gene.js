@@ -27,14 +27,16 @@ const BASIS={
     flucht:{aufsetzen:{hl:0,hr:.1,vl:.42,vr:.52},boden:.2,schwung:.5, beugen:1.25,hub:.3},   // Quergalopp, danach Schwebe
     weit:1,          // Fluchtschritte länger (×)
     sprung:.45,      // Höhe der Fluchtsprünge (0 = flach)
-    uebertritt:0     // m (Größe 1): Hinterhuf setzt so viel weiter vorn auf als die Vorlage (+ = in die Fährte des Vorderhufs)
+    uebertritt:0,    // m (Größe 1): Hinterhuf setzt so viel weiter vorn auf als die Vorlage (+ = in die Fährte des Vorderhufs)
+    mittig:false     // Tritte links und rechts gleich weit vorn (Ruhelage beider Seiten gemittelt; das Modell steht im Ruhebild schief)
   },
   video:{an:true,heben:.2,nicken:.2,kopf:.2},    // Ziehen aus dem Reh-Video (gehen.js); Anteile der Rumpf-/Kopfbewegung aus dem Video
   ik:{an:true},                                  // Huf fest am Boden in der Stützphase (Zwei-Gelenk-Rechnung); aus = nur Winkel, Hufe rutschen
   koerper:{                                      // Zusatzbewegung des Rumpfs (alle Werte je Gangart: ziehen/trab/flucht)
+    tiefer:  {ziehen:0,trab:0,flucht:0},         // m (Größe 1): Rumpf beim Laufen tiefer (Läufe gebeugter, mehr Reichweite)
     heben:   {ziehen:0,trab:0,flucht:0},         // m: Rumpf heben/senken (Schritt/Trab 2× je Schrittfolge, Flucht 1×)
     hebenPhase:{ziehen:0,trab:0,flucht:0},       // Anteil der Schrittfolge, an dem der Rumpf am höchsten ist
-    rollen:  {ziehen:0,trab:0,flucht:0},         // rad: Hüfte rollt mit den Hinterläufen (1× je Schrittfolge)
+    rollen:  {ziehen:0,trab:0,flucht:0},         // rad: Hüfte rollt mit den Hinterläufen (1× je Schrittfolge, Hüfte des schwingenden Laufs tiefer)
     verlagern:{ziehen:0,trab:0,flucht:0},        // m: Gewicht pendelt seitlich über den Standlauf (1× je Schrittfolge)
     welle:   {ziehen:0,trab:0,flucht:0},         // rad: Rückenwelle (Becken gegen Brust), vor allem im Galopp
     wellePhase:.15                               // Anteil: Rücken am stärksten gekrümmt (Hinterläufe unter dem Bauch)

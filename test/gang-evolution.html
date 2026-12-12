@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de"><head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>TEST – Treeline · Gang-Evolution Rothirsch</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon180.png">
+<style>
+/* Prüfseite Gang-Evolution: dunkle Milchglas-Leisten über dem Boden mit 1-m-Raster */
+:root{color-scheme:dark;--ink:#fff6ea;--acc:#c8461f;--sand:#ffd9a8;--glass:rgba(20,16,13,.62);--line:rgba(255,236,210,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1714;color:var(--ink);font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0;touch-action:none}
+#game canvas{display:block}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button,select{font:inherit;color:var(--ink);background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:17px;font-weight:600;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+select{background:rgba(20,16,13,.9)}
+button.on{background:var(--acc);border-color:#ff9a6a;color:#fff}
+button:active{transform:scale(.97)}
+.bar{display:flex;gap:5px;padding:5px;align-items:center}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+#top{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));max-width:calc(100% - 16px)}
+#bottom{position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
+#bottom .bar{pointer-events:auto}
+#gang #ueb{background:rgba(200,70,31,.3);border-color:#ff9a6a}
+#gang #ueb.on{background:var(--acc)}
+#info{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(62px + env(safe-area-inset-top));width:250px;padding:8px 10px;font-size:16px;line-height:1.3}
+#info b{color:var(--sand);font-weight:700}
+#info .big{font-size:26px;font-weight:700;line-height:1.05}
+#iText{font-size:14px;opacity:.85;margin:3px 0 5px}
+#info .gr{display:grid;grid-template-columns:auto 1fr;gap:0 8px}
+#info .gr span:nth-child(odd){opacity:.7}
+#info.zu #iText,#info.zu .gr{display:none}
+#iKopf{cursor:pointer}
+#iKopf::after{content:' ▾';font-size:.6em;opacity:.6}
+#info.zu #iKopf::after{content:' ▸'}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:22px;background:#1a1714;z-index:5;text-align:center;padding:20px}
+.zelle{position:fixed;pointer-events:none;padding:4px 8px;display:none}
+.zelle b{font-size:30px;font-weight:700;line-height:1;color:#fff;text-shadow:0 1px 4px #000}
+.zelle span{display:block;font-size:14px;color:var(--sand);text-shadow:0 1px 3px #000}
+.rahmen{position:fixed;pointer-events:none;border:1px solid rgba(255,236,210,.35);display:none}
+#legende{position:fixed;display:none;padding:8px 10px;font-size:14px;line-height:1.3;overflow-y:auto}
+#legende h3{margin:0 0 4px;font-size:17px;color:var(--sand)}
+/* Video-Aufnahme: nur Bild, große Nummer */
+body.video #top,body.video #bottom,body.video #info{display:none}
+#vNr{position:fixed;left:24px;top:14px;font-size:110px;font-weight:700;line-height:1;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7);display:none}
+#vSub{position:fixed;left:30px;top:128px;font-size:30px;font-weight:600;color:var(--sand);text-shadow:0 1px 6px #000;display:none}
+body.video #vNr,body.video #vSub{display:block}
+body.video.alle #vNr,body.video.alle #vSub{display:none}
+body.video .zelle b{font-size:64px}
+body.video .zelle span{font-size:24px}
+@media (max-height:480px){
+  #top{top:calc(3px + env(safe-area-inset-top))}
+  .bar{padding:3px;gap:3px}
+  button,select{font-size:14px;padding:4px 7px;border-radius:8px}
+  #bottom{gap:4px;bottom:calc(4px + env(safe-area-inset-bottom))}
+  #info{top:calc(44px + env(safe-area-inset-top));width:190px;padding:5px 7px;font-size:13px}
+  #info .big{font-size:18px}
+  #iText{font-size:12px}
+  .zelle b{font-size:20px}
+  .zelle span{font-size:11px}
+  #legende{font-size:11px;padding:4px 6px;line-height:1.2}
+  #legende h3{font-size:13px}
+}
+</style>
+</head><body>
+<div id="game"></div>
+<div id="top" class="bar glass">
+  <select id="runde" title="Runde"></select>
+  <span id="vars" style="display:flex;gap:5px"></span>
+  <button id="alle">Alle 5</button>
+</div>
+<div id="info" class="glass">
+  <div class="big" id="iKopf">–</div>
+  <div id="iText"></div>
+  <div class="gr">
+    <span>Gang</span><span id="iGang">–</span>
+    <span>Tempo</span><span id="iV">–</span>
+    <span>Takt</span><span id="iF">–</span>
+    <span>timeScale</span><span id="iTs">–</span>
+    <span>Zyklus</span><span id="iZ">–</span>
+    <span>Clip</span><span id="iClip">–</span>
+    <span>Rutschen</span><span id="iRut">–</span>
+    <span>Übertritt</span><span id="iUe">–</span>
+    <span>Fußfolge</span><span id="iFolge">–</span>
+    <span>Takt sauber</span><span id="iStreu">–</span>
+  </div>
+</div>
+<div id="bottom">
+  <div class="bar glass" id="gang"><button data-t="0">Stehen</button><button data-t="1" class="on">Ziehen</button><button data-t="2">Trab</button><button data-t="3">Flucht</button><button id="ueb">Übergänge</button></div>
+  <div class="bar glass" id="zeit"><button data-z="1" class="on">1×</button><button data-z=".5">0,5×</button><button data-z=".25">0,25×</button><button data-z="0" title="Pause">❚❚</button></div>
+  <div class="bar glass" id="kam"><button data-k="seite" class="on">Seite</button><button data-k="vorn">Vorn</button><button id="mit" class="on">Mitfahren</button></div>
+</div>
+<div id="legende" class="glass"></div>
+<div id="vNr"></div><div id="vSub"></div>
+<div id="load">Hirsch wird geladen…</div>
+<script>window.TL_TESTORDNER=true</script>
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/SkeletonUtils.js"></script>
+<script src="test/js/world.js"></script>
+<script src="test/js/animals.js"></script>
+<script src="test/js/boar3d.js"></script>
+<script src="test/js/glbassets.js?v=2612121200"></script>
+<script src="test/js/gangarten.js?v=2612121200"></script>
+<script src="test/js/gehen.js?v=2612121200"></script>
+<script src="test/gang-evolution/gene.js?v=2612121200"></script>
+<script src="test/gang-evolution.js?v=2612121200"></script>
+</body></html>
