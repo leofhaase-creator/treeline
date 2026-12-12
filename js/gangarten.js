@@ -18,7 +18,7 @@ const GANG={
     reh:  {geh:1.07,lauf:3, flucht:11,ref:.61,gaits:['geh','trab','sprung'],    weit:1.1, sprung:1,  ik:false,name:'Rehwild'},
     rot:  {geh:1.335,lauf:4,flucht:12,ref:1.0,gaits:['geh','trab','galopp'],    weit:1,   sprung:.45,ik:false,name:'Rotwild'},
     dam:  {geh:1.13,lauf:4, flucht:12,ref:.72,gaits:['geh','trab','galopp'],    weit:1.08,sprung:.7, ik:false,name:'Damwild'},
-    sau:  {geh:1.0,lauf:3,  flucht:10,ref:.8, gaits:['sauclip','trab','sgalopp'],weit:1,  sprung:0,  ik:false,name:'Schwarzwild'},
+    sau:  {geh:1.0,lauf:3,  flucht:10,ref:.8, gaits:['sauclip','trab','sgalopp'],weit:1,  sprung:0,  ik:false,kopf:.42,name:'Schwarzwild'},   // kopf: Kopf in Trab/Flucht so viel heben (rad) = gerade wie im Schritt
     fuchs:{geh:.8, lauf:2.2,flucht:12,ref:1,  gaits:['fgeh','schnueren','fgalopp'],weit:1,sprung:.2, name:'Fuchs'}},
   // Gangarten: off = Phase je Lauf [rechts vorn, links vorn, rechts hinten, links hinten] (Aufsetzen bei Phase −off), duty = Bodenanteil,
   // A = Hüftschwung (rad), K = Beugen in der Schwebe, hub = Fußhub (× Hüfthöhe)

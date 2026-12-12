@@ -232,7 +232,10 @@ function glbPose(a,dt){
     let h=(L.hip.rotation.x-L.hb)*k,kn=(L.knee.rotation.x-L.kb)*k;
     if(N&&N.legs[j].ang){const w=N.w,wp=1-N.wc;h=h*(1-w)+N.legs[j].ang[0]*w*wp;kn=kn*(1-w)+N.legs[j].ang[1]*w*wp}
     boneRotate(lb.up,_lat,h);boneRotate(lb.low,_lat,kn*(L.front?1:-1)*.8)});
-  const px=a.hp.rotation.x-a.t.tilt,py=a.hp.rotation.y,hx=a.hd.rotation.x-a.t.headTilt;
+  let px=a.hp.rotation.x-a.t.tilt;const py=a.hp.rotation.y,hx=a.hd.rotation.x-a.t.headTilt;
+  // Schwarzwild in Trab und Flucht (gerechnete Läufe, darunter die Steh-Animation mit tiefem Kopf): Kopf gerade wie im Schritt,
+  // ohne das Strecken der Flucht (GANG.art.sau.kopf, rad; 12/2026)
+  if(boar&&N&&typeof GANG!=='undefined'&&GANG.art.sau.kopf){const k=(1-N.wc)*N.w;if(k>0)px-=k*(GANG.art.sau.kopf+(a.state==='flee'||a.state==='deathrun'?.22:0))}
   const nb=G.neck,w=[.5,.3,.2];nb.forEach((b,i)=>{boneRotate(b,_lat,px*w[i]*(3/Math.max(3,nb.length+0)));boneRotate(b,_up,py*.6/nb.length)});
   boneRotate(G.head,_lat,hx+(nb.length<3?px*.2:0));boneRotate(G.head,_up,py*.4);
   if(N)gangBeine(a,dt);
