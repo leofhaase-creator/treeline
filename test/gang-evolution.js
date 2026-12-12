@@ -49,12 +49,15 @@ function neuerHirsch(v,i){
   const e=GANG_GEN.mische(GANG_GEN.BASIS,v.erbgut);
   const a=makeAnimal('hirsch');a.g.scale.setScalar(e.groesse);a.s=e.groesse;a.state='stand';a.v=0;a.aware=0;a.phase=0;
   a.g.position.set(0,0,-WRAP+20);a.g.rotation.y=0;scene.add(a.g);animals.push(a);
-  const G=a.glb,D={a,e,v,i,spur:new THREE.Group(),rut:[],td:[],st:null,rutMax:0,ueb:[],lastFront:[null,null],w:{stehen:1,ziehen:0,trab:0,flucht:0},ex:null,prev:null,dt:0};
+  const G=a.glb,D={a,e,v,i,spur:new THREE.Group(),rut:[],td:[],st:null,ruckL:[],ruckMax:0,rutMax:0,ueb:[],lastFront:[null,null],w:{stehen:1,ziehen:0,trab:0,flucht:0},ex:null,prev:null,dt:0};
   scene.add(D.spur);
   D.bn={root:B(G,'Root_01'),pelvis:B(G,'Pelvis_02'),sp1:B(G,'Spine1_03'),chest:B(G,'Chest_05')};
   D.rootPos=D.bn.root.position.clone();
   // Zusatzbewegung (Rumpf) direkt nach der Steh-Animation, vor der Fußrechnung: so bleiben die Hufe trotzdem fest am Boden
-  const up0=G.mixer.update.bind(G.mixer);G.mixer.update=dt=>{up0(dt);zusatz(D);return G.mixer};
+  const up0=G.mixer.update.bind(G.mixer),idle=G.acts.Deer_Idle;
+  G.mixer.update=dt=>{const N=a.gang,U=D.e.uebergang;   // Steh-Animation beim Laufen nur mit Anteil stehAnim (Spiel: Trab/Flucht voll, Ziehen aus)
+    if(N&&idle&&U.stehAnim!=null)idle.setEffectiveWeight(Math.min(idle.getEffectiveWeight(),1-(1-U.stehAnim)*N.w));
+    up0(dt);zusatz(D);return G.mixer};
   GANG_GEN.anwenden(e);const N=gangInit(a);
   if(N){D.vid0=N.vid;D.tz0=N.legs.map(l=>l.tz)}
   einrichten(D);
@@ -92,31 +95,84 @@ function zusatz(D){const a=D.a,N=a.gang,e=D.e,bn=D.bn;if(!bn.root)return;bn.root
 const _v=new THREE.Vector3();
 function bewege(D,dt){const a=D.a,g=a.g,e=D.e,U=e.uebergang;
   GANG_GEN.anwenden(e);
+  // Fuß-IK je Gangart (ik.ziehen/trab/flucht, sonst ik.an): an, sobald die Gangarten mit IK mehr als ik.wechsel Anteil haben
+  {const N=a.gang;if(N){const ikG=x=>e.ik[x]!=null?!!e.ik[x]:!!e.ik.an,sh=x=>(N.gA===x?1-N.mixW:0)+(N.gB===x?N.mixW:0);
+    const w=(ikG('ziehen')?sh('geh'):0)+(ikG('trab')?sh('trab'):0)+(ikG('flucht')?sh('galopp'):0);const ik=!e.ik.weich&&w>=(e.ik.wechsel!=null?e.ik.wechsel:.5);if(D.ik!=null&&ik!==D.ik)D.ikT=t0;D.ik=ik;GANG.far=D.ik?110:0}}
   const sp=[0,e.tempo.ziehen,e.tempo.trab,e.tempo.flucht][stufe];
   a.state=sp>0?(stufe===3?'flee':'walk'):'stand';
   if(sp>0){const acc=U.beschl[GN[stufe-1]],dv=(sp-a.v)*Math.min(1,dt*U.weich);a.v+=clamp(dv,-U.brems*dt,acc*dt)}
-  else a.v=Math.max(0,a.v-dt*Math.min(U.brems,1.5+a.v*.8));
+  else a.v=Math.max(0,a.v-dt*(U.stehen!=null?U.stehen*Math.max(.35,Math.min(1,a.v/.5)):Math.min(U.brems,1.5+a.v*.8)));   // stehen: sanft auslaufen (m/s²)
+  // Nachtritt: nach dem Anhalten nur noch diesen Anteil einer Schrittfolge weitertreten (Spiel: 1 ganze Schrittfolge)
+  {const N=a.gang;if(N&&sp===0&&a.v<.05&&U.nachtritt!=null&&N.settle!=null&&N.settle<1-U.nachtritt)N.settle=1-U.nachtritt}
   g.position.z+=a.v*dt;
   if(g.position.z>WRAP){g.position.z-=2*WRAP;gangReset(a);spurWeg(D);D.lastFront=[null,null];D.st=null}
   g.position.y=0;g.rotation.x=0;g.rotation.z=0;
   animateDetails(a,dt,a.v>.1);
   D.dt=dt;
   glbPose(a,dt);
+  weichIK(D);
+  ruckBremse(D,dt);
+  ruck(D,dt);
   // Geweih wiegt mit (Kopf quer, nach der Fußrechnung – berührt die Läufe nicht)
   if(D.ex&&D.ex.geweih&&a.glb.head){_fw.set(Math.sin(g.rotation.y),0,Math.cos(g.rotation.y));boneRotate(a.glb.head,_fw,D.ex.geweih)}
   // Stützphase je Lauf: mit Fuß-IK der feste Tritt, ohne (V1) die Phase der Vorlage; Anker = Fußpunkt beim Aufsetzen
   // → Trittsiegel, Rutschen (Abstand zum Anker), Fußfolge (Aufsetz-Zeitpunkte), Übertritt (Hinterhuf gegen Tritt des Vorderhufs derselben Seite)
   const N=a.gang;if(!N)return;let mx=0;if(!D.st)D.st=[0,0,0,0].map(()=>({st:false,anker:null}));
   N.legs.forEach((l,j)=>{const S=D.st[j];l.ft.getWorldPosition(_v);const du=N.vid&&N.vw?N.duty+(N.vid[j].duty-N.duty)*N.vw:N.duty,u=fr(N.phase+N.off[j])/du;
-    const st=N.w>.5&&N.f>0&&(l.plant?true:l.st==null&&u<1);
+    const st=N.w>.5&&N.f>0&&(D.ik?!!l.plant:u<1);
     if(st&&!S.st){S.anker=l.plant?{x:l.plant.x,y:l.plant.y,z:l.plant.z}:{x:_v.x,y:_v.y,z:_v.z};tritt(D,S.anker.x,S.anker.z,l.front);
       D.td.push({j,t:t0,p:N.phase,g:N.gA===N.gB||N.mixW<.05?N.gA:''});if(D.td.length>48)D.td.shift();
       const sd=j%2;if(l.front)D.lastFront[sd]={x:S.anker.x,z:S.anker.z};
       else if(D.lastFront[sd]&&N.gA==='geh'&&N.mixW<.05){const f=D.lastFront[sd],d=(S.anker.x-f.x)*Math.sin(g.rotation.y)+(S.anker.z-f.z)*Math.cos(g.rotation.y);
         if(Math.abs(d)<1){D.ueb.push(d);if(D.ueb.length>6)D.ueb.shift()}}}
     S.st=st;if(!st)return;const A=S.anker,uu=l.plant?(l.sp||0):u;
-    mx=Math.max(mx,Math.hypot(_v.x-A.x,_v.z-A.z),uu>.15&&uu<.85?Math.abs(_v.y-A.y):0)});
+    if(uu<.85)mx=Math.max(mx,Math.hypot(_v.x-A.x,_v.z-A.z),uu>.15?A.y-_v.y:0,uu>.15&&uu<.6?_v.y-A.y:0)});   // waagerecht rutschen, einsinken, schweben (spätes Abrollen über die Spitze zählt nicht)
   D.rut.push([t0,mx]);while(D.rut.length&&D.rut[0][0]<t0-1.5)D.rut.shift();D.rutMax=D.rut.reduce((m,r)=>Math.max(m,r[1]),0)}
+// Weiches Foot-Lock (ab Runde 2, nur ohne Fußrechnung des Spiels): Huf in der Stützphase zu seinem Tritt ziehen (Oberarm/Oberschenkel und
+// Unterarm/Unterschenkel, Zwei-Gelenk-Rechnung in der Längsebene). Stärke = ik.weich × Anteil der Gangarten mit ik.<gangart>,
+// in jeder Stützphase sanft ein- und ausgeblendet (ik.rampe) – kein Umschalten, kein Ruck.
+const _H=new THREE.Vector3(),_J=new THREE.Vector3(),_T=new THREE.Vector3(),_P=new THREE.Vector3(),_up=new THREE.Vector3(0,1,0);
+const wrapA=x=>Math.atan2(Math.sin(x),Math.cos(x)),sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+function weichIK(D){const a=D.a,N=a.gang,e=D.e,K=e.ik;if(!N||D.ik||!K.weich||!(N.f>0)||N.w<.05){D.wik=null;return}
+  const ikG=x=>e.ik[x]!=null?!!e.ik[x]:!!e.ik.an,sh=x=>(N.gA===x?1-N.mixW:0)+(N.gB===x?N.mixW:0);
+  const kG=K.weich*N.w*((ikG('ziehen')?sh('geh'):0)+(ikG('trab')?sh('trab'):0)+(ikG('flucht')?sh('galopp'):0));
+  if(!D.wik)D.wik=[{},{},{},{}];if(kG<.01){D.wik.forEach(S=>S.st=false);return}
+  const g=a.g,s=a.s,ra=K.rampe!=null?K.rampe:.15;g.updateMatrixWorld(true);
+  _fw.set(Math.sin(g.rotation.y),0,Math.cos(g.rotation.y));_la.set(Math.cos(g.rotation.y),0,-Math.sin(g.rotation.y));
+  const X=v=>v.dot(_fw),Y=v=>v.y;
+  N.legs.forEach((l,j)=>{const S=D.wik[j],du=N.vid&&N.vw?N.duty+(N.vid[j].duty-N.duty)*N.vw:N.duty,u=fr(N.phase+N.off[j])/du,st=u<1;
+    l.ft.getWorldPosition(_T);
+    if(st&&!S.st)S.anker=new THREE.Vector3(_T.x,heightAt(_T.x,_T.z)+l.ty*s,_T.z);S.st=st;if(!st||!S.anker)return;
+    const w=kG*sm(0,ra,u)*(1-sm(1-ra*1.3,1,u));if(w<.005)return;
+    _P.copy(_T).lerp(S.anker,w);
+    l.up.getWorldPosition(_H);l.low.getWorldPosition(_J);
+    const l1=Math.hypot(X(_J)-X(_H),Y(_J)-Y(_H)),l2=Math.hypot(X(_T)-X(_J),Y(_T)-Y(_J));
+    let px=X(_P)-X(_H),py=Y(_P)-Y(_H),d=Math.hypot(px,py);const dmax=(l1+l2)*.998,dmin=Math.abs(l1-l2)+1e-3;
+    if(d>dmax){px*=dmax/d;py*=dmax/d;d=dmax}else if(d<dmin){px*=dmin/d;py*=dmin/d;d=dmin}
+    const aJ=Math.atan2(Y(_J)-Y(_H),X(_J)-X(_H)),aT=Math.atan2(Y(_T)-Y(_H),X(_T)-X(_H)),sg=Math.sign(wrapA(aJ-aT))||1;
+    const al=Math.acos(clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)),d1=wrapA(Math.atan2(py,px)+sg*al-aJ);
+    boneRotate(l.up,_la,-d1);l.up.updateMatrixWorld(true);l.low.getWorldPosition(_J);l.ft.getWorldPosition(_T);
+    const d2=wrapA(Math.atan2(Y(_H)+py-Y(_J),X(_H)+px-X(_J))-Math.atan2(Y(_T)-Y(_J),X(_T)-X(_J)));
+    boneRotate(l.low,_la,-d2);l.up.updateMatrixWorld(true)})}
+// Ruck-Bremse (ab Runde 2): kein Laufknochen dreht sich schneller als uebergang.ruckGrenze (°/s) – einzelne Sprünge von einem Bild
+// zum nächsten (Umschalten der Fußrechnung, Abheben, Stehenbleiben) werden über wenige Bilder verteilt. null = aus (wie im Spiel).
+function ruckBremse(D,dt){const RG=D.e.uebergang.ruckGrenze,N=D.a.gang;if(!N||!(dt>0))return;
+  // Grenze je Gangart (Zahl oder {ziehen,trab,flucht,anhalten}; fehlt ein Wert = frei), nach den Anteilen der Gangarten gemischt.
+  // anhalten: gilt statt ziehen, solange der Hirsch stehen bleiben soll (sofort an, beim Weitergehen in ~0,5 s weich aus) – das Gehen selbst bleibt unberührt.
+  let G=RG;if(RG&&typeof RG==='object'){const W=D.w,v=k=>RG[k]!=null?RG[k]:5000;
+    D.hw=stufe===0?1:(D.hw||0)*Math.max(0,1-dt*3);const z=RG.anhalten!=null?D.hw*v('anhalten')+(1-D.hw)*v('ziehen'):v('ziehen');
+    G=(W.stehen+W.ziehen)*z+W.trab*v('trab')+W.flucht*v('flucht');
+    // Fuß-IK schaltet um (z. B. Ziehen→Trab): 0,5 s lang höchstens die Trab-Grenze, damit die Läufe nicht in den neuen Tritt springen
+    if(RG.trab!=null&&D.ikT!=null&&t0-D.ikT<.5)G=Math.min(G,RG.trab)}
+  if(!D.lbB){const B=new Set();N.legs.forEach(l=>{B.add(l.up);B.add(l.low);(l.vb||[]).forEach(b=>B.add(b))});D.lbB=[...B].map(b=>({b,q:b.quaternion.clone()}))}
+  for(const o of D.lbB){if(G){const d=Math.min(1,Math.abs(o.q.dot(o.b.quaternion))),ang=2*Math.acos(d),mx=G*Math.PI/180*dt;
+      if(ang>mx)o.b.quaternion.copy(o.q.slerp(o.b.quaternion,mx/ang))}o.q.copy(o.b.quaternion)}}
+// Ruck: schnellste Drehung eines Laufknochens (Grad/s) in den letzten 1,5 s – zeigt ruckartige Beinbewegungen (z. B. beim Stehenbleiben)
+const _q=new THREE.Quaternion();
+function ruck(D,dt){const N=D.a.gang;if(!N||!(dt>0))return;
+  if(!D.lb){const B=new Set();N.legs.forEach(l=>{B.add(l.up);B.add(l.low);(l.vb||[]).forEach(b=>B.add(b))});D.lb=[...B].map(b=>({b,q:b.quaternion.clone()}))}
+  let mx=0;for(const o of D.lb){const d=Math.min(1,Math.abs(o.q.dot(o.b.quaternion)));mx=Math.max(mx,2*Math.acos(d)/dt*180/Math.PI);o.q.copy(o.b.quaternion)}
+  D.ruckL.push([t0,mx]);while(D.ruckL.length&&D.ruckL[0][0]<t0-1.5)D.ruckL.shift();D.ruckMax=D.ruckL.reduce((m,r)=>Math.max(m,r[1]),0)}
 // Fußfolge der letzten Schrittfolgen: Reihenfolge, Streuung der Aufsetz-Zeitpunkte (% der Schrittfolge), Tritte je Lauf und Schrittfolge
 const LN=['VR','VL','HR','HL'];
 function fussfolge(D){const N=D.a.gang;if(!N||!(N.f>0))return null;const g=N.gA,T=D.td.filter(x=>x.g===g&&x.t>t0-Math.min(5,5/N.f));if(T.length<8)return null;
@@ -179,7 +235,8 @@ function zeige(){if(!HIRSCHE.length)return;zellenText();
   $g('iTs').textContent=N.f>0?de(N.f/nt,2):'0';
   $g('iZ').textContent=N.f>0?de(1/N.f,2)+' s':'–';
   const clip=N.w<.05?'Deer_Idle (Stehen)':gs.map(g=>g==='ziehen'?(N.vid?'Video-Schritt':'Schrittkurve'):g==='trab'?'Trabkurve':'Galoppkurve').filter((x,i,A)=>A.indexOf(x)===i).join(' + ');
-  $g('iClip').textContent=clip+(e.ik.an?'':' · ohne Fuß-IK');
+  $g('iClip').textContent=clip+(D.ik?' · Fuß-IK':' · ohne Fuß-IK');
+  $g('iRuck').textContent=de(D.ruckMax,0)+' °/s';$g('iRuck').style.color=D.ruckMax<400?'#9fd38a':D.ruckMax<700?'#e2c13a':'#ff6a4a';
   const r=D.rutMax*100;$g('iRut').textContent=de(r,1)+' cm';$g('iRut').style.color=r<1.5?'#9fd38a':r<4?'#e2c13a':'#ff6a4a';
   const ff=fussfolge(D);$g('iFolge').textContent=ff?ff.folge:'–';
   $g('iStreu').textContent=ff?de(ff.streu,1)+' % · '+de(ff.je,2)+' Tritte/Lauf':'–';$g('iStreu').style.color=!ff?'':ff.streu<3&&Math.abs(ff.je-1)<.08?'#9fd38a':ff.streu<8?'#e2c13a':'#ff6a4a';
