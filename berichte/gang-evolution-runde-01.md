@@ -1,7 +1,7 @@
 # Gang-Evolution Rothirsch – Runde 1 (12.12.2026)
 
 Branch `feature/gang-evolution` (von `origin/entwicklung` d4b5eb1) → `entwicklung` → nur `test/gang-evolution.html`, `test/gang-evolution.js`, `test/gang-evolution/` nach `main`.
-**Rückweg-Commit:** `6883c2a` (letzter `main`-Stand vor dieser Runde). Das echte Spiel und `test/js` bleiben unverändert.
+**Rückweg-Commit:** `6bff4cb` (letzter `main`-Stand vor dieser Runde). Merge in `entwicklung`: `bcc7be1`. Testordner auf `main`: `63e492c` (nur `test/gang-evolution*`). Bei einem Fehler: `git revert 63e492c`. Das echte Spiel und `test/js` bleiben unverändert.
 Prüfen: …/treeline/test/gang-evolution.html (Videos: …/treeline/test/gang-evolution/videos/runde-01/).
 
 ## Was gebaut wurde
