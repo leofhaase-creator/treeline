@@ -140,6 +140,8 @@ Keine.
 ## Neue globale Namen
 Keine. Neu nur in Funktionen/Objekten: `GANG.einblend`, Felder am Gang-Objekt (`N.wl`, `N.dt`, je Lauf `l.hubS`, `l.tdF`), `GEHV.PR.hub`; auf der Prüfseite `GV.gehen`, `GV.ein`, `GV.wegBis`, `GV.t`, `GV.rumpfY`, `GV.bildY`, `GV.beine`.
 
+- Neue Adresse ohne alten Zwischenspeicher: `test/gehen_neu.html` (gleicher Inhalt wie `test/gehen_video.html`).
+
 ## Rückweg
 Letzter `main`-Stand vorher: **6476d10**. Bei einem Fehler: `git revert` des Testordner-Commits auf `main`.
 
