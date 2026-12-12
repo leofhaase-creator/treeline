@@ -3,7 +3,7 @@
 Sieger aus Runde 1: **V1 „Nur Vorlagen“**. Anmerkung des Auftraggebers: „Gehen passt so. Beim Trab und Galopp rutscht das Stück noch, und beim Übergang gehend → stehend bewegen sich die Läufe zu ruckartig.“
 
 Branch `feature/gang-evolution` → `entwicklung` → nur `test/gang-evolution.html`, `test/gang-evolution.js`, `test/gang-evolution/` nach `main`.
-**Rückweg-Commit:** `63e492c` (letzter `main`-Stand vor dieser Runde). Bei einem Fehler: `git revert` des Runde-2-Commits auf `main` (siehe unten). Das echte Spiel und `test/js` bleiben unverändert.
+**Rückweg-Commit:** `63e492c` (letzter `main`-Stand vor dieser Runde). Merge in `entwicklung`: `1ed2a6d`. Testordner auf `main`: `ad50101` (nur `test/gang-evolution*`). Bei einem Fehler: `git revert ad50101`. Das echte Spiel und `test/js` bleiben unverändert.
 Prüfen: …/treeline/test/gang-evolution.html?runde=2 (Videos: …/treeline/test/gang-evolution/videos/runde-02/).
 
 ## Was gebaut wurde
