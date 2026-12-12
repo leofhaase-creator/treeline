@@ -54,3 +54,13 @@ Erst wenn der Auftraggeber **„fertig“** schreibt, wird der Sieger als **Tabe
 - Trab und Galopp rutschen ohne Fuß-IK 15–22 cm; mit Fuß-IK (Rumpf 4–7 cm tiefer) unter 1 cm.
 - Die Ruck-Bremse **nicht** im gleichmäßigen Schritt einsetzen: bei 700 °/s im Ziehen hinken die Läufe nach, die Hufe rutschen 24 cm und der Übertritt ändert sich. Deshalb nur beim Anhalten.
 - Ohne Steh-Animation unter dem Trab (`stehAnim 0`) rutscht der Trab mit Fuß-IK etwas mehr (2–3 cm).
+
+## Gang je Stück (ab 12.12.2026)
+Der Auftraggeber hat **Runde 2, V1** (= Sieger aus Runde 1, „Nur Vorlagen“) gewählt. Dieser Gang ist jetzt im Spiel (zuerst nur im Testordner), für alles Wild mit Hirsch-Modell und für Schwarzwild:
+- `js/gangarten.js`: `GANG.art.rot/reh/dam/sau.ik = false` → keine Fußrechnung, die Läufe folgen nur den Vorlagen, Takt genau am Tempo.
+- Ziehen: reifer Hirsch (Größe 1,1) 1,4 m/s; Alttier, Kalb, Dam- und Rehwild im gleichen Verhältnis (Wurzel der Größe). Trab und Flucht wie bisher.
+- Schwarzwild: Schrittlänge der eigenen Geh-Animation neu gemessen (`GANG.schritt.boar.sauclip` 1,15 statt 1,492).
+- Prüfseite: `test/gang-stuecke.html?art=rot|reh|dam|sau&s=<Stück>` (`&alle=1` alle Stücke der Wildart, `&video=1` Aufnahme). Videos: `test/gang-evolution/videos/stuecke/<art>.mp4`.
+- Prüfungen: `e8_stuecke.js` (Tempo, Takt, timeScale, Rutschen, Fußfolge je Stück), `e9_stuecke_layout.js` (iPad/Handy), `e10_stuecke_video.js` (Video je Wildart), `werkzeuge/browsertests/gehen_spiel/s3_spiel_bild.js` (im echten Spielablauf).
+
+**Weiter je Stück:** Nachricht „Stück X: Anmerkung …“ → **eine** Version je Stück (keine 5 Varianten), direkt im Spiel-Gang (`js/gangarten.js`), Testordner bauen, Prüfseite + Video der Wildart neu. Werte gelten je Wildart (`GANG.art`); braucht ein einzelnes Stück eigene Werte, kommt eine Tabelle je Stück dazu.
