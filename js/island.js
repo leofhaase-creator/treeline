@@ -38,6 +38,7 @@ function isleSetup(){
 // ---------- Kanzeln: echte Kanzel dort, wo man ist; Kopien an den anderen Plätzen ----------
 const kanzClones=[];
 function isleKanzelClones(){
+  if(HS.kg){hsPlace();return}   // neue Kanzeln (Liste 3): jede steht als eigenes Modell, keine Kopien
   if(!HS.g)return;
   if(!kanzClones.length)for(let i=0;i<3;i++){const c=HS.g.clone(true);c.name='kanzelKopie'+i;isleG.add(c);kanzClones.push(c)}
   ISLE.kanz.forEach((k,i)=>{const c=kanzClones[i];c.position.set(k.x,heightAt(k.x,k.z),k.z);c.rotation.y=Math.PI/2+k.yaw;c.visible=isIsle()&&i!==ISLE.cur;c.updateMatrixWorld(true)});
