@@ -32,7 +32,7 @@ const GANG={
   // Weg pro Schrittfolge in m bei Modellgröße 1 (gangMessen: Fußspitze über einen Zyklus, Weg in der Standphase ÷ Bodenanteil)
   schritt:{deer:{geh:1.32,trab:1.611,galopp:4.14,sprung:4.985},boar:{sauclip:1.492,trab:1.482,sgalopp:3.27},fox:{fgeh:.316,schnueren:.542,fgalopp:2.6}},
   clipTd:.25,       // Uhrzeit (Anteil) des Sau-Clips, an der der linke Hinterlauf aufsetzt = Phase 0
-  beschl:{geh:1.2,flucht:7,brems:6},   // Anfahren/Bremsen in m/s²
+  beschl:{geh:1.2,flucht:7,brems:6},einblend:.65,   // Anfahren/Bremsen in m/s²; einblend: Gehen aus Video weich ein-/ausblenden (s)
   far:110,          // weiter weg: nur Takt und Winkel, keine Fußrechnung (spart Rechenzeit)
   takt0:.9          // kleinster Takt beim Anlaufen/Stehenbleiben (Schrittfolgen/s, Bezug ref-Größe)
 };
@@ -85,7 +85,7 @@ function gangInit(a){
   if(typeof GEHV!=='undefined')GEHV.init(a,a.gang);   // Gehen aus Video (gehen.js): nur Wild aus dem Hirsch-Modell
   return a.gang
 }
-function gangReset(a){const N=a.gang;if(!N)return;for(const l of N.legs){l.plant=null;l.start=null}N.px=a.g.position.x;N.pz=a.g.position.z;N.vr=0;N.w=0}
+function gangReset(a){const N=a.gang;if(!N)return;for(const l of N.legs){l.plant=null;l.start=null}N.px=a.g.position.x;N.pz=a.g.position.z;N.vr=0;N.w=0;N.wl=0}
 // ---------- Takt, Körperhöhe, Neigung (vor dem Stellen der Knochen) ----------
 function gangKoerper(a,dt){
   const N=a.gang||gangInit(a);if(!N)return null;const g=a.g,G=a.glb;
@@ -93,7 +93,7 @@ function gangKoerper(a,dt){
   const dx=g.position.x-N.px,dz=g.position.z-N.pz;N.px=g.position.x;N.pz=g.position.z;
   if(Math.hypot(dx,dz)>4||dt<=0){gangReset(a);return N}
   const fwd=(dx*Math.sin(g.rotation.y)+dz*Math.cos(g.rotation.y))/Math.max(dt,1e-4),vr=Math.max(0,Math.hypot(dx,dz)/Math.max(dt,1e-4))*(fwd<0?.3:1);
-  N.vr+=(vr-N.vr)*Math.min(1,dt*12);const v=N.vr;
+  N.vr+=(vr-N.vr)*Math.min(1,dt*12);const v=N.vr;N.dt=dt;
   // Gangart
   const [gA,gB,w,T]=gangMix(a,v),A=GANG.g[gA],B=GANG.g[gB],NG=T.A.gaits,wf=x=>x===NG[2]?T.A.weit:1;
   N.gA=gA;N.gB=gB;N.mixW=w;N.vw=N.vid?GEHV.anteil(N):0;
@@ -115,7 +115,9 @@ function gangKoerper(a,dt){
     if(N.w>.01&&N.settle<1){f=fmin;N.settle+=f*dt}else{f=0;N.wT=0}}
   N.f=f;N.amp=Math.min(1.2,v/Math.max(.05,f*Snom));N.S=Snom;
   N.phase=fr(N.phase+f*dt);a.phase=N.phase;
-  N.w+=((N.wT||0)-N.w)*Math.min(1,dt*(N.wT?5:3));
+  // Gehen aus Video: weich ein- und ausblenden (0,65 s, sanfter Anfang und sanftes Ende); sonst wie bisher
+  if(N.vw>.5){if(N.wl==null)N.wl=N.w;N.wl=clamp(N.wl+clamp((N.wT||0)-N.wl,-dt/GANG.einblend,dt/GANG.einblend),0,1);N.w=smooth(0,1,N.wl)}
+  else{N.w+=((N.wT||0)-N.w)*Math.min(1,dt*(N.wT?5:3));N.wl=N.w}
   // Clip-Anteil (nur Schwarzwild: eigene Geh-Animation)
   N.wc=(A.clip?1-w:0)+(B.clip?w:0);
   // Beinstellung (Winkel) aus der Gangart – Grundlage für Schwebephase und weit entfernte Stücke
@@ -141,7 +143,7 @@ function gangKoerper(a,dt){
     _gv.set(l.plant.x-g.position.x,0,l.plant.z-g.position.z);const loc=_gv.x*sy+_gv.z*cy,dzl=loc-l.hz*s,Lm=(l.lm||l.l1+l.l2)*.985*s,hg=l.plant.y-l.ty*s-(l.front?gF:gB2);
     const need=Math.max(0,(l.hy-l.ty)*s+N.bob-hg-Math.sqrt(Math.max(0,Lm*Lm-dzl*dzl)));dr[l.front?0:1]=Math.max(dr[l.front?0:1],need)}
   // Nachführen: was die Standbeine im letzten Bild nicht erreicht haben, senkt den Körper zusätzlich
-  const sh=[0,0];for(const l of N.legs)if(l.st&&l.short>0)sh[l.front?0:1]=Math.max(sh[l.front?0:1],l.short*s);
+  const sh=[0,0];if(!(N.vw>.5))for(const l of N.legs)if(l.st&&l.short>0)sh[l.front?0:1]=Math.max(sh[l.front?0:1],l.short*s);   // Gehen aus Video: Rumpf nie absenken
   const hm=N.hh*s;for(let i=0;i<2;i++){N.kor[i]=clamp(N.kor[i]+sh[i]*.35-N.kor[i]*dt*2.5,0,hm*.04);N.drop[i]+=(Math.min(hm*.1,dr[i]+N.kor[i])-N.drop[i])*Math.min(1,dt*18)}
   const w2=N.w;
   N.y=((gF+gB2)/2+(N.bob-(N.drop[0]+N.drop[1])/2))*w2;N.yW=w2;
@@ -182,30 +184,32 @@ function gangBeine(a,dt){
     // Stand-/Schwebephase je Lauf: Standdauer wird beim Aufsetzen festgelegt (beim Bremsen/Wechsel der Gangart bleibt kein Fuß zurück)
     let st=l.st;
     if(st==null){st=win;l.sp=ph/dj;l.su=(ph-dj)/(1-dj);l.armed=!win;l.dTD=dj}
-    else if(st){l.sp+=dP/Math.max(.05,l.dTD);if(l.sp>=1||(l.short*s>(vw>.5?.012:.05)&&l.sp>.6)||(Math.abs(l.quer||0)>.22&&l.sp>.25)){st=false;l.su=0;l.armed=!win}}
-    else{l.su+=dP/Math.max(.05,1-dj);if(!win)l.armed=true;if((l.armed&&win)||l.su>1.6){st=true;l.sp=0;l.dTD=dj}}
+    else if(st){l.sp+=dP/Math.max(.05,l.dTD);if(l.sp>=1||(l.short*s>(vw>.5?.0002:.05)&&l.sp>(vw>.5?.2:.6))||(Math.abs(l.quer||0)>.22&&l.sp>.25)){st=false;l.su=0;l.armed=!win}}
+    else{l.su+=dP/Math.max(.05,1-dj);if(!win)l.armed=true;   // Gehen aus Video: erreicht der Huf den Tritt noch nicht, setzt er etwas später auf
+      if((l.armed&&win&&!(vw>.5&&(l.hubS||0)*s>.0002))||l.su>1.6){st=true;l.sp=0;l.dTD=dj}}
     l.up.updateMatrixWorld(true);l.ft.getWorldPosition(_P);  // Fußspitze nach Animation
     // Standbild: Fuß auf den Boden unter ihm (auch am Hang); angehobene Läufe (Stampfen, Zusammenbrechen) bleiben frei
     _W.copy(_P).applyMatrix4(inv);const lift=Math.max(0,(_W.y-l.ty)*s),kS=1-smooth(.025,.07,lift);
     const sx=_P.x,sz=_P.z,sh=heightAt(sx,sz)+yR+lift;
     if(w<=.01){l.plant=null;l.start=null;l.st=null;l.real=null;if(kS>0){_P.set(sx,sh,sz);ik2(l,_P.applyMatrix4(inv),inv,_lat,kS*.999)}return}
     if(st){if(!l.st||!l.plant){const q=l.real||_P;l.plant={x:q.x,z:q.z,y:heightAt(q.x,q.z)+yR}}   // Aufsetzen: Tritt dort, wo der Fuß wirklich ist
-      l.start=null;_P.set(l.plant.x,l.plant.y,l.plant.z)}
+      l.start=null;l.tdF=null;_P.set(l.plant.x,l.plant.y,l.plant.z)}
     else{if(l.st||!l.start)l.start=l.plant?{x:l.plant.x,z:l.plant.z}:{x:_P.x,z:_P.z};   // Abheben am Tritt
       // nächster Tritt: so weit vor dem Lauf, dass er die halbe Standphase vor und die halbe hinter dem Lauf steht (seitlich wie die Animation)
       l.plant=null;let u=clamp(l.armed?Math.max(l.su,win?1:(ph-dj)/(1-dj)):l.su,0,1);if(vw>0&&u+dP/Math.max(.05,1-dj)>=1)u=1;   // Video: letztes Schwungbild schon am Tritt
       const v=N.vr,fq=Math.max(.2,N.f),tr=(1-u)*(1-dj)/fq,vor=l.tz*s+v*tr+v*dj/(2*fq);
       _W.copy(_P).applyMatrix4(inv);let lx=_W.x*s,vo=vor;
       if(vw>0){const M=N.vid[j];lx+=(-M.Dz*.01*s-lx)*vw;vo+=(M.xc*.01*s-l.tz*s)*vw}   // Video: Tritt unter der Schulter/Hüfte wie in der Prüfseite
-      const tdx=g.position.x+sy*vo+cy*lx,tdz=g.position.z+cy*vo-sy*lx;
+      let tdx=g.position.x+sy*vo+cy*lx,tdz=g.position.z+cy*vo-sy*lx;
+      if(vw>.5&&u>=1){if(!l.tdF)l.tdF={x:tdx,z:tdz};tdx=l.tdF.x;tdz=l.tdF.z}else l.tdF=null;   // Video: Tritt festhalten, bis der Huf ihn erreicht (setzt dann etwas später auf)
       const k=smooth(0,1,u)*(1-vw)+(vw>0?GEHV.lin(N.vid[j].sw.s,u)*vw:0),x=l.start.x+(tdx-l.start.x)*k,z=l.start.z+(tdz-l.start.z)*k;
       const hb=hubG*Math.pow(Math.sin(Math.PI*u),.85)*(1-vw)+(vw>0?GEHV.lin(N.vid[j].sw.h,u)*.01*s*GEHV.amp(N)*vw:0);
       _P.set(x,heightAt(x,z)+yR+hb,z);l.u=u}
     l.st=st;
-    if(w<.999)_P.lerp(_W.set(sx,sh,sz),1-w);   // Übergang Stehen ↔ Gehen
+    if(w<.999&&!(st&&vw>.5))_P.lerp(_W.set(sx,sh,sz),1-w);   // Übergang Stehen ↔ Gehen (Gehen aus Video: Standlauf bleibt fest auf seinem Tritt)
     // Video-Pose; beim Überblenden (Trab, Stehen) danach Zwei-Gelenk-Rechnung, damit der Huf trotzdem genau auf dem Tritt bleibt
     if(wvid>.01){_D.copy(_P);GEHV.bein(a,j,_D,st,st?l.sp:l.u,wvid,N)}
-    if(wvid<.999)ik2(l,_P.applyMatrix4(inv),inv,_lat,w<.999?Math.max(w,kS):1,_fw);
+    if(wvid<.999){const sv=l.short;ik2(l,_P.applyMatrix4(inv),inv,_lat,w<.999?Math.max(w,kS):1,_fw);if(wvid>.5)l.short=Math.max(l.short||0,sv||0)}   // Video: Abheben-Signal aus gehen.js behalten
     l.up.updateMatrixWorld(true);l.real=l.ft.getWorldPosition(l.real||new THREE.Vector3())});
   if(wvid>.01)GEHV.kopf(a,N);
 }

@@ -84,3 +84,68 @@ Nur auf der Prüfseite: `window.GV` (Testzugriff). Alles andere steckt in einer 
 
 ## Vorschlag „Was ist neu“ (nur Testordner)
 „Testseite Gehen aus Video: Der Rothirsch geht jetzt mit der echten Gehbewegung aus einem Reh-Video – gerade, im Kreis und in der Acht, mit Zeitlupe und Hufspuren.“
+
+---
+
+# Nachtrag 12.12.2026: Kein Einsacken mehr beim Losgehen
+
+## Ursache
+Beim Gehen wurde der Rumpf fest um 10 Modell-Einheiten (**11 cm beim Hirsch**) tiefer gestellt (`DAT.tief = -10`), damit die Beine mit den Video-Winkeln den Boden erreichen.
+- **Spiel:** Diese Absenkung wurde mit dem Gehen-Anteil eingeblendet – beim Losgehen sackte der Rumpf in ca. 0,5 s um 11–12 cm ab, die Beine knickten ein („in die Knie“). Beim Anhalten blieb er nach dem letzten Schritt noch ca. 2 s unten und kam dann wieder hoch.
+- **Prüfseite:** Der Hirsch lief von Anfang an 11 cm tiefer als im Stand (ohne Stand-Pose, ohne Einblenden).
+- Ein Überblenden der Clips war nicht die Ursache.
+
+## Was gebaut wurde
+- **Rumpf bleibt auf Stand-Höhe** (`DAT.tief = 0`). Nur das ruhige Heben/Nicken (20 % im Spiel) bleibt.
+- **Beine erreichen den Boden über ihre Gelenke** (neu `reichen` in `js/gehen.js` und auf der Prüfseite): reicht ein Lauf mit den Video-Winkeln nicht, werden die unteren Abschnitte etwas gestreckt (höchstens 60 % zur Linie Hüfte/Schulter–Huf hin, Gelenke dann weniger gebeugt als vorher, nie mehr). Reicht das am Ende der Standphase hinten immer noch nicht, hebt der Huf etwas früher senkrecht ab (vorn setzt er entsprechend etwas später auf). Grund: Die Hinterläufe des Modells sind bei Stand-Höhe für die volle Video-Schrittlänge bis zu 6 cm zu kurz – auch ganz gestreckt.
+- Die Gelenk-Regeln werden bei dieser Rechnung mit geprüft (0,5° Rand); verletzt eine Lösung eine Regel, wird etwas mehr gestreckt bzw. früher abgehoben.
+- **Spiel (`js/gangarten.js`):** Gehen aus Video blendet weich ein und aus (0,65 s, sanfter Anfang und sanftes Ende, `GANG.einblend`); Schritte wachsen mit dem Tempo (erst klein, dann voll). Bei Gehen aus Video wird der Rumpf nie abgesenkt (kein Nachführen über `short`), Standläufe bleiben beim Überblenden fest auf ihrem Tritt, ein Standlauf hebt ab, sobald er gleich nicht mehr reicht (ein paar Bilder Vorausschau), und ein Huf setzt erst auf, wenn er den Tritt erreicht (Tritt wird dafür festgehalten).
+- **Prüfseite `test/gehen_video.html` (auch `gehen_20.html`, `gehen_ruhig.html`):** Start aus dem Stand, Gehbewegung blendet in 0,7 s ein (Tempo, Schritte, Schritthöhe, Ausschläge, Rumpf-/Kopfbewegung). Neuer Knopf **„■ Anhalten / ▶ Losgehen“** (blendet genauso aus und wieder ein). Wegwechsel startet wieder aus dem Stand, Pause hält die Zeit an.
+- Trab, Galopp, Fluchtsprünge, Beinbewegung im Schwung und der ruhige Oberkörper sind sonst unverändert.
+
+## Messung: Rumpfhöhe in den ersten 2 s (Spiel, Hirsch, Stehen → Gehen)
+![Rumpfhöhe](bilder_gehen_video/losgehen_rumpfhoehe.png)
+
+Mitte Hüft-/Schultergelenk, Unterschied zum Stand (cm):
+
+| Zeit (s) | 0,2 | 0,4 | 0,6 | 0,8 | 1,0 | 1,2 | 1,4 | 1,6 | 1,8 | 2,0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| vorher | −3,5 | −8,4 | −10,1 | −11,0 | −11,6 | −11,7 | −11,4 | −11,7 | −12,0 | −11,9 |
+| nachher | +0,1 | +0,1 | +0,2 | +0,1 | −0,4 | −0,5 | 0,0 | +0,3 | −0,1 | −0,4 |
+
+- Spiel nachher: −0,5 bis +0,3 cm beim Losgehen, Gehen und Anhalten (vorher bis −12,1 cm).
+- Prüfseite `gehen_video.html`: 0,0 mm in den ersten 2 s; `gehen_20.html` (20 % Heben): höchstens 1,9 mm.
+
+## Bilder Seitenansicht 0 / 0,3 / 0,6 / 1,0 s
+Spiel (Hirsch, `test/gangarten.html`, gleiche Kamerahöhe, grüne Linie = Rumpfhöhe im Stand):
+![Spiel vorher/nachher](bilder_gehen_video/losgehen_spiel_vorher_nachher.png)
+
+Prüfseite (grüne Linie = Widerrist im Stand):
+![Prüfseite vorher/nachher](bilder_gehen_video/losgehen_pruefseite_vorher_nachher.png)
+
+## Tests
+- `p1_pruefung.js` (Prüfseite): gerade / Kreis / Acht → 0 Regelverstöße, Rutschen 0,01 / 0,03 / 0,02 mm, Einsinken 0,0 mm, keine Konsolenfehler. Huf in der Luft statt am Boden (früher ab / später auf): ca. 10 % der Standphase.
+- `p3_losgehen.js` (neu): Start, Anhalten → Losgehen, Wegwechsel, Pause → Weiter auf allen drei Prüfseiten: Rutschen 0,02 mm, Einsinken 0,0 mm, 0 Regelverstöße, keine Fehler.
+- `s1_pruefung.js` (Spiel, 12 Stücke, gerade/Kreis/weit weg/Hang/Übergänge): 0 Regelverstöße (vorher: 0). Rutschen beim Gehen 0,0 mm bei allen Stücken außer Damkalb 2,1 mm (beim Aufsetzen im Übergang Schritt/Trab); vorher 0,1–15,7 mm. Übergänge: 0,4 / 0,2 mm (vorher 28,8 / 26,7 mm).
+- Gelenke (Prüfseite, ein Zyklus): Knie höchstens 88,5° (vorher 112°), Sprunggelenk 88,2° (vorher 107°), Ellbogen 90,3° (vorher 115°), Vorderfußwurzel 91,4° (vorher 107°) – nirgends stärker gebeugt als vorher.
+- `s3_spiel_bild.js` (Test-Spiel `test/index.html`): Rot-, Dam- und Rehwild ziehen, 0 Verstöße bei 7772 Prüfungen, keine Konsolenfehler.
+- `s5_rumpfhoehe.js` (neu, Kurve oben), `s6_losgehen_bilder.js` und `p4_losgehen_bilder.js` (neu, Bilder oben).
+
+## Geänderte Dateien
+`js/gehen.js`, `js/gangarten.js`, `test/gehen_video.js`, `test/gehen_video.html`, `test/gehen_20.html`, `test/gehen_ruhig.html`, `test/js/gehen.js`, `test/js/gangarten.js` (Testordner), neue Prüfskripte in `werkzeuge/browsertests/gehen_video/` und `werkzeuge/browsertests/gehen_spiel/`, Bericht und Bilder.
+
+## Neue Spielstand-Felder
+Keine.
+
+## Neue globale Namen
+Keine. Neu nur in Funktionen/Objekten: `GANG.einblend`, Felder am Gang-Objekt (`N.wl`, `N.dt`, je Lauf `l.hubS`, `l.tdF`), `GEHV.PR.hub`; auf der Prüfseite `GV.gehen`, `GV.ein`, `GV.wegBis`, `GV.t`, `GV.rumpfY`, `GV.bildY`, `GV.beine`.
+
+## Rückweg
+Letzter `main`-Stand vorher: **6476d10**. Bei einem Fehler: `git revert` des Testordner-Commits auf `main`.
+
+## Offene Punkte
+- Echtes Spiel unverändert – Übernahme von `js/gehen.js` und `js/gangarten.js` erst nach OK.
+- Die Hinterhufe heben ca. 10 % der Standphase früher ab als im Video (bis ca. 9 cm am Ende der vollen Schrittlänge), weil die Läufe des Modells bei Stand-Höhe sonst nicht reichen. Alternative wäre eine etwas kürzere Schrittlänge.
+
+## Vorschlag „Was ist neu“
+„Rot-, Reh- und Damwild sacken beim Losgehen nicht mehr ein: Der Körper bleibt auf Stand-Höhe, die Gehbewegung blendet weich ein und beim Anhalten weich aus.“
