@@ -46,7 +46,7 @@ Keine (nur `GANG_GEN` aus Runde 1).
 | V4 | 2,9 / +25 | 700 | 0,5–3 | 0,4 |
 | V5 | 2,7 / +25 | 840 | 0 | 0,1 |
 
-Fußfolge überall richtig (Schritt lateral, Trab diagonal, Galopp), 1,0 Tritte je Lauf, Takt sauber. Anhalten V2: läuft in ca. 2,3 s aus, Schritte werden kürzer, kein Trippeln mehr (Bilderfolge geprüft). Bilder Trab/Flucht geprüft: Hufe fest, die Läufe greifen weiter aus als beim Sieger. Layout iPad/Handy: siehe unten.
+Fußfolge überall richtig (Schritt lateral, Trab diagonal, Galopp), 1,0 Tritte je Lauf, Takt sauber. Anhalten V2: läuft in ca. 2,3 s aus, Schritte werden kürzer, kein Trippeln mehr (Bilderfolge geprüft). Bilder Trab/Flucht geprüft: Hufe fest, die Läufe greifen weiter aus als beim Sieger. `e4_layout.js`: iPad quer und Handy quer, einzeln und „Alle 5“: nichts überlappt, nichts außerhalb. Videos: Kontrollbild V2 geprüft (Ziehen, Auslaufen, Stand, Trab, Flucht).
 
 ## Offene Punkte
 - Mit Fuß-IK strecken sich die Läufe in Trab und Flucht deutlich weiter nach hinten als beim Sieger – bitte im Video beurteilen.
