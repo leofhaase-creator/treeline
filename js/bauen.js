@@ -11,8 +11,8 @@ const BAU=(()=>{
 const TYP={
   salzlecke:{name:'Salzlecke',kurz:'Pfahl mit Salzleckstein – lockt Reh, Rot- und Damwild',art:'salz',holz:2,plan:150,node:'bau_hs'},
   schale:{name:'Futterschale',kurz:'Kirrung zum Befüllen mit Futter',art:'schale',holz:4,plan:250,node:'bau_hs'},
-  hs_wellblech:{name:'Ansitz Wellblech',kurz:'offener Ansitz, Sitz 3,4 m hoch',art:'hochsitz',holz:12,plan:600,node:'bau_hs',eye:[0,4.62,-.45],ladder:[0,0,2.4],zone:[45,30,12],waende:true},
-  hs_spitzdach:{name:'Hochsitz Spitzdach',kurz:'mit Dach und Brüstung, Sitz 3,4 m hoch',art:'hochsitz',holz:16,plan:900,node:'bau_hs',eye:[0,4.62,-.45],ladder:[0,0,2.4],zone:[50,33,12],waende:true},
+  hs_wellblech:{name:'Ansitz Wellblech',kurz:'offener Ansitz, Sitz 3,4 m hoch',art:'hochsitz',holz:12,plan:600,node:'bau_hs',eye:[0,4.75,-.45],ladder:[0,0,2.4],zone:[45,30,12],waende:true},
+  hs_spitzdach:{name:'Hochsitz Spitzdach',kurz:'mit Dach und Brüstung, Sitz 3,4 m hoch',art:'hochsitz',holz:16,plan:900,node:'bau_hs',eye:[0,4.75,-.45],ladder:[0,0,2.4],zone:[50,33,12],waende:true},
   turm:{name:'Ansitzturm',kurz:'Sitz 5,7 m hoch, weiter Blick',art:'hochsitz',holz:24,plan:1400,node:'bau_turm',eye:[0,6.95,.1],ladder:[0,0,2.0],zone:[70,44,20]},
   turm_hoch:{name:'Hoher Ansitzturm',kurz:'Sitz 6 m hoch, sehr weiter Blick',art:'hochsitz',holz:30,plan:2000,node:'bau_turm',eye:[0,7.2,.1],ladder:[0,0,2.0],zone:[90,54,25]}};
 const REIHE=['salzlecke','schale','hs_wellblech','hs_spitzdach','turm','turm_hoch'];
@@ -167,7 +167,7 @@ function orderExtra(tab){shopLoad();let h='<div class="sub">Kontostand '+fmt(Mat
 function orderKlick(b){const a=b.dataset.a;if(a==='bauHolz'){kaufHolz(+b.dataset.k);return true}if(a==='bauPlan'){kaufPlan(b.dataset.k);return true}return false}
 if(typeof KIRRUNG!=='undefined'){KIRRUNG.orderTabs=()=>[['holz','Holz'],['plaene','Baupläne']];KIRRUNG.orderExtra=orderExtra;KIRRUNG.orderKlick=orderKlick}
 // ---------- Planen ----------
-function planStart(typ){if(!B.plaene.includes(typ))return;zu();laden(typ);B.plan={typ,rot:0,dist:TYP[typ].art==='hochsitz'?7:4,G:null,why:'lädt …',t:0};document.body.classList.add('bauPlan');bar();
+function planStart(typ){if(!B.plaene.includes(typ))return;zu();laden(typ);B.plan={typ,rot:0,dist:TYP[typ].art==='hochsitz'?9:4.5,G:null,why:'lädt …',t:0};document.body.classList.add('bauPlan');bar();
   try{if(typeof PC!=='undefined'&&PC.on&&typeof pcLock==='function')pcLock()}catch(e){}}
 function planEnde(){const P=B.plan;if(!P)return;if(P.G&&P.G.parent)P.G.parent.remove(P.G);B.plan=null;document.body.classList.remove('bauPlan');const b=$('bauBar');if(b)b.style.display='none'}
 function planLage(){const P=B.plan,f=fwd(yaw);return {x:PL.x+f.x*P.dist,z:PL.z+f.z*P.dist,yaw:yaw+P.rot}}
