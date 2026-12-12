@@ -1,12 +1,12 @@
 // Gang-Evolution: Seite laden, alle 5 Varianten in Ziehen/Trab/Flucht rechnen, Rutschen/Übertritt/Takt messen, Fehler sammeln
-// Aufruf: node e1_pruefung.js [http://localhost:8765] [bildordner]
+// Aufruf: node e1_pruefung.js [http://localhost:8765] [bildordner] [runde]
 const {chromium}=require('playwright');
-const base=process.argv[2]||'http://localhost:8765',out=process.argv[3]||'.';
+const base=process.argv[2]||'http://localhost:8765',out=process.argv[3]||'.',runde=process.argv[4]||1;
 (async()=>{
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const p=await b.newPage({viewport:{width:1180,height:664}});
   const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-  await p.goto(base+'/test/gang-evolution.html?runde=1');
+  await p.goto(base+'/test/gang-evolution.html?runde='+runde);
   await p.waitForFunction(()=>window.GEVO&&GEVO.bereit,null,{timeout:300000});
   const r=await p.evaluate(()=>{const G=GEVO;G.manuell=true;const res={};
     for(const st of [1,2,3]){G.stufe=st;for(let i=0;i<5*60;i++)G.tick(1/60);G.H.forEach(D=>D.ueb.length=0);
