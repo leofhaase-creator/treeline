@@ -1,0 +1,975 @@
+{
+ "runde": 1,
+ "datum": "2026-12-12",
+ "regel": "Runde 1: fünf verschiedene Ansätze, große Unterschiede",
+ "ausgang": "Gang des Spiels (12/2026)",
+ "anmerkung": "",
+ "sieger": null,
+ "varianten": [
+  {
+   "id": "V1",
+   "name": "Nur Vorlagen",
+   "kurz": "Video-Schritt, Trab-/Galoppkurven, Takt am Tempo, ohne Fuß-IK",
+   "text": "Nur die vorhandenen Bewegungsvorlagen (Video-Schritt, Trab- und Galoppkurve), der Takt (timeScale) hängt genau am Tempo. Keine Fußrechnung: die Hufe rutschen sichtbar.",
+   "anders": "Fuß-IK aus, sonst wie das Spiel.",
+   "aenderung": {
+    "ik": {
+     "an": false
+    }
+   },
+   "abgeleitet": {
+    "ziehen": {
+     "schrittlaenge": 1.45,
+     "zyklus": 1.037,
+     "takt": 0.964
+    },
+    "trab": {
+     "schrittlaenge": 1.77,
+     "zyklus": 0.443,
+     "takt": 2.257
+    },
+    "flucht": {
+     "schrittlaenge": 4.55,
+     "zyklus": 0.38,
+     "takt": 2.635
+    }
+   },
+   "erbgut": {
+    "id": "V1",
+    "text": "Nur Vorlagen",
+    "groesse": 1.1,
+    "tempo": {
+     "ziehen": 1.4,
+     "trab": 4,
+     "flucht": 12
+    },
+    "schritt": {
+     "ziehen": 1.32,
+     "trab": 1.611,
+     "flucht": 4.14
+    },
+    "fuss": {
+     "ziehen": {
+      "aufsetzen": {
+       "hl": 0,
+       "vl": 0.25,
+       "hr": 0.5,
+       "vr": 0.75
+      },
+      "boden": 0.68,
+      "schwung": 0.36,
+      "beugen": 0.75,
+      "hub": 0.14
+     },
+     "trab": {
+      "aufsetzen": {
+       "hl": 0,
+       "vr": 0,
+       "hr": 0.5,
+       "vl": 0.5
+      },
+      "boden": 0.4,
+      "schwung": 0.38,
+      "beugen": 1,
+      "hub": 0.24
+     },
+     "flucht": {
+      "aufsetzen": {
+       "hl": 0,
+       "hr": 0.1,
+       "vl": 0.42,
+       "vr": 0.52
+      },
+      "boden": 0.2,
+      "schwung": 0.5,
+      "beugen": 1.25,
+      "hub": 0.3
+     },
+     "weit": 1,
+     "sprung": 0.45,
+     "uebertritt": 0
+    },
+    "video": {
+     "an": true,
+     "heben": 0.2,
+     "nicken": 0.2,
+     "kopf": 0.2
+    },
+    "ik": {
+     "an": false
+    },
+    "koerper": {
+     "heben": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "hebenPhase": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "rollen": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "verlagern": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "welle": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "wellePhase": 0.15
+    },
+    "kopf": {
+     "haltung": {
+      "stehen": -0.3,
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0.22
+     },
+     "nicken": {
+      "ziehen": 0.05,
+      "trab": 0.05,
+      "flucht": 0.09
+     },
+     "nickPhase": {
+      "ziehen": 0.077,
+      "trab": 0.077,
+      "flucht": 0.852
+     },
+     "ausgleich": 0,
+     "geweih": {
+      "wiegen": 0,
+      "nach": 0.1
+     }
+    },
+    "uebergang": {
+     "beschl": {
+      "ziehen": 1.2,
+      "trab": 3,
+      "flucht": 7
+     },
+     "brems": 6,
+     "weich": 2.4,
+     "einblend": 0.65,
+     "crossFade": 0.3,
+     "takt0": 0.9
+    }
+   }
+  },
+  {
+   "id": "V2",
+   "name": "Fuß fest",
+   "kurz": "wie V1 + Fuß-IK/Foot-Lock: Hufe fest im Tritt",
+   "text": "Wie V1, dazu hält die Fußrechnung jeden Huf in der Stützphase fest im Tritt (kein Rutschen, kein Einsinken). Entspricht dem Gang im Spiel heute, nur mit 1,4 m/s im Schritt.",
+   "anders": "Gang des Spiels (Fuß-IK an).",
+   "aenderung": {},
+   "abgeleitet": {
+    "ziehen": {
+     "schrittlaenge": 1.45,
+     "zyklus": 1.037,
+     "takt": 0.964
+    },
+    "trab": {
+     "schrittlaenge": 1.77,
+     "zyklus": 0.443,
+     "takt": 2.257
+    },
+    "flucht": {
+     "schrittlaenge": 4.55,
+     "zyklus": 0.38,
+     "takt": 2.635
+    }
+   },
+   "erbgut": {
+    "id": "V2",
+    "text": "Fuß fest",
+    "groesse": 1.1,
+    "tempo": {
+     "ziehen": 1.4,
+     "trab": 4,
+     "flucht": 12
+    },
+    "schritt": {
+     "ziehen": 1.32,
+     "trab": 1.611,
+     "flucht": 4.14
+    },
+    "fuss": {
+     "ziehen": {
+      "aufsetzen": {
+       "hl": 0,
+       "vl": 0.25,
+       "hr": 0.5,
+       "vr": 0.75
+      },
+      "boden": 0.68,
+      "schwung": 0.36,
+      "beugen": 0.75,
+      "hub": 0.14
+     },
+     "trab": {
+      "aufsetzen": {
+       "hl": 0,
+       "vr": 0,
+       "hr": 0.5,
+       "vl": 0.5
+      },
+      "boden": 0.4,
+      "schwung": 0.38,
+      "beugen": 1,
+      "hub": 0.24
+     },
+     "flucht": {
+      "aufsetzen": {
+       "hl": 0,
+       "hr": 0.1,
+       "vl": 0.42,
+       "vr": 0.52
+      },
+      "boden": 0.2,
+      "schwung": 0.5,
+      "beugen": 1.25,
+      "hub": 0.3
+     },
+     "weit": 1,
+     "sprung": 0.45,
+     "uebertritt": 0
+    },
+    "video": {
+     "an": true,
+     "heben": 0.2,
+     "nicken": 0.2,
+     "kopf": 0.2
+    },
+    "ik": {
+     "an": true
+    },
+    "koerper": {
+     "heben": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "hebenPhase": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "rollen": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "verlagern": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "welle": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "wellePhase": 0.15
+    },
+    "kopf": {
+     "haltung": {
+      "stehen": -0.3,
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0.22
+     },
+     "nicken": {
+      "ziehen": 0.05,
+      "trab": 0.05,
+      "flucht": 0.09
+     },
+     "nickPhase": {
+      "ziehen": 0.077,
+      "trab": 0.077,
+      "flucht": 0.852
+     },
+     "ausgleich": 0,
+     "geweih": {
+      "wiegen": 0,
+      "nach": 0.1
+     }
+    },
+    "uebergang": {
+     "beschl": {
+      "ziehen": 1.2,
+      "trab": 3,
+      "flucht": 7
+     },
+     "brems": 6,
+     "weich": 2.4,
+     "einblend": 0.65,
+     "crossFade": 0.3,
+     "takt0": 0.9
+    }
+   }
+  },
+  {
+   "id": "V3",
+   "name": "Körper lebt",
+   "kurz": "wie V2 + Kopfnicken, Rumpf heben/senken, Hüfte rollt, Geweih wiegt",
+   "text": "Wie V2, dazu kräftige gerechnete Körperbewegung: Kopf nickt deutlich im Schritt, Rumpf hebt und senkt sich, Hüfte rollt, Gewicht pendelt über den Standlauf, Geweih wiegt mit, Rückenwelle im Galopp.",
+   "anders": "Zusatzbewegung von Rumpf, Hüfte, Kopf und Geweih an.",
+   "aenderung": {
+    "koerper": {
+     "heben": {
+      "ziehen": 0.015,
+      "trab": 0.03,
+      "flucht": 0.02
+     },
+     "hebenPhase": {
+      "ziehen": 0.12,
+      "trab": 0.15,
+      "flucht": 0.55
+     },
+     "rollen": {
+      "ziehen": 0.05,
+      "trab": 0.025,
+      "flucht": 0.015
+     },
+     "verlagern": {
+      "ziehen": 0.02,
+      "trab": 0.01,
+      "flucht": 0
+     },
+     "welle": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0.06
+     }
+    },
+    "kopf": {
+     "nicken": {
+      "ziehen": 0.1,
+      "trab": 0.03,
+      "flucht": 0.12
+     },
+     "nickPhase": {
+      "ziehen": 0.3,
+      "trab": 0.1,
+      "flucht": 0.85
+     },
+     "ausgleich": 0.3,
+     "geweih": {
+      "wiegen": 0.03,
+      "nach": 0.1
+     }
+    }
+   },
+   "abgeleitet": {
+    "ziehen": {
+     "schrittlaenge": 1.45,
+     "zyklus": 1.037,
+     "takt": 0.964
+    },
+    "trab": {
+     "schrittlaenge": 1.77,
+     "zyklus": 0.443,
+     "takt": 2.257
+    },
+    "flucht": {
+     "schrittlaenge": 4.55,
+     "zyklus": 0.38,
+     "takt": 2.635
+    }
+   },
+   "erbgut": {
+    "id": "V3",
+    "text": "Körper lebt",
+    "groesse": 1.1,
+    "tempo": {
+     "ziehen": 1.4,
+     "trab": 4,
+     "flucht": 12
+    },
+    "schritt": {
+     "ziehen": 1.32,
+     "trab": 1.611,
+     "flucht": 4.14
+    },
+    "fuss": {
+     "ziehen": {
+      "aufsetzen": {
+       "hl": 0,
+       "vl": 0.25,
+       "hr": 0.5,
+       "vr": 0.75
+      },
+      "boden": 0.68,
+      "schwung": 0.36,
+      "beugen": 0.75,
+      "hub": 0.14
+     },
+     "trab": {
+      "aufsetzen": {
+       "hl": 0,
+       "vr": 0,
+       "hr": 0.5,
+       "vl": 0.5
+      },
+      "boden": 0.4,
+      "schwung": 0.38,
+      "beugen": 1,
+      "hub": 0.24
+     },
+     "flucht": {
+      "aufsetzen": {
+       "hl": 0,
+       "hr": 0.1,
+       "vl": 0.42,
+       "vr": 0.52
+      },
+      "boden": 0.2,
+      "schwung": 0.5,
+      "beugen": 1.25,
+      "hub": 0.3
+     },
+     "weit": 1,
+     "sprung": 0.45,
+     "uebertritt": 0
+    },
+    "video": {
+     "an": true,
+     "heben": 0.2,
+     "nicken": 0.2,
+     "kopf": 0.2
+    },
+    "ik": {
+     "an": true
+    },
+    "koerper": {
+     "heben": {
+      "ziehen": 0.015,
+      "trab": 0.03,
+      "flucht": 0.02
+     },
+     "hebenPhase": {
+      "ziehen": 0.12,
+      "trab": 0.15,
+      "flucht": 0.55
+     },
+     "rollen": {
+      "ziehen": 0.05,
+      "trab": 0.025,
+      "flucht": 0.015
+     },
+     "verlagern": {
+      "ziehen": 0.02,
+      "trab": 0.01,
+      "flucht": 0
+     },
+     "welle": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0.06
+     },
+     "wellePhase": 0.15
+    },
+    "kopf": {
+     "haltung": {
+      "stehen": -0.3,
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0.22
+     },
+     "nicken": {
+      "ziehen": 0.1,
+      "trab": 0.03,
+      "flucht": 0.12
+     },
+     "nickPhase": {
+      "ziehen": 0.3,
+      "trab": 0.1,
+      "flucht": 0.85
+     },
+     "ausgleich": 0.3,
+     "geweih": {
+      "wiegen": 0.03,
+      "nach": 0.1
+     }
+    },
+    "uebergang": {
+     "beschl": {
+      "ziehen": 1.2,
+      "trab": 3,
+      "flucht": 7
+     },
+     "brems": 6,
+     "weich": 2.4,
+     "einblend": 0.65,
+     "crossFade": 0.3,
+     "takt0": 0.9
+    }
+   }
+  },
+  {
+   "id": "V4",
+   "name": "Fußfolge neu",
+   "kurz": "gerechnete Schrittkurve statt Video, Phasen korrigiert, weiche Übergänge",
+   "text": "Schritt aus der gerechneten Kurve statt aus dem Video, Fußfolge nach Phasen korrigiert (Schritt: Hinterhuf tritt in die Fährte, Trab: Hinterhuf etwas vor dem diagonalen Vorderhuf, Galopp: Quergalopp mit längerer Schwebe). Langsameres Beschleunigen und weiches Überblenden.",
+   "anders": "Video-Schritt aus, Fußfolge und Übergänge neu, leichte Körperbewegung.",
+   "aenderung": {
+    "video": {
+     "an": false
+    },
+    "fuss": {
+     "ziehen": {
+      "aufsetzen": {
+       "hl": 0,
+       "vl": 0.27,
+       "hr": 0.5,
+       "vr": 0.77
+      },
+      "boden": 0.66,
+      "schwung": 0.4,
+      "beugen": 0.8,
+      "hub": 0.12
+     },
+     "trab": {
+      "aufsetzen": {
+       "hl": 0,
+       "vr": 0.03,
+       "hr": 0.5,
+       "vl": 0.53
+      },
+      "boden": 0.38
+     },
+     "flucht": {
+      "aufsetzen": {
+       "hl": 0,
+       "hr": 0.12,
+       "vl": 0.38,
+       "vr": 0.5
+      },
+      "boden": 0.22
+     },
+     "uebertritt": 0.05
+    },
+    "koerper": {
+     "heben": {
+      "ziehen": 0.01,
+      "trab": 0.02,
+      "flucht": 0.015
+     },
+     "hebenPhase": {
+      "ziehen": 0.12,
+      "trab": 0.15,
+      "flucht": 0.55
+     }
+    },
+    "kopf": {
+     "nicken": {
+      "ziehen": 0.06,
+      "trab": 0.02,
+      "flucht": 0.08
+     },
+     "nickPhase": {
+      "ziehen": 0.3,
+      "trab": 0.1,
+      "flucht": 0.85
+     }
+    },
+    "uebergang": {
+     "beschl": {
+      "ziehen": 1,
+      "trab": 2,
+      "flucht": 5
+     },
+     "weich": 1.6,
+     "crossFade": 0.6
+    }
+   },
+   "abgeleitet": {
+    "ziehen": {
+     "schrittlaenge": 1.45,
+     "zyklus": 1.037,
+     "takt": 0.964
+    },
+    "trab": {
+     "schrittlaenge": 1.77,
+     "zyklus": 0.443,
+     "takt": 2.257
+    },
+    "flucht": {
+     "schrittlaenge": 4.55,
+     "zyklus": 0.38,
+     "takt": 2.635
+    }
+   },
+   "erbgut": {
+    "id": "V4",
+    "text": "Fußfolge neu",
+    "groesse": 1.1,
+    "tempo": {
+     "ziehen": 1.4,
+     "trab": 4,
+     "flucht": 12
+    },
+    "schritt": {
+     "ziehen": 1.32,
+     "trab": 1.611,
+     "flucht": 4.14
+    },
+    "fuss": {
+     "ziehen": {
+      "aufsetzen": {
+       "hl": 0,
+       "vl": 0.27,
+       "hr": 0.5,
+       "vr": 0.77
+      },
+      "boden": 0.66,
+      "schwung": 0.4,
+      "beugen": 0.8,
+      "hub": 0.12
+     },
+     "trab": {
+      "aufsetzen": {
+       "hl": 0,
+       "vr": 0.03,
+       "hr": 0.5,
+       "vl": 0.53
+      },
+      "boden": 0.38,
+      "schwung": 0.38,
+      "beugen": 1,
+      "hub": 0.24
+     },
+     "flucht": {
+      "aufsetzen": {
+       "hl": 0,
+       "hr": 0.12,
+       "vl": 0.38,
+       "vr": 0.5
+      },
+      "boden": 0.22,
+      "schwung": 0.5,
+      "beugen": 1.25,
+      "hub": 0.3
+     },
+     "weit": 1,
+     "sprung": 0.45,
+     "uebertritt": 0.05
+    },
+    "video": {
+     "an": false,
+     "heben": 0.2,
+     "nicken": 0.2,
+     "kopf": 0.2
+    },
+    "ik": {
+     "an": true
+    },
+    "koerper": {
+     "heben": {
+      "ziehen": 0.01,
+      "trab": 0.02,
+      "flucht": 0.015
+     },
+     "hebenPhase": {
+      "ziehen": 0.12,
+      "trab": 0.15,
+      "flucht": 0.55
+     },
+     "rollen": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "verlagern": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "welle": {
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0
+     },
+     "wellePhase": 0.15
+    },
+    "kopf": {
+     "haltung": {
+      "stehen": -0.3,
+      "ziehen": 0,
+      "trab": 0,
+      "flucht": 0.22
+     },
+     "nicken": {
+      "ziehen": 0.06,
+      "trab": 0.02,
+      "flucht": 0.08
+     },
+     "nickPhase": {
+      "ziehen": 0.3,
+      "trab": 0.1,
+      "flucht": 0.85
+     },
+     "ausgleich": 0,
+     "geweih": {
+      "wiegen": 0,
+      "nach": 0.1
+     }
+    },
+    "uebergang": {
+     "beschl": {
+      "ziehen": 1,
+      "trab": 2,
+      "flucht": 5
+     },
+     "brems": 6,
+     "weich": 1.6,
+     "einblend": 0.65,
+     "crossFade": 0.6,
+     "takt0": 0.9
+    }
+   }
+  },
+  {
+   "id": "V5",
+   "name": "Gesamtvorschlag",
+   "kurz": "Video-Schritt + Fuß-IK + maßvolle Körperbewegung, längere Schritte, gestreckt in der Flucht",
+   "text": "Bester Gesamtvorschlag: Video-Schritt mit Fuß-IK, Hinterhuf tritt etwas weiter vor, maßvolle Körperbewegung, Kopf nickt im Schritt, ruhig im Trab, Hals gestreckt in der Flucht. Längere Trab- und Fluchtsprünge (ruhigerer Takt), Rückenwelle im Galopp, weiche Übergänge.",
+   "anders": "Längere Schritte, Fußfolge im Galopp, Kopfhaltung je Gangart, maßvolle Körperbewegung.",
+   "aenderung": {
+    "schritt": {
+     "ziehen": 1.36,
+     "trab": 1.75,
+     "flucht": 4.4
+    },
+    "fuss": {
+     "flucht": {
+      "aufsetzen": {
+       "hl": 0,
+       "hr": 0.11,
+       "vl": 0.38,
+       "vr": 0.49
+      },
+      "boden": 0.22
+     },
+     "sprung": 0.35,
+     "uebertritt": 0.03
+    },
+    "video": {
+     "heben": 0.25
+    },
+    "koerper": {
+     "heben": {
+      "ziehen": 0.008,
+      "trab": 0.02,
+      "flucht": 0.015
+     },
+     "hebenPhase": {
+      "ziehen": 0.12,
+      "trab": 0.15,
+      "flucht": 0.55
+     },
+     "rollen": {
+      "ziehen": 0.035,
+      "trab": 0.02,
+      "flucht": 0.01
+     },
+     "verlagern": {
+      "ziehen": 0.012,
+      "trab": 0.006,
+      "flucht": 0
+     },
+     "welle": {
+      "ziehen": 0,
+      "trab": 0.01,
+      "flucht": 0.08
+     }
+    },
+    "kopf": {
+     "haltung": {
+      "stehen": -0.25,
+      "ziehen": 0.05,
+      "trab": -0.05,
+      "flucht": 0.32
+     },
+     "nicken": {
+      "ziehen": 0.06,
+      "trab": 0.015,
+      "flucht": 0.07
+     },
+     "nickPhase": {
+      "ziehen": 0.3,
+      "trab": 0.1,
+      "flucht": 0.85
+     },
+     "ausgleich": 0.4,
+     "geweih": {
+      "wiegen": 0.015,
+      "nach": 0.12
+     }
+    },
+    "uebergang": {
+     "beschl": {
+      "ziehen": 1,
+      "trab": 2.5,
+      "flucht": 6
+     },
+     "weich": 2,
+     "crossFade": 0.45
+    }
+   },
+   "abgeleitet": {
+    "ziehen": {
+     "schrittlaenge": 1.5,
+     "zyklus": 1.069,
+     "takt": 0.936
+    },
+    "trab": {
+     "schrittlaenge": 1.93,
+     "zyklus": 0.481,
+     "takt": 2.078
+    },
+    "flucht": {
+     "schrittlaenge": 4.84,
+     "zyklus": 0.403,
+     "takt": 2.479
+    }
+   },
+   "erbgut": {
+    "id": "V5",
+    "text": "Gesamtvorschlag",
+    "groesse": 1.1,
+    "tempo": {
+     "ziehen": 1.4,
+     "trab": 4,
+     "flucht": 12
+    },
+    "schritt": {
+     "ziehen": 1.36,
+     "trab": 1.75,
+     "flucht": 4.4
+    },
+    "fuss": {
+     "ziehen": {
+      "aufsetzen": {
+       "hl": 0,
+       "vl": 0.25,
+       "hr": 0.5,
+       "vr": 0.75
+      },
+      "boden": 0.68,
+      "schwung": 0.36,
+      "beugen": 0.75,
+      "hub": 0.14
+     },
+     "trab": {
+      "aufsetzen": {
+       "hl": 0,
+       "vr": 0,
+       "hr": 0.5,
+       "vl": 0.5
+      },
+      "boden": 0.4,
+      "schwung": 0.38,
+      "beugen": 1,
+      "hub": 0.24
+     },
+     "flucht": {
+      "aufsetzen": {
+       "hl": 0,
+       "hr": 0.11,
+       "vl": 0.38,
+       "vr": 0.49
+      },
+      "boden": 0.22,
+      "schwung": 0.5,
+      "beugen": 1.25,
+      "hub": 0.3
+     },
+     "weit": 1,
+     "sprung": 0.35,
+     "uebertritt": 0.03
+    },
+    "video": {
+     "an": true,
+     "heben": 0.25,
+     "nicken": 0.2,
+     "kopf": 0.2
+    },
+    "ik": {
+     "an": true
+    },
+    "koerper": {
+     "heben": {
+      "ziehen": 0.008,
+      "trab": 0.02,
+      "flucht": 0.015
+     },
+     "hebenPhase": {
+      "ziehen": 0.12,
+      "trab": 0.15,
+      "flucht": 0.55
+     },
+     "rollen": {
+      "ziehen": 0.035,
+      "trab": 0.02,
+      "flucht": 0.01
+     },
+     "verlagern": {
+      "ziehen": 0.012,
+      "trab": 0.006,
+      "flucht": 0
+     },
+     "welle": {
+      "ziehen": 0,
+      "trab": 0.01,
+      "flucht": 0.08
+     },
+     "wellePhase": 0.15
+    },
+    "kopf": {
+     "haltung": {
+      "stehen": -0.25,
+      "ziehen": 0.05,
+      "trab": -0.05,
+      "flucht": 0.32
+     },
+     "nicken": {
+      "ziehen": 0.06,
+      "trab": 0.015,
+      "flucht": 0.07
+     },
+     "nickPhase": {
+      "ziehen": 0.3,
+      "trab": 0.1,
+      "flucht": 0.85
+     },
+     "ausgleich": 0.4,
+     "geweih": {
+      "wiegen": 0.015,
+      "nach": 0.12
+     }
+    },
+    "uebergang": {
+     "beschl": {
+      "ziehen": 1,
+      "trab": 2.5,
+      "flucht": 6
+     },
+     "brems": 6,
+     "weich": 2,
+     "einblend": 0.65,
+     "crossFade": 0.45,
+     "takt0": 0.9
+    }
+   }
+  }
+ ]
+}
