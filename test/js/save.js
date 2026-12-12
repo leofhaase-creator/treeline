@@ -7,11 +7,12 @@
 //   v4 = nur im Testordner (+ wildkammer) bzw. Test-Kanal test-modi (+ spielmodus, story, modusAblage)
 //   v5 = Release 12/2026: wildkammer + spielmodus ('frei'|'story') + story (XP, Forschung, story.tut = Jagdschein) + modusAblage
 //   v6 = Release Kirrung 08.12.2026: + kirrung (Futter-Ware, Tragen, Quad-Ladung, Schale, Salz); wildkammer.items[].aufg; Einstellungen autoSch/lay/gfx/vol (fehlen sie, gilt der Standard)
+//   v8 = Bauen 12.12.2026: + bauen (Pläne, Holz auf der Palette, Holz auf Fahrzeugen, Holzstapel, Baustellen, fertige Objekte); kirrung.stellen (Inhalt gebauter Futterschalen/Salzlecken)
 //   v7 = Fahrzeuge 09.12.2026: Carry + Truck (ausruestung.vehicles 'carry'/'truck'); Ladung gehört einem Fahrzeug: wildkammer.items[].fz und kirrung.ql[].fz ('quad'|'carry'|'truck', alte Ladung = 'quad')
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=7;
+const SAVE_V=8;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
 // Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server, nur localhost) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
@@ -111,7 +112,9 @@ const SAVE_MIGR={
     const fz=s=>{if(!s||typeof s!=='object')return s;const r=Object.assign({},s);
       if(r.wildkammer&&typeof r.wildkammer==='object'&&Array.isArray(r.wildkammer.items))r.wildkammer=Object.assign({},r.wildkammer,{items:r.wildkammer.items.map(it=>it&&typeof it==='object'&&it.ort==='quad'&&!it.fz?Object.assign({},it,{fz:'quad'}):it)});
       if(r.kirrung&&typeof r.kirrung==='object'&&Array.isArray(r.kirrung.ql))r.kirrung=Object.assign({},r.kirrung,{ql:r.kirrung.ql.map(it=>it&&typeof it==='object'&&!it.fz?Object.assign({},it,{fz:'quad'}):it)});return r};
-    const m=fz(n);if(m.modusAblage&&typeof m.modusAblage==='object')for(const k of Object.keys(m.modusAblage))m.modusAblage[k]=fz(m.modusAblage[k]);return m}
+    const m=fz(n);if(m.modusAblage&&typeof m.modusAblage==='object')for(const k of Object.keys(m.modusAblage))m.modusAblage[k]=fz(m.modusAblage[k]);return m},
+  // v8 (Bauen 12.12.2026): neues Feld bauen (leer = nichts gekauft, nichts gebaut). Alles andere bleibt, wie es ist.
+  7:o=>{const n=Object.assign({},o,{v:8});if(!n.bauen||typeof n.bauen!=='object'||Array.isArray(n.bauen))n.bauen=null;return n}
 };
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}
@@ -126,7 +129,7 @@ function saveMigrate(o){
   try{
     o.v=Math.floor(+o.v)||0;
     // ohne Versionsnummer: an den Feldern erkennen, aus welcher Fassung der Stand kommt
-    if(!o.v)o.v=o.keys?1:('kirrung' in o)?5:('spielmodus' in o||'wildkammer' in o)?4:('uhrzeitMin' in o)?3:('geld' in o||'ausruestung' in o)?2:1;
+    if(!o.v)o.v=o.keys?1:('bauen' in o)?7:('kirrung' in o)?5:('spielmodus' in o||'wildkammer' in o)?4:('uhrzeitMin' in o)?3:('geld' in o||'ausruestung' in o)?2:1;
     let guard=0;while(o.v<SAVE_V&&SAVE_MIGR[o.v]&&guard++<20)o=SAVE_MIGR[o.v](o);
     return saveNormalize(o);
   }catch(e){console.warn('Spielstand-Migration:',e&&e.message);return saveKaputt(roh,'Migration: '+(e&&e.message||e))}
@@ -159,6 +162,8 @@ function saveNormalize(s){
   if(!s.ausruestung.vehicles||!Array.isArray(s.ausruestung.vehicles))s.ausruestung.vehicles=[];   // fehlte in alten Ständen
   if(!('wildkammer' in s))s.wildkammer=null;
   if(!s.kirrung||typeof s.kirrung!=='object'||Array.isArray(s.kirrung))s.kirrung=null;
+  if(!s.bauen||typeof s.bauen!=='object'||Array.isArray(s.bauen))s.bauen=null;
+  if(s.kirrung&&s.kirrung.stellen!=null&&!Array.isArray(s.kirrung.stellen))s.kirrung.stellen=[];
   // Ladung ohne Fahrzeug (fz) liegt auf dem Quad
   if(s.kirrung&&Array.isArray(s.kirrung.ql))for(const it of s.kirrung.ql)if(it&&typeof it==='object'&&!it.fz)it.fz='quad';
   if(s.wildkammer&&typeof s.wildkammer==='object'&&Array.isArray(s.wildkammer.items))for(const it of s.wildkammer.items)if(it&&typeof it==='object'&&it.ort==='quad'&&!it.fz)it.fz='quad';
