@@ -7,14 +7,15 @@
 // Fertige Hochsitze: aufbaumen, Sicht, Schießen wie an den Kanzeln (Wild kommt vor den Hochsitz). Futterschale/Salzlecke: Futterstellen der Kirrung (KIRRUNG.stelleNeu).
 // Spielstand: Feld s.bauen (SAVE_V 8); Inhalt gebauter Futterstellen in s.kirrung.stellen. Globaler Name: BAU.
 const BAU=(()=>{
+// Liste 3: Augenhöhe Ansitzturm 6,95 → 7,15 (saß zu tief), Hoher Ansitzturm 7,2 → 6,7 (saß unter dem Dach)
 // eye/ladder: Modell-Koordinaten (Front = −z, Leiter hinten +z); zone: [Abstand vor dem Sitz, Halbachse, –, Mindestabstand Wild]
 const TYP={
-  salzlecke:{name:'Salzlecke',kurz:'Pfahl mit Salzleckstein – lockt Reh, Rot- und Damwild',art:'salz',holz:2,plan:150,node:'bau_hs'},
+  salzlecke:{name:'Salzlecke',kurz:'Pfahl für einen Salzleckstein – lockt Reh, Rot- und Damwild',art:'salz',holz:2,plan:150,node:'bau_hs'},
   schale:{name:'Futterschale',kurz:'Kirrung zum Befüllen mit Futter',art:'schale',holz:4,plan:250,node:'bau_hs'},
   hs_wellblech:{name:'Ansitz Wellblech',kurz:'offener Ansitz, Sitz 3,4 m hoch',art:'hochsitz',holz:12,plan:600,node:'bau_hs',eye:[0,4.75,-.45],ladder:[0,0,2.4],zone:[45,30,12],waende:true},
   hs_spitzdach:{name:'Hochsitz Spitzdach',kurz:'mit Dach und Brüstung, Sitz 3,4 m hoch',art:'hochsitz',holz:16,plan:900,node:'bau_hs',eye:[0,4.75,-.45],ladder:[0,0,2.4],zone:[50,33,12],waende:true},
-  turm:{name:'Ansitzturm',kurz:'Sitz 5,7 m hoch, weiter Blick',art:'hochsitz',holz:24,plan:1400,node:'bau_turm',eye:[0,6.95,.1],ladder:[0,0,2.0],zone:[70,44,20]},
-  turm_hoch:{name:'Hoher Ansitzturm',kurz:'Sitz 6 m hoch, sehr weiter Blick',art:'hochsitz',holz:30,plan:2000,node:'bau_turm',eye:[0,7.2,.1],ladder:[0,0,2.0],zone:[90,54,25]}};
+  turm:{name:'Ansitzturm',kurz:'Sitz 5,7 m hoch, weiter Blick',art:'hochsitz',holz:24,plan:1400,node:'bau_turm',eye:[0,7.15,.1],ladder:[0,0,2.0],zone:[70,44,20]},
+  turm_hoch:{name:'Hoher Ansitzturm',kurz:'Sitz 6 m hoch, sehr weiter Blick',art:'hochsitz',holz:30,plan:2000,node:'bau_turm',eye:[0,6.7,.1],ladder:[0,0,2.0],zone:[90,54,25]}};
 const REIHE=['salzlecke','schale','hs_wellblech','hs_spitzdach','turm','turm_hoch'];
 const PAKETE=[[5,120],[10,220],[20,400]];          // [Holz, Preis $]
 const PAL_MAX=40;                                    // Holz auf der Palette vor dem Schuppen
@@ -124,6 +125,21 @@ function fzSync(){if(typeof FZ==='undefined')return;for(const f of FZ.list){if(!
   while(g.children.length)g.remove(g.children[0]);if(!n)continue;
   if(f.id==='quad'){const s=holzStapel(n,true,4,.72);s.position.set(0,.95,.71);g.add(s)}
   else{const b=f.t.bed,zs=b.z,zc=(zs[0]+zs[zs.length-1])/2,s=holzStapel(n,true,f.id==='truck'?6:5,f.id==='truck'?1.08:.9);s.position.set(b.x,b.y+.02,zc);g.add(s)}}}
+// Liste 3: Ladeplatz für Holz auf den Fahrzeugen zeigen – Schild „Holz 8/16“ über der Ladung; liegt Holz in der Nähe, zeigt ein blauer Rahmen die leere Ladefläche
+function ladeOrt(f){if(f.id==='quad')return {x:0,y:.95,z:.71,w:.82,l:.66};const b=f.t.bed,zs=b.z;return {x:b.x,y:b.y,z:(zs[0]+zs[zs.length-1])/2,w:f.id==='truck'?1.3:1.1,l:Math.abs(zs[zs.length-1]-zs[0])+(f.id==='truck'?1.1:.9)}}
+function fzSchild(n,cap){const c=document.createElement('canvas');c.width=256;c.height=84;const x=c.getContext&&c.getContext('2d');
+  if(x){x.fillStyle='rgba(16,22,30,.72)';x.strokeStyle=n?'rgba(255,215,122,.85)':'rgba(140,200,255,.85)';x.lineWidth=3;x.beginPath();if(x.roundRect)x.roundRect(4,4,248,76,16);else x.rect(4,4,248,76);x.fill();x.stroke();
+    x.fillStyle=n?'#ffd77a':'#d8efff';x.font='700 40px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Holz '+n+'/'+cap,128,44)}
+  const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(1.5,.5,1);s.renderOrder=5;return s}
+const RAHMEN_M=new THREE.LineBasicMaterial({color:0x8cc8ff,transparent:true,opacity:.95,depthTest:false}),RAHMEN_F=new THREE.MeshBasicMaterial({color:0x5aa8ff,transparent:true,opacity:.16,depthWrite:false});
+function holzNahFz(f){if(holzAuf(f.id)||fremdLadung(f))return false;const p=palW();if(B.holz>0&&fzDist(f,p.x,p.z)<12)return true;return B.stapel.some(st=>st.n>0&&fzDist(f,st.x,st.z)<12)}
+function fzInfo(){if(typeof FZ==='undefined')return;for(const f of FZ.list){if(!f.g||!f.owned)continue;const n=B.lad[f.id]||0,nah=!n&&holzNahFz(f),g=fzLadeGruppe(f,'holzInfo'),key=n+'|'+(nah?1:0);
+  if(g.userData.key!==key){g.userData.key=key;while(g.children.length)g.remove(g.children[0]);const o=ladeOrt(f);
+    if(n||nah){const s=fzSchild(n,LAD[f.id]||0);s.position.set(o.x,o.y+(n?(f.id==='quad'?1.0:1.15):.85),o.z);g.add(s)}
+    if(nah){const bg=new THREE.BoxGeometry(o.w,.42,o.l),r=new THREE.LineSegments(new THREE.EdgesGeometry(bg),RAHMEN_M);r.position.set(o.x,o.y+.22,o.z);r.renderOrder=4;g.add(r);
+      const m=new THREE.Mesh(bg,RAHMEN_F);m.position.copy(r.position);g.add(m)}}
+  // nicht vor der Fahrersicht, nur in der Nähe
+  g.visible=(n>0||nah)&&!(FZ.driving===f&&FZ.kamera!=='aussen')&&Math.hypot(f.x-cam.position.x,f.z-cam.position.z)<35}}
 // ---------- Fahrzeuge: Holz nur auf leerer Ladefläche ----------
 const holzAuf=id=>(B.lad[id]||0)>0;
 function fremdLadung(f){try{const L=fzLadung(f);return L.w.length+L.k.length}catch(e){return 0}}
@@ -135,15 +151,29 @@ if(typeof vehBlocked==='function'){const _b=vehBlocked;vehBlocked=function(x,z){
   for(const o of B.obj){const e=M[o.typ];if(e&&e.ready&&Math.hypot(o.x-x,o.z-z)<Math.min(e.hx,e.hz)+.6)return TYP[o.typ].art==='hochsitz'?'Hochsitz':TYP[o.typ].name}
   const p=palW();if(Math.abs(x-p.x)<1.6&&Math.abs(z-p.z)<1)return 'Palette';return null}}
 function aufladen(quelle,f){const cap=LAD[f.id]||0,frei=cap-(B.lad[f.id]||0);
-  if(fremdLadung(f)){msg(f.t.der+' hat schon andere Ladung – Holz nur auf leerer Ladefläche',3);return}
+  if(fremdLadung(f)){const L=fzLadung(f);
+    // Liste 3: nur Futter drauf → fragen, ob es neben das Fahrzeug gelegt werden soll; Wild gehört in die Wildkammer
+    if(!L.w.length&&L.k.length&&typeof STEU!=='undefined'&&STEU.frage&&typeof KIRRUNG!=='undefined'&&KIRRUNG.fzAblegen){
+      STEU.frage('Ladung ablegen?',f.t.der+' hat Futter geladen ('+L.k.length+'). Holz geht nur auf eine leere Ladefläche.',[['Nein',null],['Futter ablegen, Holz laden',()=>{const n=KIRRUNG.fzAblegen(f);msg(n+' × Futter neben '+f.t.der.replace(/^D(as|er)/,m=>m==='Das'?'das':'den')+' gelegt',2);aufladen(quelle,f)}]]);return}
+    msg(f.t.der+(L.w.length?' hat Wild geladen – erst an der Wildkammer abladen. Holz nur auf leerer Ladefläche':' hat schon andere Ladung – Holz nur auf leerer Ladefläche'),3);return}
   if(frei<=0){msg(f.t.der+' ist voll ('+cap+' Holz)',2.4);return}
   const have=quelle==='pal'?B.holz:quelle.n,n=Math.min(frei,have);if(n<=0)return;
   if(quelle==='pal')B.holz-=n;else{quelle.n-=n;if(quelle.n<=0)B.stapel.splice(B.stapel.indexOf(quelle),1)}
   B.lad[f.id]=(B.lad[f.id]||0)+n;B.dirty=true;msg(n+' Holz '+f.t.auf+' geladen ('+B.lad[f.id]+'/'+cap+') – fahr zur Baustelle',2.8);save('holz laden')}
 function verbauen(o,f){const T=TYP[o.typ],need=T.holz-o.holz,n=Math.min(need,B.lad[f.id]||0);if(n<=0)return;
   o.holz+=n;B.lad[f.id]-=n;if(!B.lad[f.id])delete B.lad[f.id];B.dirty=true;
-  if(o.holz>=T.holz){o.holz=T.holz;msg(n+' Holz verbaut – '+T.name+' ist fertig!'+(T.art==='hochsitz'?' An der Leiter kannst du aufbaumen.':' Jetzt befüllen wie die Kirrung.'),4)}
+  if(o.holz>=T.holz){o.holz=T.holz;msg(n+' Holz verbaut – '+T.name+' ist fertig!'+(T.art==='hochsitz'?' An der Leiter kannst du aufbaumen.':T.art==='salz'?' Jetzt einen Salzleckstein aufsetzen (Futter-Bestellung am Schuppen).':' Jetzt befüllen wie die Kirrung.'),4)}
   else msg(n+' Holz verbaut – '+T.name+': Holz '+o.holz+'/'+T.holz+(B.lad[f.id]?'':' · nächste Fuhre holen'),3);save('verbauen')}
+// Liste 3: „Holz verbauen“ auch im Fenster „Baustelle ansehen“ – aus einem Fahrzeug mit Holz in der Nähe oder einem Holzstapel an der Baustelle
+function verbauQuellen(o){const e=M[o.typ],r=(e&&e.ready?e.r:2),q=[];
+  if(typeof FZ!=='undefined'&&!FZ.driving)for(const f of FZ.list){if(f.ready&&f.owned&&holzAuf(f.id)&&fzDist(f,o.x,o.z)<=r+9)q.push({f,n:B.lad[f.id]})}
+  for(const st of B.stapel)if(st.n>0&&Math.hypot(st.x-o.x,st.z-o.z)<=r+8)q.push({st,n:st.n});return q}
+function verbauenAlles(o){const T=TYP[o.typ];let n=0;
+  for(const q of verbauQuellen(o)){const need=T.holz-o.holz;if(need<=0)break;
+    if(q.f){const a=o.holz;verbauen(o,q.f);n+=o.holz-a}
+    else{const m=Math.min(need,q.st.n);q.st.n-=m;o.holz+=m;n+=m;if(q.st.n<=0)B.stapel.splice(B.stapel.indexOf(q.st),1);B.dirty=true;
+      if(o.holz>=T.holz){o.holz=T.holz;msg(m+' Holz vom Stapel verbaut – '+T.name+' ist fertig!',4)}else msg(m+' Holz vom Stapel verbaut – Holz '+o.holz+'/'+T.holz,3);save('verbauen')}}
+  if(!n)msg('Kein Holz hier – fahr Holz mit Quad, Carry oder Truck an die Baustelle',3);return n}
 function abladen(f){const n=B.lad[f.id]||0;if(!n)return;const p=palW();
   if(Math.hypot(PL.x-p.x,PL.z-p.z)<6){const m=Math.min(n,PAL_MAX-B.holz);if(m<=0){msg('Die Holz-Palette ist voll ('+PAL_MAX+')',2.4);return}B.holz+=m;B.lad[f.id]=n-m;if(!B.lad[f.id])delete B.lad[f.id];B.dirty=true;msg(m+' Holz zurück auf die Palette',2.2);save('holz abladen');return}
   // hinter dem Fahrzeug auf den Boden
@@ -241,11 +271,13 @@ function render(){const o=$('bauOv');if(!o||!B.ov)return;let h='';
     h+='<div class="row"><h2>Baustelle · '+T.name+'</h2><button class="x" data-a="zu">✕ Schließen</button></div>';
     h+='<div class="row"><span>Holz '+x.holz+'/'+T.holz+'</span><div class="bar" style="flex:1"><b style="width:'+pr+'%"></b></div><span>'+pr+' %</span></div>';
     h+='<div class="sub">Holz holst du mit Quad ('+LAD.quad+'), Carry ('+LAD.carry+') oder Truck ('+LAD.truck+') von der Palette vor dem Schuppen. Hier abladen = verbauen.</div>';
+    {const q=verbauQuellen(x),n=Math.min(T.holz-x.holz,q.reduce((a,b)=>a+b.n,0));
+      h+='<div class="row" style="margin-top:8px"><button class="buy" data-a="verb"'+(n?'':' disabled')+'>Holz verbauen'+(n?' ('+n+')':'')+'</button>'+(n?'':'<span class="sub">Kein Holz hier – Fahrzeug mit Holz heranfahren</span>')+'</div>'}
     if(!B.frage)h+='<div class="row" style="margin-top:8px"><button data-a="frage">Baustelle abbrechen</button></div>';
     else h+='<div class="frage"><b>Baustelle wirklich abbrechen?</b><div class="sub">'+(x.holz?'Das verbaute Holz ('+x.holz+') bleibt hier als Holzstapel liegen.':'Es ist noch kein Holz verbaut.')+' Der Bauplan bleibt dir.</div><div class="row"><button data-a="weg" class="rot">Ja, abbrechen</button><button data-a="nein">Nein</button></div></div>'}
   o.innerHTML=h}
 function klick(e){const b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();const a=b.dataset.a;
-  if(a==='zu')return zu();if(a==='plan')return planStart(b.dataset.k);if(a==='frage'){B.frage=true;return render()}if(a==='nein'){B.frage=false;return render()}
+  if(a==='zu')return zu();if(a==='plan')return planStart(b.dataset.k);if(a==='frage'){B.frage=true;return render()}if(a==='verb'){const x=B.ovObj;if(x){verbauenAlles(x);if(B.dirty){B.dirty=false;sync()}if(x.holz>=TYP[x.typ].holz)return zu()}return render()}if(a==='nein'){B.frage=false;return render()}
   if(a==='weg'){const x=B.ovObj;if(x){B.obj.splice(B.obj.indexOf(x),1);if(x.holz>0){const f=fwd(x.yaw),T=TYP[x.typ],e=M[x.typ],d=(e?e.hz:1.5)+1.5;
       B.stapel.push({id:'h'+(B.next++),x:+(x.x-f.x*d).toFixed(2),z:+(x.z-f.z*d).toFixed(2),n:x.holz,ry:x.yaw})}B.dirty=true;msg('Baustelle abgebrochen'+(x.holz?' – '+x.holz+' Holz liegt als Stapel daneben':''),3);save('baustelle weg')}return zu()}}
 // ---------- Knopf „Planen“, Leiste, Tasten ----------
@@ -294,7 +326,7 @@ function tick(dt){if(!started||!insel())return;
     if(o.holz>=T.holz&&o.pv>=1){o.fertig=true;o.neu=true;B.dirty=true;save('fertig')}
     if(v&&v.lab)v.lab.visible=Math.hypot(o.x-cam.position.x,o.z-cam.position.z)<160}
   planTick(dt);hudKnopf();
-  if(B.dirty){B.dirty=false;sync()}else fzSync()}
+  if(B.dirty){B.dirty=false;sync()}else fzSync();fzInfo()}
 if(typeof updateAnimals==='function'){const _ua=updateAnimals;updateAnimals=function(dt){const r=_ua.apply(this,arguments);try{tick(dt)}catch(e){console.warn('Bauen',e)}return r}}
 if(typeof grassFilter==='function'){const _gf=grassFilter;grassFilter=function(x,z){try{if(insel()){const p=palW();if(Math.abs(x-p.x)<2.4&&Math.abs(z-p.z)<1.8)return 0;
   for(const o of B.obj){const e=M[o.typ];if(Math.hypot(x-o.x,z-o.z)<(e&&e.ready?e.r:2)+1)return 0}for(const s of B.stapel)if(Math.hypot(x-s.x,z-s.z)<1.6)return 0}}catch(e){}return _gf.apply(this,arguments)}}
@@ -315,6 +347,9 @@ function apply(d){B.plaene=[];B.holz=0;B.lad={};B.stapel=[];B.obj=[];B.sitz=null
   B.dirty=true;hudKnopf()}
 {const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.bauen=collect()}catch(e){}return s}}
 {const _a=saveApply;saveApply=function(s){const r=_a.apply(this,arguments);try{apply((SAVE.base&&SAVE.base.bauen)||(s&&s.bauen))}catch(e){console.warn('Bauen laden',e)}return r}}
-Object.assign(B,{holzAuf,gueltig,planStart,planEnde,planBauen,planDreh,planDist,planLage,kaufHolz,kaufPlan,aufladen,verbauen,abladen,aufbaumen,abbaumen,oeffnen,panel,zu,collect,apply,sync,M,S,laden,palW,sitzObj,objW});
+// Liste 3: unfertige Baustelle neben einem Fahrzeug (für „Ladung ablegen?“ beim Aussteigen)
+function baustelleBei(f){let best=null,bd=1e9;for(const o of B.obj){if(o.fertig)continue;const e=M[o.typ],d=fzDist(f,o.x,o.z);if(d<=(e&&e.ready?e.r:2)+9&&d<bd){bd=d;best=o}}return best}
+const ladung=id=>B.lad[id]||0;
+Object.assign(B,{baustelleBei,ladung,verbauenAlles,TYP,LAD,holzAuf,gueltig,planStart,planEnde,planBauen,planDreh,planDist,planLage,kaufHolz,kaufPlan,aufladen,verbauen,abladen,aufbaumen,abbaumen,oeffnen,panel,zu,collect,apply,sync,M,S,laden,palW,sitzObj,objW});
 return B;
 })();

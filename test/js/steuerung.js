@@ -164,6 +164,14 @@ const prio=id=>{const i=PRIO.indexOf(id);return i<0?99:i};   // fest (nicht vers
 const klasse=()=>Math.min(innerWidth,innerHeight)<520?'klein':'gross';
 function layAlle(){const L=cfg.lay&&typeof cfg.lay==='object'?JSON.parse(JSON.stringify(cfg.lay)):{};return L}
 const RAND=4;
+// Start-Layout (Liste 3, 12.12.2026): neue Spieler sehen nur Schuss, ZF, Glas, Atem und Ducken (plus Aktion, Bergen, Karte, Waffe – die erscheinen nur, wenn man sie braucht).
+// cfg.knAus = Knöpfe, die ohne eigene Anordnung ausgeblendet sind. Fehlt es (alte Spielstände), bleibt alles wie bisher sichtbar.
+const START_AUS=['call','prone','stick','schBtn','lampBtn','bauBtn'];
+const knAus=()=>Array.isArray(cfg.knAus)?cfg.knAus:[];
+// Ist der Knopf in der Anordnung für diesen Bildschirm eingeblendet?
+function knSichtbar(id){const L=layAlle()[klasse()];if(L&&Object.keys(L).length)return !L[id]||L[id].v!==false;return !knAus().includes(id)}
+// Knopf einblenden (in allen gespeicherten Anordnungen); den Platz sucht anwenden() frei
+function knEin(id){cfgSet('knAus',knAus().filter(x=>x!==id));const L=layAlle();let neu=false;for(const c in L)if(L[c]&&L[c][id]&&L[c][id].v===false){L[c][id].v=true;neu=true}if(neu)cfgSet('lay',L);anwenden()}
 // Größe/Lage eines Knopfs messen (auch wenn er gerade ausgeblendet ist)
 function messen(id){const el=$(id);if(!el)return null;let r=el.getBoundingClientRect(),zur=null;
   if(!(r.width>0&&r.height>0)||getComputedStyle(el).display==='none'){zur=[el.style.getPropertyValue('display'),el.style.getPropertyPriority('display'),el.style.getPropertyValue('visibility'),el.style.getPropertyPriority('visibility')];
@@ -178,7 +186,7 @@ const schneidet=(a,b,m=2)=>a.x<b.x+b.w+m&&b.x<a.x+a.w+m&&a.y<b.y+b.h+m&&b.y<a.y+
 function frei(r,andere){const W=innerWidth,H=innerHeight;const ok=q=>q.x>=RAND&&q.y>=RAND&&q.x+q.w<=W-RAND&&q.y+q.h<=H-RAND&&!andere.some(o=>schneidet(q,o));
   if(ok(r))return r;for(let d=8;d<Math.max(W,H);d+=8){const n=Math.max(8,Math.round(d/5));for(let i=0;i<n;i++){const a=i/n*6.283,q={x:r.x+Math.cos(a)*d,y:r.y+Math.sin(a)*d,w:r.w,h:r.h};if(ok(q))return q}}return null}
 // CSS für die eigene Anordnung schreiben; vorher Überlappungen auf diesem Bildschirm auflösen
-function anwenden(){const L=layAlle()[klasse()];if(!L||!Object.keys(L).length){ST.textContent='';document.body.classList.remove('layEigen');return}
+function anwenden(){const L=layAlle()[klasse()];if(!L||!Object.keys(L).length){ST.textContent=knAus().map(id=>'#'+id+'#'+id+'{visibility:hidden!important;pointer-events:none!important}').join('\n');document.body.classList.remove('layEigen');return}
   const fest=FEST.map(messen).filter(Boolean),plaetze=[...fest];let css='';
   for(const [id] of KN.slice().sort((p,q)=>prio(p[0])-prio(q[0]))){const e=L[id];if(!e)continue;
     if(e.v===false){css+='#'+id+'#'+id+'{visibility:hidden!important;pointer-events:none!important}\n';continue}
@@ -195,7 +203,7 @@ const ED={on:false,list:[],sel:null,drag:null};
 function editorAuf(){const s=$('settings');if(s)s.style.display='none';if(typeof draft!=='undefined')draft=null;paused=true;
   // aktuelle Anordnung (Standard oder eigene) messen
   const L=layAlle()[klasse()]||{};ED.list=[];
-  for(const [id,n] of KN){const m=messen(id);if(!m)continue;const e=L[id];ED.list.push({id,n,w:e?e.w:m.w,h:e?e.h:m.h,s:e?e.s:1,v:e?e.v!==false:true,rund:m.rund,
+  for(const [id,n] of KN){const m=messen(id);if(!m)continue;const e=L[id];ED.list.push({id,n,w:e?e.w:m.w,h:e?e.h:m.h,s:e?e.s:1,v:e?e.v!==false:!(Object.keys(L).length?false:knAus().includes(id)),rund:m.rund,
     r:{x:m.x+(m.w-(e?e.w*e.s:m.w))/2,y:m.y+(m.h-(e?e.h*e.s:m.h))/2,w:e?e.w*e.s:m.w,h:e?e.h*e.s:m.h}})}
   // ausgeblendete Knöpfe stehen im Stylesheet unsichtbar, ihre Lage stimmt trotzdem; Start-Überlappungen auflösen
   const fest=FEST.map(messen).filter(Boolean);ED.fest=fest;const pl=[...fest];
@@ -224,7 +232,7 @@ function zeichnen(){const ov=$('layEd');if(!ov)return;ov.textContent='';
   for(const ev of ['pointerdown','touchstart'])bar.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
   bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const a=b.dataset.a;
     if(a==='ok')return editorZu(true);if(a==='ab')return editorZu(false);
-    if(a==='reset'){const L=layAlle();delete L[klasse()];cfgSet('lay',L);anwenden();editorAuf();msg('Start-Layout wiederhergestellt',2);return}
+    if(a==='reset'){const L=layAlle();delete L[klasse()];cfgSet('lay',L);cfgSet('knAus',START_AUS.filter(id=>!KAUF.some(q=>q[0]===id&&q[2]())));anwenden();editorAuf();msg('Start-Layout wiederhergestellt',2);return}
     if(!k)return;
     if(a==='kl'||a==='gr'){const s0=k.s,r0=Object.assign({},k.r),s=clamp(Math.round((k.s+(a==='gr'?.1:-.1))*10)/10,.6,1.6);if(s===k.s)return;
       const cx=k.r.x+k.r.w/2,cy=k.r.y+k.r.h/2;k.s=s;k.r={x:cx-k.w*s/2,y:cy-k.h*s/2,w:k.w*s,h:k.h*s};
@@ -236,5 +244,42 @@ function zeichnen(){const ov=$('layEd');if(!ov)return;ov.textContent='';
   requestAnimationFrame(()=>{const b=bar.getBoundingClientRect();if(k&&schneidet(b,k.r,0)){bar.style.top='auto';bar.style.bottom='max(8px,env(safe-area-inset-bottom))'}})}
 addEventListener('keydown',e=>{if(ED.on&&e.key==='Escape')editorZu(false)});
 
-return {SCH,ED,schultern,anschlag,schWechsel,bereit,anschuesseLoeschen,anwenden,editorAuf,editorZu,messen,klasse,touchNah,tabs,KN};
+// ----- Knopf beim Kauf anbieten (Liste 3): Kauft man etwas, dessen Knopf ausgeblendet ist, fragt das Spiel, ob er jetzt dazukommen soll -----
+// cfg.knHatte = Knöpfe, deren Ding man schon hatte (dann wird nicht mehr gefragt). Fehlt es (alter Stand), zählt beim ersten Blick alles, was man schon hat.
+const KAUF=[['lampBtn','Lampe','eine Taschenlampe',()=>document.body.classList.contains('hasLamp')],
+  ['bauBtn','Planen','einen Bauplan',()=>document.body.classList.contains('bauHat')]].map(q=>[q[0],q[1],q[3],q[2]]);
+const knOffen=()=>['shopOv','krgOv','bauOv','settings','layEd','wkOv','revOv','mapOv','tlmTree','sleepOv','tlGate'].some(id=>{const e=$(id);return e&&getComputedStyle(e).display!=='none'});
+// Kleine Rückfrage oben in der Mitte (Milchglas): frage(titel, text, [[knopf, fn], …]) – der letzte Knopf ist der hervorgehobene. Auch für „Ladung ablegen?“.
+function frage(titel,text,knoepfe){let b=$('knFrage');
+  if(!b){b=document.createElement('div');b.id='knFrage';document.body.appendChild(b);
+    b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();b.style.display='none';const fn=(b._fn||[])[+t.dataset.i];b._fn=null;if(fn)try{fn()}catch(x){console.warn('Frage',x)}});
+    for(const ev of ['pointerdown','touchstart'])b.addEventListener(ev,e=>e.stopPropagation(),{passive:true})}
+  b._fn=knoepfe.map(k=>k[1]);const pc=document.body.classList.contains('pc');
+  b.innerHTML='<div class="t">'+titel+'</div>'+(text?'<div class="s">'+text+'</div>':'')+'<div class="r">'+knoepfe.map((k,i)=>'<button data-i="'+i+'"'+(i===knoepfe.length-1?' class="ok"':'')+'>'+(pc?(i===knoepfe.length-1?'Enter · ':'Esc · '):'')+k[0]+'</button>').join('')+'</div>';
+  b.style.display='block';try{if(pc&&typeof pcUnlock==='function')pcUnlock(true)}catch(e){}}
+const frageOffen=()=>{const b=$('knFrage');return !!b&&b.style.display==='block'};
+addEventListener('keydown',e=>{if(!frageOffen())return;const b=$('knFrage'),bs=b.querySelectorAll('button');
+  if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();bs[bs.length-1].click()}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();bs[0].click()}},true);
+function knFrage(id,name,was){frage('Du hast jetzt '+was+'.','Knopf „'+name+'“ jetzt einblenden?',[['Nein',null],['Einblenden',()=>{knEin(id);msg('Knopf „'+name+'“ eingeblendet – verschieben in Einstellungen → Steuerung',3)}]])}
+setInterval(()=>{try{
+  if(typeof started==='undefined'||!started||ended||ED.on||knOffen()||frageOffen())return;
+  const pc=document.body.classList.contains('pc');
+  if(!Array.isArray(cfg.knHatte)){cfgSet('knHatte',KAUF.filter(q=>q[2]()).map(q=>q[0]));return}
+  for(const [id,name,hat,was] of KAUF){if(!hat()||cfg.knHatte.includes(id))continue;cfgSet('knHatte',cfg.knHatte.concat(id));
+    if(!pc&&!knSichtbar(id)){knFrage(id,name,was);return}}
+  // Freie Jagd hat kein Tutorial: neuen Spielern einmal sagen, wo es die übrigen Knöpfe gibt
+  if(Array.isArray(cfg.knAus)&&!cfg.knTipp&&!pc&&typeof TLMODUS!=='undefined'&&TLMODUS.modus==='frei'){cfgSet('knTipp',1);msg('Tipp: Weitere Knöpfe (Liegen, Stock, Locken, Schultern …) blendest du unter Einstellungen → Steuerung ein',6)}
+}catch(e){}},1000);
+(function(){const c=document.createElement('style');c.textContent=`
+#knFrage{display:none;position:fixed;left:50%;top:max(118px,calc(env(safe-area-inset-top) + 110px));transform:translateX(-50%);z-index:30;width:min(420px,86vw);padding:12px 14px;border-radius:14px;
+  background:rgba(14,15,13,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,236,210,.22);color:#fff6ea;font-family:'Barlow Condensed',sans-serif;text-align:center}
+#knFrage .t{font-size:20px;font-weight:700}#knFrage .s{font-size:17px;opacity:.85;margin:2px 0 8px}#knFrage .r{display:flex;gap:10px;justify-content:center}
+#knFrage .r{flex-wrap:wrap}#knFrage button{min-height:44px;min-width:110px;padding:0 18px;border-radius:22px;border:1px solid rgba(255,236,210,.3);background:rgba(255,246,234,.08);color:inherit;font:600 18px 'Barlow Condensed',sans-serif}
+#knFrage button.ok{background:#c8461f;border-color:#c8461f}`;document.head.appendChild(c)})();
+// Neuer Spielstand → Start-Layout; geladener Stand ohne diese Felder → kein Start-Layout vom vorigen Konto auf diesem Gerät übernehmen
+if(typeof saveApply==='function'){const _a=saveApply;saveApply=function(s){const e=s&&s.einstellungen;if(!e||!Array.isArray(e.knAus)){delete cfg.knAus;delete cfg.knTipp}if(!e||!Array.isArray(e.knHatte))delete cfg.knHatte;return _a.apply(this,arguments)}}
+if(typeof saveBegin==='function'){const _b=saveBegin;saveBegin=function(save,from){const r=_b.apply(this,arguments);
+  if(!save||from==='neu'){cfgSet('knAus',START_AUS.slice());cfgSet('knHatte',[]);delete cfg.knTipp;const L=layAlle();if(Object.keys(L).length)cfgSet('lay',{});setTimeout(anwenden,0)}return r}}
+
+return {SCH,ED,schultern,anschlag,schWechsel,bereit,anschuesseLoeschen,anwenden,editorAuf,editorZu,messen,klasse,touchNah,tabs,KN,START_AUS,KAUF,knAus,knSichtbar,knEin,knFrage,frage,frageOffen};
 })();

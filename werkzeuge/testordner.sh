@@ -46,4 +46,6 @@ rm -rf test/models && mkdir -p test/models/trophaeen
 for f in werkzeuge/testordner/seiten/*; do [ -f "$f" ] && cp "$f" test/; done
 # Kirrung-Update: Schlachthaus-Hütte, Futtersack, Futtertrog, Pfahl (Salzleckstein)
 [ -d models/kirrung ] && cp -r models/kirrung test/models/
+# Bauen-Update: Hochsitze, Futterschale, Salzlecke, Holz
+[ -d models/bauen ] && cp -r models/bauen test/models/
 echo "test/ gebaut: $(ls test/js | wc -l) Skripte"

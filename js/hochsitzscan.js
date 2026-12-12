@@ -23,69 +23,26 @@ function hsBuildWalls(){
     HS.walls.push({p0,p1,L,a,n,win:wi>=0?{t0:HSK.win[wi].t0,t1:HSK.win[wi].t1}:null,idx:wi})}
 }
 hsBuildWalls();
+// Liste 3 (12.12.2026): Die alte Scan-Kanzel (models/hochsitz.json) ist aus dem Spiel. An den drei Kanzel-Plätzen stehen jetzt die kleinen
+// Hochsitze aus dem Bauen-Update (ISLE.kanz[].typ: Dickung + Waldwiese „Hochsitz Spitzdach“, Feldwiese „Ansitz Wellblech“).
+// Sitz, Leiter und Stand kommen aus den Modell-Maßen (Front −z, Leiter hinten +z). Keine Fenster mehr: man schießt frei nach vorn,
+// abbaumen: nach unten oder nach hinten schauen. HS.g ist die Kanzel, auf der man sitzt (bzw. zuletzt saß); HS.kg = alle drei.
+const HS_NEU={EYE:[0,4.75,-.45],LADDER:[0,0,2.4],STAND:[0,0,3.4]};
 function loadHochsitz(){
-  if(HS.loading||HS.ready||typeof fetch!=='function')return;HS.loading=true;
-  const dec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
-  fetch('models/hochsitz.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(D=>{
-    const TL=new THREE.TextureLoader(),lin=t=>{if(THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;return t};
-    const tex=lin(TL.load('models/hochsitz_2k.jpg'));
-    const G=new THREE.Group();G.name='hochsitzScan';
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(D.v,Float32Array),3));g.setAttribute('uv',new THREE.BufferAttribute(dec(D.uv,Float32Array),2));
-    g.setIndex(new THREE.BufferAttribute(dec(D.i,Uint32Array),1));g.computeVertexNormals();
-    // Fenster-Ausschnitt: gedrehte Kästen je Fenster
-    const {Y0,Y1}=HSK,CUT=HS.walls.filter(w=>w.win).map(w=>{const tc=(w.win.t0+w.win.t1)/2,c=w.p0.clone().add(w.a.clone().multiplyScalar(tc)).add(w.n.clone().multiplyScalar(.02));
-      return {c:new THREE.Vector3(c.x,(Y0+Y1)/2,c.y),a:new THREE.Vector3(w.a.x,0,w.a.y),n:new THREE.Vector3(w.n.x,0,w.n.y),h:new THREE.Vector3((w.win.t1-w.win.t0)/2,(Y1-Y0)/2,.14)}});
-    const cutShader=s=>{s.uniforms.cC={value:CUT.map(c=>c.c)};s.uniforms.cA={value:CUT.map(c=>c.a)};s.uniforms.cN={value:CUT.map(c=>c.n)};s.uniforms.cH={value:CUT.map(c=>c.h)};
-      s.vertexShader='varying vec3 vHs;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHs=position;');
-      s.fragmentShader='varying vec3 vHs;uniform vec3 cC[5];uniform vec3 cA[5];uniform vec3 cN[5];uniform vec3 cH[5];\n'+s.fragmentShader.replace('void main() {',
-        'void main() {\n for(int i=0;i<5;i++){vec3 d=vHs-cC[i];if(abs(dot(d,cA[i]))<cH[i].x&&abs(d.y)<cH[i].y&&abs(dot(d,cN[i]))<cH[i].z)discard;}')};
-    const m=new THREE.MeshStandardMaterial({map:tex,roughness:.95,metalness:0});m.onBeforeCompile=cutShader;m.customProgramCacheKey=()=>'hochsitz-fenster';
-    const scan=new THREE.Mesh(g,m);scan.castShadow=true;scan.receiveShadow=true;G.add(scan);
-    if(THREE.MeshDepthMaterial){const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});dm.onBeforeCompile=cutShader;dm.customProgramCacheKey=()=>'hochsitz-fenster-d';scan.customDepthMaterial=dm}
-    // Innenraum
-    const wallTex=lin(hsPlankTex([128,108,84],7)),floorTex=lin(hsPlankTex([112,94,72],3)),darkTex=lin(hsPlankTex([92,78,62],11));
-    const wood=(t,rx,ry)=>{const c=t.clone();c.needsUpdate=true;if(c.repeat)c.repeat.set(rx,ry);return new THREE.MeshStandardMaterial({map:c,roughness:.92,metalness:0})};
-    const wm=wood(wallTex,2.4,1.6),fm=wood(floorTex,2,2),dm2=wood(darkTex,1,1),cm=wood(darkTex,2,2),sill=wood(floorTex,1,.2);
-    const {FLOOR,CEIL,WI,TH}=HSK;
-    const board=(w,s0,s1,y0,y1,d0,d1,mat)=>{const mm=new THREE.Mesh(new THREE.BoxGeometry(s1-s0,y1-y0,d1-d0),mat);
-      const c=w.p0.clone().add(w.a.clone().multiplyScalar((s0+s1)/2)).sub(w.n.clone().multiplyScalar((d0+d1)/2));
-      mm.position.set(c.x,(y0+y1)/2,c.y);mm.rotation.y=-Math.atan2(w.a.y,w.a.x);mm.castShadow=true;mm.receiveShadow=true;G.add(mm);return mm};
-    // Rahmen ragen 1,2 cm in die Öffnung und 10 cm nach außen: sie decken die Schnittkanten des Scans ab (kein Flimmern)
-    // Nachbarfenster: Bretter je Fenster um 3 mm in der Höhe versetzt (keine gleich hohen Flächen, die sich an den Ecken überlappen)
-    const o=.012,out=-.088;
-    for(const w of HS.walls){const d0=WI,d1=WI+TH,s0=-.015,s1=w.L+.015;
-      if(!w.win){board(w,s0,s1,FLOOR,CEIL,d0,d1,wm);continue}
-      const {t0,t1}=w.win,dy=w.idx*.003;
-      board(w,s0,s1,FLOOR,Y0,d0,d1,wm);board(w,s0,s1,Y1,CEIL,d0,d1,wm);board(w,s0,t0,Y0,Y1,d0,d1,wm);board(w,t1,s1,Y0,Y1,d0,d1,wm);
-      board(w,t0-.045,t0+o,Y0,Y1,out,d1+.004,dm2);board(w,t1-o,t1+.045,Y0,Y1,out,d1+.004,dm2);board(w,t0-.045,t1+.045,Y1-o-dy,Y1+.04-dy,out,d1+.004,dm2);
-      board(w,t0-.045,t1+.045,Y0-.035+dy,Y0+o+dy,out,.18,sill)}
-    {const sh=new THREE.Shape();HSK.poly.forEach((p,i)=>{const x=p[0]*.95,z=p[1]*.95;i?sh.lineTo(x,-z):sh.moveTo(x,-z)});
-     const fl=new THREE.Mesh(new THREE.ShapeGeometry(sh),fm);fl.rotation.x=-Math.PI/2;fl.position.y=FLOOR;fl.receiveShadow=true;G.add(fl);
-     const ce=new THREE.Mesh(new THREE.ShapeGeometry(sh),cm);ce.rotation.x=Math.PI/2;ce.position.y=CEIL;G.add(ce)}
-    // Tür (Rückwand)
-    {const back=HS.walls.find(w=>w.n.x<-.9),mid=back.L/2,dd=WI+TH;HS.door={w:back,s0:mid-.44,s1:mid+.44};
-     board(back,mid-.44,mid-.39,FLOOR,FLOOR+1.85,dd,dd+.03,dm2);board(back,mid+.39,mid+.44,FLOOR,FLOOR+1.85,dd,dd+.03,dm2);board(back,mid-.44,mid+.44,FLOOR+1.82,FLOOR+1.87,dd,dd+.03,dm2);
-     for(const y of [.25,1.6])board(back,mid-.38,mid+.38,FLOOR+y-.05,FLOOR+y+.05,dd,dd+.035,dm2);
-     const br=board(back,mid-.06,mid+.06,FLOOR+.3,FLOOR+1.55,dd,dd+.035,dm2);br.rotation.z=.48;
-     board(back,mid+.22,mid+.36,FLOOR+1.02,FLOOR+1.06,dd+.03,dd+.07,new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.5,metalness:.6}))}
-    // Bank
-    {const bm=wood(floorTex,.6,.6),by=FLOOR+.45,x0=-.716+WI+TH,B=(w,h,d,x,y,z,mt)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;G.add(b)};
-     B(.36,.045,1.2,x0+.2,by,0,bm);for(const z of [-.52,.52])B(.32,.45,.04,x0+.2,FLOOR+.225,z,dm2)}
-    // Klappen
-    HS.flaps=[];
-    for(const w of HS.walls){if(!w.win)continue;const {t0,t1}=w.win,len=t1-t0+.04,h=Y1-Y0+.06;
-      const ft=lin(TL.load('models/klappe_'+w.idx+'.jpg')),front=new THREE.MeshStandardMaterial({map:ft,roughness:.95}),back=wood(darkTex,len,.5);
-      const r=new THREE.Vector3(w.n.y,0,-w.n.x),n3=new THREE.Vector3(w.n.x,0,w.n.y),basis=new THREE.Matrix4().makeBasis(r,new THREE.Vector3(0,1,0),n3);
-      const hc=w.p0.clone().add(w.a.clone().multiplyScalar((t0+t1)/2)).add(w.n.clone().multiplyScalar(.1));
-      const piv=new THREE.Group();piv.quaternion.setFromRotationMatrix(basis);piv.position.set(hc.x,Y1+.045,hc.y);G.add(piv);
-      const hinge=new THREE.Group();piv.add(hinge);
-      const pl=new THREE.Mesh(new THREE.BoxGeometry(len,h,.025),[back,back,back,back,front,back]);pl.position.set(0,-h/2,.0125);pl.castShadow=true;pl.receiveShadow=true;hinge.add(pl);
-      HS.flaps[w.idx]=hinge}
-    HS.g=G;G.rotation.y=Math.PI/2;G.updateMatrixWorld(true);scene.add(G);HS.ready=true;HS.loading=false;hsPlace();
-  }).catch(e=>{HS.loading=false;console.warn('Hochsitz-Scan nicht geladen',e)});
+  if(HS.loading||HS.ready)return;HS.loading=true;HS.walls.length=0;HS.door=null;HS.open=[true,true,true,true,true];HS.openT=[1,1,1,1,1];
+  Object.assign(HSK,HS_NEU);
+  (function warte(){
+    if(typeof BAU==='undefined'||typeof isleG==='undefined'||!BAU.laden){setTimeout(warte,300);return}
+    const es=ISLE.kanz.map(k=>BAU.laden(k.typ));if(es.some(e=>e.fail)){HS.loading=false;console.warn('Kanzel-Modell fehlt');return}
+    if(!es.every(e=>e.ready)){setTimeout(warte,300);return}
+    HS.kg=ISLE.kanz.map((k,i)=>{const G=new THREE.Group();G.name='kanzel_'+k.id;G.add(es[i].scene.clone(true));isleG.add(G);return G});
+    HS.g=HS.kg[ISLE.cur||0];HS.ready=true;HS.loading=false;hsPlace()})();
 }
 // Kanzel an den Platz des alten Hochsitzes, Front zum Revier (−z)
 function hsPlace(){if(!HS.g)return;
+  if(HS.kg){HS.g=HS.kg[ISLE.cur!=null?ISLE.cur:0]||HS.g;if(typeof hochsitz!=='undefined')hochsitz.visible=false;
+    ISLE.kanz.forEach((k,i)=>{const G=HS.kg[i];if(!G)return;G.position.set(k.x,heightAt(k.x,k.z),k.z);G.rotation.y=k.yaw;G.visible=isIsle();G.updateMatrixWorld(true)});
+    if(isIsle()&&ISLE.cur!=null&&!PL.onFoot)hsSeat();return}
   if(isIsle()){const k=ISLE.kanz[ISLE.cur||0];HS.g.visible=true;if(typeof hochsitz!=='undefined')hochsitz.visible=false;
     HS.g.position.set(k.x,heightAt(k.x,k.z),k.z);HS.g.rotation.y=Math.PI/2+k.yaw;HS.g.updateMatrixWorld(true);
     if(typeof isleKanzelClones==='function')isleKanzelClones();if(!PL.onFoot)hsSeat();return}
@@ -122,7 +79,9 @@ function updateInteract(){
     if(!PL.onFoot){const h=hsWallHit(o,d);
       if(h&&h.s<1.6){const w=h.wall;
         if(w.win&&h.t>w.win.t0-.05&&h.t<w.win.t1+.05&&h.y>HSK.Y0-.15&&h.y<HSK.Y1+.15)t={k:'win',i:w.idx,label:HS.open[w.idx]?'Fenster zu':'Fenster auf'};
-        else if(HS.door&&w===HS.door.w&&h.t>HS.door.s0&&h.t<HS.door.s1&&h.y<HSK.FLOOR+1.95)t={k:'door',label:'Abbaumen'}}}
+        else if(HS.door&&w===HS.door.w&&h.t>HS.door.s0&&h.t<HS.door.s1&&h.y<HSK.FLOOR+1.95)t={k:'door',label:'Abbaumen'}}
+      // neue Kanzeln (Liste 3): abbaumen, wenn man nach unten oder nach hinten schaut
+      if(!t&&HS.kg){let dy=yaw-hsYaw();dy=Math.atan2(Math.sin(dy),Math.cos(dy));if(pitch<-.42||Math.abs(dy)>2.2)t={k:'door',label:'Abbaumen'}}}
     else{
       // Stück bergen: liegendes Stück nah und im Blick
       let best=null;

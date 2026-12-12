@@ -48,7 +48,7 @@ const STUT_STEPS=[
  {id:'erlegen',sec:2,t:'Kitz erlegen',d:'Kitz vor Ricke! Erlege das Kitz. Der orange Kreis zeigt die Kammer (Herz und Lunge) – dort soll die Kugel sitzen. Glas weg, „ZF“, ruhig zielen, Schuss.',pc:'Kitz vor Ricke! Erlege das Kitz. Der orange Kreis zeigt die Kammer (Herz und Lunge). Glas weg (F), rechte Maustaste, ruhig zielen, linke Maustaste.',
   el:()=>optWant==='scope'?'fire':glassOn()?'glass':'zoom',side:()=>optWant==='scope',enter:()=>{if(!STUT.ex)STUT_examNeu(800);STUT_markAn()},done:()=>STUT.f.kitzLiegt},
  // ----- 3) Nachsuche -----
- {id:'abbaumen',sec:3,t:'Bestanden – jetzt abbaumen',d:'Waidmannsheil! Warte kurz, bis sich alles beruhigt hat. Dann dreh dich zur Tür hinten in der Kanzel und tippe auf „Abbaumen“.',pc:'Waidmannsheil! Warte kurz. Dann dreh dich zur Tür hinten in der Kanzel und drücke E für „Abbaumen“.',
+ {id:'abbaumen',sec:3,t:'Bestanden – jetzt abbaumen',d:'Waidmannsheil! Warte kurz, bis sich alles beruhigt hat. Dann schau nach unten (oder dreh dich nach hinten zur Leiter) und tippe auf „Abbaumen“.',pc:'Waidmannsheil! Warte kurz. Dann schau nach unten (oder nach hinten zur Leiter) und drücke E für „Abbaumen“.',
   el:()=>actTarget&&actTarget.k==='door'?'act':null,enter:()=>STUT_markAus(),done:()=>PL.onFoot},
  {id:'zumAnschuss',sec:3,t:'Zum Anschuss',d:'Geh zum Anschuss – dort stand das Kitz beim Schuss. Links ziehen zum Gehen. Die Markierung zeigt dir den Weg.',pc:'Geh zum Anschuss – dort stand das Kitz beim Schuss. Gehen mit WASD. Die Markierung zeigt dir den Weg.',
   ziel:()=>{const s=STUT_ans();return s?{x:s.x,z:s.z,t:'Anschuss'}:null},done:()=>{const s=STUT_ans();return !s||STUT_dist(s)<4}},
@@ -92,6 +92,9 @@ const STUT_STEPS=[
  {id:'forschen',sec:5,t:'Forschungsbaum',d:'Mit jedem Level bekommst du Forschungspunkte. Damit schaltest du Ausrüstung frei. Tippe auf „Taschenlampe“ und dann auf „Erforschen“.',
   el:()=>stVis(stEl('tlmDo'))&&!stEl('tlmDo').disabled?'tlmDo':document.querySelector('#tlmInner .tlmK[data-k="lampe"]'),side:()=>stVis(stEl('tlmDo')),done:()=>TLPROG.st().erforscht.length>0},
  {id:'baumZu',sec:5,t:'Gut gemacht',d:'Erforschtes kannst du jetzt im Waffenschrank kaufen. Schließe den Baum mit ✕.',el:'tlmClose',done:()=>!stOv('tlmTree')},
+ // Liste 3: Knöpfe selbst einstellen (vor der Urkunde, damit gespeicherte Schritt-Nummern davor gleich bleiben)
+ {id:'knoepfe',sec:5,t:'Knöpfe einstellen',d:'Du kannst die Knöpfe selbst einstellen: Zahnrad oben rechts → Einstellungen → Steuerung → „Steuerung anpassen“. Dort verschiebst du jeden Knopf, machst ihn größer oder kleiner und blendest ihn ein oder aus. Am Anfang siehst du nur Schuss, ZF, Glas, Atem und Ducken – Liegen, Stock, Locken und Schultern kannst du dort einblenden.',
+  pc:'Am Laptop steuerst du alles mit Tasten. Spielst du am iPad, stellst du die Knöpfe unter Zahnrad → Einstellungen → Steuerung selbst ein: verschieben, größer oder kleiner machen, ein- oder ausblenden.',el:'gearBtn',btn:'Verstanden'},
  // ----- 6) Urkunde -----
  {id:'urkunde',sec:6,t:'Jagdschein',d:'',enter:()=>STUT_urkunde(),done:()=>false},
 ];
