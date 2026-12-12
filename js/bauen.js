@@ -7,14 +7,15 @@
 // Fertige Hochsitze: aufbaumen, Sicht, Schießen wie an den Kanzeln (Wild kommt vor den Hochsitz). Futterschale/Salzlecke: Futterstellen der Kirrung (KIRRUNG.stelleNeu).
 // Spielstand: Feld s.bauen (SAVE_V 8); Inhalt gebauter Futterstellen in s.kirrung.stellen. Globaler Name: BAU.
 const BAU=(()=>{
+// Liste 3: Augenhöhe Ansitzturm 6,95 → 7,15 (saß zu tief), Hoher Ansitzturm 7,2 → 6,7 (saß unter dem Dach)
 // eye/ladder: Modell-Koordinaten (Front = −z, Leiter hinten +z); zone: [Abstand vor dem Sitz, Halbachse, –, Mindestabstand Wild]
 const TYP={
   salzlecke:{name:'Salzlecke',kurz:'Pfahl für einen Salzleckstein – lockt Reh, Rot- und Damwild',art:'salz',holz:2,plan:150,node:'bau_hs'},
   schale:{name:'Futterschale',kurz:'Kirrung zum Befüllen mit Futter',art:'schale',holz:4,plan:250,node:'bau_hs'},
   hs_wellblech:{name:'Ansitz Wellblech',kurz:'offener Ansitz, Sitz 3,4 m hoch',art:'hochsitz',holz:12,plan:600,node:'bau_hs',eye:[0,4.75,-.45],ladder:[0,0,2.4],zone:[45,30,12],waende:true},
   hs_spitzdach:{name:'Hochsitz Spitzdach',kurz:'mit Dach und Brüstung, Sitz 3,4 m hoch',art:'hochsitz',holz:16,plan:900,node:'bau_hs',eye:[0,4.75,-.45],ladder:[0,0,2.4],zone:[50,33,12],waende:true},
-  turm:{name:'Ansitzturm',kurz:'Sitz 5,7 m hoch, weiter Blick',art:'hochsitz',holz:24,plan:1400,node:'bau_turm',eye:[0,6.95,.1],ladder:[0,0,2.0],zone:[70,44,20]},
-  turm_hoch:{name:'Hoher Ansitzturm',kurz:'Sitz 6 m hoch, sehr weiter Blick',art:'hochsitz',holz:30,plan:2000,node:'bau_turm',eye:[0,7.2,.1],ladder:[0,0,2.0],zone:[90,54,25]}};
+  turm:{name:'Ansitzturm',kurz:'Sitz 5,7 m hoch, weiter Blick',art:'hochsitz',holz:24,plan:1400,node:'bau_turm',eye:[0,7.15,.1],ladder:[0,0,2.0],zone:[70,44,20]},
+  turm_hoch:{name:'Hoher Ansitzturm',kurz:'Sitz 6 m hoch, sehr weiter Blick',art:'hochsitz',holz:30,plan:2000,node:'bau_turm',eye:[0,6.7,.1],ladder:[0,0,2.0],zone:[90,54,25]}};
 const REIHE=['salzlecke','schale','hs_wellblech','hs_spitzdach','turm','turm_hoch'];
 const PAKETE=[[5,120],[10,220],[20,400]];          // [Holz, Preis $]
 const PAL_MAX=40;                                    // Holz auf der Palette vor dem Schuppen

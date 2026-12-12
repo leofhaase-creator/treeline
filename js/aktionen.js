@@ -29,10 +29,15 @@ function reiheZeigen(L){let r=$('aktReihe');
   const key=L.map(t=>t.k+':'+t.label).join('|')+(pcModus()?'|pc':'');
   if(r.dataset.key!==key){r.dataset.key=key;r.innerHTML=L.map((t,i)=>'<button class="btn" data-i="'+i+'">'+(pcModus()?'<i>'+(i===0?'E':i+1)+'</i>':'')+t.label+'</button>').join('')}
   // Mitte der Reihe = Platz des Aktions-Knopfs (auch wenn man ihn in der Steuerung verschoben hat)
+  r.style.display='flex';document.body.classList.add('aktReihe');REIHE=L;
   const now=performance.now(),pk=key+'|'+innerWidth+'x'+innerHeight;
   if(r._pk!==pk||now-(r._pt||0)>1000){r._pk=pk;r._pt=now;const m=typeof STEU!=='undefined'&&STEU.messen?STEU.messen('act'):null;
-    if(m){r.style.left=(m.x+m.w/2)+'px';r.style.top=(m.y+m.h/2-26)+'px';r.style.bottom='auto'}}
-  r.style.display='flex';document.body.classList.add('aktReihe');REIHE=L}
+    if(m){r.style.left=(m.x+m.w/2)+'px';r.style.top=(m.y+m.h/2-r.offsetHeight/2)+'px';r.style.bottom='auto';
+      // liegt die Reihe auf anderen Knöpfen (Handy), weicht sie nach links aus
+      const R=e=>e.getBoundingClientRect(),rr=R(r),andere=(typeof STEU!=='undefined'&&STEU.KN?STEU.KN.map(k=>k[0]):[]).concat('gearBtn').filter(id=>id!=='act'&&id!=='harvest').map($)
+        .filter(e=>e&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden').map(R);
+      let dx=0;for(let i=0;i<120;i++){const l=rr.left+dx,rt=rr.right+dx;if(!andere.some(o=>l<o.right+4&&o.left-4<rt&&rr.top<o.bottom&&o.top<rr.bottom))break;dx-=8;if(l-8<4){dx=0;break}}
+      if(dx)r.style.left=(m.x+m.w/2+dx)+'px'}}}
 function waehle(i){const t=REIHE[i];if(!t)return;actTarget=t;doAct()}
 {const _ui=updateInteract;updateInteract=function(){const r=_ui.apply(this,arguments);
   try{const L=kandidaten();if(L.length>=2&&(!actTarget||REIHE_K.includes(actTarget.k))){actTarget=L[0];reiheZeigen(L)}else reiheZeigen([])}catch(e){reiheZeigen([])}
