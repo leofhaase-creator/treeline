@@ -12,10 +12,13 @@ const GANG={
   // Tempo in m/s für ein ausgewachsenes Stück (ref = Modell-Maßstab dieses Stücks). geh = ziehen, lauf = beunruhigt (Trab, Fuchs schnürt), flucht
   // gaits: [gehend, laufend, flüchtend] (Gangarten unten in GANG.g), weit: längere Fluchtschritte, sprung: Höhe der Fluchtsprünge (0 = flach)
   art:{
-    reh:  {geh:.72,lauf:3,  flucht:11,ref:.61,gaits:['geh','trab','sprung'],    weit:1.1, sprung:1,  name:'Rehwild'},
-    rot:  {geh:.9, lauf:4,  flucht:12,ref:1.0,gaits:['geh','trab','galopp'],    weit:1,   sprung:.45,name:'Rotwild'},
-    dam:  {geh:.76,lauf:4,  flucht:12,ref:.72,gaits:['geh','trab','galopp'],    weit:1.08,sprung:.7, name:'Damwild'},
-    sau:  {geh:1.0,lauf:3,  flucht:10,ref:.8, gaits:['sauclip','trab','sgalopp'],weit:1,  sprung:0,  name:'Schwarzwild'},
+    // Gang-Evolution (12/2026, Sieger „Nur Vorlagen“): ik:false = keine Fußrechnung, die Läufe folgen nur den Vorlagen (Video-Schritt,
+    // Sau-Clip, Trab-/Galoppkurven), der Takt hängt genau am Tempo. Ziehen: reifer Hirsch (Größe 1,1) 1,4 m/s, die anderen Arten
+    // im gleichen Verhältnis (Wurzel der Größe). Vorher: rot .9, dam .76, reh .72 mit Fußrechnung.
+    reh:  {geh:1.07,lauf:3, flucht:11,ref:.61,gaits:['geh','trab','sprung'],    weit:1.1, sprung:1,  ik:false,name:'Rehwild'},
+    rot:  {geh:1.335,lauf:4,flucht:12,ref:1.0,gaits:['geh','trab','galopp'],    weit:1,   sprung:.45,ik:false,name:'Rotwild'},
+    dam:  {geh:1.13,lauf:4, flucht:12,ref:.72,gaits:['geh','trab','galopp'],    weit:1.08,sprung:.7, ik:false,name:'Damwild'},
+    sau:  {geh:1.0,lauf:3,  flucht:10,ref:.8, gaits:['sauclip','trab','sgalopp'],weit:1,  sprung:0,  ik:false,name:'Schwarzwild'},
     fuchs:{geh:.8, lauf:2.2,flucht:12,ref:1,  gaits:['fgeh','schnueren','fgalopp'],weit:1,sprung:.2, name:'Fuchs'}},
   // Gangarten: off = Phase je Lauf [rechts vorn, links vorn, rechts hinten, links hinten] (Aufsetzen bei Phase −off), duty = Bodenanteil,
   // A = Hüftschwung (rad), K = Beugen in der Schwebe, hub = Fußhub (× Hüfthöhe)
@@ -30,10 +33,11 @@ const GANG={
     fgalopp:  {off:[.58,.48,.9,0],   duty:.1, A:.6, K:1.2,hub:.28},  // Fuchs: Dreh-Galopp mit langer Schwebe
     sauclip:  {off:[.3125,.8125,.5,0],duty:.5,A:.3, K:.6, hub:.12,clip:1}},  // Sau: eigene Geh-Animation (gemessen)
   // Weg pro Schrittfolge in m bei Modellgröße 1 (gangMessen: Fußspitze über einen Zyklus, Weg in der Standphase ÷ Bodenanteil)
-  schritt:{deer:{geh:1.32,trab:1.611,galopp:4.14,sprung:4.985},boar:{sauclip:1.492,trab:1.482,sgalopp:3.27},fox:{fgeh:.316,schnueren:.542,fgalopp:2.6}},
+  // sauclip 1,15 (12/2026, ohne Fußrechnung im Körper-Raum gemessen: Huf-Weg in der Stützphase ÷ Bodenanteil; vorher 1,492 → Takt 7 % zu hoch, Schalen rutschten)
+  schritt:{deer:{geh:1.32,trab:1.611,galopp:4.14,sprung:4.985},boar:{sauclip:1.15,trab:1.482,sgalopp:3.27},fox:{fgeh:.316,schnueren:.542,fgalopp:2.6}},
   clipTd:.25,       // Uhrzeit (Anteil) des Sau-Clips, an der der linke Hinterlauf aufsetzt = Phase 0
   beschl:{geh:1.2,flucht:7,brems:6},einblend:.65,   // Anfahren/Bremsen in m/s²; einblend: Gehen aus Video weich ein-/ausblenden (s)
-  far:110,          // weiter weg: nur Takt und Winkel, keine Fußrechnung (spart Rechenzeit)
+  far:110,          // weiter weg (oder Art mit ik:false): nur Takt und Winkel, keine Fußrechnung (spart Rechenzeit)
   takt0:.9          // kleinster Takt beim Anlaufen/Stehenbleiben (Schrittfolgen/s, Bezug ref-Größe)
 };
 // Spieltempo in die Wild-Vorlagen
@@ -173,7 +177,7 @@ function ik2(l,P,inv,axisW,wk,fwdW){
 }
 function gangBeine(a,dt){
   const N=a.gang;if(!N||!GANG.g[N.gA]||!N.off)return;const g=a.g,s=a.s;
-  const far=typeof cam!=='undefined'&&cam.position&&Math.hypot(cam.position.x-g.position.x,cam.position.z-g.position.z)>GANG.far;
+  const far=GANG.art[gangArt(a)].ik===false||typeof cam!=='undefined'&&cam.position&&Math.hypot(cam.position.x-g.position.x,cam.position.z-g.position.z)>GANG.far;   // ik:false = immer ohne Fußrechnung
   const vw=N.vw||0,wvid=vw*N.w;   // Anteil „Gehen aus Video“
   if(far){for(const l of N.legs){l.plant=null;l.start=null;l.real=null}if(wvid>.01){GEHV.fern(a,N,wvid);GEHV.kopf(a,N)}return}
   g.updateMatrixWorld(true);const inv=_gm.copy(g.matrixWorld).invert();
