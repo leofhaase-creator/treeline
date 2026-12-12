@@ -81,7 +81,8 @@ function zuGANG(e){const T=e.tempo;
 function abgeleitet(e){const o={};for(const k of ['ziehen','trab','flucht']){const S=e.schritt[k]*e.groesse*(k==='flucht'?e.fuss.weit:1);o[k]={schrittlaenge:+S.toFixed(2),zyklus:+(S/e.tempo[k]).toFixed(3),takt:+(e.tempo[k]/S).toFixed(3)}}return o}
 // Vor dem Rechnen eines Hirsches: seine Werte in die Spiel-Tabellen schreiben (alle Hirsche teilen sich GANG/GEHV)
 function anwenden(e){const z=zuGANG(e);
-  Object.assign(GANG.art.rot,z.art.rot);for(const k in z.g)Object.assign(GANG.g[k],z.g[k]);Object.assign(GANG.schritt.deer,z.schritt.deer);
+  Object.assign(GANG.art.rot,z.art.rot);GANG.art.rot.ik=true;   // Fußrechnung schaltet hier GANG.far je Variante (im Spiel ab 12/2026: rot ik:false)
+ for(const k in z.g)Object.assign(GANG.g[k],z.g[k]);Object.assign(GANG.schritt.deer,z.schritt.deer);
   Object.assign(GANG.beschl,z.beschl);GANG.einblend=z.einblend;GANG.takt0=z.takt0;GANG.far=z.far;
   if(typeof GEHV!=='undefined'){GEHV.RUHE.heb=e.video.heben;GEHV.RUHE.nick=e.video.nicken;GEHV.RUHE.kopf=e.video.kopf}}
 return {BASIS,mische,zuGANG,abgeleitet,anwenden,offAus,kopie}})();
