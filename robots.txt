@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /treeline/test/
+Disallow: /treeline/test-damwild/
+
+Sitemap: https://leofhaase-creator.github.io/treeline/sitemap.xml
