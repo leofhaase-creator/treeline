@@ -1,0 +1,20 @@
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:block;src:url(fonts/barlowc-500-normal-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:block;src:url(fonts/barlowc-500-normal-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:block;src:url(fonts/barlowc-700-normal-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:block;src:url(fonts/barlowc-700-normal-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:block;src:url(fonts/barlowc-800-normal-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:block;src:url(fonts/barlowc-800-normal-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:900;font-display:block;src:url(fonts/barlowc-900-normal-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:900;font-display:block;src:url(fonts/barlowc-900-normal-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+/* ===== Werbefilm: nur die Spielszene und die Optik, keine Knöpfe/Karten des Spiels ===== */
+body.promo>*:not(#game):not(#scope):not(#glassOv):not(#rf):not(#range):not(#prCover):not(#prBlack):not(#prEnd):not(#prTxt):not(script){display:none!important}
+body.promo #dot{display:none!important}
+body.prFilm #scope,body.prFilm #glassOv,body.prFilm #rf,body.prFilm #range{display:none!important}
+#range{top:auto!important;bottom:31%!important;font-size:4.2vw!important}
+#prCover{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 40%,#2a1a0e,#070504 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;cursor:pointer}
+#prCover img{width:78vw;max-width:640px}
+#prCoverT{font:700 5vw 'Barlow Condensed',sans-serif;color:#f3e6d2;opacity:.85;letter-spacing:.04em;text-transform:uppercase}
+#prBlack{position:fixed;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none}
+#prEnd{position:fixed;inset:0;z-index:41;pointer-events:none;opacity:0}
+#prEnd img{position:absolute;left:8%;width:78%;top:27%;filter:drop-shadow(0 .6vw 2.4vw rgba(0,0,0,.85))}
+#prLink{position:absolute;left:8%;width:78%;top:62.5%;text-align:center;font:700 5.6vw 'Barlow Condensed',sans-serif;color:#ffb36b;letter-spacing:.02em;text-shadow:0 .3vw 1.2vw #000}
