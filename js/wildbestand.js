@@ -34,8 +34,10 @@ function kk(x,t){const j=jg(x,t);
 const jahreS=x=>alterM(x)/12;
 // Stärke männlicher Stücke: Hirsch-Stufe (0 Spießer … 6 Sechzehnender), Damhirsch-Stufe (0 Spießer … 6 kapitaler Schaufler)
 // Höhepunkt etwa mit 10–12 Jahren, danach leicht zurück. Seed gibt eine kleine feste Abweichung (dasselbe Stück bleibt eher stark oder schwach).
-function stufe(x,t){const j=jg(x,t);if(j<=1)return 0;const y=alterM(x,t)/12,s=x.s/100,mx=3.6+2.6*s;
-  let g=mx*(1-Math.exp(-(y-1)/3));if(y>12)g-=(y-12)*.45;const h=((x.seed*2654435761)>>>0)/4294967296-.5;
+// Gerechnet wird mit dem Alter zu Beginn des Geweih-Jahres (Rotwild April, Damwild Juni, Rehwild Januar): ein Geweih je Jahr, stärker erst mit dem nächsten.
+function stufe(x,t){t=t==null?now():t;const mo=((t%12)+12)%12+1,ref={r:4,d:6,h:1}[x.a]||4;t-=(mo-ref+12)%12;
+  const j=jg(x,t);if(j<=1)return 0;const y=alterM(x,t)/12,s=x.s/100,mx=3.6+2.6*s;
+  let g=mx*(1-Math.exp(-(y-1)/4));if(y>12)g-=(y-12)*.45;const h=((x.seed*2654435761)>>>0)/4294967296-.5;
   return clamp(Math.round(g+h*.5),j===2?1:0,6)}
 // Gewichtsanteil (0–1) für KINDS.kg: Stärke + Alter, Jungtiere wachsen über das Jahr
 function kgAnteil(x,t){const m=alterM(x,t),s=x.s/100,j=jg(x,t);

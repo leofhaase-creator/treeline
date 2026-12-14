@@ -54,8 +54,8 @@ const FCODE={
   g:`{vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.3,.59,.11));
     c=mix(c,vec3(L*1.25,L*1.05,L*.62),jlDuerr*.55);c=mix(c,c*vec3(1.02,1.2,.85)+vec3(.0,.015,0.),jlFrueh*.55);
     float fl=smoothstep(.8,.97,jlN.y),n=jlV(jlP.xz*.35)*.6+jlV(jlP.xz*1.7)*.4;float wald=JLWALD;
-    float s=clamp(jlSchnee*1.25*fl*(1.-wald*.6)*(.55+.8*n)-(1.-jlSchnee)*.25,0.,1.);
-    diffuseColor.rgb=mix(c,${SNOW}*(.92+.08*n),smoothstep(.15,.75,s));}`,
+    float s=clamp(jlSchnee*1.2*fl*(1.-wald*.8)*(.45+.9*n)-(1.-jlSchnee)*.25,0.,1.);
+    diffuseColor.rgb=mix(c,${SNOW}*(.92+.08*n),smoothstep(.2,.8,s)*.92);}`,
   // Gras: bräunlich im Herbst/Winter, hellgrün im Frühling, Raureif/Schnee im Winter
   r:`{vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.3,.59,.11));
     c=mix(c,vec3(L*1.35,L*1.12,L*.6),jlDuerr*.7);c=mix(c,c*vec3(1.05,1.25,.8)+vec3(.0,.02,0.),jlFrueh*.6);
