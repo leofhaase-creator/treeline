@@ -135,7 +135,7 @@ function aenderungen(){const out={},gl=(a,b)=>JSON.stringify(a)===JSON.stringify
   return out}
 // Änderungen einspielen (Atlas: localStorage, eingefügter JSON-Block). erbt: {key:[…]} optional
 function einspielen(o,erbt){if(!o)return;if(erbt)Object.assign(ERBT,erbt);
-  for(const [k,e] of Object.entries(o)){if(k==='jzw')continue;for(const [p,m] of Object.entries(e))for(const [mo,v] of Object.entries(m))setzen(kette(k),p,+mo,v)}}
+  for(const [k,e] of Object.entries(o)){if(k==='jzw'||k==='erbt')continue;for(const [p,m] of Object.entries(e))for(const [mo,v] of Object.entries(m))setzen(kette(k),p,+mo,v)}}
 function zuruecksetzen(keys){for(const k of keys||Object.keys(T)){if(D[k])T[k]=JSON.parse(JSON.stringify(D[k]));else delete T[k]}}
 return {MON,T,D,ERBT,FELL,GEBURT,WILD,KIND_GRUPPE,INFO,wert,hat,pflanzeKette,fellKette,geweih,fell,jung,hs,setzen,aenderungen,einspielen,zuruecksetzen};
 })();
