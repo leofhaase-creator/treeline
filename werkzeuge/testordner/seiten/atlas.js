@@ -166,22 +166,27 @@ const PW={g:['schnee','duerr','frueh','hell','saett'],r:['schnee','duerr','frueh
   b:['kahl','herbst','frueh','schnee','hell','saett'],e:['frueh','schnee','hell','saett'],s:['schnee','hell','saett']};
 const GNAME={g:'Boden (Wiese und Waldboden)',r:'alles Gras, Blumen, Klee',l:'alle Laubbäume',b:'alle Büsche',e:'alle Nadelbäume',s:'Steine, Stümpfe, Äste'};
 const WNAME={rot:'alles Rotwild',reh:'alles Rehwild',dam:'alles Damwild',sau:'alles Schwarzwild',fuchs:'Fuchs'};
-const pfl=E=>{const pr=E.pf&&PLANT[E.pf];if(pr)for(const p of pr){const r=JL.pflanzenMat(E.pf,p.mat);if(r)return r}return null};
-function kindVon(E){if(E.boden)return 'g';if(E.steine)return 's';if(E.gras2!=null)return 'r';const r=pfl(E);return r?r.k:'r'}
-function artVon(E){if(E.boden||E.steine)return null;if(E.gras2!=null)return 'gras2:'+GRAS2.types[E.gras2].name;const r=pfl(E);return r?r.art:E.pf}
-// Arten mit denselben Blättern (ein Material): gelten gemeinsam
-function gleicheArt(E){const a=artVon(E),L=[];for(const G of KAT)for(const x of G.L)if(x!==E&&x.pf&&!x.kk&&artVon(x)===a&&kindVon(x)===kindVon(E))L.push(x.n);return L}
+// Blatt-Materialien einer Art (wie im Spiel, mit eigener Kopie, wenn eine Art sie mit einer anderen Gruppe teilt)
+const pfl=E=>{const pr=E.pf&&PLANT[E.pf],L=[];if(pr)for(const p of pr){const r=JL.pflanzenMat(E.pf,p.mat);if(r)L.push(r)}return L};
+function kindVon(E){if(E.boden)return 'g';if(E.steine)return 's';if(E.gras2!=null)return 'r';const L=pfl(E);return L.length?L[0].k:'r'}
+// Art-Schlüssel (alle Blatt-Materialien der Art; meist einer, z. B. Tree-02 für Laubbaum 02-1…4)
+function artenVon(E){if(E.boden||E.steine)return [];if(E.gras2!=null)return ['gras2:'+GRAS2.types[E.gras2].name];return [...new Set(pfl(E).map(r=>r.art))]}
+const artVon=E=>artenVon(E)[0]||null;
+// Einträge mit denselben Art-Schlüsseln: gelten gemeinsam
+function gleicheArt(E){const a=artenVon(E),L=[];for(const G of KAT)for(const x of G.L)if(x!==E&&x.pf&&!x.kk&&artenVon(x).some(y=>a.includes(y)))L.push(x.n);return L}
 // Ebene: true = nur diese Art / dieses Stück, false = ganze Gruppe
 let nurArt=JSON.parse(localStorage.getItem('tl-atlas-ebene')||'{"wild":false,"pflanze":true}');
 function keysVon(E){if(E.kk)return nurArt.wild?JZW.fellKette(E.kk):[JZW.fellKette(E.kk)[1]];const k=kindVon(E),art=artVon(E);
   return nurArt.pflanze&&art?JZW.pflanzeKette(art,k):JZW.pflanzeKette(null,k)}
+// weitere Ketten, die beim Ändern mitgeschrieben werden (Art mit mehreren Blatt-Materialien)
+function mitKeys(E){if(E.kk||!nurArt.pflanze)return [];const k=kindVon(E);return artenVon(E).slice(1).map(a=>JZW.pflanzeKette(a,k))}
 function gruppen(E){const G=[];
   if(E.kk){const wa=JZW.WILD[E.kk],FK=keysVon(E),fp=['winter','hell','saett'].concat(wa==='dam'?['flecken']:[]).filter(p=>JZW.hat(JZW.fellKette(E.kk),p));
     G.push({t:'Fell',keys:FK,ps:fp,ebene:'wild',eb:['nur '+E.n,WNAME[wa]]});
     if(E.kk==='kitz'||E.kk==='frischling'){const lm=lebensmonat(E.kk);G.push({t:'Jungtier-Zeichnung · '+(lm==null?'':(lm+1)+'. Lebensmonat'),keys:['j:'+E.kk],ps:[E.kk==='kitz'?'flecken':'streifen'],idx:lm==null?null:lm+1,q:'Wert gilt je Lebensmonat (nicht je Kalendermonat) – für alle '+(E.kk==='kitz'?'Kitze':'Frischlinge')+' im Spiel.'})}
     if(JZW.T['g:'+E.kk]){const Z=JZW.geweih(E.kk,MO),ps=['zustand'];if(Z.z==='bast'){ps.push('wachs');if(JZW.T['g:'+E.kk].dicke)ps.push('dicke');ps.push('bastFarbe')}
       G.push({t:E.kk==='rehbock'?'Gehörn (alle Rehböcke)':E.kk==='hirsch'?'Geweih (alle Rothirsche)':'Schaufeln (alle Damhirsche)',keys:['g:'+E.kk],ps})}}
-  else{const k=kindVon(E),gl=gleicheArt(E);G.push({t:'Jahreszeit',keys:keysVon(E),ps:PW[k],ebene:artVon(E)?'pflanze':null,eb:['nur '+E.n,GNAME[k]],
+  else{const k=kindVon(E),gl=gleicheArt(E);G.push({t:'Jahreszeit',keys:keysVon(E),mit:mitKeys(E),ps:PW[k],ebene:artVon(E)?'pflanze':null,eb:['nur '+E.n,GNAME[k]],
     q:gl.length&&nurArt.pflanze?'Gleiche Blätter wie '+gl.join(', ')+' – gilt dort mit.':''})}
   return G}
 const hex=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
@@ -204,18 +209,20 @@ function regler(){const box=$g('regler');if(!SEL){box.innerHTML='';return}let h=
   const df=$g('dFell');if(df)df.onclick=e=>{const b=e.target.closest('button');if(!b)return;damFell=b.dataset.f;bauen(SEL,false)};
   box.querySelectorAll('[data-eb]').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;nurArt[s.dataset.eb]=b.dataset.v==='1';localStorage.setItem('tl-atlas-ebene',JSON.stringify(nurArt));regler()});
   G.forEach((g,gi)=>{for(const p of g.ps){const el=$g('r'+gi+'_'+p),I=JZW.INFO[p],mo=g.idx||MO;if(!el)continue;
-    const setz=v=>{JZW.setzen(g.keys,p,mo,v);speichern();anwenden();const k=el.closest('.rg').querySelector('.k');k.classList.toggle('ch',JSON.stringify(JZW.wert(g.keys,p,mo))!==JSON.stringify(D_WERT(g.keys,p,mo)));
+    const setz=v=>{JZW.setzen(g.keys,p,mo,v);for(const K of g.mit||[])JZW.setzen(K,p,mo,JSON.parse(JSON.stringify(v)));speichern();anwenden();const k=el.closest('.rg').querySelector('.k');k.classList.toggle('ch',JSON.stringify(JZW.wert(g.keys,p,mo))!==JSON.stringify(D_WERT(g.keys,p,mo)));
       const vv=$g('r'+gi+'_'+p+'v');if(vv)vv.textContent=fmt(v);stand()};
     if(I.farbe)el.oninput=()=>setz(unhex(el.value));
     else if(I.w)el.onclick=e=>{const b=e.target.closest('button');if(!b)return;setz(+b.dataset.v);regler();hinweis()};
     else el.oninput=()=>setz(r3(+el.value))}});
-  $g('kZur').onclick=()=>{const K=new Set();for(const g of G)K.add(g.keys[0]);if(SEL.kk){K.add('f:'+SEL.kk);K.add('f:'+JZW.WILD[SEL.kk])}JZW.zuruecksetzen([...K]);speichern();anwenden();regler();toast('Zurückgesetzt')};
+  $g('kZur').onclick=()=>{const K=new Set();for(const g of G){K.add(g.keys[0]);for(const x of g.mit||[])K.add(x[0])}if(SEL.kk){K.add('f:'+SEL.kk);K.add('f:'+JZW.WILD[SEL.kk])}JZW.zuruecksetzen([...K]);speichern();anwenden();regler();toast('Zurückgesetzt')};
   $g('kNach').onclick=()=>{let n=0;for(const g of G){if(g.idx!=null)continue;for(const p of g.ps){const v=JZW.wert(g.keys,p,MO);for(const m of [MO===1?12:MO-1,MO===12?1:MO+1]){JZW.setzen(g.keys,p,m,JSON.parse(JSON.stringify(v)));n++}}}
     speichern();anwenden();regler();toast('Werte von '+JZW.MON[MO-1]+' auf '+MON3[(MO+10)%12]+' und '+MON3[MO%12]+' übertragen')};
-  $g('kKop').onclick=kopieren;const ka=$g('kAlle');if(ka)ka.onclick=()=>{if(!ka.dataset.c){ka.dataset.c=1;ka.textContent='wirklich alle löschen? nochmal tippen';return}JZW.zuruecksetzen();speichern();anwenden();regler();toast('Alle Änderungen gelöscht')}}
+  $g('kKop').onclick=kopieren;const ka=$g('kAlle');if(ka)ka.onclick=alleLoeschen}
 const fmt=v=>typeof v==='number'?(Math.round(v*100)/100).toLocaleString('de-DE'):String(v);
 const zahl=()=>{let n=0;const o=JZW.aenderungen();for(const e of Object.values(o))for(const m of Object.values(e))n+=Object.keys(m).length;return n};
-function stand(){const n=zahl(),s=$g('stand'),k=$g('kKop');if(k)k.textContent='Werte kopieren'+(n?' ('+n+')':'');if(s)s.innerHTML=(n?n+' Werte geändert (bleiben auf diesem Gerät)':'keine Änderungen')}
+function stand(){const n=zahl(),s=$g('stand'),k=$g('kKop');if(k)k.textContent='Werte kopieren'+(n?' ('+n+')':'');
+  if(s){s.innerHTML=(n?n+' Werte geändert (bleiben auf diesem Gerät) · <u id="kAlle">alle löschen</u>':'keine Änderungen');const ka=$g('kAlle');if(ka)ka.onclick=alleLoeschen}}
+function alleLoeschen(){const ka=$g('kAlle');if(!ka.dataset.c){ka.dataset.c=1;ka.textContent='wirklich alle löschen? nochmal tippen';return}JZW.zuruecksetzen();speichern();anwenden();regler();toast('Alle Änderungen gelöscht')}
 
 // ---------- Speichern / Kopieren ----------
 function speichern(){try{const a=JZW.aenderungen();if(Object.keys(a).length)localStorage.setItem(SPEICHER,JSON.stringify({a,erbt:JZW.ERBT}));else localStorage.removeItem(SPEICHER)}catch(e){}}

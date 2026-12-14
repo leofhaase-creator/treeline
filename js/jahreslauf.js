@@ -72,12 +72,16 @@ const FCODE={
   l:`{float h=jlH(floor(jlP*2.7)+floor(jlO));if(h<jlKahl*.96)discard;
     vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.3,.59,.11))*2.1;float t=jlH(floor(jlO*.5)+vec3(3.1,0.,7.7)),u=jlH(floor(jlP*4.));
     vec3 hb=t<.4?vec3(.82,.64,.16):t<.75?vec3(.86,.42,.1):vec3(.55,.34,.15);hb=mix(hb,vec3(.6,.36,.12),u*.35);
-    c=mix(c,hb*L,clamp(jlHerbst*(.7+.5*t)*(.75+.25*u),0.,1.));c=mix(c,c*vec3(1.08,1.3,.72)+vec3(.02,.04,0.),jlFrueh*.65);
+    c=mix(c,hb*L,clamp(jlHerbst*(.7+.5*t)*(.75+.25*u),0.,1.));
+    c=mix(c,vec3(.42,.31,.19)*L*(.85+.3*u),smoothstep(.45,.85,jlKahl)*(1.-jlFrueh)*.9);   // Restlaub im Winter welk/braun (nicht grün)
+    c=mix(c,c*vec3(1.08,1.3,.72)+vec3(.02,.04,0.),jlFrueh*.65);
     diffuseColor.rgb=c;}`,
   // Busch: Laub wird lichter (nicht ganz kahl), Herbstfarben
   b:`{float h=jlH(floor(jlP*3.3)+floor(jlO));if(h<jlKahl*.7)discard;
     vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.3,.59,.11))*2.;float t=jlH(floor(jlO*.5)+vec3(1.3,0.,2.1));
-    vec3 hb=t<.5?vec3(.75,.5,.15):vec3(.58,.32,.14);c=mix(c,hb*L,jlHerbst*.75);c=mix(c,c*vec3(1.06,1.25,.78),jlFrueh*.55);
+    vec3 hb=t<.5?vec3(.75,.5,.15):vec3(.58,.32,.14);c=mix(c,hb*L,jlHerbst*.75);
+    c=mix(c,vec3(.45,.34,.2)*L,smoothstep(.45,.85,jlKahl)*(1.-jlFrueh)*.75);   // Restlaub im Winter welk
+    c=mix(c,c*vec3(1.06,1.25,.78),jlFrueh*.55);
     diffuseColor.rgb=mix(c,${SNOW},jlSchnee*.3*jlH(floor(jlP*5.)));}`,
   // Nadel-/immergrüne Bäume: leicht weiß im Winter
   e:`{vec3 c=diffuseColor.rgb;c=mix(c,c*vec3(1.04,1.15,.85),jlFrueh*.35);
@@ -90,18 +94,30 @@ const HS='{vec3 c=diffuseColor.rgb*jlHell;float L=dot(c,vec3(.3,.59,.11));diffus
 function patch(m,kind,opt){
   if(!m||m.userData.jl||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial))return;
   const E=satz(opt&&opt.art||null,kind);m.userData.jl=kind;m.userData.jlKeys=E.keys;
-  const ob=m.onBeforeCompile,ok=m.customProgramCacheKey,wald=opt&&opt.dirt?'clamp(vDirt,0.,1.)':'0.';
+  const ob=m.onBeforeCompile,ok=m.customProgramCacheKey,wald=opt&&opt.dirt?'clamp(vDirt,0.,1.)':'0.';m.userData.jlOrig={ob,ok};
   m.onBeforeCompile=function(sh,r){if(ob)ob.call(this,sh,r);Object.assign(sh.uniforms,E.U);
     sh.vertexShader=VERT+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+VCODE);
     sh.fragmentShader=FHEAD+sh.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\n'+FCODE[kind].replace('JLWALD',wald)+HS)};
   m.customProgramCacheKey=function(){return (ok?ok.call(this):'')+'|jl'+kind};m.needsUpdate=true}
 // Welche Materialien sind was? Pflanzen-Bausatz (PLANT), Gras (gras2), Waldboden, alte Kegelbäume/Gras/Büsche
+// Gruppe aus dem Namen der Pflanze (Blätter = Material mit alphaTest)
+const kindName=(n,leaf)=>/^(Grass|Flowers|Clover)/.test(n)?'r':!leaf?null:/^Teebaum/.test(n)?'e':/^Tree/.test(n)?'l':/^(Bush|Hedge|Busch)/.test(n)?'b':null;
+// Art-Schlüssel = Familie (Tree-01-3 → Tree-01, Bush-04 → Bush, Teebaum_A_LOD2 → Teebaum): fest, egal in welcher Reihenfolge geladen wird
+const famName=n=>/^Teebaum/.test(n)?'Teebaum':n.replace(/-\d+$/,'');
 let plantKind=null;
 function plantKinds(){if(plantKind||typeof PLANT==='undefined'||!Object.keys(PLANT).length)return plantKind;plantKind=new Map();
-  for(const [n,prims] of Object.entries(PLANT))for(const p of prims){const leaf=p.mat&&p.mat.alphaTest>0;
-    const k=/^(Grass|Flowers|Clover)/.test(n)?'r':/^Teebaum/.test(n)?(leaf?'e':null):/^Tree/.test(n)?(leaf?'l':null):/^(Bush|Hedge|Busch)/.test(n)?(leaf?'b':null):null;
-    if(k&&!plantKind.has(p.mat))plantKind.set(p.mat,{k,art:n})}
+  for(const [n,prims] of Object.entries(PLANT))for(const p of prims){const k=kindName(n,p.mat&&p.mat.alphaTest>0);
+    if(k&&!plantKind.has(p.mat))plantKind.set(p.mat,{k,art:famName(n)})}
   return plantKind}
+// Manche Arten teilen ihr Blatt-Material mit einer anderen Gruppe (Laubbaum 01 = Blätter von Busch 01). Dann bekommt die Art
+// eine eigene Kopie des Materials, damit Baum und Busch je ihre Jahreszeit-Werte haben (Atlas 12/2026).
+const EIGEN=new Map();
+function pflanzenMat(n,m){if(!m||typeof PLANT==='undefined')return null;const k=kindName(n,m.alphaTest>0);if(!k)return null;const pk=plantKinds(),e0=pk&&pk.get(m);
+  if(!e0||e0.k===k)return {m,k,art:e0?e0.art:famName(n)};
+  const id=m.uuid+'|'+k;let e=EIGEN.get(id);
+  if(!e){const c=m.clone(),o=m.userData.jlOrig;c.onBeforeCompile=o?o.ob:m.onBeforeCompile;c.customProgramCacheKey=o?o.ok:m.customProgramCacheKey;
+    delete c.userData.jl;delete c.userData.jlKeys;delete c.userData.jlOrig;e={m:c,k,art:famName(n)};EIGEN.set(id,e)}
+  return e}
 // Gras (gras2.js): Material → Name der Gras-Art
 let grasArt=null;
 function grasArten(){if(grasArt||typeof GRAS2==='undefined'||!GRAS2.ready)return grasArt;grasArt=new Map();
@@ -121,7 +137,11 @@ function kindOf(o,m){
   return null}
 let scanN=-1,scanT=0;
 function scan(force){if(typeof world==='undefined')return;const n=world.children.length;if(n===scanN&&!force)return;scanN=n;
-  world.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||m.userData.jl)continue;const k=kindOf(o,m);if(k)patch(m,k.k,{art:k.art,dirt:k.k==='g'&&!!(o.geometry.attributes&&o.geometry.attributes.dirt)})}})}
+  // Namen der Pflanzen-Arten der Insel (islandforest.js): Instanzen → Name
+  const NAMEN=new Map();if(typeof ISF!=='undefined')for(const t of ISF.types)for(const im of t.ims)NAMEN.set(im,t.name);
+  world.traverse(o=>{if(!o.isMesh)return;
+    if(!Array.isArray(o.material)&&NAMEN.has(o)){const r=pflanzenMat(NAMEN.get(o),o.material);if(r){if(r.m!==o.material)o.material=r.m;if(!r.m.userData.jl)patch(r.m,r.k,{art:r.art});return}}
+    for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||m.userData.jl)continue;const k=kindOf(o,m);if(k)patch(m,k.k,{art:k.art,dirt:k.k==='g'&&!!(o.geometry.attributes&&o.geometry.attributes.dirt)})}})}
 
 // ---------- Schneefall: Punkte um die Kamera, Bewegung im Shader (billig) ----------
 let FALL=null;
@@ -144,7 +164,7 @@ function fallTick(dt){
 // ---------- Takt ----------
 function tick(dt){saison();if((scanT-=dt)<=0){scanT=1.2;try{scan()}catch(e){}}try{fallTick(dt)}catch(e){}}
 kurve();
-return {MON,S,SONNE,U,SAETZE,satz,kindOf,abs,name,setzen,weiter,saison,tick,scan,patch,schneitHeute,get monat(){return S.monat},get jahr(){return S.jahr},onMonat(f){S.hooks.push(f)}};
+return {MON,S,SONNE,U,SAETZE,satz,kindOf,pflanzenMat,famName,abs,name,setzen,weiter,saison,tick,scan,patch,schneitHeute,get monat(){return S.monat},get jahr(){return S.jahr},onMonat(f){S.hooks.push(f)}};
 })();
 const JL_U=JL.U;
 function jlName(m,j){return JL.name(m,j)}

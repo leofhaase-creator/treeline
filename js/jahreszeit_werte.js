@@ -86,7 +86,9 @@ const T=/*TABELLE*/{
 
 // ---------- Feste Werte (nicht je Monat) ----------
 // Fell-Formeln: Rotwild Farbe × (1 − a·Winter) je Kanal r,g,b · Rehwild ebenso · Damwild Helligkeit basis − dunkel·Winter
-const FELL={rot:[.3,.13,-.02],reh:[.32,.18,.04],dam:{basis:1.08,dunkel:.36,ruecken:.97}};
+// Rehwild (Atlas 12/2026): der Reh-Shader rechnet die Farbe mit Gamma 2,2 – damit das Winterfell so grau wird wie gedacht (×0,68 / ×0,82 / ×0,96),
+// sind die Werte entsprechend größer (vorher .32/.18/.04: im Spiel kaum Unterschied Sommer/Winter).
+const FELL={rot:[.3,.13,-.02],reh:[.57,.35,.09],dam:{basis:1.08,dunkel:.36,ruecken:.97}};
 // Setzmonat für Jungtiere ohne Wildbestand (Lebensmonat = Monat − Setzmonat) und im Atlas
 const GEBURT={kitz:5,frischling:4,kalb:6,damkalb:6};
 // Welche Wildart, welche Pflanzen-Gruppe
