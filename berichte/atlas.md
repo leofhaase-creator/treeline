@@ -1,6 +1,6 @@
 # Bericht: Jahreszeiten-Atlas (Prüfseite)
 
-Branch `feature/atlas` (von `entwicklung`), in `entwicklung` gemergt, Testordner auf `main` neu gebaut. **Kein Release ins echte Spiel.**
+Branch `feature/atlas` (von `entwicklung`), in `entwicklung` gemergt, Testordner auf `main` neu gebaut (Commit `e7b1c18`, nur `test/`). **Kein Release ins echte Spiel.**
 Rückweg (letzter `main`-Stand vorher): `fd4d8b5` · Adresse: https://leofhaase-creator.github.io/treeline/test/atlas.html
 
 ## Was gebaut
