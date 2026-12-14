@@ -281,5 +281,5 @@ if(typeof saveApply==='function'){const _a=saveApply;saveApply=function(s){const
 if(typeof saveBegin==='function'){const _b=saveBegin;saveBegin=function(save,from){const r=_b.apply(this,arguments);
   if(!save||from==='neu'){cfgSet('knAus',START_AUS.slice());cfgSet('knHatte',[]);delete cfg.knTipp;const L=layAlle();if(Object.keys(L).length)cfgSet('lay',{});setTimeout(anwenden,0)}return r}}
 
-return {SCH,ED,schultern,anschlag,schWechsel,bereit,anschuesseLoeschen,anwenden,editorAuf,editorZu,messen,klasse,touchNah,tabs,KN,START_AUS,KAUF,knAus,knSichtbar,knEin,knFrage,frage,frageOffen};
+return {TABS,TAB_ID,SCH,ED,schultern,anschlag,schWechsel,bereit,anschuesseLoeschen,anwenden,editorAuf,editorZu,messen,klasse,touchNah,tabs,KN,START_AUS,KAUF,knAus,knSichtbar,knEin,knFrage,frage,frageOffen};
 })();

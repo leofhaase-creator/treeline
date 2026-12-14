@@ -104,3 +104,14 @@ function TLMODUS_testRender(){
       TLMODUS_toast('Spielstand gelöscht – lädt neu',true);setTimeout(()=>location.reload(),700)}
     TLMODUS_anzeige()});
 }catch(e){console.warn('Test-Menü:',e&&e.message)}})();
+
+// ---------- Jahreszeiten: Monat wählen (Einstellungen → Jagdzeiten, nur im Testordner) ----------
+// Monat-Knopf: springt direkt in den Monat (Umgebung, Geweih, Fell, Jagdzeiten; der Wildbestand altert dabei nicht).
+// „Nächster Monat“: wie Mitternacht (Bestand altert, Setzzeit, Verluste) – zum Testen von Alter und Geweih-Stufen.
+function jzTestRender(){const d=document.getElementById('jzTest');if(!d||typeof JL==='undefined')return;
+  d.innerHTML='<div style="margin:10px 0 4px;font-weight:700;color:#ffb38a">Test: Monat wählen</div><div class="row" style="display:flex;flex-wrap:wrap;gap:5px"></div>';
+  const row=d.lastChild;
+  JL.MON.forEach((n,i)=>{const b=document.createElement('button');b.className='sec';b.textContent=n.slice(0,3);b.style.cssText='min-height:40px;padding:0 10px'+(i+1===JL.monat?';background:#c8461f;border-color:#c8461f':'');
+    b.addEventListener('click',e=>{e.stopPropagation();JL.setzen(i+1,JL.jahr);if(typeof tdRedistribute==='function')tdRedistribute(0);if(typeof saveSoon==='function')saveSoon('test');JZ.render()});row.appendChild(b)});
+  const nx=document.createElement('button');nx.className='sec';nx.textContent='Nächster Monat (wie Mitternacht)';nx.style.cssText='min-height:40px;padding:0 12px';
+  nx.addEventListener('click',e=>{e.stopPropagation();tdNewDay();if(typeof tdRedistribute==='function')tdRedistribute(0);JZ.render()});row.appendChild(nx)}
