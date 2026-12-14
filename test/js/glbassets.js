@@ -62,6 +62,7 @@ function prepareRoe(){
 }
 function roeShaderG(m,V){
   const n=GLBA.roeSpots.length,U={uTint:{value:new THREE.Vector3(...V.tint)},uKitz:{value:V.spots?1:0},uSp:{value:GLBA.roeSpots}};
+  m.userData.roeU=U;   // Jahreszeiten: Fellfarbe/Flecken je Monat (geweihfell.js)
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader='attribute vec4 rcS;attribute vec4 rcW;varying vec4 vS;varying vec3 vRaw;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvS=rcS;vRaw=position;');
     sh.fragmentShader='varying vec4 vS;varying vec3 vRaw;uniform float uKitz;uniform vec3 uTint;uniform vec3 uSp['+n+'];\n'+sh.fragmentShader.replace('#include <map_fragment>',[
@@ -134,11 +135,12 @@ const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_v=new THREE.Vector3(
 function boneRotate(bone,axisW,ang){if(!bone||!ang)return;bone.parent.getWorldQuaternion(_q);_ax.copy(axisW).applyQuaternion(_q.invert()).normalize();_q2.setFromAxisAngle(_ax,ang);bone.quaternion.premultiply(_q2)}
 function glbKindOK(kk){return !!GLB_VAR[kk]&&GLBA.ready&&GLBA.useIn()&&!!GLBA[GLB_VAR[kk].src]}
 function stripeShaderG(m){
-  m.onBeforeCompile=sh=>{
+  const U={uStr:{value:1}};m.userData.stripeU=U;   // Jahreszeiten: Streifen verblassen nach ca. 4 Monaten (geweihfell.js)
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader='varying vec3 vB;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;');
-    sh.fragmentShader='varying vec3 vB;\n'+sh.fragmentShader.replace('#include <map_fragment>',['#include <map_fragment>',
+    sh.fragmentShader='varying vec3 vB;uniform float uStr;\n'+sh.fragmentShader.replace('#include <map_fragment>',['#include <map_fragment>',
      'float ang=atan(abs(vB.x),vB.y-50.);float st=smoothstep(.1,.85,sin(ang*8.5+sin(vB.z*.05)*.6));',
-     'st*=smoothstep(-66.,-52.,vB.z)*(1.-smoothstep(44.,58.,vB.z))*smoothstep(26.,40.,vB.y);',
+     'st*=smoothstep(-66.,-52.,vB.z)*(1.-smoothstep(44.,58.,vB.z))*smoothstep(26.,40.,vB.y)*uStr;',
      'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.45,1.32,1.12)+vec3(.035,.025,.01),st*.45);'].join('\n'))};
   m.customProgramCacheKey=()=>'stripesG';
 }

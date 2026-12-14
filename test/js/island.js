@@ -255,7 +255,7 @@ function sleepGo(){
     TD.phase='';tdSet(mm,true);TD.phase=tdPhaseOf(mm);tdRedistribute(0);    // nach dem Schlafen steht das Wild neu
     PL.hr=0;paused=false;
     if(typeof saveSoon==='function')saveSoon('schlafen');
-    setTimeout(()=>{f.classList.remove('on','sleep');msg('Gut geschlafen – '+tdClock(mm)+' Uhr, Tag '+tdTag()+' · −'+SLEEP_COST+' $',3.5)},1100);
+    setTimeout(()=>{f.classList.remove('on','sleep');msg('Gut geschlafen – '+tdClock(mm)+' Uhr, '+(typeof jlName==='function'?jlName():'Tag '+tdTag())+' · −'+SLEEP_COST+' $',3.5)},1100);
   },520);
 }
 
