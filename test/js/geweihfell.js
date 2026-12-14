@@ -8,12 +8,10 @@
 // Auswertung: ohne Geweih oder im Bast keine Trophäe zum Präparieren, Hinweis „Geweih abgeworfen“ bzw. „im Bast“.
 // Neuer globaler Name: GWF.
 const GWF=(()=>{
+// Alle Monatswerte (Geweih-Zustand, Wachstum, Bast-Dicke/-Farbe, Winterfell, Helligkeit, Sättigung, Flecken, Streifen): JZW (jahreszeit_werte.js).
 // Geweih-Zustand je Art und Monat: z = 'ab' | 'bast' | 'fegt', g = Wachstum im Bast (0–1)
-const PLAN={hirsch:{ab:[2,3],bast:{4:.35,5:.6,6:.85,7:1}},damhirsch:{ab:[4,5],bast:{6:.45,7:.75,8:1}},rehbock:{ab:[11,12],bast:{1:.35,2:.6,3:.85,4:1}}};
-function zustand(kk,mo){const P=PLAN[kk];mo=mo||JL.monat;if(!P)return null;if(P.ab.includes(mo))return {z:'ab',g:0};if(P.bast[mo]!=null)return {z:'bast',g:P.bast[mo]};return {z:'fegt',g:1}}
-// Winterfell-Anteil je Monat (0 Sommer … 1 Winter)
-const WINTER={rot:[1,1,1,1,.5,0,0,0,0,.5,1,1],reh:[1,1,1,.6,.2,0,0,0,.3,.7,1,1],dam:[1,1,1,.8,.4,0,0,0,.2,.6,1,1]};
-const ROT={hirsch:1,alttier:1,kalb:1,schmaltier:1},REH={rehbock:1,ricke:1,kitz:1,schmalreh:1},DAM={damhirsch:1,damtier:1,damschmaltier:1,damkalb:1};
+function zustand(kk,mo){return JZW.geweih(kk,mo||JL.monat)}
+const ROT={hirsch:1,alttier:1,kalb:1,schmaltier:1},REH={rehbock:1,ricke:1,kitz:1,schmalreh:1},DAM={damhirsch:1,damtier:1,damschmaltier:1,damkalb:1},SAU={keiler:1,bache:1,ueberl:1,frischling:1};
 const VELVET=[.2,.15,.12];
 
 // ---------- Bast-Material: per Stück, Wachstum um den Rosenboden, Verdickung entlang der Normalen ----------
@@ -31,15 +29,15 @@ function hirsch(a,Z){const w=a.htW;if(!w||!a.ht)return false;const m=w.children[
     m.children.forEach((f,s)=>{if(s>1)return;const L=G.st[S.sides[s]].loop[s];anc.push(L.c.clone().applyMatrix4(f.matrix));
       f.traverse(o=>{if(o.isMesh&&o.material===m.material)rings.push(o)});a.gwR=(a.gwR||0)+L.r.reduce((p,q)=>p+q,0)/L.r.length});
     if(anc.length<2)return false;
-    const U={gwA0:{value:anc[0]},gwA1:{value:anc[1]},gwG:{value:1},gwT:{value:(a.gwR/2)*.22},gwVel:{value:new THREE.Vector3(...VELVET)}};
+    const U={gwA0:{value:anc[0]},gwA1:{value:anc[1]},gwG:{value:1},gwT:{value:(a.gwR/2)*.22},gwVel:{value:new THREE.Vector3(...VELVET)}};a.gwR2=a.gwR/2;
     a.gwH={orig:m.material,rings,U,bast:bastMat(m.material,U,{grow:true}),ringBast:bastMat(m.material,{gwVel:U.gwVel},{grow:false})}}
-  const H=a.gwH,b=Z.z!=='fegt';m.material=b?H.bast:H.orig;H.U.gwG.value=Z.z==='ab'?0:Z.g;
+  const H=a.gwH,b=Z.z!=='fegt';m.material=b?H.bast:H.orig;H.U.gwG.value=Z.z==='ab'?0:Z.g;H.U.gwT.value=a.gwR2*Z.dicke;H.U.gwVel.value.set(...Z.farbe);
   for(const r of H.rings){r.visible=Z.z!=='ab';r.material=b?H.ringBast:H.orig}
   m.castShadow=Z.z!=='ab';return true}
 // ---------- Damhirsch (Scan-Schaufeln): Stangen wachsen vom Rosenboden aus, Bast dunkel ----------
 function damhirsch(a,Z){const w=a.damAnt;if(!w)return false;let grp=null;w.traverse(o=>{if(!grp&&o.userData&&o.userData.stangen)grp=o});if(!grp)return false;
   if(!a.gwD){a.gwD=grp.userData.stangen.map(s=>({s,sc:s.g.scale.clone(),orig:s.mesh.material,bast:bastMat(s.mesh.material,{gwVel:{value:new THREE.Vector3(...VELVET)}},{grow:false})}))}
-  w.visible=Z.z!=='ab';for(const d of a.gwD){d.s.g.scale.copy(d.sc).multiplyScalar(Z.z==='bast'?Math.max(.3,Z.g):1);d.s.mesh.material=Z.z==='bast'?d.bast:d.orig}return true}
+  w.visible=Z.z!=='ab';for(const d of a.gwD){d.s.g.scale.copy(d.sc).multiplyScalar(Z.z==='bast'?Math.max(.3,Z.g):1);d.s.mesh.material=Z.z==='bast'?d.bast:d.orig;d.bast.userData.gwU.gwVel.value.set(...Z.farbe)}return true}
 // ---------- Rehbock (Gehörn aus dem Modell): Größe nach Alter/Stärke, Bast, Abwurf ----------
 let ROE_BASE=null;
 function roeBase(){if(ROE_BASE||!GLBA.roeAnt)return ROE_BASE;const g=GLBA.roeAnt;g.computeBoundingBox();const b=g.boundingBox,c=new THREE.Vector3();b.getCenter(c);
@@ -52,34 +50,38 @@ function rehbock(a,Z){const hd=a.glb&&a.glb.head;if(!hd||typeof GLBA==='undefine
   if(!a.gwRB){const am=hd.children.find(o=>o.isMesh&&o.geometry===GLBA.roeAnt);if(!am)return false;const base=roeBase();
     let k=1;if(a.wbI&&typeof WB!=='undefined'){const t=JL.abs(),y=WB.alterM(a.wbI,t)/12,s=a.wbI.s/100;k=WB.jg(a.wbI,t)<=1?.55:Math.min(1.2,(.72+.1*(y-1))*(.85+.3*s));if(y>7)k-=(y-7)*.04;k=Math.max(.5,k)}
     a.gwRB={am,base,k,orig:am.material,bast:bastMat(am.material,{gwVel:{value:new THREE.Vector3(...VELVET)}},{grow:false})}}
-  const R=a.gwRB,k=R.k*(Z.z==='bast'?Math.max(.3,Z.g):1);R.am.visible=Z.z!=='ab';R.am.scale.setScalar(k);R.am.position.copy(R.base).multiplyScalar(1-k);R.am.material=Z.z==='bast'?R.bast:R.orig;return true}
+  const R=a.gwRB,k=R.k*(Z.z==='bast'?Math.max(.3,Z.g):1);R.am.visible=Z.z!=='ab';R.am.scale.setScalar(k);R.am.position.copy(R.base).multiplyScalar(1-k);R.am.material=Z.z==='bast'?R.bast:R.orig;R.bast.userData.gwU.gwVel.value.set(...Z.farbe);return true}
 
-// ---------- Fell ----------
+// ---------- Fell (Werte aus JZW: Winterfell-Anteil, Helligkeit, Sättigung, Flecken; Jungtier-Zeichnung je Lebensmonat) ----------
 function fell(a,mo){if(!a.glb)return;const t=typeof JL!=='undefined'?JL.abs():0,alter=a.wbI&&typeof WB!=='undefined'?WB.alterM(a.wbI,t):null;
-  if(ROT[a.kk]){const w=WINTER.rot[mo-1],V=a.glb.V.tint;
-    const mul=[1-.3*w,1-.13*w,1+.02*w];a.glb.root.traverse(o=>{if(o.isSkinnedMesh)o.material.color.setRGB(V[0]*mul[0],V[1]*mul[1],V[2]*mul[2])})}
-  else if(REH[a.kk]){const w=WINTER.reh[mo-1];a.glb.root.traverse(o=>{if(!o.isSkinnedMesh)return;const U=o.material.userData.roeU;
-    if(U){if(!U.gwT0)U.gwT0=U.uTint.value.clone();U.uTint.value.set(U.gwT0.x*(1-.32*w),U.gwT0.y*(1-.18*w),U.gwT0.z*(1-.04*w));
-      if(a.kk==='kitz')U.uKitz.value=alter==null?(mo>=5&&mo<=9?1:0):(alter<=4?1:0)}})}
-  else if(DAM[a.kk]){const w=WINTER.dam[mo-1];a.glb.root.traverse(o=>{if(!o.isSkinnedMesh)return;const U=o.material.userData.damU;if(!U)return;
+  const F=JZW.fell(a.kk,mo),w=F.winter,K=JZW.FELL;
+  if(ROT[a.kk]){const V=a.glb.V.tint,c=JZW.hs(V[0]*(1-K.rot[0]*w),V[1]*(1-K.rot[1]*w),V[2]*(1-K.rot[2]*w),F.hell,F.saett);
+    a.glb.root.traverse(o=>{if(o.isSkinnedMesh)o.material.color.setRGB(c[0],c[1],c[2])})}
+  else if(REH[a.kk]){a.glb.root.traverse(o=>{if(!o.isSkinnedMesh)return;const U=o.material.userData.roeU;
+    if(U){if(!U.gwT0)U.gwT0=U.uTint.value.clone();const c=JZW.hs(U.gwT0.x*(1-K.reh[0]*w),U.gwT0.y*(1-K.reh[1]*w),U.gwT0.z*(1-K.reh[2]*w),F.hell,F.saett);U.uTint.value.set(c[0],c[1],c[2]);
+      if(a.kk==='kitz')U.uKitz.value=JZW.jung('kitz',alter,mo)}})}
+  else if(DAM[a.kk]){a.glb.root.traverse(o=>{if(!o.isSkinnedMesh)return;const U=o.material.userData.damU;if(!U)return;
     if(!U.gw0)U.gw0={b:U.dBase.value.clone(),k:U.dBack.value.clone(),l:U.dLeg.value.clone(),h:U.dHead.value.clone(),s:U.dSpotAmt.value};
-    const d=1.08-.36*w;U.dBase.value.copy(U.gw0.b).multiplyScalar(d);U.dBack.value.copy(U.gw0.k).multiplyScalar(d*.97);U.dLeg.value.copy(U.gw0.l).multiplyScalar(d);U.dHead.value.copy(U.gw0.h).multiplyScalar(d);
-    U.dSpotAmt.value=Math.min(1,U.gw0.s*(1.1-.75*w))})}
-  else if(a.kk==='frischling'){const str=alter==null?1:Math.max(0,Math.min(1,(5-alter)/1.5));a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&o.material.userData.stripeU)o.material.userData.stripeU.uStr.value=str})}}
+    const d=K.dam.basis-K.dam.dunkel*w,set=(v,v0,f)=>{const c=JZW.hs(v0.x*f,v0.y*f,v0.z*f,F.hell,F.saett);v.set(c[0],c[1],c[2])};
+    set(U.dBase.value,U.gw0.b,d);set(U.dBack.value,U.gw0.k,d*K.dam.ruecken);set(U.dLeg.value,U.gw0.l,d);set(U.dHead.value,U.gw0.h,d);
+    U.dSpotAmt.value=Math.min(1,U.gw0.s*(F.flecken!=null?F.flecken:1))})}
+  else if(SAU[a.kk]||a.kk==='fuchs'){const V=a.glb.V.tint,c=JZW.hs(V[0],V[1],V[2],F.hell,F.saett);
+    a.glb.root.traverse(o=>{if(o.isSkinnedMesh)o.material.color.setRGB(c[0],c[1],c[2])})}
+  if(a.kk==='frischling'){const str=JZW.jung('frischling',alter,mo);a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&o.material.userData.stripeU)o.material.userData.stripeU.uStr.value=str})}}
 
 // ---------- Anwenden (beim Erscheinen, Monatswechsel, sobald ein Geweih nachgeladen ist) ----------
-function anwenden(a,mo){mo=mo||JL.monat;let ok=true;
+function anwenden(a,mo,neu){mo=mo||JL.monat;let ok=true;if(neu){a.gwFell=null;a.gwKey=null}
   try{if(a.gwFell!==mo){fell(a,mo);a.gwFell=mo}}catch(e){}
-  const Z=zustand(a.kk,mo);if(!Z){a.gwKey='-';return true}a.gwZ=Z.z;a.gwG=Z.g;
-  const key=Z.z+Z.g;if(a.gwKey===key)return true;
+  const Z=zustand(a.kk,mo);if(!Z){a.gwKey='-';return true}a.gwZ=Z.z;a.gwG=Z.g;a.gwMo=mo;
+  const key=Z.z+Z.g+'|'+Z.dicke+'|'+Z.farbe;if(a.gwKey===key)return true;
   try{ok=a.kk==='hirsch'?hirsch(a,Z):a.kk==='damhirsch'?damhirsch(a,Z):rehbock(a,Z)}catch(e){console.warn('Geweih/Jahreszeit',e);ok=true}
-  if(ok)a.gwKey=key;return ok}
+  if(ok)a.gwKey=key;a.gwOk=ok;return ok}
 let tT=0;
-function tick(dt){if((tT-=dt)>0||typeof animals==='undefined')return;tT=.4;for(const a of animals)if(!a.removed&&(a.gwKey==null||a.gwFell!==JL.monat||(a.gwZ&&a.gwKey!==a.gwZ+a.gwG)))anwenden(a)}
+function tick(dt){if((tT-=dt)>0||typeof animals==='undefined')return;tT=.4;for(const a of animals)if(!a.removed&&(a.gwKey==null||a.gwFell!==JL.monat||a.gwOk===false))anwenden(a)}
 // Trophäe: im Bast / abgeworfen
 const KEINE={ab:'Geweih abgeworfen',bast:'im Bast'};
-function keine(a){return a&&PLAN[a.kk]&&a.gwZ&&a.gwZ!=='fegt'?KEINE[a.gwZ]:null}
-return {PLAN,WINTER,zustand,anwenden,tick,keine,fell};
+function keine(a){return a&&JZW.T['g:'+a.kk]&&a.gwZ&&a.gwZ!=='fegt'?KEINE[a.gwZ]:null}
+return {zustand,anwenden,tick,keine,fell};
 })();
 
 // ===================== Einbau =====================
