@@ -48,14 +48,14 @@ jlP=(jm*vec4(transformed,1.)).xyz;jlN=normalize(mat3(jm)*objectNormal);jlO=(jm*v
 const FHEAD='varying vec3 jlP;varying vec3 jlN;varying vec3 jlO;uniform float jlSchnee,jlKahl,jlHerbst,jlFrueh,jlDuerr;\n'+
   'float jlH(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\n'+
   'float jlV(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=jlH(vec3(i,0.)),b=jlH(vec3(i+vec2(1.,0.),0.)),c=jlH(vec3(i+vec2(0.,1.),0.)),d=jlH(vec3(i+vec2(1.,1.),0.));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\n';
-const SNOW='vec3(.86,.88,.93)';
+const SNOW='vec3(.8,.82,.87)';
 const FCODE={
   // Boden: trockener im Herbst/Winter, frischer im Frühling, Schnee auf flachen Stellen (im Wald weniger)
   g:`{vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.3,.59,.11));
-    c=mix(c,vec3(L*1.25,L*1.05,L*.62),jlDuerr*.55);c=mix(c,c*vec3(1.02,1.2,.85)+vec3(.0,.015,0.),jlFrueh*.55);
+    c=mix(c,vec3(L*1.25,L*1.05,L*.62),jlDuerr*.55);c=mix(c,c*vec3(1.,1.1,.9),jlFrueh*.45);
     float fl=smoothstep(.8,.97,jlN.y),n=jlV(jlP.xz*.35)*.6+jlV(jlP.xz*1.7)*.4;float wald=JLWALD;
     float s=clamp(jlSchnee*1.2*fl*(1.-wald*.8)*(.45+.9*n)-(1.-jlSchnee)*.25,0.,1.);
-    diffuseColor.rgb=mix(c,${SNOW}*(.92+.08*n),smoothstep(.2,.8,s)*.92);}`,
+    diffuseColor.rgb=mix(c,${SNOW}*(.92+.08*n),smoothstep(.25,.85,s)*.85);}`,
   // Gras: bräunlich im Herbst/Winter, hellgrün im Frühling, Raureif/Schnee im Winter
   r:`{vec3 c=diffuseColor.rgb;float L=dot(c,vec3(.3,.59,.11));
     c=mix(c,vec3(L*1.35,L*1.12,L*.6),jlDuerr*.7);c=mix(c,c*vec3(1.05,1.25,.8)+vec3(.0,.02,0.),jlFrueh*.6);
