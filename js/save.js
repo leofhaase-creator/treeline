@@ -9,11 +9,12 @@
 //   v6 = Release Kirrung 08.12.2026: + kirrung (Futter-Ware, Tragen, Quad-Ladung, Schale, Salz); wildkammer.items[].aufg; Einstellungen autoSch/lay/gfx/vol (fehlen sie, gilt der Standard)
 //   v8 = Bauen 12.12.2026: + bauen (Pläne, Holz auf der Palette, Holz auf Fahrzeugen, Holzstapel, Baustellen, fertige Objekte); kirrung.stellen (Inhalt gebauter Futterschalen/Salzlecken)
 //   v9 = Liste 3, 12.12.2026: Einstellungen knAus (ausgeblendete Knöpfe im Start-Layout), knHatte (Knöpfe, nach denen beim Kauf schon gefragt wurde), knTipp – fehlen sie, bleibt alles sichtbar wie bisher
+//   v10 = Jahreszeiten 12/2026: + monat (1–12), jahr (ab 1), wild (fester Wildbestand, wildbestand.js) – alte Stände starten im September, Jahr 1, mit neuem Startbestand
 //   v7 = Fahrzeuge 09.12.2026: Carry + Truck (ausruestung.vehicles 'carry'/'truck'); Ladung gehört einem Fahrzeug: wildkammer.items[].fz und kirrung.ql[].fz ('quad'|'carry'|'truck', alte Ladung = 'quad')
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=9;
+const SAVE_V=10;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
 // Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server, nur localhost) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
@@ -117,7 +118,13 @@ const SAVE_MIGR={
   // v8 (Bauen 12.12.2026): neues Feld bauen (leer = nichts gekauft, nichts gebaut). Alles andere bleibt, wie es ist.
   7:o=>{const n=Object.assign({},o,{v:8});if(!n.bauen||typeof n.bauen!=='object'||Array.isArray(n.bauen))n.bauen=null;return n},
   // v9 (Liste 3, 12.12.2026): nur neue Einstellungen (knAus/knHatte/knTipp). Alte Stände bekommen sie nicht: bei ihnen bleiben alle Knöpfe wie bisher sichtbar.
-  8:o=>Object.assign({},o,{v:9})
+  8:o=>Object.assign({},o,{v:9}),
+  // v10 (Jahreszeiten 12/2026): Monat und Jahr, fester Wildbestand. Alte Stände (auch der abgelegte Stand des anderen Spielmodus) beginnen im September, Jahr 1;
+  //   wild = null → beim Laden wird ein neuer Startbestand angelegt. Strecke, Trophäen und alles andere bleiben.
+  9:o=>{const n=Object.assign({},o,{v:10,monat:9,jahr:1,wild:null});
+    if(n.modusAblage&&typeof n.modusAblage==='object'&&!Array.isArray(n.modusAblage)){n.modusAblage=Object.assign({},n.modusAblage);
+      for(const k of Object.keys(n.modusAblage)){const x=n.modusAblage[k];if(x&&typeof x==='object'&&!Array.isArray(x)&&!('monat' in x))n.modusAblage[k]=Object.assign({},x,{monat:9,jahr:1,wild:null})}}
+    return n}
 };
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}
@@ -173,6 +180,8 @@ function saveNormalize(s){
   if(s.einstellungen!=null&&(typeof s.einstellungen!=='object'||Array.isArray(s.einstellungen)))s.einstellungen=null;
   if(s.einstellungen){const e=s.einstellungen,liste=x=>Array.isArray(x)?x.filter(v=>typeof v==='string').slice(0,40):undefined;
     for(const k of ['knAus','knHatte'])if(k in e){const l=liste(e[k]);if(l)e[k]=l;else delete e[k]}if('knTipp' in e)e.knTipp=e.knTipp?1:0}
+  s.monat=Math.min(12,Math.max(1,Math.floor(num(s.monat,9))));s.jahr=Math.max(1,Math.floor(num(s.jahr,1)));
+  if(!s.wild||typeof s.wild!=='object'||Array.isArray(s.wild)||!Array.isArray(s.wild.l))s.wild=null;
   if(s.sicherung!=null&&!Array.isArray(s.sicherung))s.sicherung=[s.sicherung];
   s.t=num(s.t,0);return s;
 }
