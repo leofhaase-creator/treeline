@@ -103,5 +103,5 @@ if(typeof wkMakeItem==='function'){const _wi=wkMakeItem;wkMakeItem=function(a){c
 if(typeof wkModel==='function'){const _wm=wkModel;wkModel=function(it){NEXT=it&&it.dam||null;try{return _wm.apply(this,arguments)}finally{NEXT=null}}}
 if(typeof WK_SMALL!=='undefined')Object.assign(WK_SMALL,{damkalb:1});
 
-return {ARTEN,istDam,trophae,stufe,cic,laden,get warten(){return WARTE.length}};
+return {ARTEN,istDam,trophae,stufe,cic,laden,STUFE_STUECK,setNext(n){NEXT=n},get warten(){return WARTE.length}};   // setNext: Wildbestand gibt Seed und Stufe vor (wildbestand.js)
 })();
