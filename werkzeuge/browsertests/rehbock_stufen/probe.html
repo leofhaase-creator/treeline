@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><base href="../../../"><style>html,body{margin:0;background:#5c5a57}</style>
+<script src="lib/three.min.js"></script><script src="werkzeuge/testordner/seiten/rehbock-stufen.js"></script></head><body>
+<script>
+// Probe: Gehörn allein (ohne Tier), mehrere Böcke nebeneinander. Adresse: ?b=seed:jahre:stärke,...&g=1&bast=0&nah=0&yaw=0.6
+const Q=new URLSearchParams(location.search);if(Q.get('nobeam'))window.RBS_NOBEAM=1;
+const W=+Q.get('w')||1100,H=+Q.get('h')||520,r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);r.setClearColor(0x5c5a57);
+const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x555555,.9));const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(-.5,.9,.7);sc.add(dl);
+const cam=new THREE.PerspectiveCamera(30,W/H,.1,500);
+window.PROBE={ready:false};
+RBS.laden().then(()=>{
+ const list=(Q.get('b')||'11:4:.5').split(',').map(x=>x.split(':').map(Number)),g=+(Q.get('g')||1),bast=Q.get('bast')==='1',gap=+(Q.get('gap')||22);
+ list.forEach(([seed,j,st],i)=>{const T=RBS.bock(seed,j,st),G=RBS.gehoern(T),geo=G.bauen(g,bast),m=new THREE.Mesh(geo,bast?new THREE.MeshStandardMaterial({color:0x978577,roughness:1}):(Q.get('wire')?new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true}):RBS.material()));m.position.x=(i-(list.length-1)/2)*gap;sc.add(m);console.log(i,T.name,T.jahre,T.text,'verts',geo.attributes.position.count)});
+ const yaw=+(Q.get('yaw')||.5),pitch=+(Q.get('pitch')||.25),d=+(Q.get('d')||(list.length*gap*1.6+30)),cy=+(Q.get('cy')||11);
+ cam.position.set(Math.sin(yaw)*Math.cos(pitch)*d,cy+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(+(Q.get('cx')||0),cy,0);r.render(sc,cam);PROBE.ready=true});
+</script></body></html>
