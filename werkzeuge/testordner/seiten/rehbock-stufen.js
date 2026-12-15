@@ -73,7 +73,7 @@ function masse(seed,jahre,staerke){const T=stufe(seed,jahre,staerke),g=erbe(seed
   const dick=T.dickF*(.92+.16*g.dick);
   m.r0=lerp(.55,1.25,Math.pow(q,.9))*dick*(s===0?.92:1);m.rt=.26;
   m.perl=clamp(.42+.5*q+(g.perl-.5)*.3,.3,1);m.col=clamp(Math.round(q*4+(g.col-.5)*1.4),0,4);
-  m.rho=clamp(m.r0/.95,.45,1.25);m.roseT=(.34+.3*q)*(.9+.2*g.rose)*Math.sqrt(dick);m.roseR=SK_R0*m.rho+m.roseT*.4;
+  m.rho=clamp(m.r0/.85,.5,1.3);m.roseT=(.34+.3*q)*(.9+.2*g.rose)*Math.sqrt(dick);m.roseR=SK_R0*m.rho+m.roseT*.4;
   m.sig=clamp((m.L[0]+m.L[1])*.5/SK_L,.8,1.4);m.xs=lerp(.93,1.07,g.spread);m.spread=2*(Math.abs(SKH.R.beam[16][0])+Math.abs(SKH.L.beam[18][0]))*.5*SK_S*m.sig*m.xs-2*SK_R0*m.rho;m.bh=SK_S*(SKH.R.beam[0][0]-SKH.L.beam[0][0])*.25*m.xs;
   m.vh=SK_FA+(g.vh-.5)*.04;m.hh=SK_RA+(g.hh-.5)*.03;
   const tl=i=>lerp(.8,1.15,q)*SK_FL*(.9+.2*g.tl[i])*T.lenF*(s===3?1.12:1);   // Vorderspross: Länge des alten Sechsers, nur leicht nach Stärke/Seed
@@ -185,7 +185,7 @@ function gehoern(T){const m=T.m,g=erbe(T.seed),farbe=farbeFn(m),sunk=.55,pfade=[
   // Querschnitt der Stange (Perlen: oben schwach, unten stark; Bast glättet)
   const perlA=(rel)=>m.perl*(.3+.95*(1-sstep(.04,.8,rel)));
   const bumpFn=(P,velvet,sd)=>(s,a,p,d)=>{const rel=clamp((s-P.off)/P.Lvis,0,1);if(rel<=0&&s<P.off*.5)return 1;const n=noise3(Math.cos(a)*3.4+sd,Math.sin(a)*3.4,s*1.5,ns+sd),n2=noise3(Math.cos(a)*7+sd,Math.sin(a)*7,s*3.2,ns+7);
-    const A=perlA(rel)*(velvet?.22:1)*.4,v=.3*Math.max(-.25,(n-.45))+.6*(n2-.5);return 1+.8*A*v*(1+.4*(1-rel))};
+    const A=perlA(rel)*(velvet?.22:1)*.24,v=.3*Math.max(-.25,(n-.45))+.6*(n2-.5);return 1+.8*A*v*(1+.4*(1-rel))};
   const cache=new Map();
   function bauen(gw,bast){gw=clamp(Math.round(gw*100)/100,0,1);const key=gw+(bast?'b':'g');if(cache.has(key))return cache.get(key);
     const S=sammler(),pl=plan(m,gw),vel=bast?1.14:1,gesamt=bast?gw<1:false;
