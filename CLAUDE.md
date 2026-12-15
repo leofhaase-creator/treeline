@@ -79,7 +79,7 @@ Stand 15.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - wildkammer.js – Bergen, Wildkammer, Zerwirken – `WK`
 - hirschtrophaeen.js – Hirsch-Trophäen (Scan), Wertung, Wand – `HT`
 - damwild_scanschaufel.js – Damhirsch-Schaufeln aus Scan (`models/trophaeen/damhirsch_schaufeln.bin`) – `DSS`
-- damwild_trophaeen.js / damwild_schaufel.js / trophaeen.js – von `index.html` **nicht geladen**, nur Prüfseiten (siehe Baustellen) – `DTRO DSCH TRO`
+- damwild_trophaeen.js / damwild_schaufel.js / trophaeen.js – von `index.html`, `shop.html`, `lab.html`, `netz.html` **nicht geladen**, aber noch gebraucht von Prüfseiten in `test/` (`test/trophaeen.html`, `test/hirsch_scan.html` laden `trophaeen.js`; `test/damwild_stufen.html` lädt alle drei) – `DTRO DSCH TRO`. Nicht löschen, solange diese Seiten bleiben: `testordner.sh` kopiert `js/*.js` nach `test/js/`.
 - lab.js – nur für `lab.html` – `LAB_KINDS GAIT_UI`
 
 **Wo kommt Neues hin?**
@@ -94,11 +94,18 @@ Stand 15.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 
 **Bekannte Baustellen (nur gelistet, nichts gelöscht)**
 - Doppelte Kleinstwerkzeuge in vielen Dateien: `clamp`, `rng`, `lerp`, `vnoise`/`fbm`, `gunzip` (`gras2.js` und `damwild_scanschaufel.js`), `hash`. Jede Datei hat ihre eigene Fassung (Kollisionsgefahr, siehe oben).
-- Zwei Trophäen-Welten: `trophaeen.js` (`TRO`, Reh/Rothirsch/Keiler, alt) und `hirschtrophaeen.js` (`HT`, Scan). `index.html` lädt nur `hirschtrophaeen.js`; `damwild_scanschaufel.js` fragt `DTRO` nur ab, wenn es da ist. Klären, ob `trophaeen.js` und `damwild_trophaeen.js` im Spiel je gebraucht werden.
-- Zwei Damhirsch-Geweihe: `damwild_schaufel.js` (`DSCH`, aus Formen im Code) und `damwild_scanschaufel.js` (`DSS`, Scan). Das Spiel nutzt nur den Scan; `DSCH`/`DTRO` hängen nur noch an Prüfseiten.
+- Zwei Trophäen-Welten: `trophaeen.js` (`TRO`, Reh/Rothirsch/Keiler, alt) und `hirschtrophaeen.js` (`HT`, Scan). `index.html` lädt nur `hirschtrophaeen.js`; `damwild_scanschaufel.js` fragt `DTRO` nur ab, wenn es da ist. Im Spiel werden sie nicht gebraucht; nur `test/trophaeen.html`, `test/hirsch_scan.html` und `test/damwild_stufen.html` hängen daran (Prüfung 15.12.2026, siehe `berichte/aufraeumen-klein.md`). Erst diese Prüfseiten abschalten, dann können die Dateien ins Archiv.
+- Zwei Damhirsch-Geweihe: `damwild_schaufel.js` (`DSCH`, aus Formen im Code) und `damwild_scanschaufel.js` (`DSS`, Scan). Das Spiel nutzt nur den Scan; `DSCH`/`DTRO` hängen nur noch an `test/damwild_stufen.html`.
 - Zwei Schießstand-Dateien: `range.js` (Revier) und `schiessstand.js` (Üben); zwei Tutorials: `tutorial.js` und `storytut.js`; zwei Gehen-Dateien: `gangarten.js` und `gehen.js`.
 - Sehr große Dateien: `anatomie.js` (68 KB), `kirrung.js`, `bauen.js`, `island.js`, `storytut.js`, `modi.js`, `wildkammer.js` (alle 40–60 KB), `shop.html` (60 KB), `index.html` (42 KB, CSS + Skript in einer Datei). `player.js` (Spielzustand, Ton, Schuss) und `ui.js` (HUD, Schleife) sammeln vieles ohne klare Grenze.
 - `models/*.b64.txt` (je 4–5 MB, zusammen ca. 39 MB) halten das Spiel beim ersten Laden schwer; `test/` wiegt ca. 100 MB (`gang-evolution` 75 MB, `models` 17 MB), `.git` ca. 176 MB.
-- Alte Test-Kanäle, vermutlich entbehrlich: `test-damwild/` (eigene Kopie von js und Daten), `test/gehen_20.html`, `gehen_neu.html`, `gehen_ruhig.html`, `gehen_video.html`, `gang-evolution*`, `gang-stuecke*`, `damhirsch_scan*`, `hirsch_scan*`, `test/*.bin`, `lab.html` + `js/lab.js`, `werkzeuge/vendor/` (zweite Kopie von `lib/`).
+- Alte Test-Kanäle, vermutlich entbehrlich: `test-damwild/` (eigene Kopie von js und Daten; auf `main` per Pull Request `feature/aufraeumen-main` entfernt, hier noch vorhanden), `test/gehen_20.html`, `gehen_neu.html`, `gehen_ruhig.html`, `gehen_video.html`, `gang-evolution*`, `gang-stuecke*`, `damhirsch_scan*`, `hirsch_scan*`, `test/*.bin`, `lab.html` + `js/lab.js`, `werkzeuge/vendor/` (zweite Kopie von `lib/`).
 - Tests und Doku hinken hinterher: `CLAUDE.md` nennt oben noch `SAVE_V` 7 und „v1–v7“, im Code gilt 10 (Migrationstests bis `jahreszeiten/migration_v10.js` liegen verstreut in `werkzeuge/browsertests/`).
 - Ohne `'use strict'` (ältere Teile): `animals.js`, `player.js`, `ui.js`, `lampe.js`, `schiessstand.js`, `tageslauf.js`, `zweitwaffe.js`.
+
+## Archiv
+Entfernte Dateien und Seiten stehen hier, damit sie zurückgeholt werden können. Vor jedem Aufräumen werden Tags `archiv/vor-aufraeumen-<Datum>-<Branch>` gesetzt. Wiederherstellen: `git checkout <tag> -- <pfad>`. Ist ein Tag nicht im Remote, geht dasselbe mit dem Commit-Hash.
+
+**Aufräumen 15.12.2026 (klein)**
+- `test-damwild/` (alter Test-Kanal: Seiten `index.html`, `schaufeln.html`, eigene Kopie von `js/` und `daten/`) – von `main` entfernt (Pull Request `feature/aufraeumen-main`, Stand: offen, nicht gemerged). Tag `archiv/vor-aufraeumen-2026-12-15-main` = Commit `9d8678f`. Zurückholen: `git checkout archiv/vor-aufraeumen-2026-12-15-main -- test-damwild` (oder `git checkout 9d8678f -- test-damwild`). Auf `entwicklung` ist der Ordner noch vorhanden (Tag `archiv/vor-aufraeumen-2026-12-15-entwicklung` = Commit `4a290e4`).
+- Nicht entfernt: `js/trophaeen.js`, `js/damwild_trophaeen.js`, `js/damwild_schaufel.js` – sie werden von `test/trophaeen.html`, `test/hirsch_scan.html` und `test/damwild_stufen.html` geladen (siehe Baustellen).
