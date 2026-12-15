@@ -50,7 +50,7 @@ function masse(seed,jahre,staerke){const T=stufe(seed,jahre,staerke),g=erbe(seed
   const LR=[[6.5,13],[13,19.5],[17,28],[18,29.5]][s],L0=lerp(LR[0],LR[1],qs)*T.lenF;
   const asym=1+(g.asymL-.5)*.08,m={q,qs,L:[L0*asym,L0/asym],typ:'normal'};
   const dick=T.dickF*(.92+.16*g.dick);
-  m.r0=lerp(.5,1.12,Math.pow(q,.9))*dick*(s===0?.92:1);m.rt=.26;
+  m.r0=lerp(.55,1.25,Math.pow(q,.9))*dick*(s===0?.92:1);m.rt=.26;
   m.perl=clamp(.42+.5*q+(g.perl-.5)*.3,.3,1);m.col=clamp(Math.round(q*4+(g.col-.5)*1.4),0,4);
   m.roseT=(.34+.3*q)*(.9+.2*g.rose)*Math.sqrt(dick);m.roseR=m.r0+m.roseT*.4;
   m.spread=(m.L[0]+m.L[1])*.5*lerp(.3,.68,g.spread);m.bh=2+.4*q;
@@ -60,7 +60,7 @@ function masse(seed,jahre,staerke){const T=stufe(seed,jahre,staerke),g=erbe(seed
   if(s===1&&T.typ==='vorder')m.vs=[tl(0),tl(1)];
   if(s===1&&T.typ==='hinter')m.hs=[tl(0),tl(1)];
   if(s>=2){m.vs=[tl(0),tl(1)];m.hs=[tl(0)*.92,tl(1)*.92]}
-  if(s===3){m.vs=m.vs.map(x=>Math.max(x,5.2*T.lenF));m.fk=[m.vs[0]*lerp(.5,.65,g.forkL),m.vs[1]*lerp(.5,.65,g.forkL)];m.forkT=lerp(.55,.68,g.fork)}
+  if(s===3){m.vs=m.vs.map(x=>Math.max(x,6.8*T.lenF));m.fk=[m.vs[0]*lerp(.55,.72,g.forkL),m.vs[1]*lerp(.55,.72,g.forkL)];m.forkT=lerp(.48,.6,g.fork)}
   let vol=0;for(let k=0;k<2;k++){vol+=frustum(m.L[k],m.r0,m.rt)*(1+.4*m.perl);vol+=2*Math.PI*m.roseR*Math.PI*m.roseT*m.roseT;
     vol+=frustum(m.vs[k],m.r0*.55,.2)+frustum(m.hs[k],m.r0*.55,.2)+frustum(m.fk[k],.28,.15)}
   m.vol=vol;m.g=vol*2.1+70+110*q;m.T=T;return m}
@@ -143,11 +143,11 @@ function plan(m,g){const beam=EASE(g/G_STANGE),inv=f=>{let lo=0,hi=1;for(let i=0
   return {beam,vorder:ease2(st(vs,.9-vs)),hinter:ease2(st(hs,.94-hs)),gabel:ease2(st(.84,.16))}}
 
 // Farben: dunkler Fuß, Perlen heller, Spitzen elfenbeinfarben
-function farbeFn(m){const D=hex(m.col>=3?0x3a2819:0x4d3623),M=hex(m.col>=3?0x86654a:0xa6825a),IV=IVORY;
+function farbeFn(m){const D=hex(m.col>=3?0x66492f:0x7a5a3c),M=hex(m.col>=3?0xaa8760:0xc9a676),IV=IVORY;
   return (rel,d,bumpV,spitzCm)=>{let c=mixc(D,M,clamp(.3+rel*.2+bumpV*1.6+m.col*.07,0,1));if(d<spitzCm)c=mixc(c,IV,sstep(spitzCm,spitzCm*.1,d)*.9);return c}}
 
 // Gehörn eines Bocks (T = Ergebnis von bock()). Gibt Objekt mit bauen(g, bast) → Geometrie zurück.
-function gehoern(T){const m=T.m,g=erbe(T.seed),farbe=farbeFn(m),sunk=1.8,pfade=[],ns=g.ns;
+function gehoern(T){const m=T.m,g=erbe(T.seed),farbe=farbeFn(m),sunk=1.8,pfade=[],ns=g.ns,marken={rose:[],gabel:[]};
   const sx=m.spread*.5,zb=lerp(.6,1.5,g.zb),zt=lerp(.7,1.4,g.zt);
   for(let si=0;si<2;si++){const s=si?1:-1,L=m.L[si],b=V3(s*m.bh,0,0);
     // Stange: Form wie TRO.buildReh (fast gerade, leicht nach hinten, oben wieder nach vorn); Länge so, dass die Kurvenlänge L ergibt
@@ -182,16 +182,16 @@ function gehoern(T){const m=T.m,g=erbe(T.seed),farbe=farbeFn(m),sunk=1.8,pfade=[
           farbe:(ss,dd,bv)=>farbe(.1+.3*clamp((ss-off2)/len,0,1),dd,bv,2),uvQ:.2,bastEnde:bast?(dd=>sstep(2.2,.1,dd)):null});
         return {TP,off2,len,rb:rad(off2+len*.5)}};
       const frame=(t)=>{const sv=t*P.Lvis;return {at:P.PF.at(P.off+sv),rb:stangeR(P,sv,0)*vel}};
-      let vt=null;
+      marken.rose[si]=V3(P.b.x,.3,P.b.z);let vt=null;
       if(m.vs[si]>0)vt=abzweig(frame(m.vh),m.vs[si],pl.vorder,V3(s*.15,0,1),[.38,.62,.95],.42,11+si,.2*vel);
       if(m.hs[si]>0)abzweig(frame(m.hh),m.hs[si],pl.hinter,V3(s*.1,0,-1),[.36,.6,.9],.4,23+si,.2*vel);
       // Gabel: die Vorderspross teilt sich oben noch einmal (zweites Ende)
       if(m.fk[si]>0&&pl.gabel>.0005&&vt){const u0=vt.off2+vt.len*m.forkT,at=vt.TP.at(u0),rb=lerp(vt.rb*1.1,.2*vel,m.forkT);
-        abzweig({at,rb},m.fk[si],pl.gabel,V3(s*.9,.15,.3),[.3,.5,.75],.5,31+si,.17*vel,12,1.2)}
+        marken.gabel[si]=at.p.clone();abzweig({at,rb},m.fk[si],pl.gabel,V3(s*.35,1,-.05),[.35,.65,.98],.5,31+si,.17*vel,12,1.2)}
       // Rose
       rose(S,P,m,ns+si*5,farbe,bast)}
     const geo=fertig(S);if(cache.size>40)cache.clear();cache.set(key,geo);return geo}
-  return {T,m,bauen,pfade,sunk}}
+  return {T,m,bauen,pfade,sunk,marken}}
 
 // Rose: gezackter, dicker Kranz am Rosenstock (geschlossener Ring mit unruhigem Querschnitt) + kleine Perlen am Rand
 function rose(S,P,m,sd,farbe,bast){const N=44,pts=[],R0=m.roseR,b=P.b,s=P.s;
