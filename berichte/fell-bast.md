@@ -1,7 +1,7 @@
 # Bericht: Fellfarbe Rotwild + Bast-Wachstum (15.12.2026)
 
 **Branch:** `feature/fell-bast` (von `entwicklung` 8a696a0) · **Testseite:** https://leofhaase-creator.github.io/treeline/test/fell-bast-1215.html
-**Rückweg-Commit main:** `e7b1c18` (letzter main-Stand davor). Ins echte Spiel kam nichts.
+**main:** Commit `9d8678f` (nur `test/fell-bast-1215.*`). **Rückweg-Commit main:** `e7b1c18`. Ins echte Spiel kam nichts.
 
 ## Was gebaut
 - **Fellfarbe Rotwild** (Hirsch, Alttier, Schmaltier, Kalb) nur über Shader-Werte, keine neue Textur: Körper #b8927b, Rücken #bd967d, Kopf #b19e95, Äser #b2a8a1, Ohr innen hellgrau, beim Hirsch dunklere, zottige Mähne #795d49 mit weichem Übergang. Sommer = Grundfarbe, Winter = graubraun darüber. Kälber gefleckt bis September (Sept. schwächer). Rosenstock passt sich dem Kopf an.
