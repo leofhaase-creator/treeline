@@ -49,7 +49,7 @@ Pro Auflösung Bilder: Stufenreihe gefegt (Mai), Stufenreihe im Bast (März), Ac
 ## Selbst behobene Fehler
 - Röhren waren von innen nach außen gedreht (Sprossen-Ansätze sahen wie flache Stümpfe aus) → Dreiecksreihenfolge korrigiert.
 - Sprossen-Ansatz dicker als die Stange → Sprossen starten innerhalb der Stange, flacher Winkel.
-- Gehörn steckte im Kopf, Rose verdeckt → Montage um ca. 4 cm nach vorn.
+- Gehörn steckte im Kopf, Rose verdeckt → Montage etwas weiter nach vorn gesetzt.
 - Kamera der Stufenreihe falsch eingepasst (feste Liste hat in Chrome kein `offsetParent`) → eigene Hilfsfunktion.
 - Reste der Halterscheiben nach Wechsel aus der Reihe → werden jetzt mit entfernt.
 - Der Testordner auf dem Branch war veraltet (fehlende Skripte) → mit `werkzeuge/testordner.sh` neu erzeugt.
