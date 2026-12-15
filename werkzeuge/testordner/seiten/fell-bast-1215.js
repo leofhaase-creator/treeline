@@ -351,8 +351,12 @@ function abwaerts(m){m.updateWorldMatrix(true,false);const inv=new THREE.Matrix4
 // Das Gehörn hängt wie TRO.mountOnHead am Kopfknochen (Ort [0,9,−10], Achsen getauscht, Maßstab 1/Tierskala). Seed, Alter, Stärke → Stufe.
 function rehTeil(a){if(a.rbs)return a.rbs;const hb=a.glb&&a.glb.head,E=a.fbE;if(!hb||!E)return null;
   const T=RBS.bock(E.seed||SEED,E.jahre||3,E.staerke!=null?E.staerke:-1),G=RBS.gehoern(T),w=new THREE.Group();
-  w.position.set(0,9,-14.2);w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,-1),new THREE.Vector3(0,1,0)));w.scale.setScalar(1/a.s);
-  const full=G.bauen(1,false),mesh=new THREE.Mesh(full,RBS.material());mesh.castShadow=true;mesh.frustumCulled=false;mesh.raycast=()=>{};w.add(mesh);hb.add(w);a.g.updateMatrixWorld(true);
+  w.position.set(0,9,RBS.Z0);w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,-1),new THREE.Vector3(0,1,0)));w.scale.setScalar(1/a.s);
+  const full=G.bauen(1,false),mesh=new THREE.Mesh(full,RBS.material());mesh.castShadow=true;mesh.frustumCulled=false;mesh.raycast=()=>{};w.add(mesh);
+  // Rosenstock: kurzer, unten breiter Hautkegel unter jeder Rose – füllt die Lücke zwischen Rose und schräger Kopfhaut (kein Luftspalt, nichts sticht durch)
+  const sockM=new THREE.MeshStandardMaterial({color:0x3a2c22,roughness:1,metalness:0});
+  G.sockel.forEach(S=>{const h=1.4,r=S.r,cm=new THREE.Mesh(new THREE.CylinderGeometry(r*.98,r*1.3,h,24),sockM);cm.position.copy(S.b).addScaledVector(S.ax,-h*.5+.2);cm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),S.ax);cm.raycast=()=>{};cm.userData.rosenstock=true;w.add(cm)});
+  hb.add(w);a.g.updateMatrixWorld(true);
   full.computeBoundingBox();return a.rbs={T,G,w,mesh,full,fetzen:null}}
 // Modell-Gehörn des Tieres (Vorher-Fassung) ein- oder ausblenden
 function roeAlt(a,on){const hd=a.glb&&a.glb.head;if(!hd)return;const am=a.gwRB?a.gwRB.am:hd.children.find(o=>o.isMesh&&GLBA.roeAnt&&o.geometry===GLBA.roeAnt);if(am)am.visible=on}
@@ -368,7 +372,7 @@ function fetzenReh(R){if(R.fetzen)return R.fetzen;const grp=new THREE.Group(),ov
   let z=0x5bd1e995;const rnd=()=>{z^=z<<13;z>>>=0;z^=z>>>17;z^=z<<5;z>>>=0;return z/4294967296};R.mesh.updateWorldMatrix(true,false);
   const dn=abwaerts(R.mesh).normalize(),strips=[],m=R.T.m;
   for(let k=0;k<12;k++){const P=R.G.pfade[k%2],s=P.off+P.Lvis*(.12+.8*rnd()),at=P.PF.at(s),a=rnd()*Math.PI*2,nr=at.n.clone().multiplyScalar(Math.cos(a)).addScaledVector(at.b,Math.sin(a)),
-      rel=(s-P.off)/P.Lvis,rb=THREE.MathUtils.lerp(m.r0,m.rt,Math.pow(rel,1.5)),p=at.p.clone().addScaledVector(nr,rb*.9),len=P.Lvis*(.14+.2*rnd()),wid=rb*(.22+.2*rnd()),seg=6,pos=[],uv=[],idx=[],side=new THREE.Vector3().crossVectors(dn,nr).normalize();
+      rel=(s-P.off)/P.Lvis,rb=P.rad(s-P.off),p=at.p.clone().addScaledVector(nr,rb*.9),len=P.Lvis*(.14+.2*rnd()),wid=rb*(.22+.2*rnd()),seg=6,pos=[],uv=[],idx=[],side=new THREE.Vector3().crossVectors(dn,nr).normalize();
     if(side.lengthSq()<.5)side.set(0,0,1);
     for(let i=0;i<=seg;i++){const q=i/seg,c=p.clone().addScaledVector(nr,.08+q*len*.18).addScaledVector(dn,q*len).addScaledVector(side,Math.sin(q*2.4+k)*len*.12),w=wid*(1-q*.55);
       const a1=c.clone().addScaledVector(side,w),b1=c.clone().addScaledVector(side,-w);pos.push(a1.x,a1.y,a1.z,b1.x,b1.y,b1.z);uv.push(0,q,1,q);if(i<seg){const o=i*2;idx.push(o,o+1,o+2,o+1,o+3,o+2)}}
@@ -561,5 +565,9 @@ return {get SEL(){return SEL},get A(){return A},get MO(){return MO},get WERT(){r
   augeNah(seite,dist,dyaw,pitch){const a=A;a.g.updateMatrixWorld(true);let sk=null;a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const E=EYE_GLOSS[a.glb.src],pa=sk.geometry.attributes.position;
     const W=[0,1].map(k=>{const c=E.c[k];let bi=0,bd=1e9;for(let i=0;i<pa.count;i++){const d=Math.hypot(pa.getX(i)-c[0],pa.getY(i)-c[1],pa.getZ(i)-c[2]);if(d<bd){bd=d;bi=i}}const v=new THREE.Vector3().fromBufferAttribute(pa,bi);sk.boneTransform(bi,v);return v.applyMatrix4(sk.matrixWorld)});
     const v=W[seite||0],mid=W[0].clone().add(W[1]).multiplyScalar(.5),out=v.clone().sub(mid);cv.tgt.copy(v);cv.dist=dist;cv.yaw=Math.atan2(out.x,out.z)+(dyaw||0);cv.pitch=pitch||0;cv.nah=false;neu();zeichne()},
+  // Nahbild des Rosenstocks (seite 0 = links im Kopf-Raum, 1 = rechts): Kamera auf die Schädeldecke bei x = ±4,2 / y = 9 (Kopf-Raum), Abstand in Metern
+  sockelNah(seite,dist,yaw,pitch){const a=A;a.g.updateMatrixWorld(true);let sk=null;a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const hd=a.glb.head,inv=new THREE.Matrix4().copy(hd.matrixWorld).invert(),pa=sk.geometry.attributes.position,p=new THREE.Vector3(),sx=seite?1:-1;let top=1e9;
+    for(let i=0;i<pa.count;i++){p.fromBufferAttribute(pa,i);sk.boneTransform(i,p);p.applyMatrix4(sk.matrixWorld).applyMatrix4(inv);if(Math.abs(p.x-sx*4.2)<1.6&&p.y>5&&p.y<13&&p.z<top)top=p.z}
+    const w=new THREE.Vector3(sx*4.2,9,top).applyMatrix4(hd.matrixWorld);cv.tgt.copy(w);cv.dist=dist;cv.yaw=yaw;cv.pitch=pitch;cv.nah=false;neu();zeichne();return {top}},
   zeichneJetzt(){zeichne()},teile:()=>A&&geweihTeile(A),bereit:false};
 })();
