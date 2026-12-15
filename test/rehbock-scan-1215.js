@@ -90,7 +90,7 @@ function vorherTeil(a){if(a.rsV)return a.rsV;const T=RBS.bock(SEED_BOCK,ALTER,-1
   G.sockel.forEach(S=>rosenstock(w,S.b,S.ax,S.r));return a.rsV={T,G,w,mesh}}
 // Scan-Gehörn: Rose ein Stück in den Kopf gesetzt (SINK cm entlang der Rosenachse). Rund um die Rose liegt ein Hautkragen, der sich an die echte Kopfhaut anschmiegt:
 // Strahlen von oben auf die (gehaltene) Haut des Tieres, der Kragen steigt von der Haut sanft zur Rose an – kein Luftspalt, nichts steht ab.
-const SINK=Q.get('sink')!=null?+Q.get('sink'):.3,KRAGEN=new THREE.MeshStandardMaterial({color:+('0x'+(Q.get('kc')||'734d35')),roughness:1,metalness:0,side:THREE.DoubleSide});
+const SINK=Q.get('sink')!=null?+Q.get('sink'):.1,KRAGEN=new THREE.MeshStandardMaterial({color:+('0x'+(Q.get('kc')||'5c3d2a')),roughness:1,metalness:0,side:THREE.DoubleSide});
 // Haut des Tieres als Dreiecke im Kopf-Raum (cm), nur nahe an den Rosen
 function hautDreiecke(a,w,mitten,rad){const T=[],v=new THREE.Vector3();a.g.updateMatrixWorld(true);w.updateWorldMatrix(true,false);
   a.glb.root.traverse(o=>{if(!o.isSkinnedMesh)return;const pa=o.geometry.attributes.position,ix=o.geometry.index,n=pa.count,P=new Float32Array(n*3),nah=new Uint8Array(n);
@@ -101,31 +101,43 @@ function hautDreiecke(a,w,mitten,rad){const T=[],v=new THREE.Vector3();a.g.updat
 function strahl(T,o,d){let best=1e9;for(const q of T){const e1x=q[3]-q[0],e1y=q[4]-q[1],e1z=q[5]-q[2],e2x=q[6]-q[0],e2y=q[7]-q[1],e2z=q[8]-q[2],
     px=d.y*e2z-d.z*e2y,py=d.z*e2x-d.x*e2z,pz=d.x*e2y-d.y*e2x,det=e1x*px+e1y*py+e1z*pz;if(Math.abs(det)<1e-9)continue;const iv=1/det,tx=o.x-q[0],ty=o.y-q[1],tz=o.z-q[2],u=(tx*px+ty*py+tz*pz)*iv;if(u<0||u>1)continue;
     const qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x,vv=(d.x*qx+d.y*qy+d.z*qz)*iv;if(vv<0||u+vv>1)continue;const t=(e2x*qx+e2y*qy+e2z*qz)*iv;if(t>0&&t<best)best=t}return best}
-const KR_RING=[[.9,.12,0],[1,0,0],[1.2,0,.14],[1.5,0,.42],[1.9,0,.72],[2.1,0,1]],KR_SEG=40,KR_HOCH=5;
+const KR_RING=[[.9,.12,0],[1,0,0],[1.2,0,.14],[1.5,0,.55],[1.9,0,.95],[2.1,0,1]],KR_SEG=40,KR_HOCH=5;
 function kragen(w,b,X,Y,Z,r,T){const nR=KR_RING.length,pos=new Float32Array(nR*KR_SEG*3),idx=[],p=new THREE.Vector3(),d=Y.clone().negate();
   for(let k=0;k<nR;k++)for(let j=0;j<KR_SEG;j++){const th=j/KR_SEG*Math.PI*2,rho=KR_RING[k][0]*r,t=KR_RING[k][2];p.copy(b).addScaledVector(X,Math.cos(th)*rho).addScaledVector(Z,Math.sin(th)*rho);
-    let h=KR_RING[k][1];if(t>0){const o=p.clone().addScaledVector(Y,KR_HOCH),hit=strahl(T,o,d);const hs=hit<1e8?KR_HOCH-hit:h;h=Math.max(-1.6,Math.min(.5,hs-.22));h=h*t}   // Haut-Höhe über der Rosenebene; t = Anteil des Weges von der Rose zur Haut
+    let h=KR_RING[k][1];if(t>0){const o=p.clone().addScaledVector(Y,KR_HOCH),hit=strahl(T,o,d);const hs=hit<1e8?KR_HOCH-hit:h;h=Math.max(-4,Math.min(1,hs-.3));h=h*t}   // Haut-Höhe über der Rosenebene; t = Anteil des Weges von der Rose zur Haut
     p.addScaledVector(Y,h);pos.set([p.x,p.y,p.z],(k*KR_SEG+j)*3)}
   for(let k=0;k<nR-1;k++)for(let j=0;j<KR_SEG;j++){const a=k*KR_SEG+j,b2=k*KR_SEG+(j+1)%KR_SEG,c=(k+1)*KR_SEG+j,d2=(k+1)*KR_SEG+(j+1)%KR_SEG;idx.push(a,c,b2,b2,c,d2)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,KRAGEN);m.raycast=()=>{};m.frustumCulled=false;w.add(m);return m}
-// Rose flach auf die Haut legen: Rosenachse = Normale der Kopfhaut unter der Rose (Haut-Höhen im Ring um die Rose, Ebene eingepasst, zweimal wiederholt).
-// Wie am echten Schädel: der Rosenstock steht senkrecht auf dem Stirnbein, die Stange biegt danach nach außen (steckt im Scan).
-const TILT=Q.get('tilt')!=null?+Q.get('tilt'):.5;   // 1 = Rose ganz flach auf der Haut, 0 = Achse wie beim alten Gehörn
+// Rose auf die Haut legen: Haut-Höhen im Ring um die Rose (Strahlen von oben), Ebene eingepasst → Hautnormale.
+// 1) Normale je Rose bis zur Ruhe einpassen (Ausreißer über 2 cm, z. B. Ohr oder Lücke, fallen weg).
+// 2) Beide Seiten mitteln (links an der Mittelebene gespiegelt), damit die Stangen gleich geneigt stehen.
+// 3) Nur einmal zwischen alter Achse (0) und Hautnormale (1) mischen: TILT. Danach Ort der Rose auf die mittlere Haut-Höhe setzen.
+const TILT=Q.get('tilt')!=null?+Q.get('tilt'):.6;
 function basis(Y0,Z){const Y=Y0.clone().normalize(),Zz=Z.clone().addScaledVector(Y,-Z.dot(Y)).normalize();return {Y,Zz,X:new THREE.Vector3().crossVectors(Y,Zz)}}
-function einpassenRose(T,b0,Y0,r){const Zf=new THREE.Vector3(0,0,1),d=new THREE.Vector3();let b=b0.clone(),Y=Y0.clone().normalize();const N=16,rho=1.6*r;
-  for(let it=0;it<3;it++){const B=basis(Y,Zf),hs=[];let c0=0,c1=0,c2=0,ok=0;d.copy(B.Y).negate();
-    for(let j=0;j<N;j++){const th=j/N*Math.PI*2,p=b.clone().addScaledVector(B.X,Math.cos(th)*rho).addScaledVector(B.Zz,Math.sin(th)*rho).addScaledVector(B.Y,KR_HOCH),hit=strahl(T,p,d);if(hit>1e8){hs.push(null);continue}
-      const h=KR_HOCH-hit;hs.push(h);c0+=h;c1+=2*h*Math.cos(th);c2+=2*h*Math.sin(th);ok++}
-    if(ok<N*.7)break;c0/=ok;c1/=N;c2/=N;   // Näherung h ≈ c0 + c1·cos + c2·sin
-    const g=B.X.clone().multiplyScalar(c1/rho).addScaledVector(B.Zz,c2/rho),Yn=B.Y.clone().sub(g).normalize();
-    Y=Y.clone().lerp(Yn,TILT).normalize();b.addScaledVector(B.Y,c0*TILT)}
-  return {b,Y}}
-function scanTeil(a){if(a.rsN)return a.rsN;const G=vorherTeil(a).G,w=kopfRaum(a),meshes=[],Z=new THREE.Vector3(0,0,1),S2=[];
-  const T=hautDreiecke(a,w,G.sockel.map(S=>S.b),12);
-  G.sockel.forEach(S=>{const si=S.b.x>0?0:1,r=SCAN.rose[si],E=einpassenRose(T,S.b,S.ax,r),B=basis(E.Y,Z);S2.push({S,si,Y:B.Y,Zz:B.Zz,X:B.X,b:E.b.clone().addScaledVector(B.Y,-SINK),r})});
-  S2.forEach(({S,si,Y,Zz,X,b,r})=>{const m=new THREE.Mesh(SCAN.geo[si],SCAN.mat);m.position.copy(b);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Zz));m.castShadow=true;m.frustumCulled=false;m.raycast=()=>{};w.add(m);
-    kragen(w,b,X,Y,Zz,r,T);meshes.push(m)});
-  return a.rsN={w,meshes,nHaut:T.length,achsen:S2.map(q=>[q.Y.x,q.Y.y,q.Y.z].map(v=>+v.toFixed(3)))}}
+function ringHoehen(T,b,Y,r){const B=basis(Y,new THREE.Vector3(0,0,1)),N=16,rho=1.6*r,d=B.Y.clone().negate(),p=new THREE.Vector3(),H=[];
+  for(let j=0;j<N;j++){const th=j/N*Math.PI*2;p.copy(b).addScaledVector(B.X,Math.cos(th)*rho).addScaledVector(B.Zz,Math.sin(th)*rho).addScaledVector(B.Y,KR_HOCH);const hit=strahl(T,p,d);H.push(hit>1e8?null:KR_HOCH-hit)}
+  const V=H.filter(h=>h!=null).sort((x,y)=>x-y),med=V.length?V[V.length>>1]:0;let c0=0,c1=0,c2=0,ok=0;   // Ausreißer (Ohr, Lücke): mehr als 1,6 cm neben dem Mittelwert
+  H.forEach((h,j)=>{if(h==null||Math.abs(h-med)>1.6)return;const th=j/N*Math.PI*2;c0+=h;c1+=2*h*Math.cos(th);c2+=2*h*Math.sin(th);ok++});
+  if(ok<N*.6)return null;
+  // Ebene h ≈ c0 + c1·cos + c2·sin wurde mit allen 16 Winkeln gerechnet; bei weggelassenen Werten Mittel statt Null einsetzen
+  const mean=c0/ok;c1=0;c2=0;H.forEach((h,j)=>{const th=j/N*Math.PI*2,v=(h==null||Math.abs(h-med)>1.6)?mean:h;c1+=2*v*Math.cos(th);c2+=2*v*Math.sin(th)});
+  return {B,c0:mean,ok,g:B.X.clone().multiplyScalar(c1/N/rho).addScaledVector(B.Zz,c2/N/rho)}}   // h ≈ c0 + g·(Punkt − Mitte)
+function hautNormale(T,b0,Y0,r){let b=b0.clone(),Y=Y0.clone().normalize(),ok=0;
+  for(let it=0;it<5;it++){const R=ringHoehen(T,b,Y,r);if(!R)break;ok=R.ok;Y=R.B.Y.clone().sub(R.g).normalize();b.addScaledVector(R.B.Y,R.c0)}return {Y,ok}}
+function rosenOrt(T,b0,Y,r){const b=b0.clone();for(let it=0;it<3;it++){const R=ringHoehen(T,b,Y,r);if(!R)break;b.addScaledVector(Y,R.c0)}return b}
+function scanTeil(a){if(a.rsN)return a.rsN;const G=vorherTeil(a).G,w=kopfRaum(a),meshes=[],Z=new THREE.Vector3(0,0,1);
+  const T=hautDreiecke(a,w,G.sockel.map(S=>S.b),12),spiegel=v=>new THREE.Vector3(-v.x,v.y,v.z);
+  // Die alten Rosenstöcke stehen ~2 cm versetzt (vorn/hinten): hier beide Rosen auf gleiche Höhe nach vorn/hinten und gleichen Abstand zur Mitte setzen
+  const mx=G.sockel.reduce((s,q)=>s+Math.abs(q.b.x),0)/2,mz=G.sockel.reduce((s,q)=>s+q.b.z,0)/2,my=G.sockel.reduce((s,q)=>s+q.b.y,0)/2;
+  const F=G.sockel.map(S=>{const bs=new THREE.Vector3(S.b.x>0?mx:-mx,my,mz),r=SCAN.rose[S.b.x>0?0:1];return {S,bs,si:S.b.x>0?0:1,r,...hautNormale(T,bs,S.ax,r)}});
+  const fr=F.find(q=>q.S.b.x>0),fl=F.find(q=>q.S.b.x<=0),mid=fr.Y.clone().add(spiegel(fl.Y)).normalize(),alt=F.map(q=>q.S.ax.clone().normalize());
+  const alAlt=spiegel(alt[F.indexOf(fl)]).add(alt[F.indexOf(fr)]).normalize();   // gemeinsame alte Achse (rechte Seite)
+  F.forEach((q,i)=>{const ziel=(q===fr?mid:spiegel(mid)),a0=(q===fr?alAlt:spiegel(alAlt));q.Yf=a0.clone().lerp(ziel,TILT).normalize();q.b=rosenOrt(T,q.bs,q.Yf,q.r).addScaledVector(q.Yf,-SINK)});
+  F.forEach(q=>{const B=basis(q.Yf,Z),m=new THREE.Mesh(SCAN.geo[q.si],SCAN.mat);m.position.copy(q.b);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(B.X,B.Y,B.Zz));m.castShadow=true;m.frustumCulled=false;m.raycast=()=>{};w.add(m);
+    kragen(w,q.b,B.X,B.Y,B.Zz,q.r,T);meshes.push(m)});
+  const ang=(u,v)=>+(Math.acos(Math.min(1,u.dot(v)))*180/Math.PI).toFixed(1);
+  return a.rsN={w,meshes,nHaut:T.length,ok:F.map(q=>q.ok),achsen:F.map(q=>[q.Yf.x,q.Yf.y,q.Yf.z].map(v=>+v.toFixed(3))),fit:F.map(q=>[q.Y.x,q.Y.y,q.Y.z].map(v=>+v.toFixed(3))),
+    winkelSpiegel:ang(fr.Yf,spiegel(fl.Yf)),winkelFitSpiegel:ang(fr.Y,spiegel(fl.Y)),winkelAltSpiegel:ang(alt[F.indexOf(fr)],spiegel(alt[F.indexOf(fl)])),zurAlten:F.map(q=>ang(q.Yf,q.S.ax.clone().normalize())),zurHaut:F.map(q=>ang(q.Yf,q.Y))}}
 function roeAlt(a,on){const hd=a.glb&&a.glb.head;if(!hd)return;const am=a.gwRB?a.gwRB.am:hd.children.find(o=>o.isMesh&&GLBA.roeAnt&&o.geometry===GLBA.roeAnt);if(am)am.visible=on}
 function anzeigen(){if(!A)return;const V=vorherTeil(A),N=scanTeil(A);roeAlt(A,false);
   // Der alte Rosenstock-Kegel gehört zum alten Gehörn (Kopf-Raum V.w), der neue zum Scan-Gehörn (N.w): jeweils nur eines sichtbar
@@ -155,9 +167,12 @@ function kopfNah(on,halten){cv.nah=on;$g('bKopf').classList.toggle('on',on);if(!
   if(on){if(!halten){cv.pitch=.12;cv.yaw=1.15}einpassen(kopfPunkte())}else kameraGanz(halten);neu()}
 // Ansichten: Winkel zur Tierachse (yaw 0 = von vorn). Rose nah: Kamera dicht an die rechte Rose
 const ANS={vorn:[0,.08],seite:[Math.PI/2,.05],schraeg:[.75,.18],oben:[0,1.4]};
-function ansicht(name){if(name==='rose'){const m=(NEU?scanTeil(A).meshes:null);A.g.updateMatrixWorld(true);let p;
-    if(m){m[0].updateWorldMatrix(true,false);p=new THREE.Vector3(0,.9,0).applyMatrix4(m[0].matrixWorld)}else{const V=vorherTeil(A);V.mesh.updateWorldMatrix(true,false);p=V.G.sockel[1].b.clone().applyMatrix4(V.mesh.matrixWorld)}
-    cv.tgt.copy(p);cv.dist=.17;cv.yaw=.55;cv.pitch=.5;cv.nah=false;$g('bKopf').classList.remove('on');neu();return}
+function ansicht(name){if(name==='rose'){A.g.updateMatrixWorld(true);let p,q;
+    if(NEU){const m=scanTeil(A).meshes;m[0].updateWorldMatrix(true,false);m[1].updateWorldMatrix(true,false);p=new THREE.Vector3(0,.5,0).applyMatrix4(m[0].matrixWorld);q=new THREE.Vector3(0,.5,0).applyMatrix4(m[1].matrixWorld)}
+    else{const V=vorherTeil(A);V.mesh.updateWorldMatrix(true,false);p=V.G.sockel.find(s=>s.b.x>0).b.clone().applyMatrix4(V.mesh.matrixWorld);q=V.G.sockel.find(s=>s.b.x<=0).b.clone().applyMatrix4(V.mesh.matrixWorld)}
+    // Blick schräg von vorn-außen auf die Rose der einen Seite (nach außen = weg von der anderen Rose)
+    const out=p.clone().sub(q).setY(0).normalize(),dir=out.add(new THREE.Vector3(Math.sin(cv.yaw0||0),0,1)).normalize();
+    cv.tgt.copy(p);cv.dist=.1;cv.yaw=Math.atan2(dir.x,dir.z);cv.pitch=.45;cv.nah=false;$g('bKopf').classList.remove('on');neu();return}
   const [y,p]=ANS[name];cv.yaw=y;cv.pitch=p;if(cv.nah)kopfNah(true,true);else kameraGanz(true);neu()}
 document.querySelectorAll('#ansichten button').forEach(b=>b.onclick=()=>ansicht(b.dataset.a));
 $g('bVN').onclick=()=>{NEU=!NEU;anzeigen();if(cv.nah)kopfNah(true,true)};
