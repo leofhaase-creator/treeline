@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><base href="../../">
+<style>html,body{margin:0;background:#2a2622;overflow:hidden}</style>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script></head><body>
+<script>
+// Betrachter für die Quell-Modelle: window.lade(datei), window.bild(az,el,zoom,ziel) – nur Arbeitswerkzeug, nicht im Spiel.
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x2a2622);const C=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.001,1000);
+S.add(new THREE.HemisphereLight(0xffffff,0x554433,.9));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(1,2,3);S.add(dl);
+let M=null,BB=null;
+window.lade=function(url,opt){opt=opt||{};return new Promise((ok,err)=>{new THREE.GLTFLoader().load(url,g=>{if(M)S.remove(M);M=g.scene;
+  M.traverse(o=>{if(o.isMesh){const m=o.material;const nm=new THREE.MeshStandardMaterial({map:m.map||null,vertexColors:!!o.geometry.attributes.color,color:m.map?0xffffff:0xffffff,roughness:.9,metalness:0,side:THREE.DoubleSide});if(opt.unlit)o.material=new THREE.MeshBasicMaterial({map:m.map||null,vertexColors:!!o.geometry.attributes.color,side:THREE.DoubleSide});else o.material=nm}});
+  S.add(M);M.updateMatrixWorld(true);BB=new THREE.Box3().setFromObject(M);ok({min:BB.min.toArray(),max:BB.max.toArray()})},undefined,err)})};
+// az: 0=von +Z, 90=von +X; el in Grad; zoom: Sichtradius; ziel: Punkt (Welt)
+window.bild=function(az,el,rad,ziel){const c=ziel?new THREE.Vector3(...ziel):BB.getCenter(new THREE.Vector3());rad=rad||BB.getSize(new THREE.Vector3()).length()*1.7;
+  const a=az*Math.PI/180,e=el*Math.PI/180;C.position.set(c.x+rad*Math.sin(a)*Math.cos(e),c.y+rad*Math.sin(e),c.z+rad*Math.cos(a)*Math.cos(e));C.up.set(0,1,0);C.lookAt(c);C.near=rad/200;C.far=rad*20;C.updateProjectionMatrix();R.render(S,C)};
+// Orthogonale Ansicht mit Gitter: achse 'x'|'y'|'z' = Blickachse (Kamera auf +Achse), ziel=[x,y,z], halb=halbe Bildhöhe (Modell-Einheiten), schritt=Gitterabstand
+const OC=new THREE.OrthographicCamera(-1,1,1,-1,-1000,1000);
+window.ortho=function(achse,ziel,halb,schritt,minus){const asp=innerWidth/innerHeight;OC.left=-halb*asp;OC.right=halb*asp;OC.top=halb;OC.bottom=-halb;OC.updateProjectionMatrix();
+  const t=new THREE.Vector3(...ziel),s=minus?-1:1;let up=new THREE.Vector3(0,1,0),pos=t.clone();
+  if(achse==='x')pos.x+=100*s;else if(achse==='y'){pos.y+=100*s;up.set(0,0,-1*s)}else pos.z+=100*s;
+  OC.position.copy(pos);OC.up.copy(up);OC.lookAt(t);OC.updateMatrixWorld(true);R.render(S,OC);
+  let g=document.getElementById('gitter');if(!g){g=document.createElement('canvas');g.id='gitter';g.style.cssText='position:fixed;left:0;top:0;pointer-events:none';document.body.appendChild(g)}
+  g.width=innerWidth;g.height=innerHeight;const c=g.getContext('2d');c.clearRect(0,0,g.width,g.height);c.font='11px sans-serif';
+  const r=new THREE.Vector3().setFromMatrixColumn(OC.matrixWorld,0),u=new THREE.Vector3().setFromMatrixColumn(OC.matrixWorld,1);
+  const ax=v=>Math.abs(v.x)>.5?'x':Math.abs(v.y)>.5?'y':'z',sg=(v,a)=>Math.sign(v[a]);const ra=ax(r),ua=ax(u),rs=sg(r,ra),us=sg(u,ua);
+  const px=v=>(v/ (halb*asp)+1)/2*g.width,py=v=>(1-v/halb)/2*g.height;
+  const x0=t[ra]-halb*asp,x1=t[ra]+halb*asp,y0=t[ua]-halb,y1=t[ua]+halb;
+  for(let v=Math.ceil(x0/schritt)*schritt;v<=x1;v+=schritt){const X=px((v-t[ra])*rs);c.strokeStyle=Math.abs(v/schritt%5)<1e-6?'rgba(255,255,0,.55)':'rgba(255,255,255,.18)';c.beginPath();c.moveTo(X,0);c.lineTo(X,g.height);c.stroke();if(Math.abs(v/schritt%5)<1e-6){c.fillStyle='#ff0';c.fillText(ra+'='+v.toFixed(schritt<.05?3:schritt<.5?2:1),X+2,12)}}
+  for(let v=Math.ceil(y0/schritt)*schritt;v<=y1;v+=schritt){const Y=py((v-t[ua])*us);c.strokeStyle=Math.abs(v/schritt%5)<1e-6?'rgba(0,255,255,.55)':'rgba(255,255,255,.18)';c.beginPath();c.moveTo(0,Y);c.lineTo(g.width,Y);c.stroke();if(Math.abs(v/schritt%5)<1e-6){c.fillStyle='#0ff';c.fillText(ua+'='+v.toFixed(schritt<.05?3:schritt<.5?2:1),2,Y-2)}}
+  return {rechts:ra+(rs>0?'+':'-'),oben:ua+(us>0?'+':'-')}};
+window.ladeJSON=function(url){return fetch(url).then(r=>r.json()).then(o=>{if(M)S.remove(M);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));if(o.c)g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.setIndex(o.i);g.computeVertexNormals();
+  M=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:!!o.c,color:o.c?0xffffff:0xc8b9a0,roughness:.7,metalness:0,side:THREE.DoubleSide}));S.add(M);M.updateMatrixWorld(true);BB=new THREE.Box3().setFromObject(M);return {min:BB.min.toArray(),max:BB.max.toArray()}})};
+window.bereit=true;
+</script></body></html>
