@@ -1,5 +1,5 @@
 'use strict';
-// Treeline – Damwild-Stufen (test/damwild_stufen.html, Kopie der Ansicht aus test-damwild/). ?alt=1 = alte Schaufeln (Rotwild-Scan-Stangen). Alle Stücke nebeneinander, antippen = groß, drehbar, zoombar.
+// Treeline – Damwild-Stufen (test/damwild_stufen.html, Kopie der Ansicht aus test-damwild/, entfernt; Stand im Branch archiv/2026-12-15-main). ?alt=1 = alte Schaufeln (Rotwild-Scan-Stangen). Alle Stücke nebeneinander, antippen = groß, drehbar, zoombar.
 (()=>{
 const $=id=>document.getElementById(id),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setSize(innerWidth,innerHeight);
