@@ -71,7 +71,7 @@ function shield(){const M=TRO.mats(),g=new THREE.Group(),w=15,h=23,sh=new THREE.
   const depth=2.4,geo=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelThickness:depth*.35,bevelSize:depth*.35,bevelSegments:2,curveSegments:24});g.add(new THREE.Mesh(geo,[M.wood,M.woodE]));return {g,depth}}
 function build(T,mount,opt){opt=opt||{};mount=mount||'brett';const out=new THREE.Group(),bh=opt.bh||T.m.bh;
   const ant=DSCH.pair(sides(T),bh,{voxel:opt.voxel});out.add(ant);let tris=ant.userData.tris;
-  if(mount!=='kopf'){const R=rng(T.seed^0x51ed);const sk=new THREE.Mesh(TRO.skullLoft(bh,.86,R),TRO.mats().bone);sk.castShadow=true;out.add(sk)}
+  if(mount!=='kopf'){const R=rng(T.seed^0x51ed);const sk=new THREE.Mesh(TRO.skullLoft(bh,.86,R,undefined,(T.m.roseC[0]+T.m.roseC[1])/(4*Math.PI)),TRO.mats().bone);sk.castShadow=true;out.add(sk)}
   if(mount==='brett'){const g=new THREE.Group(),S=shield();out.rotation.x=.85;out.position.set(0,10,S.depth*1.35+6);g.add(S.g);S.g.position.set(0,-6,0);
     const pl=new THREE.Mesh(new THREE.BoxGeometry(7,1.7,.25),TRO.mats().plate);pl.position.set(0,-25,S.depth*.4+.2);g.add(pl);g.add(out);g.userData={tris};return g}
   out.userData={tris};return out}

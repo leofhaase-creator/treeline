@@ -39,6 +39,27 @@ function stufe(seed,jahre,staerke){const g=erbe(seed),a=clamp(Math.round(jahre||
   const name=s===1?(typ==='vorder'?'Vordergabler':'Hintergabler'):STUFEN[s];
   return {stufe:s,name,typ,achterAnlage:flag,jahre:a,staerke:st,E,rueck,lenF,dickF,zurueck:rueck>0,seed:seed>>>0}}
 
+
+// ---------------------------------------------------------------------------------------------------------------------
+// FORM: Der alte Sechser (GLBA.roeAnt, Stand vor den Stufen) ist die Grundform – 1:1 aus dem Modell abgenommen (Mittellinien + Radien von
+// Stange, Vorderspross, Hinterspross, je Seite einzeln, die beiden Seiten sind nicht gespiegelt). Alle Stufen entstehen daraus nur durch
+// Weglassen/Dazusetzen von Enden und leichtes Kürzen/Verdünnen. Kopfraum-Werte [x,y,z,Radius]; Umrechnung nach cm (x rechts, y oben, z vorn):
+// x = x_k·0,62 · y = (−z_k − Z0)·0,62 · z = (y_k − 9)·0,62. Z0 = Höhe der Rosenebene auf dem Kopf (Hautoberfläche über dem Rosenstock).
+const SKH={
+R:{beam:[[5.4,8.4,-12.3,2.15],[5.6,8.1,-14,2.1],[6.1,7.8,-15.5,2.05],[6.9,7.5,-16.5,2.05],[7.5,7.1,-18,2.1],[8.0,6.8,-19.5,2.1],[9.0,6.1,-21,2.15],[10.0,5.5,-23,2.15],[10.8,4.4,-24.3,2.0],[11.4,3.4,-25.2,1.85],[11.8,2.5,-26,1.7],[12.1,1.6,-27,1.6],[12.5,.6,-28,1.5],[12.7,0,-29,1.5],[12.8,-.8,-30,1.5],[12.9,-1.9,-31,1.5],[12.9,-2.6,-32,1.45],[12.8,-2.4,-33,1.2],[12.5,-1.7,-34,1.0],[12.1,-1.8,-35,.9],[11.6,-1.9,-36,.9],[11.0,-2.0,-37,.8],[10.5,-2.1,-38,.7],[9.7,-2.1,-39,.6],[9.0,-2.2,-40,.5],[8.3,-2.3,-41.4,.14]],
+ front:[[10.9,4.6,-24,1.4],[10.6,6.0,-24.7,1.35],[10.4,7.3,-25.4,1.15],[10.3,8.2,-26,1.0],[10.4,8.6,-27,.8],[10.5,8.8,-28,.7],[10.5,9.1,-29,.6],[10.5,9.3,-30,.6],[10.3,9.4,-31,.5],[10.2,9.5,-32,.4],[10.0,9.6,-33,.38],[9.8,9.8,-34,.22],[9.7,9.8,-34.6,.1]],
+ rear:[[12.9,-2.8,-32,1.2],[13.1,-3.6,-32.0,1.05],[13.3,-4.6,-32.0,.85],[13.4,-5.6,-32.0,.6],[13.4,-6.4,-32.0,.4],[13.3,-6.9,-32.0,.12]]},
+L:{beam:[[-5.0,11.8,-12.3,2.05],[-5.2,11.6,-13.5,2.05],[-5.6,11.4,-15,1.95],[-6.0,10.7,-16.5,1.95],[-6.4,10.0,-18,2.0],[-6.7,9.8,-19.5,2.1],[-7.0,9.8,-21,2.1],[-7.9,9.5,-22,2.2],[-8.5,9.5,-23.5,2.3],[-9.2,9.3,-25,2.2],[-10.2,8.4,-26,1.9],[-11.1,7.4,-27,1.7],[-11.5,6.7,-28,1.6],[-11.9,6.0,-29,1.55],[-12.3,5.4,-30,1.5],[-12.6,4.9,-31,1.5],[-12.9,4.2,-32,1.6],[-13.2,3.2,-33,1.7],[-13.5,2.3,-34,1.6],[-13.3,2.1,-35,1.3],[-12.3,3.0,-36,1.1],[-11.7,2.8,-37,1.0],[-11.2,2.4,-38,1.0],[-10.5,2.1,-39,.9],[-9.4,1.7,-40,.8],[-8.7,1.3,-41,.65],[-7.7,.9,-42.1,.15]],
+ front:[[-9.2,9.4,-25,1.4],[-8.5,10.5,-26,1.25],[-7.9,11.5,-27,1.05],[-7.7,11.9,-28,.9],[-7.6,12.2,-29,.8],[-7.4,12.4,-30,.7],[-7.1,12.6,-31,.6],[-6.8,12.6,-32,.6],[-6.5,12.7,-33,.5],[-6.1,12.8,-34,.4],[-5.6,12.7,-35.2,.12]],
+ rear:[[-13.5,2.3,-34,1.3],[-14.0,1.4,-34.4,1.0],[-14.6,.2,-34.4,.75],[-15.0,-.8,-34.3,.5],[-15.3,-1.5,-34.2,.15]]}};
+const SK_S=.62,SK_Z0=-14.2;
+const SKW=(()=>{const cv=a=>a.map(q=>[q[0]*SK_S,(-q[2]+SK_Z0)*SK_S,(q[1]-9)*SK_S,q[3]*SK_S]),cum=a=>{const c=[0];for(let i=1;i<a.length;i++)c.push(c[i-1]+Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1],a[i][2]-a[i-1][2]));return c};
+  const out={};for(const k of ['R','L']){const q=SKH[k],b=cv(q.beam),f=cv(q.front),r=cv(q.rear),cb=cum(b);
+    const anteil=pt=>{let bi=0,bd=1e9;for(let i=0;i<b.length;i++){const d=Math.hypot(b[i][0]-pt[0],b[i][1]-pt[1],b[i][2]-pt[2]);if(d<bd){bd=d;bi=i}}return cb[bi]/cb[cb.length-1]};
+    out[k]={beam:b,front:f,rear:r,cb,L:cb[cb.length-1],cf:cum(f),cr:cum(r),fAt:anteil(f[0]),rAt:anteil(r[0]),fL:cum(f).pop(),rL:cum(r).pop()}}
+  return out})();
+const SK_L=(SKW.R.L+SKW.L.L)/2,SK_FL=(SKW.R.fL+SKW.L.fL)/2,SK_RL=(SKW.R.rL+SKW.L.rL)/2,SK_R0=1.3,SK_FA=(SKW.R.fAt+SKW.L.fAt)/2,SK_RA=(SKW.R.rAt+SKW.L.rAt)/2;
+
 // ---------------------------------------------------------------------------------------------------------------------
 // TEIL 2: MASSE UND CIC (Formeln wie TRO.cicReh in js/trophaeen.js, Achter mit Zuschlag für die zusätzlichen Enden)
 // ---------------------------------------------------------------------------------------------------------------------
@@ -47,20 +68,20 @@ const frustum=(L,a,b)=>Math.PI*L*(a*a+a*b+b*b)/3;
 function masse(seed,jahre,staerke){const T=stufe(seed,jahre,staerke),g=erbe(seed),s=T.stufe,E=T.E;
   // Güte 0–1 (für Dicke, Perlung, Rose): Entwicklungswert
   const q=clamp((E-.2)/1.7,0,1),qs=s===0?clamp((E+.5)/.9,0,1):s===1?clamp((E-T_GABLER)/(T_SECHSER-T_GABLER),0,1):clamp((E-T_SECHSER)/1.0,0,1);
-  const LR=[[6.5,13],[13,19.5],[17,28],[18,29.5]][s],L0=lerp(LR[0],LR[1],qs)*T.lenF;
+  const LR=[[6.5,13],[15.5,19.5],[19,29],[20,30.5]][s],L0=lerp(LR[0],LR[1],qs)*T.lenF;
   const asym=1+(g.asymL-.5)*.08,m={q,qs,L:[L0*asym,L0/asym],typ:'normal'};
   const dick=T.dickF*(.92+.16*g.dick);
   m.r0=lerp(.55,1.25,Math.pow(q,.9))*dick*(s===0?.92:1);m.rt=.26;
   m.perl=clamp(.42+.5*q+(g.perl-.5)*.3,.3,1);m.col=clamp(Math.round(q*4+(g.col-.5)*1.4),0,4);
-  m.roseT=(.34+.3*q)*(.9+.2*g.rose)*Math.sqrt(dick);m.roseR=m.r0+m.roseT*.4;
-  m.spread=(m.L[0]+m.L[1])*.5*lerp(.3,.68,g.spread);m.bh=2+.4*q;
-  m.vh=lerp(.40,.54,g.vh);m.hh=lerp(.60,.74,g.hh);
-  const tl=i=>lerp(2.6,7.2,q)*(.82+.36*g.tl[i])*T.lenF*(s===3?1.15:1);
+  m.rho=clamp(m.r0/.85,.5,1.3);m.roseT=(.34+.3*q)*(.9+.2*g.rose)*Math.sqrt(dick);m.roseR=SK_R0*m.rho+m.roseT*.4;
+  m.sig=clamp((m.L[0]+m.L[1])*.5/SK_L,.8,1.4);m.xs=lerp(.93,1.07,g.spread);m.spread=2*(Math.abs(SKH.R.beam[16][0])+Math.abs(SKH.L.beam[18][0]))*.5*SK_S*m.sig*m.xs-2*SK_R0*m.rho;m.bh=SK_S*(SKH.R.beam[0][0]-SKH.L.beam[0][0])*.25*m.xs;
+  m.vh=SK_FA+(g.vh-.5)*.04;m.hh=SK_RA+(g.hh-.5)*.03;
+  const tl=i=>lerp(.8,1.15,q)*SK_FL*(.9+.2*g.tl[i])*T.lenF*(s===3?1.12:1);   // Vorderspross: Länge des alten Sechsers, nur leicht nach Stärke/Seed
   m.vs=[0,0];m.hs=[0,0];m.fk=[0,0];
   if(s===1&&T.typ==='vorder')m.vs=[tl(0),tl(1)];
-  if(s===1&&T.typ==='hinter')m.hs=[tl(0),tl(1)];
-  if(s>=2){m.vs=[tl(0),tl(1)];m.hs=[tl(0)*.92,tl(1)*.92]}
-  if(s===3){m.vs=m.vs.map(x=>Math.max(x,6.8*T.lenF));m.fk=[m.vs[0]*lerp(.55,.72,g.forkL),m.vs[1]*lerp(.55,.72,g.forkL)];m.forkT=lerp(.48,.6,g.fork)}
+  if(s===1&&T.typ==='hinter')m.hs=[tl(0)*SK_RL/SK_FL*1.1,tl(1)*SK_RL/SK_FL*1.1];
+  if(s>=2){m.vs=[tl(0),tl(1)];m.hs=[tl(0)*SK_RL/SK_FL,tl(1)*SK_RL/SK_FL]}
+  if(s===3){m.vs=m.vs.map(x=>Math.max(x,SK_FL*T.lenF));m.fk=[m.vs[0]*lerp(.55,.72,g.forkL),m.vs[1]*lerp(.55,.72,g.forkL)];m.forkT=lerp(.48,.6,g.fork)}
   let vol=0;for(let k=0;k<2;k++){vol+=frustum(m.L[k],m.r0,m.rt)*(1+.4*m.perl);vol+=2*Math.PI*m.roseR*Math.PI*m.roseT*m.roseT;
     vol+=frustum(m.vs[k],m.r0*.55,.2)+frustum(m.hs[k],m.r0*.55,.2)+frustum(m.fk[k],.28,.15)}
   m.vol=vol;m.g=vol*2.1+70+110*q;m.T=T;return m}
@@ -147,20 +168,24 @@ function farbeFn(m){const D=hex(m.col>=3?0x66492f:0x7a5a3c),M=hex(m.col>=3?0xaa8
   return (rel,d,bumpV,spitzCm)=>{let c=mixc(D,M,clamp(.3+rel*.2+bumpV*1.6+m.col*.07,0,1));if(d<spitzCm)c=mixc(c,IV,sstep(spitzCm,spitzCm*.1,d)*.9);return c}}
 
 // Gehörn eines Bocks (T = Ergebnis von bock()). Gibt Objekt mit bauen(g, bast) → Geometrie zurück.
-function gehoern(T){const m=T.m,g=erbe(T.seed),farbe=farbeFn(m),sunk=1.8,pfade=[],ns=g.ns,marken={rose:[],gabel:[]};
-  const sx=m.spread*.5,zb=lerp(.6,1.5,g.zb),zt=lerp(.7,1.4,g.zt);
-  for(let si=0;si<2;si++){const s=si?1:-1,L=m.L[si],b=V3(s*m.bh,0,0);
-    // Stange: Form wie TRO.buildReh (fast gerade, leicht nach hinten, oben wieder nach vorn); Länge so, dass die Kurvenlänge L ergibt
-    const shape=[[0,0,0],[s*(sx-m.bh)*.22,.33,-.06*zb],[s*(sx-m.bh)*.68,.66,-.085*zb],[s*(sx-m.bh),.97,.02*zt]];let k=L;
-    for(let it=0;it<5;it++){const pts=shape.map(q=>V3(b.x+q[0],b.y+q[1]*k,b.z+q[2]*k));const len=new THREE.CatmullRomCurve3(pts,false,'centripetal').getLength();k*=L/Math.max(1e-3,len)}
-    const pts=shape.map(q=>V3(b.x+q[0],b.y+q[1]*k,b.z+q[2]*k));pts.unshift(V3(b.x-s*.15,-sunk,b.z));
-    const PF=pfad(pts,V3(0,0,1)),off=sunk+.0,Lvis=PF.L-off;   // off: Bogenlänge bis zum Fuß (y = 0)
-    pfade.push({s,L,PF,off,Lvis,b})}
-  const stangeR=(P,sv,rel)=>sv<0?m.r0:lerp(m.r0,m.rt,Math.pow(clamp(sv/P.Lvis,0,1),1.5));
+function gehoern(T){const m=T.m,g=erbe(T.seed),farbe=farbeFn(m),sunk=.55,pfade=[],ns=g.ns,marken={rose:[],gabel:[]};
+  // Stange je Seite aus dem Skelett des alten Sechsers: gleichmäßig auf Länge gebracht (σ), bei sehr kurzen Stangen (Spießer) oben gekappt.
+  const sig=m.sig,rho=m.rho,xs=m.xs,lin=(c,t)=>{let i=1;while(i<c.length-1&&c[i]<t)i++;return [i-1,clamp((t-c[i-1])/Math.max(1e-6,c[i]-c[i-1]),0,1)]};
+  const polyAt=(pts,cu,t)=>{const [i,u]=lin(cu,t),p=pts[i],q=pts[i+1];return [lerp(p[0],q[0],u),lerp(p[1],q[1],u),lerp(p[2],q[2],u),lerp(p[3],q[3],u)]};
+  for(let si=0;si<2;si++){const s=si?1:-1,K=si?SKW.R:SKW.L,L=Math.min(m.L[si],sig*K.L),b0=K.beam[0];
+    // Stützpunkte (cm): x mit Erbanlage xs gedehnt, alles mit σ um den Fuß skaliert; bei Kappung (Spießer) bis Bogenlänge L (alte Länge L/σ)
+    const cut=Math.min(K.L,L/sig),pts=[];for(let i=0;i<K.beam.length&&K.cb[i]<cut-1e-6;i++)pts.push(K.beam[i]);pts.push(polyAt(K.beam,K.cb,cut));
+    const bx=b0[0]*xs,P3=pts.map(q=>V3(bx+(q[0]*xs-bx)*sig,b0[1]+(q[1]-b0[1])*sig,b0[2]+(q[2]-b0[2])*sig));
+    const cs=[0];for(let i=1;i<P3.length;i++)cs.push(cs[i-1]+P3[i].distanceTo(P3[i-1]));
+    const d0=P3[1].clone().sub(P3[0]).normalize(),ext=P3[0].clone().add(V3(-d0.x*.5/Math.max(.3,d0.y),-1,0).multiplyScalar(sunk));   // Fuß im Kopf: fast senkrecht nach unten, kein Vorstehen an der Stirn
+    const PF=pfad([ext,...P3],V3(0,0,1));let off;{let lo=0,hi=PF.L;for(let it=0;it<30;it++){const mid=(lo+hi)/2;if(PF.at(mid).p.y<0)lo=mid;else hi=mid}off=hi}
+    const Lvis=PF.L-off,rad=sv=>{const t=clamp(sv/Lvis,0,1)*cs[cs.length-1],[i,u]=lin(cs,t);return lerp(pts[i][3],pts[Math.min(i+1,pts.length-1)][3],u)*rho};
+    const fp=PF.at(off);pfade.push({s,L,PF,off,Lvis,b:V3(fp.p.x,0,fp.p.z),ax:fp.t.clone(),K,P3,cs,rad,sig,pts})}
+  const stangeR=(P,sv)=>P.rad(Math.max(0,sv));
   // Querschnitt der Stange (Perlen: oben schwach, unten stark; Bast glättet)
   const perlA=(rel)=>m.perl*(.3+.95*(1-sstep(.04,.8,rel)));
-  const bumpFn=(P,velvet,sd)=>(s,a,p,d)=>{const rel=clamp((s-P.off)/P.Lvis,0,1);if(rel<=0&&s<P.off*.5)return 1;const n=noise3(Math.cos(a)*2.2+sd,Math.sin(a)*2.2,s*.85,ns+sd),n2=noise3(Math.cos(a)*5+sd,Math.sin(a)*5,s*2.1,ns+7);
-    const A=perlA(rel)*(velvet?.22:1),v=Math.max(-.25,(n-.45))+.35*(n2-.5);return 1+.8*A*v*(1+.4*(1-rel))};
+  const bumpFn=(P,velvet,sd)=>(s,a,p,d)=>{const rel=clamp((s-P.off)/P.Lvis,0,1);if(rel<=0&&s<P.off*.5)return 1;const n=noise3(Math.cos(a)*3.4+sd,Math.sin(a)*3.4,s*1.5,ns+sd),n2=noise3(Math.cos(a)*7+sd,Math.sin(a)*7,s*3.2,ns+7);
+    const A=perlA(rel)*(velvet?.22:1)*.24,v=.3*Math.max(-.25,(n-.45))+.6*(n2-.5);return 1+.8*A*v*(1+.4*(1-rel))};
   const cache=new Map();
   function bauen(gw,bast){gw=clamp(Math.round(gw*100)/100,0,1);const key=gw+(bast?'b':'g');if(cache.has(key))return cache.get(key);
     const S=sammler(),pl=plan(m,gw),vel=bast?1.14:1,gesamt=bast?gw<1:false;
@@ -181,20 +206,28 @@ function gehoern(T){const m=T.m,g=erbe(T.seed),farbe=farbeFn(m),sunk=1.8,pfade=[
           bump:(ss,a)=>{const sv2=ss-off2,n=noise3(Math.cos(a)*2.2+sd,Math.sin(a)*2.2,ss*.9,ns+sd),A=m.perl*(.3+.6*(1-sstep(0,.7,sv2/len)))*(bast?.22:1)*sstep(.4,2.2,sv2);return 1+.8*A*Math.max(-.25,n-.45)},
           farbe:(ss,dd,bv)=>farbe(.1+.3*clamp((ss-off2)/len,0,1),dd,bv,2),uvQ:.2,bastEnde:bast?(dd=>sstep(2.2,.1,dd)):null});
         return {TP,off2,len,rb:rad(off2+len*.5)}};
+      // Sprossen aus dem Skelett des alten Sechsers: Ansatz an der Stange, Verlauf und Dicke wie am Modell, nur in der Länge angepasst (len)
+      const skAst=(key,len,fr,sd)=>{if(len<=0||fr<=.0005)return null;const K=P.K,tp=K[key],cu=key==='front'?K.cf:K.cr,at0=key==='front'?K.fAt:K.rAt,kap=clamp(len/cu[cu.length-1],.3,1.8),
+          sv=clamp(at0*K.L*P.sig,0,P.Lvis*.97),att=P.PF.at(P.off+sv),q0=tp[0],pts=tp.map(q=>V3(att.p.x+(q[0]-q0[0])*kap,att.p.y+(q[1]-q0[1])*kap,att.p.z+(q[2]-q0[2])*kap)),
+          TP=pfad(pts,att.n),Lt=TP.L,rf=q=>{const t=clamp(q/Lt,0,1)*cu[cu.length-1];let i=1;while(i<cu.length-1&&cu[i]<t)i++;const u=clamp((t-cu[i-1])/Math.max(1e-6,cu[i]-cu[i-1]),0,1);return lerp(tp[i-1][3],tp[i][3],u)*m.rho*vel};
+        roehre(S,TP,Lt*fr,{rad:rf,rs:14,step:.3,ende:bast?'kolben':'spitz',spitzL:Math.min(2.6,Lt*.5),tipZone:Math.min(2.4,Lt*.5),kolbenK:1.18,
+          bump:(ss,a)=>{const n=noise3(Math.cos(a)*2.2+sd,Math.sin(a)*2.2,ss*.9,ns+sd),A=m.perl*(.3+.6*(1-sstep(0,.7,ss/Lt)))*(bast?.22:1)*sstep(.4,2.2,ss);return 1+.8*A*Math.max(-.25,n-.45)},
+          farbe:(ss,dd,bv)=>farbe(.1+.3*clamp(ss/Lt,0,1),dd,bv,2),uvQ:.2,bastEnde:bast?(dd=>sstep(2.2,.1,dd)):null});
+        return {TP,off2:0,len:Lt,rb:rf(Lt*.5)}};
       const frame=(t)=>{const sv=t*P.Lvis;return {at:P.PF.at(P.off+sv),rb:stangeR(P,sv,0)*vel}};
       marken.rose[si]=V3(P.b.x,.3,P.b.z);let vt=null;
-      if(m.vs[si]>0)vt=abzweig(frame(m.vh),m.vs[si],pl.vorder,V3(s*.15,0,1),[.38,.62,.95],.42,11+si,.2*vel);
-      if(m.hs[si]>0)abzweig(frame(m.hh),m.hs[si],pl.hinter,V3(s*.1,0,-1),[.36,.6,.9],.4,23+si,.2*vel);
+      if(m.vs[si]>0)vt=skAst('front',m.vs[si],pl.vorder,11+si);
+      if(m.hs[si]>0)skAst('rear',m.hs[si],pl.hinter,23+si);
       // Gabel: die Vorderspross teilt sich oben noch einmal (zweites Ende)
       if(m.fk[si]>0&&pl.gabel>.0005&&vt){const u0=vt.off2+vt.len*m.forkT,at=vt.TP.at(u0),rb=lerp(vt.rb*1.1,.2*vel,m.forkT);
-        marken.gabel[si]=at.p.clone();abzweig({at,rb},m.fk[si],pl.gabel,V3(s*.35,1,-.05),[.35,.65,.98],.5,31+si,.17*vel,12,1.2)}
+        marken.gabel[si]=at.p.clone();abzweig({at,rb},m.fk[si],pl.gabel,V3(s*.6,0,.45),[.3,.5,.72],.72,31+si,.22*vel,12,1.2)}
       // Rose
       rose(S,P,m,ns+si*5,farbe,bast)}
     const geo=fertig(S);if(cache.size>40)cache.clear();cache.set(key,geo);return geo}
-  return {T,m,bauen,pfade,sunk,marken}}
+  return {T,m,bauen,pfade,sunk,marken,sockel:pfade.map(P=>({b:P.b.clone(),ax:P.ax.clone(),r:m.roseR}))}}
 
 // Rose: gezackter, dicker Kranz am Rosenstock (geschlossener Ring mit unruhigem Querschnitt) + kleine Perlen am Rand
-function rose(S,P,m,sd,farbe,bast){const N=44,pts=[],R0=m.roseR,b=P.b,s=P.s;
+function rose(S,P,m,sd,farbe,bast){const N=44,pts=[],R0=m.roseR,b=P.b,s=P.s,v0=S.pos.length;
   for(let k=0;k<N;k++){const a=k/N*Math.PI*2,n1=noise3(Math.cos(a)*1.7+sd,Math.sin(a)*1.7,sd*.3,sd),n2=noise3(Math.cos(a)*3.1+sd,Math.sin(a)*3.1,5.5,sd+3),R=R0*(1+.2*(n1-.5)*2)+.25*m.roseT*(n2-.5),y=.3-m.roseT*.5*Math.max(0,n2-.5)*1.4-.15*Math.abs(Math.sin(a*3+sd));
     pts.push(V3(b.x+Math.cos(a)*R,y,b.z+Math.sin(a)*R))}
   const C=new THREE.CatmullRomCurve3(pts,true,'centripetal'),Lc=C.getLength(),M=N*3,RS=12,R1=RS+1,base=S.pos.length/3,rows=M+1;let nrm=V3(0,1,0);
@@ -213,9 +246,11 @@ function rose(S,P,m,sd,farbe,bast){const N=44,pts=[],R0=m.roseR,b=P.b,s=P.s;
   for(let j=0;j<=RS;j++)S.seams.push([base+j,base+M*R1+j]);
   // Perlen am Rand: kurze runde Zapfen nach außen/unten
   const nz=10+Math.round(m.q*4);let z=sd*977+13;const rnd=()=>{z=(z*1664525+1013904223)>>>0;return z/4294967296};
-  for(let k=0;k<nz;k++){const a=(k+rnd()*.7)/nz*Math.PI*2,R=R0*(1.0+.1*rnd())+m.roseT*.55,p=V3(b.x+Math.cos(a)*R,.05-m.roseT*.2,b.z+Math.sin(a)*R),out=V3(Math.cos(a),-.55,Math.sin(a)).normalize(),len=.35+.5*rnd()*(.6+m.q),r=m.roseT*(.5+.35*rnd());
+  for(let k=0;k<nz;k++){const a=(k+rnd()*.7)/nz*Math.PI*2,R=R0*(1.0+.1*rnd())+m.roseT*.55,p=V3(b.x+Math.cos(a)*R,.05-m.roseT*.2,b.z+Math.sin(a)*R),out=V3(Math.cos(a),-.2,Math.sin(a)).normalize(),len=.3+.38*rnd()*(.6+m.q),r=m.roseT*(.5+.35*rnd());
     const pts2=[p.clone().addScaledVector(out,-r*1.2),p.clone(),p.clone().addScaledVector(out,len*.6),p.clone().addScaledVector(out,len)],PF=pfad(pts2,V3(0,1,0)),off=PF.L-len;
-    roehre(S,PF,PF.L,{rad:q=>lerp(r*1.05,r*.45,sstep(off,PF.L,q)),rs:9,step:.2,ende:'kolben',tipZone:.5,kolbenK:1.05,farbe:(q,d)=>farbe(.05,5+d*3,.25,0),uvQ:.3})}}
+    roehre(S,PF,PF.L,{rad:q=>lerp(r*1.05,r*.45,sstep(off,PF.L,q)),rs:9,step:.2,ende:'kolben',tipZone:.5,kolbenK:1.05,farbe:(q,d)=>farbe(.05,5+d*3,.25,0),uvQ:.3})}
+  // Rose senkrecht zur Stangenachse kippen (sitzt so plan auf der schrägen Kopfhaut): Drehung um den Fuß b, von Senkrechte (0,1,0) auf die Achse
+  {const q=new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),P.ax),p=new THREE.Vector3();for(let i=v0;i<S.pos.length;i+=3){p.set(S.pos[i]-b.x,S.pos[i+1],S.pos[i+2]-b.z).applyQuaternion(q);S.pos[i]=b.x+p.x;S.pos[i+1]=p.y;S.pos[i+2]=b.z+p.z}}}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Material: Rotwild-Geweihtextur (models/trophaeen/hirsch_geweih.jpg) – Ausschnitt mit Rinde, gespiegelt gekachelt, an den Röhren entlang
@@ -234,7 +269,7 @@ float rin(vec2 p){vec3 c=texture2D(tRinde,rect(p)).rgb;return dot(c,vec3(.33,.45
   m.customProgramCacheKey=()=>'rbsRinde';MAT=m;return m}
 
 // ---------------------------------------------------------------------------------------------------------------------
-const API={laden,material,gehoern,masse,cic,bock,MED,STUFEN,P_ACHTER,P_VORDER,ALTER_E,T_GABLER,T_SECHSER,RUECK,erbe,stufe,staerkeVon,rng,clamp,lerp,sstep,r1};
+const API={Z0:SK_Z0,laden,material,gehoern,masse,cic,bock,MED,STUFEN,P_ACHTER,P_VORDER,ALTER_E,T_GABLER,T_SECHSER,RUECK,erbe,stufe,staerkeVon,rng,clamp,lerp,sstep,r1};
 if(typeof module!=='undefined')module.exports=API;
 return API;
 })();
