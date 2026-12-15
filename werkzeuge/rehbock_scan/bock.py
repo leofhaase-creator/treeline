@@ -65,3 +65,21 @@ def json_speichern(pfad,P,I,C=None,N=None):
     o={'p':np.round(P,5).reshape(-1).tolist(),'i':I.reshape(-1).tolist()}
     if C is not None:o['c']=np.round(np.clip(C,0,1),3).reshape(-1).tolist()
     open(pfad,'w').write(json.dumps(o))
+
+def kanonisch(P,c0,a0,fwd,rg,tcut):
+    """Achse/Rose aus dem herausgetrennten Stangenstück: Achse = Richtung zwischen Schichtschwerpunkten (unten→oben),
+    Rosenmitte = Ort des größten Radius in den ersten 3 rg. Rückgabe: R (Zeilen: rechts,oben,vorn), Ursprung c, Rosenradius"""
+    a=a0/np.linalg.norm(a0)
+    for _ in range(4):
+        t=(P-c0)@a;r=np.linalg.norm((P-c0)-np.outer(t,a),axis=1)
+        def sl(t0):
+            m=(abs(t-t0)<.25*rg)&(r<2.2*rg);return P[m].mean(0)
+        cb=sl(tcut+.4*rg);ct=sl(tcut+3.0*rg);a=(ct-cb);a/=np.linalg.norm(a)
+    t=(P-cb)@a;q=P-cb-np.outer(t,a);r=np.linalg.norm(q,axis=1)
+    best=(0,0)
+    for t0 in np.arange(0,5*rg,.1*rg):
+        m=(abs(t-t0)<.1*rg)&(r<3*rg)
+        if m.sum()>30:
+            rr=np.percentile(r[m],92)
+            if rr>best[0]:best=(rr,t0)
+    return a,cb,best
