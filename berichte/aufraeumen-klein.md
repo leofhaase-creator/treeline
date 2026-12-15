@@ -38,11 +38,11 @@ Geprüft wurde `test/index.html` (Start ohne Anmeldung, Freie Jagd) einmal aus `
 Keine.
 
 ## 6. Zurückholen
-- `test-damwild/` (auf main): `git checkout archiv/2026-12-15-main -- test-damwild` (oder mit dem Hash: `git checkout 9d8678f -- test-damwild`). Oder den Pull Request zurücknehmen (`git revert` des Merge-Commits).
+- `test-damwild/` (main und entwicklung): `git checkout archiv/2026-12-15-main -- test-damwild` (oder `archiv/2026-12-15-entwicklung`) (oder mit dem Hash: `git checkout 9d8678f -- test-damwild`). Oder den Pull Request zurücknehmen (`git revert` des Merge-Commits).
 - Rückweg-Commit für `main`: `9d8678f`.
 
 ## 7. Offene Punkte
-- `test-damwild/` liegt auf `entwicklung` noch. Beim Zusammenführen von `entwicklung` nach `main` kommt der Ordner sonst wieder zurück, wenn er dort nicht ebenfalls entfernt wird – bitte entscheiden.
+- Entschieden (15.12.2026): `test-damwild/` wird auch auf `entwicklung` entfernt (Pull Request `feature/regeln-review`), damit er beim Release nicht auf `main` zurückkommt. Gesichert in `archiv/2026-12-15-entwicklung`.
 - Entscheidung über die drei Prüfseiten in `test/` (Abschnitt 2).
 
 ## Vorschlag „Was ist neu“

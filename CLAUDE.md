@@ -17,7 +17,7 @@
 ## Landkarte
 Stand 15.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `index.html` (alles CSS + ein Skript-Block) lädt `lib/` und `js/` der Reihe nach per `<script>`; alle Dateien teilen sich die globalen Namen (Reihenfolge in `index.html` zählt). `test/js/` ist eine **erzeugte Kopie** von `js/` (`testordner.sh`) – nie von Hand ändern.
 
-**Seiten, Ordner:** `index.html` Spiel · `shop.html` Waffenladen/Forschung (eigenes Skript, lädt nur shopobj, zielfernrohr, shop3d, optik, magazine) · `lab.html` Gangart-Labor (nur `js/lab.js`) · `netz.html` Netz-Check · `datenschutz.html` · `manifest.webmanifest` + `img/` Homescreen-App · `lib/` three.js r128, GLTFLoader, SkeletonUtils · `models/` Modelle (`*.b64.txt` = ins Skript geladene GLB, `gun_*.json` Waffen, `shop/`, `trophaeen/`, `bauen/`, `kirrung/`, `damwild_scan/`, `gras2*`) · `supabase/` SQL · `werkzeuge/` Skripte und Browsertests · `berichte/` Berichte · `test/`, `test-damwild/` Testordner und Prüfseiten.
+**Seiten, Ordner:** `index.html` Spiel · `shop.html` Waffenladen/Forschung (eigenes Skript, lädt nur shopobj, zielfernrohr, shop3d, optik, magazine) · `lab.html` Gangart-Labor (nur `js/lab.js`) · `netz.html` Netz-Check · `datenschutz.html` · `manifest.webmanifest` + `img/` Homescreen-App · `lib/` three.js r128, GLTFLoader, SkeletonUtils · `models/` Modelle (`*.b64.txt` = ins Skript geladene GLB, `gun_*.json` Waffen, `shop/`, `trophaeen/`, `bauen/`, `kirrung/`, `damwild_scan/`, `gras2*`) · `supabase/` SQL · `werkzeuge/` Skripte und Browsertests · `berichte/` Berichte · `test/` Testordner und Prüfseiten.
 
 **js/ – Grundlagen und Spielschleife**
 - world.js – Grundwerkzeuge, Waffen-Daten – `$ R RI clamp G WEAPONS W()`
@@ -99,14 +99,14 @@ Stand 15.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - Zwei Schießstand-Dateien: `range.js` (Revier) und `schiessstand.js` (Üben); zwei Tutorials: `tutorial.js` und `storytut.js`; zwei Gehen-Dateien: `gangarten.js` und `gehen.js`.
 - Sehr große Dateien: `anatomie.js` (68 KB), `kirrung.js`, `bauen.js`, `island.js`, `storytut.js`, `modi.js`, `wildkammer.js` (alle 40–60 KB), `shop.html` (60 KB), `index.html` (42 KB, CSS + Skript in einer Datei). `player.js` (Spielzustand, Ton, Schuss) und `ui.js` (HUD, Schleife) sammeln vieles ohne klare Grenze.
 - `models/*.b64.txt` (je 4–5 MB, zusammen ca. 39 MB) halten das Spiel beim ersten Laden schwer; `test/` wiegt ca. 100 MB (`gang-evolution` 75 MB, `models` 17 MB), `.git` ca. 176 MB.
-- Alte Test-Kanäle, vermutlich entbehrlich: `test-damwild/` (eigene Kopie von js und Daten; auf `main` per Pull Request `feature/aufraeumen-main` entfernt, auf `entwicklung` Stand 15.12.2026 noch vorhanden), `test/gehen_20.html`, `gehen_neu.html`, `gehen_ruhig.html`, `gehen_video.html`, `gang-evolution*`, `gang-stuecke*`, `damhirsch_scan*`, `hirsch_scan*`, `test/*.bin`, `lab.html` + `js/lab.js`, `werkzeuge/vendor/` (zweite Kopie von `lib/`).
+- Alte Test-Kanäle, vermutlich entbehrlich (`test-damwild/` ist schon entfernt, siehe Archiv): `test/gehen_20.html`, `gehen_neu.html`, `gehen_ruhig.html`, `gehen_video.html`, `gang-evolution*`, `gang-stuecke*`, `damhirsch_scan*`, `hirsch_scan*`, `test/*.bin`, `lab.html` + `js/lab.js`, `werkzeuge/vendor/` (zweite Kopie von `lib/`).
 - Ohne `'use strict'` (ältere Teile): `animals.js`, `player.js`, `ui.js`, `lampe.js`, `schiessstand.js`, `tageslauf.js`, `zweitwaffe.js`.
 
 ## Archiv
 Entfernte Dateien und Seiten stehen hier, damit sie zurückgeholt werden können. Tags lassen sich in diesem Repo nicht pushen (403), deshalb gibt es Archiv-Branches. **Regel:** Vor jedem Aufräumen einen Archiv-Branch `archiv/<datum>-<branch>` anlegen (z. B. `archiv/2026-12-15-main`) und pushen. Archiv-Branches nie löschen oder ändern. Wiederherstellen: `git checkout archiv/<name> -- <pfad>`.
 
 **Aufräumen 15.12.2026 (klein)**
-- `test-damwild/` (alter Test-Kanal: Seiten `index.html`, `schaufeln.html`, eigene Kopie von `js/` und `daten/`) – von `main` entfernt (Pull Request `feature/aufraeumen-main`, gemerged als Pull Request #3; Stand 15.12.2026). Archiv-Branch `archiv/2026-12-15-main` = Commit `9d8678f`. Zurückholen: `git checkout archiv/2026-12-15-main -- test-damwild`. Auf `entwicklung` ist der Ordner (Stand 15.12.2026) noch vorhanden (Archiv-Branch `archiv/2026-12-15-entwicklung` = Commit `4a290e4`).
+- `test-damwild/` (alter Test-Kanal: Seiten `index.html`, `schaufeln.html`, eigene Kopie von `js/` und `daten/`) – von `main` entfernt (Pull Request #3, `feature/aufraeumen-main`) und von `entwicklung` entfernt (Pull Request `feature/regeln-review`). Archiv-Branch `archiv/2026-12-15-main` = Commit `9d8678f`. Zurückholen: `git checkout archiv/2026-12-15-main -- test-damwild`. Gesichert auch in `archiv/2026-12-15-entwicklung` = Commit `4a290e4` (`git checkout archiv/2026-12-15-entwicklung -- test-damwild`).
 - Nicht entfernt: `js/trophaeen.js`, `js/damwild_trophaeen.js`, `js/damwild_schaufel.js` – sie werden von `test/trophaeen.html`, `test/hirsch_scan.html` und `test/damwild_stufen.html` geladen (siehe Baustellen).
 
 ## Ablauf jedes Auftrags
