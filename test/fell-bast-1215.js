@@ -343,24 +343,32 @@ const KAT=[];const add=(g,e)=>{let G=KAT.find(x=>x.g===g);if(!G)KAT.push(G={g,L:
 function katalog(){HT.ST.forEach((s,i)=>add('Rothirsch',{id:'hirsch-'+i,n:s.n,kk:'hirsch',st:i}));
   add('Rotwild weiblich / jung',{id:'alttier',n:'Alttier',kk:'alttier'});add('Rotwild weiblich / jung',{id:'schmaltier',n:'Schmaltier',kk:'schmaltier'});add('Rotwild weiblich / jung',{id:'kalb',n:'Kalb',kk:'kalb'});
   DSS.TIERS.forEach((n,i)=>add('Damhirsch',{id:'damhirsch-'+i,n:n[0].toUpperCase()+n.slice(1),kk:'damhirsch',st:i}));
-  [[1,'Jährling'],[3,'Bock 3-jährig'],[6,'Bock 6-jährig (reif)']].forEach(([j,n])=>add('Rehbock',{id:'rehbock-'+j,n,kk:'rehbock',jahre:j}))}
+  add('Rehbock',{id:'reh-reihe',n:'Stufenreihe (6 Böcke)',kk:'rehbock',reihe:true});
+  [[1,'Jährling'],[3,'Bock 3-jährig'],[6,'Bock 6-jährig (reif)']].forEach(([j,n])=>add('Rehbock',{id:'rehbock-'+j,n,kk:'rehbock',jahre:j,seed:SEED,staerke:.6}));
+  REIH.forEach(e=>add('Rehbock-Stufen einzeln',e))}
 const finde=id=>{for(const G of KAT)for(const e of G.L)if(e.id===id)return e;return null};
-const SEED=0x2f6b1d3;let SEL=null,A=null,MO=clamp(+Q.get('monat')||6,1,12),NEU=Q.get('vorher')!=='1';
+const SEED=0x2f6b1d3;
+// Die sechs Böcke der Stufenreihe: feste Seeds (aus der Regel gefunden, nicht erzwungen), Stärke = Erbwert des Seeds
+const REIH=[{id:'reh-spiesser',n:'Spießer (1 Jahr)',kk:'rehbock',jahre:1,seed:210916838},{id:'reh-vorder',n:'Vordergabler (2 Jahre)',kk:'rehbock',jahre:2,seed:3622113032},
+  {id:'reh-hinter',n:'Hintergabler (2 Jahre)',kk:'rehbock',jahre:2,seed:3929864219},{id:'reh-sechser',n:'Sechser (5 Jahre)',kk:'rehbock',jahre:5,seed:3240188032},
+  {id:'reh-achter',n:'Achter (5 Jahre)',kk:'rehbock',jahre:5,seed:408739336},{id:'reh-alt',n:'Alter Bock (9 Jahre, derselbe Bock wie der Sechser links)',kk:'rehbock',jahre:9,seed:3240188032}];
+let SEL=null,A=null,MO=clamp(+Q.get('monat')||6,1,12),NEU=Q.get('vorher')!=='1';
 const absM=m=>JAHR*12+m-1;
 function wbStueck(E,m){const a={rehbock:'h',kalb:'r'}[E.kk];if(!a)return null;let b;if(E.jahre)b=absM(5)-12*E.jahre;else{b=absM(6);if(6>m)b-=12}
   return {id:-1,a,w:0,b,s:60,m:0,seed:SEED,p:0,lw:-999}}
-function weg(){if(A){scene.remove(A.g);const i=animals.indexOf(A);if(i>=0)animals.splice(i,1)}A=null}
-function wildBauen(E){weg();const kk=E.kk,x=wbStueck(E,MO);JL.setzen(E.jahre?5:MO,JAHR,true);
+function weg(){if(A){scene.remove(A.g);const i=animals.indexOf(A);if(i>=0)animals.splice(i,1)}A=null;reiheWeg()}
+function tierBauen(E,px,ry){const kk=E.kk,x=wbStueck(E,MO);JL.setzen(E.jahre?5:MO,JAHR,true);
   if(x){WB.S.q={[kk]:[x]}}
   if(kk==='hirsch')HT.next={st:E.st,seed:SEED,kg:.6};
   if(DAMSPIEL.istDam(kk))DAMSPIEL.setNext({seed:SEED,tier:kk==='damhirsch'?E.st:null,fell:'normal'});
   const rs=Math.random;let z=SEED>>>0;Math.random=()=>{z=(z+0x6D2B79F5)>>>0;let t=z;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296};
   let a;try{a=makeAnimal(kk)}finally{Math.random=rs;WB.S.q=null;HT.next=null;DAMSPIEL.setNext(null)}
   JL.setzen(MO,JAHR,true);licht();
-  a.state='stand';a.v=0;a.hp.rotation.x=a.t.tilt;a.hd.rotation.x=a.t.headTilt;
+  a.state='stand';a.v=0;a.hp.rotation.x=a.t.tilt;a.hd.rotation.x=a.t.headTilt;a.fbE=E;
   if(a.glb.mixer){for(const c of Object.values(a.glb.acts))c.time=0;a.glb.mixer.update(0)}
-  a.g.position.set(0,0,0);a.g.rotation.set(0,0,0);scene.add(a.g);animals.push(a);glbPose(a,0);GWF.anwenden(a,MO,true);
-  fellShader(a);A=a;return a}
+  a.g.position.set(px||0,0,0);a.g.rotation.set(0,ry||0,0);scene.add(a.g);animals.push(a);glbPose(a,0);GWF.anwenden(a,MO,true);
+  fellShader(a);return a}
+function wildBauen(E){weg();const a=tierBauen(E,0,0);A=a;return a}
 
 // ---------- Geweih eines Stücks: Wachstums-Daten je Mesh ----------
 // Liefert [{mesh, geo (eigene Kopie), orig (Geometrie vorher), W, matOrig}] oder null (noch nicht geladen)
@@ -380,15 +388,71 @@ function geweihTeile(a){if(a.fbT)return a.fbT;const T=[];a.g.updateMatrixWorld(t
       for(let i=0;i<P.length/3;i++)hmin=Math.min(hmin,h(P[i*3],P[i*3+1],P[i*3+2]));
       const W=WG.prep(P,I,(i,x,y,z)=>{const v=h(x,y,z)-hmin;return v<.6?v:-1},()=>[-ad.x,-ad.y,-ad.z],{bin:.9,minAst:2.4,dur:.36,schaufel:true});
       const d=a.gwD&&a.gwD.find(x=>x.s===s);T.push({mesh:me,geo,orig,W,matOrig:d?d.orig:me.material,unten:abwaerts(me)})}}
-  else if(a.kk==='rehbock'){const hd=a.glb&&a.glb.head;if(!hd)return null;const am=hd.children.find(o=>o.isMesh&&GLBA.roeAnt&&(o.geometry===GLBA.roeAnt||o.userData.fbRoe));if(!am)return null;
-    const orig=GLBA.roeAnt,geo=orig.clone();am.userData.fbRoe=1;orig.computeBoundingBox();const bb=orig.boundingBox,P=orig.attributes.position.array,I=orig.index.array;
-    // Fuß des Gehörns: die Seite der längsten Achse, die näher am Kopf liegt (wie geweihfell.js)
-    const sz=new THREE.Vector3();bb.getSize(sz);const ax=sz.x>sz.y&&sz.x>sz.z?0:sz.y>sz.z?1:2,lo=bb.min.getComponent(ax),hi=bb.max.getComponent(ax),fuss=Math.abs(lo)<Math.abs(hi)?lo:hi,sg=fuss===lo?1:-1;
-    const W=WG.prep(P,I,(i,x,y,z)=>{const v=([x,y,z][ax]-fuss)*sg;return v<.5?Math.max(0,v):-1},()=>{const d=[0,0,0];d[ax]=sg;return d},{bin:Math.max(.35,sz.getComponent(ax)/70),minAst:3,dur:.38,astAb:.25});
-    T.push({mesh:am,geo,orig,W,matOrig:a.gwRB?a.gwRB.orig:am.material,unten:abwaerts(am)})}
+  else if(a.kk==='rehbock'){const R=rehTeil(a);if(!R)return null;T.push({mesh:R.mesh,geo:R.full,orig:R.full,W:null,matOrig:R.mesh.material,unten:abwaerts(R.mesh)})}
   if(!T.length)return null;a.fbT=T;return T}
 // Richtung „nach unten“ im Raum eines Meshes (für hängende Bastfetzen)
 function abwaerts(m){m.updateWorldMatrix(true,false);const inv=new THREE.Matrix4().copy(m.matrixWorld).invert();return new THREE.Vector3(0,-1,0).transformDirection(inv)}
+
+// ---------- Rehbock-Gehörn nach Stufen (RBS, test/rehbock-stufen.js): ersetzt das Modell-Gehörn (GLBA.roeAnt) ----------
+// Das Gehörn hängt wie TRO.mountOnHead am Kopfknochen (Ort [0,9,−10], Achsen getauscht, Maßstab 1/Tierskala). Seed, Alter, Stärke → Stufe.
+function rehTeil(a){if(a.rbs)return a.rbs;const hb=a.glb&&a.glb.head,E=a.fbE;if(!hb||!E)return null;
+  const T=RBS.bock(E.seed||SEED,E.jahre||3,E.staerke!=null?E.staerke:-1),G=RBS.gehoern(T),w=new THREE.Group();
+  w.position.set(0,9,-14.2);w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,-1),new THREE.Vector3(0,1,0)));w.scale.setScalar(1/a.s);
+  const full=G.bauen(1,false),mesh=new THREE.Mesh(full,RBS.material());mesh.castShadow=true;mesh.frustumCulled=false;mesh.raycast=()=>{};w.add(mesh);hb.add(w);a.g.updateMatrixWorld(true);
+  full.computeBoundingBox();return a.rbs={T,G,w,mesh,full,fetzen:null}}
+// Modell-Gehörn des Tieres (Vorher-Fassung) ein- oder ausblenden
+function roeAlt(a,on){const hd=a.glb&&a.glb.head;if(!hd)return;const am=a.gwRB?a.gwRB.am:hd.children.find(o=>o.isMesh&&GLBA.roeAnt&&o.geometry===GLBA.roeAnt);if(am)am.visible=on}
+function rehAus(a){const R=a.rbs;if(R){R.w.visible=false}}
+function rehZeigen(a,Z){const R=rehTeil(a);if(!R)return;roeAlt(a,false);R.w.visible=Z.z!=='ab';const z=Z.z,v=WERT!=null?WERT:z==='fegen'?.35:Z.g;
+  if(R.fetzen)R.fetzen.grp.visible=false;
+  if(z==='ab')return;
+  if(z==='bast'){R.mesh.geometry=R.G.bauen(v,true);R.mesh.material=BAST_M}
+  else{R.mesh.geometry=R.full;R.mesh.material=RBS.material();
+    if(z==='fegen'){const F=fetzenReh(R);F.grp.visible=v<.98;BAST_U.uCov.value=.78*(1-v)*(1-v)+.04;F.strips.forEach(q=>q.visible=q.userData.ab>v*1.15)}}}
+// Bastfetzen beim Fegen: Flecken (Bast über dem Gehörn, löchrig) und hängende Streifen entlang der Stangen
+function fetzenReh(R){if(R.fetzen)return R.fetzen;const grp=new THREE.Group(),ov=new THREE.Mesh(R.full,FETZEN_M);ov.castShadow=true;ov.frustumCulled=false;ov.raycast=()=>{};grp.add(ov);
+  let z=0x5bd1e995;const rnd=()=>{z^=z<<13;z>>>=0;z^=z>>>17;z^=z<<5;z>>>=0;return z/4294967296};R.mesh.updateWorldMatrix(true,false);
+  const dn=abwaerts(R.mesh).normalize(),strips=[],m=R.T.m;
+  for(let k=0;k<12;k++){const P=R.G.pfade[k%2],s=P.off+P.Lvis*(.12+.8*rnd()),at=P.PF.at(s),a=rnd()*Math.PI*2,nr=at.n.clone().multiplyScalar(Math.cos(a)).addScaledVector(at.b,Math.sin(a)),
+      rel=(s-P.off)/P.Lvis,rb=THREE.MathUtils.lerp(m.r0,m.rt,Math.pow(rel,1.5)),p=at.p.clone().addScaledVector(nr,rb*.9),len=P.Lvis*(.14+.2*rnd()),wid=rb*(.22+.2*rnd()),seg=6,pos=[],uv=[],idx=[],side=new THREE.Vector3().crossVectors(dn,nr).normalize();
+    if(side.lengthSq()<.5)side.set(0,0,1);
+    for(let i=0;i<=seg;i++){const q=i/seg,c=p.clone().addScaledVector(nr,.08+q*len*.18).addScaledVector(dn,q*len).addScaledVector(side,Math.sin(q*2.4+k)*len*.12),w=wid*(1-q*.55);
+      const a1=c.clone().addScaledVector(side,w),b1=c.clone().addScaledVector(side,-w);pos.push(a1.x,a1.y,a1.z,b1.x,b1.y,b1.z);uv.push(0,q,1,q);if(i<seg){const o=i*2;idx.push(o,o+1,o+2,o+1,o+3,o+2)}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setAttribute('bastEnde',new THREE.Float32BufferAttribute(new Float32Array(pos.length/3).fill(.6),1));g.setIndex(idx);g.computeVertexNormals();
+    const sm=new THREE.Mesh(g,BAST_M);sm.castShadow=true;sm.frustumCulled=false;sm.raycast=()=>{};sm.userData.ab=rnd();grp.add(sm);strips.push(sm)}
+  R.mesh.add(grp);return R.fetzen={grp,ov,strips}}
+
+// ---------- Stufenreihe: sechs Böcke nebeneinander (nur Kopf und Hals, der Rest ist abgeschnitten), Namen/Alter/CIC darunter ----------
+const REIHE=[],LAB_H=84;let REIHE_PL=null;
+function reiheWeg(){for(const r of REIHE){scene.remove(r.a.g);if(r.cap){scene.remove(r.cap);r.cap.material.dispose()}const i=animals.indexOf(r.a);if(i>=0)animals.splice(i,1);r.a.g.traverse(o=>{if(o.isMesh&&o.userData.reiheCap)o.geometry.dispose()})}REIHE.length=0;
+  const L=document.getElementById('reihe');if(L){L.innerHTML='';L.style.display='none'}}
+function reiheBauen(){weg();const n=REIH.length,GAP=.5;renderer.localClippingEnabled=true;
+  REIH.forEach((E,i)=>{const px=(i-(n-1)/2)*GAP,a=tierBauen(E,px,.4);a.fbE=E;REIHE.push({a,E,px});
+    // nur Kopf und Hals: Schnittebene quer zum Hals, dahinter eine dunkle Scheibe (Kappe)
+    a.g.updateMatrixWorld(true);const hp=a.glb.head.getWorldPosition(new THREE.Vector3()),nk=a.glb.neck.length?a.glb.neck[Math.min(1,a.glb.neck.length-1)].getWorldPosition(new THREE.Vector3()):hp.clone().add(new THREE.Vector3(-.3,-.2,0)),
+      dir=hp.clone().sub(nk).normalize(),q=hp.clone().addScaledVector(dir,-.06*a.s/.62),pl=new THREE.Plane().setFromNormalAndCoplanarPoint(dir,q);
+    a.glb.root.traverse(o=>{if(o.isSkinnedMesh){o.material.clippingPlanes=[pl];o.material.clipShadows=true;o.material.needsUpdate=true}});
+    const cap=new THREE.Mesh(new THREE.CircleGeometry(.1*a.s/.62,28),new THREE.MeshStandardMaterial({color:0x3a2a20,roughness:1,side:THREE.DoubleSide}));cap.position.copy(q);cap.lookAt(q.clone().add(dir));cap.userData.reiheCap=1;cap.raycast=()=>{};a.g.parent.add(cap);REIHE[REIHE.length-1].cap=cap});
+  const L=document.getElementById('reihe');L.innerHTML='';REIHE.forEach((r,i)=>{const d=document.createElement('div');d.className='lab glass';d.onclick=()=>{spielStop();bauen(r.E,true)};L.appendChild(d);r.lab=d});L.style.display='block'}
+function reiheAnzeigen(){const Z=zustand('rehbock',MO);
+  for(const r of REIHE){const a=r.a;GWF.anwenden(a,MO,true);
+    if(!Z){roeAlt(a,false);rehAus(a);continue}
+    if(!NEU){vorher(Z,a);rehAus(a)}else rehZeigen(a,Z);
+    const R=a.rbs||rehTeil(a);if(r.lab&&R){const T=R.T,st=T.keine?'keine Wertung':T.text;
+      r.lab.innerHTML='<b>'+T.name+'</b><span>'+T.jahre+(T.jahre===1?' Jahr':' Jahre')+(T.zurueck?' · zurückgesetzt':'')+'</span><span class="'+(T.keine?'kein':'cic')+'">'+st+'</span>'+(T.keine?'<span class="pre">Präparieren 300 $</span>':'<span class="pre">'+(T.medal==='none'?'keine Medaille':'Medaille '+{bronze:'Bronze',silber:'Silber',gold:'Gold',diamant:'Diamant'}[T.medal])+'</span>')}}
+  neu()}
+function reiheLabels(){if(!REIHE.length)return;const W=innerWidth,H=innerHeight,p=new THREE.Vector3();
+  const xs=REIHE.map(r=>{p.copy(r.a.glb.head.getWorldPosition(new THREE.Vector3())).project(cam);return (p.x+1)/2*W});
+  const gap=Math.min(...xs.slice(1).map((x,i)=>x-xs[i]));
+  REIHE.forEach((r,i)=>{r.lab.style.left=xs[i]+'px';r.lab.style.width=Math.max(70,Math.min(170,gap-6))+'px'})}
+function reiheKamera(halten){const b=new THREE.Box3(),pts=[];
+  for(const r of REIHE){const a=r.a;a.g.updateMatrixWorld(true);const R=rehTeil(a);R.full.computeBoundingBox();const bb=R.full.boundingBox.clone().applyMatrix4(R.mesh.matrixWorld);b.union(bb);
+    const hp=a.glb.head.getWorldPosition(new THREE.Vector3());b.expandByPoint(hp);
+    for(let i=0;i<8;i++)pts.push(new THREE.Vector3(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z));
+    pts.push(hp.clone().add(new THREE.Vector3(0,-.28,0)),hp.clone().add(new THREE.Vector3(.12,0,.15)),hp.clone().add(new THREE.Vector3(-.12,0,-.1)))}
+  const sz=new THREE.Vector3();b.getSize(sz);RAD=Math.max(.5,sz.x*.5);if(!halten){cv.pitch=.05;cv.yaw=0}cv.nah=false;einpassen(b,RAD,pts);
+  sun.shadow.camera.left=sun.shadow.camera.bottom=-RAD*2;sun.shadow.camera.right=sun.shadow.camera.top=RAD*2;sun.shadow.camera.updateProjectionMatrix();licht()}
 
 // ---------- Bastfetzen beim Fegen: Flecken (Bast über dem Geweih, löchrig) und hängende Streifen ----------
 function fetzenBauen(t){if(t.fetzen)return t.fetzen;const W=t.W,X=W.X,D=W.D,grp=new THREE.Group();
@@ -410,10 +474,11 @@ function fetzenBauen(t){if(t.fetzen)return t.fetzen;const W=t.W,X=W.X,D=W.D,grp=
 // ---------- Anzeigen: Monat + Wachstum/Fegen (neu) oder alte Fassung (vorher) ----------
 const BAST_O={hirsch:{rund:true,dick:.16,kolben:.85,kmax:2.3,streck:1.1,zone:2.4},damhirsch:{rund:true,dick:.14,kolben:.75,kmax:2,streck:1.05,zone:2},rehbock:{rund:true,dick:.16,kolben:.8,kmax:2.2,streck:1.05,zone:2.2,glatt:14,glattT:.35}};
 let WERT=null;   // Wachstum bzw. Fegen 0–1 (Regler), null = Wert des Monats
-function anzeigen(){if(!A)return;const kk=A.kk;fellMonat(A,MO,NEU);
+function anzeigen(){if(SEL&&SEL.reihe){reiheAnzeigen();return}if(!A)return;const kk=A.kk;fellMonat(A,MO,NEU);
   const Z=zustand(kk,MO);
   if(!Z){neu();return}
-  if(!NEU){vorher(Z);neu();return}
+  if(!NEU){vorher(Z);if(kk==='rehbock')rehAus(A);neu();return}
+  if(kk==='rehbock'){rehZeigen(A,Z);neu();return}
   const T=geweihTeile(A);if(!T){neu();return}
   for(const t of T){t.mesh.geometry=t.geo;t.mesh.visible=true;
     if(t.fetzen)t.fetzen.grp.visible=false}
@@ -432,9 +497,9 @@ function anzeigen(){if(!A)return;const kk=A.kk;fellMonat(A,MO,NEU);
 function setRings(t,on){if(t.rings)for(const r of t.rings)r.visible=on}
 function setRingMat(t,m){if(t.rings)for(const r of t.rings)r.material=m===BAST_M?BAST_M:t.matOrig}
 // Alte Fassung (wie bisher im Spiel: geweihfell.js) – zum Vergleich. Regler-Wert geht als Wachstum in die alte Rechnung.
-function vorher(Z){const T=A.fbT;if(T)for(const t of T){t.mesh.geometry=t.orig;t.geo.setDrawRange(0,Infinity);if(t.fetzen)t.fetzen.grp.visible=false}
-  const e=JZW.T['g:'+A.kk],i=MO-1,alt=e.wachs[i];if(Z.z==='bast'&&WERT!=null)e.wachs[i]=WERT;
-  try{GWF.anwenden(A,MO,true)}finally{e.wachs[i]=alt}}
+function vorher(Z,a){a=a||A;const T=a.fbT;if(T&&a.kk!=='rehbock')for(const t of T){t.mesh.geometry=t.orig;t.geo.setDrawRange(0,Infinity);if(t.fetzen)t.fetzen.grp.visible=false}
+  const e=JZW.T['g:'+a.kk],i=MO-1,alt=e.wachs[i];if(Z.z==='bast'&&WERT!=null)e.wachs[i]=WERT;
+  try{GWF.anwenden(a,MO,true)}finally{e.wachs[i]=alt}}
 
 // =====================================================================================================================
 // OBERFLÄCHE
@@ -442,25 +507,25 @@ function vorher(Z){const T=A.fbT;if(T)for(const t of T){t.mesh.geometry=t.orig;t
 function liste(){const s=$g('side');s.innerHTML='';for(const G of KAT){const h=document.createElement('h3');h.textContent=G.g;s.appendChild(h);
   for(const e of G.L){const b=document.createElement('button');b.textContent=e.n;b.dataset.id=e.id;b.onclick=()=>{spielStop();bauen(e,true);document.body.classList.remove('links')};s.appendChild(b)}}}
 function markieren(){[...$g('side').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',SEL&&b.dataset.id===SEL.id))}
-function kameraNeu(halten){const b=new THREE.Box3(),c=new THREE.Vector3(),sz=new THREE.Vector3();A.g.updateMatrixWorld(true);
+function kameraNeu(halten){if(SEL&&SEL.reihe){reiheKamera(halten);return}const b=new THREE.Box3(),c=new THREE.Vector3(),sz=new THREE.Vector3();A.g.updateMatrixWorld(true);
   A.g.traverse(o=>{if(o.isSkinnedMesh)b.expandByObject(o)});b.getCenter(c);b.getSize(sz);RAD=Math.max(.5,Math.max(sz.x,sz.y,sz.z)*.62);
   cv.tgt.copy(c);if(!halten){cv.pitch=.12;cv.yaw=.75}cv.nah=false;if(A.fbT||JZW.T['g:'+A.kk]){const T=geweihTeile(A);if(T)for(const t of T){if(!t.orig.boundingBox)t.orig.computeBoundingBox();b.union(t.orig.boundingBox.clone().applyMatrix4(t.mesh.matrixWorld))}}einpassen(b,RAD,koerperPunkte());sun.shadow.camera.left=sun.shadow.camera.bottom=-RAD*2;sun.shadow.camera.right=sun.shadow.camera.top=RAD*2;sun.shadow.camera.updateProjectionMatrix();licht()}
-function kopfNah(on,halten){cv.nah=on;$g('bKopf').classList.toggle('on',on);if(!A)return;
+function kopfNah(on,halten){if(SEL&&SEL.reihe)on=false;cv.nah=on;$g('bKopf').classList.toggle('on',on);if(!A)return;
   if(on){A.g.updateMatrixWorld(true);const h=A.glb.head.getWorldPosition(new THREE.Vector3()),T=JZW.T['g:'+A.kk]&&geweihTeile(A);
     // Kopf und fertiges Geweih ganz im Bild (Größe aus der Geometrie vor dem Wachstum)
     const b=new THREE.Box3().setFromCenterAndSize(h,new THREE.Vector3(.25,.25,.25).multiplyScalar(A.g.scale.x));if(T)for(const t of T){if(!t.orig.boundingBox)t.orig.computeBoundingBox();b.union(t.orig.boundingBox.clone().applyMatrix4(t.mesh.matrixWorld))}
     const sz=new THREE.Vector3();b.getSize(sz);if(!halten){cv.pitch=.12;cv.yaw=1.15}einpassen(b,Math.max(sz.x,sz.y,sz.z,.5*A.g.scale.x),kopfPunkte());if(!T)cv.dist*=1.6}
   else kameraNeu(halten);neu()}
 // Kamera so weit weg, dass die Box ganz in die freie Fläche passt (rechts der Liste, unter der Kopfleiste), dann mittig
-function einpassen(b,gr,pts){const W=innerWidth,H=innerHeight,v=versatz(),L=$g('side').offsetParent?$g('side').getBoundingClientRect().right:0,T=$g('top').getBoundingClientRect().bottom,
+function einpassen(b,gr,pts){const W=innerWidth,H=innerHeight,Hb=H-(SEL&&SEL.reihe?LAB_H:0),v=versatz(),L=listeRechts(),T=$g('top').getBoundingClientRect().bottom,
     F=$g('foto').offsetParent?$g('foto').getBoundingClientRect().left:W,R=Math.max(L+200,Math.min(W,F+40)),rand=30,p=new THREE.Vector3();
   if(!pts){pts=[];for(let i=0;i<8;i++)pts.push(new THREE.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z))}
   b.getCenter(cv.tgt);
   const box=()=>{kamera(cam,W/H);cam.setViewOffset(W,H,-v.x,-v.y,W,H);cam.updateMatrixWorld();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     for(const e of pts){p.copy(e).project(cam);const x=(p.x+1)/2*W,y=(1-p.y)/2*H;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}cam.clearViewOffset();return {x0,x1,y0,y1}};
-  const mitte=()=>{for(let k=0;k<4;k++){const q=box(),dx=(L+R)/2-(q.x0+q.x1)/2,dy=(T+H)/2-(q.y0+q.y1)/2,s=2*cv.dist*Math.tan(cam.fov*Math.PI/360)/H;
+  const mitte=()=>{for(let k=0;k<4;k++){const q=box(),dx=(L+R)/2-(q.x0+q.x1)/2,dy=(T+Hb)/2-(q.y0+q.y1)/2,s=2*cv.dist*Math.tan(cam.fov*Math.PI/360)/H;
     const rr=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),u=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);cv.tgt.addScaledVector(rr,-dx*s).addScaledVector(u,dy*s)}};
-  cv.dist=gr*1.2;for(let k=0;k<80;k++){mitte();const q=box();if(q.x0>L+rand&&q.x1<R-rand&&q.y0>T+rand&&q.y1<H-rand)break;cv.dist*=1.05}}
+  cv.dist=gr*1.2;for(let k=0;k<80;k++){mitte();const q=box();if(q.x0>L+rand&&q.x1<R-rand&&q.y0>T+rand&&q.y1<Hb-rand)break;cv.dist*=1.05}}
 // Punkte des ganzen Stücks (Haut mit Knochen-Stellung) und des fertigen Geweihs
 function koerperPunkte(){const P=[];A.g.updateMatrixWorld(true);A.glb.root.traverse(o=>{if(!o.isSkinnedMesh)return;const pa=o.geometry.attributes.position;for(let i=0;i<pa.count;i+=9){const v=new THREE.Vector3().fromBufferAttribute(pa,i);o.boneTransform(i,v);P.push(v.applyMatrix4(o.matrixWorld))}});
   const T=JZW.T['g:'+A.kk]&&geweihTeile(A);if(T)for(const t of T){const a=t.orig.attributes.position,I=t.orig.index.array;for(let k=0;k<I.length;k+=301)P.push(new THREE.Vector3().fromBufferAttribute(a,I[k]).applyMatrix4(t.mesh.matrixWorld))}return P}
@@ -469,20 +534,22 @@ function kopfPunkte(){const P=[];let sk=null;A.glb.root.traverse(o=>{if(o.isSkin
   if(sk){const pa=sk.geometry.attributes.position;for(let i=0;i<pa.count;i+=5){if(pa.getX(i)<86||pa.getY(i)>104)continue;const v=new THREE.Vector3().fromBufferAttribute(pa,i);sk.boneTransform(i,v);P.push(v.applyMatrix4(sk.matrixWorld))}}
   const T=JZW.T['g:'+A.kk]&&geweihTeile(A);if(T)for(const t of T){const a=t.orig.attributes.position,I=t.orig.index.array;for(let k=0;k<I.length;k+=97){const v=new THREE.Vector3().fromBufferAttribute(a,I[k]).applyMatrix4(t.mesh.matrixWorld);P.push(v)}}
   return P}
-function bauen(E,kam){SEL=E;WERT=null;const nah=cv.nah;wildBauen(E);if(kam)kameraNeu();if(nah)kopfNah(true);markieren();monatsLeiste();regler();anzeigen();hinweis();adresse()}
+function bauen(E,kam){SEL=E;WERT=null;document.body.classList.toggle('keinFoto',E.kk==='rehbock');const nah=cv.nah;if(E.reihe)reiheBauen();else wildBauen(E);if(kam)kameraNeu();if(nah)kopfNah(true);markieren();monatsLeiste();regler();anzeigen();hinweis();adresse()}
 function monat(m){MO=((m-1)%12+12)%12+1;WERT=null;
-  if(SEL&&(SEL.kk==='kalb'||SEL.jahre))bauen(SEL,false);else{JL.setzen(MO,JAHR,true);if(A){GWF.anwenden(A,MO,true)}regler();anzeigen();hinweis();adresse()}
+  if(SEL&&SEL.reihe){JL.setzen(MO,JAHR,true);regler();anzeigen();hinweis();adresse()}
+  else if(SEL&&(SEL.kk==='kalb'||SEL.jahre))bauen(SEL,false);else{JL.setzen(MO,JAHR,true);if(A){GWF.anwenden(A,MO,true)}regler();anzeigen();hinweis();adresse()}
   [...$g('monate').children].forEach((b,i)=>b.classList.toggle('on',i+1===MO))}
 function monatsLeiste(){const kk=SEL&&SEL.kk,fm=kk?fegeMonat(kk):0;[...$g('monate').children].forEach((b,i)=>{const Z=kk&&JZW.geweih(kk,i+1);b.classList.toggle('bast',!!Z&&Z.z==='bast');b.classList.toggle('fegen',i+1===fm);b.classList.toggle('on',i+1===MO)})}
 function aktWert(){const Z=SEL&&zustand(SEL.kk,MO);if(!Z)return null;return WERT!=null?WERT:Z.z==='fegen'?.35:Z.g}
 function regler(){const Z=SEL&&zustand(SEL.kk,MO),r=$g('wachsR'),n=$g('wachsN'),w=$g('wachsW'),sp=$g('bSpiel');
   $g('wachs').style.display=Z?'flex':'none';if(!Z){return}
   n.textContent=Z.z==='fegen'?'Fegen':'Wachstum';r.disabled=Z.z==='ab'||Z.z==='fegt';const v=aktWert();r.value=Math.round((Z.z==='fegt'?1:v)*100);w.textContent=(Z.z==='ab'?'–':Math.round(r.value)+' %');
-  sp.textContent=spielA?'❚❚ Anhalten':Z.z==='fegen'?'▷ Fegen abspielen':'▷ Wachstum abspielen';$g('bKopf').style.display='inline-flex'}
+  sp.textContent=spielA?'❚❚ Anhalten':Z.z==='fegen'?'▷ Fegen abspielen':'▷ Wachstum abspielen';$g('bKopf').style.display=SEL&&SEL.reihe?'none':'inline-flex'}
 function hinweis(){if(!SEL)return;const T=[SEL.kk==='hirsch'?'Rothirsch · '+SEL.n:SEL.kk==='damhirsch'?'Damhirsch · '+SEL.n:SEL.kk==='rehbock'?'Rehbock · '+SEL.n:SEL.n,JZW.MON[MO-1]];
   const Z=zustand(SEL.kk,MO),G=NAME_GEW[SEL.kk];
   if(Z){const v=aktWert();T.push(Z.z==='ab'?G+' abgeworfen':Z.z==='bast'?'im Bast '+Math.round(v*100)+' %':Z.z==='fegen'?'Fegen – Bastfetzen ('+Math.round(v*100)+' %)':'gefegt')}
   if(ROT[SEL.kk]){const w=JZW.fell(SEL.kk,MO).winter;T.push(w>=.75?'Winterfell':w<=.25?'Sommerfell':'Haarwechsel');if(SEL.kk==='kalb'){const lm=((MO-6)%12+12)%12;T.push(lm<=2?'gefleckt':lm===3?'Flecken verblassen':'ohne Flecken')}}
+  if(SEL.kk==='rehbock'&&NEU&&A&&A.rbs&&!SEL.reihe)T.push(A.rbs.T.name+' · '+A.rbs.T.jahre+(A.rbs.T.jahre===1?' Jahr':' Jahre')+' · '+A.rbs.T.text);
   T.push(NEU?'neu':'VORHER (bisher)');$g('hinweis').textContent=T.join(' · ');document.title='Fell + Bast · '+T.slice(0,2).join(' · ')}
 function adresse(){if(!SEL)return;const q=new URLSearchParams({art:SEL.id,monat:MO});if(WERT!=null)q.set('w',Math.round(WERT*100));if(!NEU)q.set('vorher','1');history.replaceState(null,'','?'+q)}
 
@@ -509,9 +576,10 @@ $g('bSpiel').onclick=()=>{if(spielA){spielStop();return}const kk=SEL&&SEL.kk;if(
   $g('fotoSw').innerHTML=L.map(([k,n])=>'<i style="background:'+FARBE[k]+'"></i><span>'+n+' '+FARBE[k]+'</span>').join('')}
 
 // Zeichnen (nur wenn sich etwas geändert hat). Die Ansicht zielt auf die freie Fläche rechts der Liste.
-function versatz(){const L=$g('side').offsetParent?$g('side').getBoundingClientRect().right:0,T=$g('top').getBoundingClientRect().bottom;return {x:L/2,y:T/2}}
+function listeRechts(){const e=$g('side');return e&&getComputedStyle(e).display!=='none'&&(SEL&&SEL.reihe||e.offsetParent)?e.getBoundingClientRect().right:0}
+function versatz(){const L=listeRechts(),T=$g('top').getBoundingClientRect().bottom;return {x:L/2,y:T/2}}
 function zeichne(){const W=innerWidth,H=innerHeight;renderer.setViewport(0,0,W,H);renderer.setClearColor(0x5c5a57);renderer.clear();
-  const v=versatz();kamera(cam,W/H);cam.setViewOffset(W,H,-v.x,-v.y,W,H);renderer.render(scene,cam);cam.clearViewOffset()}
+  const v=versatz();kamera(cam,W/H);cam.setViewOffset(W,H,-v.x,-v.y,W,H);renderer.render(scene,cam);if(SEL&&SEL.reihe)reiheLabels();cam.clearViewOffset()}
 function frame(){requestAnimationFrame(frame);if(!dirty)return;dirty=false;zeichne()}
 addEventListener('resize',()=>{resize();neu()});
 
@@ -523,12 +591,15 @@ addEventListener('resize',()=>{resize();neu()});
   await Promise.all([DAMSPIEL.laden(),new Promise(res=>{if(HT.ready)res();else HT.onReady.push(res)})]);
   katalog();liste();
   if(!NEU){$g('bVN').classList.remove('on');$g('bVN').textContent='Vorher (bisher)'}
-  const E=finde(Q.get('art')||'')||finde('hirsch-4');if(Q.get('w')!=null)WERT=null;
+  const E=finde(Q.get('art')||'')||finde('reh-reihe');if(Q.get('w')!=null)WERT=null;
   bauen(E,true);if(Q.get('w')!=null){WERT=c01(+Q.get('w')/100);regler();anzeigen();hinweis()}
   [...$g('monate').children].forEach((b,i)=>b.classList.toggle('on',i+1===MO));
   $g('load').style.display='none';resize();frame();
   FB.bereit=true})();
 return {get SEL(){return SEL},get A(){return A},get MO(){return MO},get WERT(){return WERT},get NEU(){return NEU},cv,KAT,WG,finde,
-  bauen:(id,k)=>bauen(finde(id),k!==false),monat,kopfNah,ansicht(yaw,pitch){cv.yaw=yaw;if(pitch!=null)cv.pitch=pitch;kopfNah(cv.nah,true)},anzeigen,wert(v){WERT=v;regler();anzeigen();hinweis()},vorherNachher(n){if(n!==NEU)$g('bVN').click()},
+  bauen:(id,k)=>bauen(finde(id),k!==false),REIHE,REIH,rehInfo:()=>A&&A.rbs?A.rbs.T:null,monat,kopfNah,ansicht(yaw,pitch){cv.yaw=yaw;if(pitch!=null)cv.pitch=pitch;kopfNah(cv.nah,true)},anzeigen,wert(v){WERT=v;regler();anzeigen();hinweis()},vorherNachher(n){if(n!==NEU)$g('bVN').click()},
+  // Nahbild auf eine Stelle des Gehörns: teil 'rose' oder 'gabel', seite 0/1, dist in Metern, Blickrichtung yaw/pitch
+  nah(teil,seite,dist,yaw,pitch){const R=A&&A.rbs;if(!R)return false;R.G.bauen(1,false);const p=(R.G.marken[teil]||[])[seite||0];if(!p)return false;A.g.updateMatrixWorld(true);
+    cv.tgt.copy(p.clone().applyMatrix4(R.mesh.matrixWorld));cv.dist=dist||.25;if(yaw!=null)cv.yaw=yaw;if(pitch!=null)cv.pitch=pitch;cv.nah=false;neu();return true},
   zeichneJetzt(){zeichne()},teile:()=>A&&geweihTeile(A),bereit:false};
 })();
