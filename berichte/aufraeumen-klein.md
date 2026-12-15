@@ -1,13 +1,10 @@
 # Aufräumen klein (15.12.2026)
 
-**Kurz:** Das Spiel hat sich nicht verändert. Entfernt wurde nur der alte Test-Kanal `test-damwild/` auf `main` (Pull Request offen). Die drei alten Prüfseiten-Dateien aus den Baustellen wurden **nicht** gelöscht, weil `test/` sie noch lädt. Die Archiv-Tags konnten **nicht** gepusht werden (Zugriff verweigert).
+**Kurz:** Das Spiel hat sich nicht verändert. Entfernt wurde nur der alte Test-Kanal `test-damwild/` auf `main` (Pull Request #3, inzwischen gemerged). Die drei alten Prüfseiten-Dateien aus den Baustellen wurden **nicht** gelöscht, weil `test/` sie noch lädt. Archiv-Tags ließen sich **nicht** pushen (Zugriff verweigert); stattdessen gibt es jetzt die Archiv-Branches `archiv/2026-12-15-main` und `archiv/2026-12-15-entwicklung`.
 
-## 1. Tags (Archiv) – Problem
-- Lokal gesetzt: `archiv/vor-aufraeumen-2026-12-15-main` (= `9d8678f`, origin/main) und `archiv/vor-aufraeumen-2026-12-15-entwicklung` (= `4a290e4`, origin/entwicklung).
-- `git push origin <tag>` ergibt in dieser Sitzung **HTTP 403** (auch über die GitHub-Schnittstelle). Branches pushen geht. Die Tags liegen also nur lokal in der Sitzung und sind **nicht** auf GitHub.
-- Die Stände bleiben trotzdem erhalten: `9d8678f` und `4a290e4` sind Commits in `main` bzw. `entwicklung`. Wiederherstellen geht deshalb auch mit dem Hash (siehe Abschnitt 6).
-- **Bitte einmal am eigenen Rechner ausführen:**
-  `git fetch origin && git tag archiv/vor-aufraeumen-2026-12-15-main 9d8678f && git tag archiv/vor-aufraeumen-2026-12-15-entwicklung 4a290e4 && git push origin archiv/vor-aufraeumen-2026-12-15-main archiv/vor-aufraeumen-2026-12-15-entwicklung`
+## 1. Archiv-Branches (statt Tags)
+- Tags ließen sich nicht pushen (`git push origin <tag>` ergab **HTTP 403**). Deshalb gibt es Archiv-Branches (nachträglich angelegt und gepusht): `archiv/2026-12-15-main` (= `9d8678f`, Stand `main`) und `archiv/2026-12-15-entwicklung` (= `4a290e4`, Stand `entwicklung`).
+- Regel für die Zukunft: siehe `CLAUDE.md`, Abschnitt „Archiv“. Diese Branches nie löschen oder ändern.
 
 ## 2. Suche: Wer lädt die drei Dateien? (Schritt 3)
 Gesucht in `entwicklung` (Dateien, die Skripte laden oder `TRO`, `DTRO`, `DSCH` aufrufen):
@@ -41,11 +38,10 @@ Geprüft wurde `test/index.html` (Start ohne Anmeldung, Freie Jagd) einmal aus `
 Keine.
 
 ## 6. Zurückholen
-- `test-damwild/` (auf main): `git checkout archiv/vor-aufraeumen-2026-12-15-main -- test-damwild`, ohne Tag: `git checkout 9d8678f -- test-damwild`. Oder den Pull Request zurücknehmen (`git revert` des Merge-Commits).
+- `test-damwild/` (auf main): `git checkout archiv/2026-12-15-main -- test-damwild` (oder mit dem Hash: `git checkout 9d8678f -- test-damwild`). Oder den Pull Request zurücknehmen (`git revert` des Merge-Commits).
 - Rückweg-Commit für `main`: `9d8678f`.
 
 ## 7. Offene Punkte
-- Tags auf GitHub setzen (Abschnitt 1).
 - `test-damwild/` liegt auf `entwicklung` noch. Beim Zusammenführen von `entwicklung` nach `main` kommt der Ordner sonst wieder zurück, wenn er dort nicht ebenfalls entfernt wird – bitte entscheiden.
 - Entscheidung über die drei Prüfseiten in `test/` (Abschnitt 2).
 
