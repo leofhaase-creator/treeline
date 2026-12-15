@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de"><head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>TEST – Treeline · Fell Rotwild + Bast-Wachstum</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<style>
+:root{color-scheme:dark;--ink:#fff6ea;--acc:#c8461f;--glass:rgba(20,16,13,.68);--line:rgba(255,236,210,.22);--top:122px;--L:206px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1714;color:var(--ink);font-family:'Barlow Condensed',system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#game{position:fixed;inset:0;touch-action:none}
+#game canvas{display:block;touch-action:none}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button{font:inherit;color:var(--ink);background:rgba(255,246,234,.08);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:16px;cursor:pointer;touch-action:manipulation;white-space:nowrap;min-height:36px}
+button.on{background:var(--acc);border-color:#ff9a6a;color:#fff}
+button:disabled{opacity:.35}
+#top{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:8px;padding:6px 8px;display:flex;flex-direction:column;gap:5px;z-index:5}
+#top .r{display:flex;gap:5px;align-items:center;min-width:0}
+#hinweis{flex:1;min-width:0;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+#monate{display:flex;gap:3px;flex:1;min-width:0}
+#monate button{flex:1;min-width:0;padding:4px 0;font-size:15px}
+#monate button.bast{box-shadow:inset 0 -3px 0 #b39377}
+#monate button.fegen{box-shadow:inset 0 -3px 0 #e0d2bd}
+#wachs{display:flex;gap:8px;align-items:center}
+#wachsN{min-width:118px;font-size:16px;font-weight:600}
+#wachsW{min-width:48px;text-align:right;font-size:16px}
+#wachsR{flex:1;height:32px;margin:0;accent-color:#c8461f}
+#side{position:fixed;left:max(8px,env(safe-area-inset-left));top:calc(var(--top) + 14px);bottom:8px;width:var(--L);overflow:auto;padding:6px 7px;-webkit-overflow-scrolling:touch;z-index:4;display:block}
+#side h3{margin:9px 2px 3px;font-size:14px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;opacity:.6}
+#side h3:first-child{margin-top:2px}
+#side button{display:block;width:100%;text-align:left;margin:2px 0;padding:4px 8px;font-size:15px;min-height:32px;white-space:normal;line-height:1.1}
+#foto{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:8px;width:236px;padding:7px;z-index:4;display:block;font-size:13px}
+#foto.aus{display:none}
+#foto img{display:block;width:100%;border-radius:9px;margin-bottom:6px}
+#foto .t{font-weight:700;font-size:14px;margin-bottom:4px;color:#ffb38a}
+#foto .q{opacity:.7;line-height:1.2;margin-bottom:5px}
+#foto .sw{display:grid;grid-template-columns:22px 1fr;gap:3px 6px;align-items:center}
+#foto .sw i{display:block;width:22px;height:16px;border-radius:4px;border:1px solid var(--line)}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;font-size:18px;text-align:center;z-index:9;display:block}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:6px 14px;font-size:16px;display:none;z-index:9}
+.nurKlein{display:none!important}
+@media (max-height:520px){
+  :root{--top:100px;--L:196px}
+  #top{top:4px;padding:4px 6px;gap:3px}
+  #hinweis{font-size:15px}
+  button{min-height:30px;font-size:14px;padding:3px 7px}
+  #monate button{font-size:13px;padding:2px 0}
+  #side{display:none;top:calc(var(--top) + 8px);bottom:4px}
+  body.links #side{display:block}
+  .nurKlein{display:inline-flex!important}
+  #foto{width:180px}
+}
+</style>
+<script>window.TL_TESTORDNER=true;
+// Die Prüfseite lädt nur die nötigen Spiel-Dateien. Diese Spiel-Funktionen gibt es hier nicht – die Dateien hängen sich trotzdem daran.
+var BOUNTY={},KK_SEX={},WK_SMALL={};
+function hitAnimal(){}function bagIt(){}function revPanels(){}function showCard(){}function updateAnimals(){}function fire(){}
+function clockText(){return ""}function tdHud(){}function tdNewDay(){}function tdTick(){}function tdLoad(){}function saveCollect(){return {}}function saveApply(){}function saveBegin(){}
+</script>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/SkeletonUtils.js"></script>
+</head><body>
+<div id="game"></div>
+<div id="top" class="glass">
+ <div class="r"><button id="bLinks" class="nurKlein">☰</button><div id="hinweis">Seite wird geladen…</div>
+  <button id="bVN" class="on">Nachher (neu)</button><button id="bKopf">Kopf nah</button><button id="bFoto" class="on">Foto</button></div>
+ <div class="r"><button id="bZur">◀</button><div id="monate"></div><button id="bVor">▶</button></div>
+ <div class="r" id="wachs"><span id="wachsN">Wachstum</span><input id="wachsR" type="range" min="0" max="100" step="1" value="100"><span id="wachsW">100 %</span><button id="bSpiel">▷ Wachstum abspielen</button></div>
+</div>
+<div id="side" class="glass"></div>
+<div id="foto" class="glass"><div class="t">Farbvorlage (Foto)</div>
+ <div class="q" id="fotoQ" style="display:block">Farbwerte aus deinem Foto (das Bild selbst kam bei mir nicht an):</div>
+ <div class="sw" id="fotoSw"></div></div>
+<div id="load" class="glass">Modelle werden geladen…</div>
+<div id="toast" class="glass"></div>
+<script src="test/js/world.js"></script>
+<script src="test/js/animals.js"></script>
+<script src="test/js/boar3d.js"></script>
+<script src="test/js/glbassets.js"></script>
+<script src="test/js/forest.js"></script>
+<script src="test/js/tageslauf.js"></script>
+<script src="test/js/hirschtrophaeen.js"></script>
+<script src="test/js/wildgruppen.js"></script>
+<script src="test/js/damwild.js"></script>
+<script src="test/js/damwild_scanschaufel.js"></script>
+<script src="test/js/damwild_spiel.js"></script>
+<script src="test/js/jahreszeit_werte.js"></script>
+<script src="test/js/jahreslauf.js"></script>
+<script src="test/js/wildbestand.js"></script>
+<script src="test/js/geweihfell.js"></script>
+<script src="test/fell-bast-1215.js"></script>
+</body></html>
