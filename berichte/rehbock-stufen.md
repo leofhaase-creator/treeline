@@ -2,7 +2,7 @@
 
 Branch: `feature/rehbock-stufen` (gebaut auf `origin/feature/fell-bast`, weil fell-bast noch nicht in `entwicklung` ist).
 **Erst nach feature/fell-bast mergen.**
-Rückweg-Commit (letzter `main`-Stand vor dem Testordner-Update): `802714a`. Bei einem Fehler: `git revert` zurück auf diesen Stand.
+Rückweg-Commit (letzter `main`-Stand vor dem Testordner-Update): `802714a`. Testordner-Update auf `main`: `d2b89f8` (nur die drei Testseiten). Bei einem Fehler: `git revert` zurück auf diesen Stand.
 Ins echte Spiel (`js/`, `shop.html`) wurde **nichts** geschrieben.
 
 ## Was gebaut wurde
