@@ -1,7 +1,6 @@
 'use strict';
 // ===================== Treeline – Prüfseite „Fell Rotwild + Bast-Wachstum“ (nur Testordner, 15.12.2026) =====================
-// 1. Fellfarbe Rotwild nach dem Foto (Grundfarbe je Körperteil über einen Shader am vorhandenen Material, keine neue Textur),
-//    der Sommer/Winter-Wechsel aus JZW (jahreszeit_werte.js) läuft darüber. Kälber mit Flecken bis September.
+// 1. Fell Rotwild: Grundfarben wie im Spiel (Textur × Farbwert), Sommer/Winter-Wechsel aus JZW (jahreszeit_werte.js). Kälber mit Flecken bis September.
 // 2. Bast-Wachstum: Das fertige Geweih des Stücks (gleicher Seed) ist das Ziel. Über die Mittellinie (Abstand vom Rosenstock entlang
 //    der Oberfläche) wird es von unten nach oben „ausgefahren“: Stange schiebt, Sprossen treiben nacheinander als Knubbel aus und werden
 //    länger, oben zuletzt die Krone/Schaufel. Alles, was noch nicht gewachsen ist, liegt als runder Kolben auf der Wachstumsspitze.
@@ -18,8 +17,8 @@ const toast=(t,s)=>{const e=$g('toast');e.textContent=t;e.style.display='block';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),c01=v=>clamp(v,0,1),sstep=(a,b,x)=>{const t=c01((x-a)/(b-a));return t*t*(3-2*t)};
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 
-// ---------- Farben aus dem Foto (Richtwerte des Auftrags) ----------
-const FARBE={koerper:'#b8927b',ruecken:'#bd967d',kopf:'#b19e95',aeser:'#b2a8a1',ohr:'#cdc8c3',maehne:'#795d49',fleck:'#e0d3bf',bast:'#978577',bastEnde:'#977764'};
+// ---------- Farben: Kälberflecken und Bast ----------
+const FARBE={fleck:'#e0d3bf',bast:'#978577',bastEnde:'#977764'};
 // Bast je Monat (neue Werte dieser Seite, Vorschlag für JZW): Wachstum 0–1. Zustand (abgeworfen/Bast/gefegt) kommt aus JZW.
 const WACHS={hirsch:{4:.15,5:.45,6:.75,7:1},damhirsch:{6:.3,7:.65,8:1},rehbock:{1:.3,2:.6,3:.85,4:1}};
 const NAME_GEW={hirsch:'Geweih',damhirsch:'Schaufeln',rehbock:'Gehörn'};
@@ -40,7 +39,7 @@ sky.visible=false;scene.background=new THREE.Color(0x5c5a57);
 const cv={yaw:.75,pitch:.12,dist:4,tgt:new THREE.Vector3(0,.8,0),nah:false};
 let dirty=true;const neu=()=>{dirty=true};
 let RAD=1;const DMIN=()=>RAD*.12,DMAX=()=>RAD*8;
-function kamera(c,asp){c.aspect=asp;c.updateProjectionMatrix();const cp=Math.cos(cv.pitch);
+function kamera(c,asp){c.aspect=asp;c.near=.02;c.updateProjectionMatrix();const cp=Math.cos(cv.pitch);
   c.position.set(cv.tgt.x+Math.sin(cv.yaw)*cp*cv.dist,cv.tgt.y+Math.sin(cv.pitch)*cv.dist,cv.tgt.z+Math.cos(cv.yaw)*cp*cv.dist);c.lookAt(cv.tgt)}
 {const el=renderer.domElement,P=new Map();let pinch0=0,dist0=0;
   el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){const [a,b]=[...P.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);dist0=cv.dist}});
@@ -269,71 +268,24 @@ function bastMaterial(fetzen){const m=new THREE.MeshStandardMaterial({roughness:
 const BAST_M=bastMaterial(false),FETZEN_M=bastMaterial(true);
 
 // =====================================================================================================================
-// FELL ROTWILD: Grundfarbe je Körperteil (Foto), Feinheiten aus der Textur (Helligkeit relativ zum Mittel der Körperstelle)
-// Körperteile im Modell-Raum (x nach vorn, y nach oben, z seitlich): Kopf ab x≈88, Äser ab x≈110, Hals x 42–90, Rücken y > 86.
+// FELL ROTWILD: Grundfarben wie im Spiel (Textur × Farbwert aus geweihfell.js, mit Sommer/Winter aus JZW). Nur die Kälberflecken kommen
+// über einen kleinen Zusatz am Material dazu (Juni–August voll, September schwächer, ab Oktober weg).
 // =====================================================================================================================
 const ROT={hirsch:1,alttier:1,schmaltier:1,kalb:1};
-const GL_W=`
-float fbW_kopf(vec3 p){return smoothstep(84.,93.,p.x);}
-float fbW_aeser(vec3 p){return smoothstep(108.,115.,p.x)*smoothstep(84.,93.,p.x);}
-float fbW_hals(vec3 p){return smoothstep(40.,56.,p.x)*(1.-smoothstep(84.,93.,p.x));}
-float fbW_ruecken(vec3 p){return smoothstep(84.,95.,p.y)*(1.-smoothstep(40.,56.,p.x))*smoothstep(-48.,-30.,p.x);}`;
-const W_JS={kopf:p=>sstep(84,93,p[0]),aeser:p=>sstep(108,115,p[0])*sstep(84,93,p[0]),hals:p=>sstep(40,56,p[0])*(1-sstep(84,93,p[0])),
-  ruecken:p=>sstep(84,95,p[1])*(1-sstep(40,56,p[0]))*sstep(-48,-30,p[0])};
-// mittlere Textur-Helligkeit je Körperteil (für „relativ“): einmal aus Textur und Modell gemessen
-let REF=null;
-function refMessen(sk){if(REF)return REF;REF={koerper:.5,ruecken:.5,hals:.5,kopf:.5,aeser:.5};const img=sk.material.map&&sk.material.map.image;if(!img)return REF;
-  try{const W=256,cv2=document.createElement('canvas');cv2.width=cv2.height=W;const x=cv2.getContext('2d');x.drawImage(img,0,0,W,W);const d=x.getImageData(0,0,W,W).data;
-    const P=sk.geometry.attributes.position,U=sk.geometry.attributes.uv,S={},N={};for(const k in REF){S[k]=0;N[k]=0}
-    for(let i=0;i<P.count;i++){const p=[P.getX(i),P.getY(i),P.getZ(i)],u=U.getX(i),v=U.getY(i);const px=clamp(Math.floor(u*W),0,W-1),py=clamp(Math.floor(v*W),0,W-1),j=(py*W+px)*4;
-      const L=(.3*d[j]+.59*d[j+1]+.11*d[j+2])/255;if(p[1]<55)continue;   // Läufe zählen nicht mit
-      const wk=W_JS.kopf(p),wa=W_JS.aeser(p),wh=W_JS.hals(p),wr=W_JS.ruecken(p),wb=(1-wk)*(1-wh)*(1-wr);
-      const add=(k,w)=>{S[k]+=w*L;N[k]+=w};add('koerper',wb);add('ruecken',wr);add('hals',wh);add('kopf',wk*(1-wa));add('aeser',wa)}
-    for(const k in REF)if(N[k]>1)REF[k]=S[k]/N[k];
-    // Textur-Helligkeit am Rosenstock (Haut um den Rosenstock)
-    if(typeof HT!=='undefined'&&HT.pedicles){REF.uvAt=(u,v)=>{const px=clamp(Math.floor(u*W),0,W-1),py=clamp(Math.floor(v*W),0,W-1),j=(py*W+px)*4;return (.3*d[j]+.59*d[j+1]+.11*d[j+2])/255}}}catch(e){console.warn('Fell-Messung:',e)}
-  return REF}
-function fellShader(a){if(!ROT[a.kk]||!a.glb)return;let sk=null;a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk)return;const R=refMessen(sk);
-  const U={uNeu:{value:1},uMaehne:{value:a.kk==='hirsch'?1:0},uFleck:{value:0},uWin:{value:0},uHS:{value:new THREE.Vector2(1,1)},
-    uRef:{value:new THREE.Vector4(R.koerper,R.ruecken,R.hals,R.kopf)},uRefA:{value:R.aeser}};
-  const C=k=>'vec3('+hexRGB(FARBE[k]).map(v=>v.toFixed(4)).join(',')+')';
-  a.glb.root.traverse(o=>{if(!o.isSkinnedMesh)return;const m=o.material;m.userData.fbU=U;
-    m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
-      sh.vertexShader='varying vec3 vRaw;varying vec3 vRawN;uniform float uMaehne;\n'+GL_W+'\n'+sh.vertexShader.replace('#include <begin_vertex>',['#include <begin_vertex>','vRaw=position;vRawN=normal;',
-        // Mähne (Hirsch): Hals etwas voller und zottig (Haarbüschel nach unten/hinten), weicher Übergang
-        'if(uMaehne>.5){float mw=fbW_hals(position)*(1.-smoothstep(-.6,.2,normal.y))+fbW_hals(position)*.35;float zz=sin(position.x*.9+position.z*1.7)*sin(position.y*1.3-position.x*.4);transformed+=normal*uMaehne*mw*(1.1+.9*zz);}'].join('\n'));
-      sh.fragmentShader='varying vec3 vRaw;varying vec3 vRawN;uniform float uNeu,uMaehne,uFleck,uRefA;uniform float uWin;uniform vec2 uHS;uniform vec4 uRef;\n'+GL_W+`
-vec3 fbH3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
-`+sh.fragmentShader.replace('#include <map_fragment>',`
-vec4 tx=texture2D(map,vUv);
-if(uNeu<.5){diffuseColor*=tx;}else{
- vec3 p=vRaw;float L=dot(tx.rgb,vec3(.3,.59,.11));
- float wk=fbW_kopf(p),wa=fbW_aeser(p),wh=fbW_hals(p),wr=fbW_ruecken(p);
- vec3 c=mix(${C('koerper')},${C('ruecken')},wr);float Lr=mix(uRef.x,uRef.y,wr);
- vec3 hc=mix(${C('koerper')},${C('maehne')},uMaehne);float wm=wh*(uMaehne>.5?smoothstep(42.,62.,p.x):1.);
- c=mix(c,hc,wm);Lr=mix(Lr,uRef.z,wh);
- c=mix(c,${C('kopf')},wk);Lr=mix(Lr,uRef.w,wk);c=mix(c,${C('aeser')},wa);Lr=mix(Lr,uRefA,wa);
- float ohr=step(100.5,p.y)*smoothstep(5.,8.,abs(p.z))*wk*smoothstep(.0,.45,vRawN.x);c=mix(c,${C('ohr')},ohr*.85);
- float rel=clamp(pow(L/max(Lr,.02),.65),.08,1.4);
- if(uMaehne>.5){float st=sin(p.z*2.3+p.y*.55+sin(p.x*.7)*1.6)*.5+.5;rel*=mix(1.,.82+.32*st,wm);}
- vec3 col=c*rel;
- if(uFleck>0.){float sp=0.;vec3 q=p/6.2;vec3 i0=floor(q);for(int ix=-1;ix<=1;ix++)for(int iy=-1;iy<=1;iy++)for(int iz=-1;iz<=1;iz++){vec3 ce=i0+vec3(float(ix),float(iy),float(iz));vec3 r=fbH3(ce);
+function fellShader(a){if(!ROT[a.kk]||!a.glb||a.kk!=='kalb')return;
+  const U={uFleck:{value:0}};
+  a.glb.root.traverse(o=>{if(!o.isSkinnedMesh)return;const m=o.material;m.userData.fbU=U;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
+    m.onBeforeCompile=function(sh,rd){if(prev)prev.call(this,sh,rd);Object.assign(sh.uniforms,U);
+      sh.vertexShader='varying vec3 vRaw;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRaw=position;');
+      sh.fragmentShader='varying vec3 vRaw;uniform float uFleck;\nvec3 fbH3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ if(uFleck>0.){vec3 p=vRaw;float sp=0.;vec3 q=p/6.2;vec3 i0=floor(q);for(int ix=-1;ix<=1;ix++)for(int iy=-1;iy<=1;iy++)for(int iz=-1;iz<=1;iz++){vec3 ce=i0+vec3(float(ix),float(iy),float(iz));vec3 r=fbH3(ce);
    if(r.z<.25)continue;vec3 pt=(ce+.2+.6*r)*6.2;sp=max(sp,1.-smoothstep(1.2,1.95,distance(p,pt)));}
    float reg=smoothstep(-44.,-30.,p.x)*(1.-smoothstep(36.,50.,p.x))*smoothstep(68.,80.,p.y)*(1.-smoothstep(1.2,2.6,abs(p.z))*smoothstep(94.,98.,p.y));
-   col=mix(col,${C('fleck')}*clamp(rel,.85,1.15),sp*reg*uFleck);}
- // Winterfell: graubraun und etwas dunkler (Sommer = Foto)
- float Lw=dot(col,vec3(.3,.59,.11));col=mix(col,Lw*vec3(1.05,.96,.86)*.86,uWin*.75);
- col*=uHS.x;float Lc=dot(col,vec3(.3,.59,.11));col=mix(vec3(Lc),col,uHS.y);
- diffuseColor.rgb=col;}`)};
-    m.customProgramCacheKey=()=>'fbFell';m.needsUpdate=true});
-  // Rosenstock mit Decke (Hirsch): Farbe wie die Stirn
-  if(a.htW){const map=sk.material.map,k=hexRGB(FARBE.kopf);try{const P=HT.pedicles(a.glb.root,a.glb.head);if(P&&P.uv[0]&&REF.uvAt)REF.stock=(REF.uvAt(...P.uv[0])+REF.uvAt(...P.uv[1]))/2}catch(e){}a.htW.traverse(o=>{if(o.isMesh&&o.material.map===map&&!o.material.userData.fbStock){o.material.userData.fbStock=o.material.color.clone();const Lp=REF.stock!=null?REF.stock:R.kopf;o.material.color.setRGB(...k.map(v=>v/Math.max(.05,Lp)*.9));o.material.userData.fbNeu=o.material.color.clone()}})}}
-// Monatswerte (Sommer/Winter aus JZW, Flecken der Kälber bis September)
+   float rel=clamp(dot(diffuseColor.rgb,vec3(.3,.59,.11))/.42,.85,1.15);
+   diffuseColor.rgb=mix(diffuseColor.rgb,${'vec3('+hexRGB(FARBE.fleck).map(v=>v.toFixed(4)).join(',')+')'}*rel,sp*reg*uFleck);}`)};
+    m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'|fbFleck';m.needsUpdate=true})}
+// Monatswert: Flecken der Kälber (Sommer/Winter macht geweihfell.js über GWF.anwenden)
 function fellMonat(a,mo,neu){if(!ROT[a.kk]||!a.glb)return;let U=null;a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&o.material.userData.fbU)U=o.material.userData.fbU});if(!U)return;
-  const F=JZW.fell(a.kk,mo),w=F.winter,K=JZW.FELL.rot;U.uNeu.value=neu?1:0;U.uWin.value=w;U.uHS.value.set(F.hell,F.saett);
-  U.uMaehne.value=neu&&a.kk==='hirsch'?1:0;
-  if(a.htW)a.htW.traverse(o=>{const d=o.isMesh&&o.material.userData;if(d&&d.fbStock)o.material.color.copy(neu?d.fbNeu:d.fbStock)});
-  // Kalb: gesetzt im Juni; Flecken Juni–August voll, September verblassend, ab Oktober weg
   let f=0;if(a.kk==='kalb'){const lm=((mo-6)%12+12)%12;f=lm<=2?1:lm===3?.55:0}U.uFleck.value=neu?f:0}
 
 // =====================================================================================================================
@@ -345,7 +297,9 @@ function katalog(){HT.ST.forEach((s,i)=>add('Rothirsch',{id:'hirsch-'+i,n:s.n,kk
   DSS.TIERS.forEach((n,i)=>add('Damhirsch',{id:'damhirsch-'+i,n:n[0].toUpperCase()+n.slice(1),kk:'damhirsch',st:i}));
   add('Rehbock',{id:'reh-reihe',n:'Stufenreihe (6 Böcke)',kk:'rehbock',reihe:true});
   [[1,'Jährling'],[3,'Bock 3-jährig'],[6,'Bock 6-jährig (reif)']].forEach(([j,n])=>add('Rehbock',{id:'rehbock-'+j,n,kk:'rehbock',jahre:j,seed:SEED,staerke:.6}));
-  REIH.forEach(e=>add('Rehbock-Stufen einzeln',e))}
+  REIH.forEach(e=>add('Rehbock-Stufen einzeln',e));
+  // Weitere Wildarten (nur zum Ansehen der Augen und Köpfe)
+  [['keiler','Keiler'],['bache','Bache'],['fuchs','Fuchs'],['ricke','Ricke']].forEach(([k,n])=>{if(typeof KINDS!=='undefined'&&KINDS[k])add('Weitere Wildarten',{id:k,n,kk:k})})}
 const finde=id=>{for(const G of KAT)for(const e of G.L)if(e.id===id)return e;return null};
 const SEED=0x2f6b1d3;
 // Die sechs Böcke der Stufenreihe: feste Seeds (aus der Regel gefunden, nicht erzwungen), Stärke = Erbwert des Seeds
@@ -518,7 +472,7 @@ function kopfNah(on,halten){if(SEL&&SEL.reihe)on=false;cv.nah=on;$g('bKopf').cla
   else kameraNeu(halten);neu()}
 // Kamera so weit weg, dass die Box ganz in die freie Fläche passt (rechts der Liste, unter der Kopfleiste), dann mittig
 function einpassen(b,gr,pts){const W=innerWidth,H=innerHeight,Hb=H-(SEL&&SEL.reihe?LAB_H:0),v=versatz(),L=listeRechts(),T=$g('top').getBoundingClientRect().bottom,
-    F=$g('foto').offsetParent?$g('foto').getBoundingClientRect().left:W,R=Math.max(L+200,Math.min(W,F+40)),rand=30,p=new THREE.Vector3();
+    R=W,rand=30,p=new THREE.Vector3();
   if(!pts){pts=[];for(let i=0;i<8;i++)pts.push(new THREE.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z))}
   b.getCenter(cv.tgt);
   const box=()=>{kamera(cam,W/H);cam.setViewOffset(W,H,-v.x,-v.y,W,H);cam.updateMatrixWorld();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
@@ -531,10 +485,11 @@ function koerperPunkte(){const P=[];A.g.updateMatrixWorld(true);A.glb.root.trave
   const T=JZW.T['g:'+A.kk]&&geweihTeile(A);if(T)for(const t of T){const a=t.orig.attributes.position,I=t.orig.index.array;for(let k=0;k<I.length;k+=301)P.push(new THREE.Vector3().fromBufferAttribute(a,I[k]).applyMatrix4(t.mesh.matrixWorld))}return P}
 // Punkte des fertigen Geweihs (Welt) und Kopf – für „Kopf nah“
 function kopfPunkte(){const P=[];let sk=null;A.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});
+  if(sk&&A.glb.src!=='deer'){const h=A.glb.head.getWorldPosition(new THREE.Vector3()),R=(A.glb.src==='fox'?.09:.3)*A.g.scale.x,pa=sk.geometry.attributes.position;for(let i=0;i<pa.count;i+=3){const v=new THREE.Vector3().fromBufferAttribute(pa,i);sk.boneTransform(i,v);v.applyMatrix4(sk.matrixWorld);if(v.distanceTo(h)<R)P.push(v)}return P}
   if(sk){const pa=sk.geometry.attributes.position;for(let i=0;i<pa.count;i+=5){if(pa.getX(i)<86||pa.getY(i)>104)continue;const v=new THREE.Vector3().fromBufferAttribute(pa,i);sk.boneTransform(i,v);P.push(v.applyMatrix4(sk.matrixWorld))}}
   const T=JZW.T['g:'+A.kk]&&geweihTeile(A);if(T)for(const t of T){const a=t.orig.attributes.position,I=t.orig.index.array;for(let k=0;k<I.length;k+=97){const v=new THREE.Vector3().fromBufferAttribute(a,I[k]).applyMatrix4(t.mesh.matrixWorld);P.push(v)}}
   return P}
-function bauen(E,kam){SEL=E;WERT=null;document.body.classList.toggle('keinFoto',E.kk==='rehbock');const nah=cv.nah;if(E.reihe)reiheBauen();else wildBauen(E);if(kam)kameraNeu();if(nah)kopfNah(true);markieren();monatsLeiste();regler();anzeigen();hinweis();adresse()}
+function bauen(E,kam){SEL=E;WERT=null;const nah=cv.nah;if(E.reihe)reiheBauen();else wildBauen(E);if(kam)kameraNeu();if(nah)kopfNah(true);markieren();monatsLeiste();regler();anzeigen();hinweis();adresse()}
 function monat(m){MO=((m-1)%12+12)%12+1;WERT=null;
   if(SEL&&SEL.reihe){JL.setzen(MO,JAHR,true);regler();anzeigen();hinweis();adresse()}
   else if(SEL&&(SEL.kk==='kalb'||SEL.jahre))bauen(SEL,false);else{JL.setzen(MO,JAHR,true);if(A){GWF.anwenden(A,MO,true)}regler();anzeigen();hinweis();adresse()}
@@ -560,7 +515,6 @@ $g('wachsR').addEventListener('input',e=>{spielStop();WERT=e.target.value/100;$g
 $g('wachsR').addEventListener('change',adresse);
 $g('bVN').onclick=()=>{NEU=!NEU;$g('bVN').classList.toggle('on',NEU);$g('bVN').textContent=NEU?'Nachher (neu)':'Vorher (bisher)';anzeigen();hinweis();adresse()};
 $g('bKopf').onclick=()=>kopfNah(!cv.nah);
-$g('bFoto').onclick=()=>{const f=$g('foto');f.classList.toggle('aus');$g('bFoto').classList.toggle('on',!f.classList.contains('aus'))};
 $g('bLinks').onclick=()=>{document.body.classList.toggle('links');neu()};
 // Abspielen: ca. 5 s vom Kolben bis fertig (bzw. Fegen von voll Bast bis blank). Außerhalb der Bastzeit: letzter Bastmonat.
 let spielA=0;
@@ -571,10 +525,6 @@ $g('bSpiel').onclick=()=>{if(spielA){spielStop();return}const kk=SEL&&SEL.kk;if(
   const schritt=()=>{const v=c01((performance.now()-t0)/dauer);WERT=v;$g('wachsR').value=Math.round(v*100);$g('wachsW').textContent=Math.round(v*100)+' %';anzeigen();hinweis();
     if(v>=1){spielA=0;regler();adresse();return}spielA=requestAnimationFrame(schritt)};
   spielA=requestAnimationFrame(schritt);regler()};
-// Foto-Ecke: Richtwerte
-{const L=[['koerper','Körper / Flanke'],['ruecken','Rücken'],['kopf','Kopf / Stirn'],['aeser','Äser / Lippen'],['ohr','Ohr innen'],['maehne','Hals / Mähne (Hirsch)'],['bast','Bast'],['bastEnde','Bast-Enden']];
-  $g('fotoSw').innerHTML=L.map(([k,n])=>'<i style="background:'+FARBE[k]+'"></i><span>'+n+' '+FARBE[k]+'</span>').join('')}
-
 // Zeichnen (nur wenn sich etwas geändert hat). Die Ansicht zielt auf die freie Fläche rechts der Liste.
 function listeRechts(){const e=$g('side');return e&&getComputedStyle(e).display!=='none'&&(SEL&&SEL.reihe||e.offsetParent)?e.getBoundingClientRect().right:0}
 function versatz(){const L=listeRechts(),T=$g('top').getBoundingClientRect().bottom;return {x:L/2,y:T/2}}
@@ -601,5 +551,15 @@ return {get SEL(){return SEL},get A(){return A},get MO(){return MO},get WERT(){r
   // Nahbild auf eine Stelle des Gehörns: teil 'rose' oder 'gabel', seite 0/1, dist in Metern, Blickrichtung yaw/pitch
   nah(teil,seite,dist,yaw,pitch){const R=A&&A.rbs;if(!R)return false;R.G.bauen(1,false);const p=(R.G.marken[teil]||[])[seite||0];if(!p)return false;A.g.updateMatrixWorld(true);
     cv.tgt.copy(p.clone().applyMatrix4(R.mesh.matrixWorld));cv.dist=dist||.25;if(yaw!=null)cv.yaw=yaw;if(pitch!=null)cv.pitch=pitch;cv.nah=false;neu();return true},
+  // Prüfhilfe: Rohposition (Modellraum) des sichtbaren Haut-Punkts, der einem Bildpunkt am nächsten liegt (für die Augenstellen)
+  hautPunkt(px,py){let sk=null;A.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});A.g.updateMatrixWorld(true);cam.updateMatrixWorld();const pa=sk.geometry.attributes.position,v=new THREE.Vector3(),W=innerWidth,H=innerHeight;let best=1e9,bi=-1,bz=1e9;
+    for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);sk.boneTransform(i,v);v.applyMatrix4(sk.matrixWorld);const q=v.clone().project(cam),x=(q.x+1)/2*W,y=(1-q.y)/2*H,d=Math.hypot(x-px,y-py);if(d<best+ (q.z<bz?0:-0)&&d<best+6){const dz=q.z;if(d<best-1.5||(d<best+1.5&&dz<bz)){best=d;bi=i;bz=dz}}}
+    return {i:bi,d:best,raw:[pa.getX(bi),pa.getY(bi),pa.getZ(bi)],uv:sk.geometry.attributes.uv?[sk.geometry.attributes.uv.getX(bi),sk.geometry.attributes.uv.getY(bi)]:null}},
+  // Prüfhilfe: Kamera auf einen Haut-Punkt (Index) richten
+  aufPunkt(i,dist,yaw,pitch){let sk=null;A.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});A.g.updateMatrixWorld(true);const v=new THREE.Vector3().fromBufferAttribute(sk.geometry.attributes.position,i);sk.boneTransform(i,v);v.applyMatrix4(sk.matrixWorld);cv.tgt.copy(v);cv.dist=dist;cv.yaw=yaw;cv.pitch=pitch;cv.nah=false;neu();zeichne()},
+  // Nahbild eines Auges (seite 0/1): Kamera auf die Augenmitte (EYE_GLOSS aus glbassets.js), Abstand in Metern, Blick yaw/pitch (Winkel zur Tierachse + Welt)
+  augeNah(seite,dist,dyaw,pitch){const a=A;a.g.updateMatrixWorld(true);let sk=null;a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});const E=EYE_GLOSS[a.glb.src],pa=sk.geometry.attributes.position;
+    const W=[0,1].map(k=>{const c=E.c[k];let bi=0,bd=1e9;for(let i=0;i<pa.count;i++){const d=Math.hypot(pa.getX(i)-c[0],pa.getY(i)-c[1],pa.getZ(i)-c[2]);if(d<bd){bd=d;bi=i}}const v=new THREE.Vector3().fromBufferAttribute(pa,bi);sk.boneTransform(bi,v);return v.applyMatrix4(sk.matrixWorld)});
+    const v=W[seite||0],mid=W[0].clone().add(W[1]).multiplyScalar(.5),out=v.clone().sub(mid);cv.tgt.copy(v);cv.dist=dist;cv.yaw=Math.atan2(out.x,out.z)+(dyaw||0);cv.pitch=pitch||0;cv.nah=false;neu();zeichne()},
   zeichneJetzt(){zeichne()},teile:()=>A&&geweihTeile(A),bereit:false};
 })();

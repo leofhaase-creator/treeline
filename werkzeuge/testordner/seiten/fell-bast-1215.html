@@ -30,13 +30,6 @@ button:disabled{opacity:.35}
 #side h3{margin:9px 2px 3px;font-size:14px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;opacity:.6}
 #side h3:first-child{margin-top:2px}
 #side button{display:block;width:100%;text-align:left;margin:2px 0;padding:4px 8px;font-size:15px;min-height:32px;white-space:normal;line-height:1.1}
-#foto{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:8px;width:236px;padding:7px;z-index:4;display:block;font-size:13px}
-#foto.aus,body.keinFoto #foto{display:none}
-#foto img{display:block;width:100%;border-radius:9px;margin-bottom:6px}
-#foto .t{font-weight:700;font-size:14px;margin-bottom:4px;color:#ffb38a}
-#foto .q{opacity:.7;line-height:1.2;margin-bottom:5px}
-#foto .sw{display:grid;grid-template-columns:22px 1fr;gap:3px 6px;align-items:center}
-#foto .sw i{display:block;width:22px;height:16px;border-radius:4px;border:1px solid var(--line)}
 #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;font-size:18px;text-align:center;z-index:9;display:block}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:6px 14px;font-size:16px;display:none;z-index:9}
 #reihe{position:fixed;left:0;right:0;bottom:8px;height:0;z-index:4;display:none;pointer-events:none}
@@ -56,8 +49,7 @@ button:disabled{opacity:.35}
   #side{display:none;top:calc(var(--top) + 8px);bottom:4px}
   body.links #side{display:block}
   .nurKlein{display:inline-flex!important}
-  #foto{width:180px}
-  #reihe .lab{font-size:11px;padding:3px 3px}
+    #reihe .lab{font-size:11px;padding:3px 3px}
   #reihe .lab b{font-size:12.5px}
   #reihe .lab .pre{font-size:10px}
 }
@@ -73,14 +65,11 @@ function clockText(){return ""}function tdHud(){}function tdNewDay(){}function t
 <div id="game"></div>
 <div id="top" class="glass">
  <div class="r"><button id="bLinks" class="nurKlein">☰</button><div id="hinweis">Seite wird geladen…</div>
-  <button id="bVN" class="on">Nachher (neu)</button><button id="bKopf">Kopf nah</button><button id="bFoto" class="on">Foto</button></div>
+  <button id="bVN" class="on">Nachher (neu)</button><button id="bKopf">Kopf nah</button></div>
  <div class="r"><button id="bZur">◀</button><div id="monate"></div><button id="bVor">▶</button></div>
  <div class="r" id="wachs"><span id="wachsN">Wachstum</span><input id="wachsR" type="range" min="0" max="100" step="1" value="100"><span id="wachsW">100 %</span><button id="bSpiel">▷ Wachstum abspielen</button></div>
 </div>
 <div id="side" class="glass"></div>
-<div id="foto" class="glass"><div class="t">Farbvorlage (Foto)</div>
- <div class="q" id="fotoQ" style="display:block">Farbwerte aus deinem Foto (das Bild selbst kam bei mir nicht an):</div>
- <div class="sw" id="fotoSw"></div></div>
 <div id="reihe"></div>
 <div id="load" class="glass">Modelle werden geladen…</div>
 <div id="toast" class="glass"></div>
