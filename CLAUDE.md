@@ -12,3 +12,93 @@
 - CSS: `display=''` fällt auf `display:none` aus dem Stylesheet zurück → immer `flex`/`grid`/`block` ausdrücklich setzen.
 - Prüfen im Testbrowser: `werkzeuge/prep_play.sh`, `python3 -m http.server` in `/tmp/play`, Ersatz-Server `werkzeuge/ersatz_server.py` (PostgreSQL mit `supabase/*.sql`), Playwright + Chrome mit `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. Der Testbrowser ist sehr langsam: auf Zustände warten, Klicks per `element.click()`, Zeitabläufe direkt über Funktionen prüfen. Jeden Schritt mit Bildern prüfen, bevor der Auftraggeber ihn bekommt. Beispiele: `werkzeuge/browsertests/release/`.
 - Am Ende jedes Auftrags: Bericht in `berichte/` (was gebaut, geänderte Dateien, neue Spielstand-Felder, neue globale Namen, Tests, offene Punkte, Vorschlag „Was ist neu“).
+- **Landkarte pflegen:** Wer eine Datei anlegt, löscht, umbenennt oder ihre Aufgabe ändert, aktualisiert den Abschnitt „Landkarte“ (unten) im selben Commit.
+
+## Landkarte
+Stand 15.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `index.html` (alles CSS + ein Skript-Block) lädt `lib/` und `js/` der Reihe nach per `<script>`; alle Dateien teilen sich die globalen Namen (Reihenfolge in `index.html` zählt). `test/js/` ist eine **erzeugte Kopie** von `js/` (`testordner.sh`) – nie von Hand ändern.
+
+**Seiten, Ordner:** `index.html` Spiel · `shop.html` Waffenladen/Forschung (eigenes Skript, lädt nur shopobj, zielfernrohr, shop3d, optik, magazine) · `lab.html` Gangart-Labor (nur `js/lab.js`) · `netz.html` Netz-Check · `datenschutz.html` · `manifest.webmanifest` + `img/` Homescreen-App · `lib/` three.js r128, GLTFLoader, SkeletonUtils · `models/` Modelle (`*.b64.txt` = ins Skript geladene GLB, `gun_*.json` Waffen, `shop/`, `trophaeen/`, `bauen/`, `kirrung/`, `damwild_scan/`, `gras2*`) · `supabase/` SQL · `werkzeuge/` Skripte und Browsertests · `berichte/` Berichte · `test/`, `test-damwild/` Testordner und Prüfseiten.
+
+**js/ – Grundlagen und Spielschleife**
+- world.js – Grundwerkzeuge, Waffen-Daten – `$ R RI clamp G WEAPONS W()`
+- shopgame.js – Laden↔Spiel, Ausrüstung, Geld im Browser – `SH shopLoad shopSave SHOP_KEY ammoEff`
+- player.js – Spielzustand, Ton, Schuss, Kamera – `PL yaw dayT report initAudio`
+- ui.js – HUD, Munition, Kompass, Hauptschleife `loop()` – `renderHud msg loop AMMO_MM`
+- hud2.js – Ladebild, neue HUD-Anordnung, Karte, Reisen – `HUD2 TRAVEL travel`
+- steuerung.js – Einstellungen mit Reitern, Steuerung anpassen – `STEU`
+- desktop.js – Laptop: Tastatur und Maus – `PC pcLike pcOn`
+- aktionen.js – Knopf-Reihe (Einsteigen, Abladen …) – `REIHE reiheZeigen waehle`
+- stance.js – Liegend-Anschlag – `setProne proneAllowed`
+- lampe.js – Taschenlampe – `LAMP lampToggle`
+- thermal.js – Wärmebild, Nachtjagd, Uhr-Einstellung – `THERM thermSetup setClock`
+- zweitwaffe.js – zwei Waffen, Wechsel – `SWP swpToggle`
+- arms.js – Arme am Gewehr – `ARMS armsBuild`
+- zielfernrohr.js / shopobj.js / shop3d.js / optik.js / magazine.js – Optik- und Waffenmodelle, Laden-Fenster, Magazine – `ZF SHOPOBJ SHOP3D OPTIK MAGZ`
+
+**js/ – Spielstand, Konto, Modi**
+- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **10**), `SAVE_MIGR SAVE saveCollect saveNormalize`
+- konto.js – Anmeldung Mail + Passwort (Supabase Auth) – `KONTO kontoRpc kontoAuth`
+- login.js – Anmelde-Fenster, Spielercode + PIN, „Was ist neu“ – `TL_NEWS TL_VERSION tlShow`
+- modi.js – Freie Jagd / Story, XP, Forschungsbaum – `TLMODUS TLPROG`
+- storytut.js – Jagdschein-Tutorial (Story) – `STUT STUT_STEPS`
+- tutorial.js – Tutorial beim ersten Ansitz – `TUT TUT_STEPS`
+
+**js/ – Welt, Insel, Zeit**
+- island.js – Insel, Lodge, Kanzeln, Wegpunkte, große Karte – `LODGE WP isleSetup`
+- islandforest.js – Bäume, Büsche, Gras auf der Insel (nur Sichtbares) – `ISF isfUpdate`
+- forest.js – Waldboden, Relief, Steine – `FOREST buildForestGround`
+- gras2.js – Gras-Büschel aus `models/gras2.bin` – `GRAS2`
+- hochsitzscan.js – Hochsitz aus Foto-Scan – `HSK HS hsPlace`
+- tageslauf.js – Uhr, Tag/Nacht auf der Insel – `TD tdNewDay`
+- jahreslauf.js – Monat/Jahr, Umgebung je Jahreszeit – `JL`
+- jahreszeit_werte.js – gemeinsame Werte-Tabelle je Monat (Farben, Fell, Geweih) – `JZW`
+- jagdzeiten.js – Jagdzeiten je Art und Monat – `JZ`
+- range.js – Schießstand (Revier, Scheibe, Einschießen) – `RG isStand`
+- schiessstand.js – freies Üben am Schießstand, Fuchs-Scheibe – `RANGE_FREE rfEnter`
+- vehicle.js – Quad, Carry, Truck – `FZT FZ fzMake`
+- bauen.js – Holz, Hochsitze bauen – `BAU`
+- kirrung.js – Futter, Kirrungen, Salzlecke – `KIRRUNG`
+
+**js/ – Wild und Jagd**
+- animals.js – Wild-Körper aus Formen, Tierliste, Update – `BODY KINDS GROUPS updateAnimals`
+- glbassets.js – GLB-Modelle Rot-/Schwarzwild, Pflanzen – `GLBA loadGLBAssets`
+- boar3d.js – Schwarzwild-Modelle mit Skelett – `BOARM`
+- damwild.js – Damwild aus Rotwild-Modell (Fell, Geweih ansetzen) – `DAM`
+- damwild_spiel.js – Damwild im Spiel (Arten, Rudel, Stufen) – `DAMSPIEL`
+- gangarten.js – Gangarten gehend/laufend/flüchtend – `GANG gangArt`
+- gehen.js – Schritt-Bewegung aus dem Reh-Video – `GEHV`
+- geweihfell.js – Geweih und Fell nach Monat – `GWF`
+- wildbestand.js – fester Wildbestand (jedes Stück eigenes Tier) – `WB`
+- wildgruppen.js – Wild erscheint, zieht, Rudel – `WG`
+- wildlichtung.js – mehr Wild auf Lichtungen vor Kanzeln – `WLICHT`
+- health.js – Gesundheit, Anschuss, Schweiß-Zeichen – `hpHit updateHealth ANSCHUSS`
+- blood.js – Blut: Flecken, Spritzer, Fährte – `BLOOD_FX addDecal`
+- review.js – Shot-Review (Treffer am durchsichtigen Stück) – `recordShot revScene`
+- anatomie.js – Organe, Knochen, Geschossweg – `ANA`
+- nachsuche.js – Nachsuche mit Wundbett – `NSU`
+- wildkammer.js – Bergen, Wildkammer, Zerwirken – `WK`
+- hirschtrophaeen.js – Hirsch-Trophäen (Scan), Wertung, Wand – `HT`
+- damwild_scanschaufel.js – Damhirsch-Schaufeln aus Scan (`models/trophaeen/damhirsch_schaufeln.bin`) – `DSS`
+- damwild_trophaeen.js / damwild_schaufel.js / trophaeen.js – von `index.html` **nicht geladen**, nur Prüfseiten (siehe Baustellen) – `DTRO DSCH TRO`
+- lab.js – nur für `lab.html` – `LAB_KINDS GAIT_UI`
+
+**Wo kommt Neues hin?**
+- Neue Tierart: eigene `js/<name>.js` (Muster `damwild_spiel.js`), Eintrag in `index.html` **nach** `animals.js` und `wildbestand.js`; Jagdzeit in `jagdzeiten.js`, Werte je Monat in `jahreszeit_werte.js`. Nie in `animals.js` hineinwuchern.
+- Neues Spielsystem (wie Kirrung, Bauen): eigene `js/<name>.js`, ein Objekt als einziger globaler Name (z. B. `KIRRUNG`), Spielstand-Feld über `save.js`.
+- Spielstand: nur über `save.js` (`SAVE_V` + `SAVE_MIGR` + `saveNormalize`); nie eigene `localStorage`-Schlüssel anlegen.
+- Ladenartikel: `shop.html` (`buyBtnL(LOCK(…))`) + Knoten in `modi.js`; Modelle in `models/shop/`.
+- Oberfläche (Fenster, Knöpfe): CSS steckt in `index.html`/`shop.html`, Milchglas-Stil; Knopf-Gruppen über `aktionen.js`.
+- Texte „Was ist neu“: `login.js` (`TL_NEWS`, `TL_VERSION`).
+- Test-Hilfen, Prüfseiten, Browsertests: nur `werkzeuge/` bzw. `test/`, nie in `js/`. Neue Prüfseite → `werkzeuge/testordner/seiten/`.
+- Modelle: groß und selten gebraucht → `.glb`/`.bin` in `models/<thema>/` und per Fetch laden; `.b64.txt` nur, wenn das Modell sofort beim Start da sein muss.
+
+**Bekannte Baustellen (nur gelistet, nichts gelöscht)**
+- Doppelte Kleinstwerkzeuge in vielen Dateien: `clamp`, `rng`, `lerp`, `vnoise`/`fbm`, `gunzip` (`gras2.js` und `damwild_scanschaufel.js`), `hash`. Jede Datei hat ihre eigene Fassung (Kollisionsgefahr, siehe oben).
+- Zwei Trophäen-Welten: `trophaeen.js` (`TRO`, Reh/Rothirsch/Keiler, alt) und `hirschtrophaeen.js` (`HT`, Scan). `index.html` lädt nur `hirschtrophaeen.js`; `damwild_scanschaufel.js` fragt `DTRO` nur ab, wenn es da ist. Klären, ob `trophaeen.js` und `damwild_trophaeen.js` im Spiel je gebraucht werden.
+- Zwei Damhirsch-Geweihe: `damwild_schaufel.js` (`DSCH`, aus Formen im Code) und `damwild_scanschaufel.js` (`DSS`, Scan). Das Spiel nutzt nur den Scan; `DSCH`/`DTRO` hängen nur noch an Prüfseiten.
+- Zwei Schießstand-Dateien: `range.js` (Revier) und `schiessstand.js` (Üben); zwei Tutorials: `tutorial.js` und `storytut.js`; zwei Gehen-Dateien: `gangarten.js` und `gehen.js`.
+- Sehr große Dateien: `anatomie.js` (68 KB), `kirrung.js`, `bauen.js`, `island.js`, `storytut.js`, `modi.js`, `wildkammer.js` (alle 40–60 KB), `shop.html` (60 KB), `index.html` (42 KB, CSS + Skript in einer Datei). `player.js` (Spielzustand, Ton, Schuss) und `ui.js` (HUD, Schleife) sammeln vieles ohne klare Grenze.
+- `models/*.b64.txt` (je 4–5 MB, zusammen ca. 39 MB) halten das Spiel beim ersten Laden schwer; `test/` wiegt ca. 100 MB (`gang-evolution` 75 MB, `models` 17 MB), `.git` ca. 176 MB.
+- Alte Test-Kanäle, vermutlich entbehrlich: `test-damwild/` (eigene Kopie von js und Daten), `test/gehen_20.html`, `gehen_neu.html`, `gehen_ruhig.html`, `gehen_video.html`, `gang-evolution*`, `gang-stuecke*`, `damhirsch_scan*`, `hirsch_scan*`, `test/*.bin`, `lab.html` + `js/lab.js`, `werkzeuge/vendor/` (zweite Kopie von `lib/`).
+- Tests und Doku hinken hinterher: `CLAUDE.md` nennt oben noch `SAVE_V` 7 und „v1–v7“, im Code gilt 10 (Migrationstests bis `jahreszeiten/migration_v10.js` liegen verstreut in `werkzeuge/browsertests/`).
+- Ohne `'use strict'` (ältere Teile): `animals.js`, `player.js`, `ui.js`, `lampe.js`, `schiessstand.js`, `tageslauf.js`, `zweitwaffe.js`.
