@@ -104,8 +104,14 @@ Stand 15.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - Ohne `'use strict'` (ältere Teile): `animals.js`, `player.js`, `ui.js`, `lampe.js`, `schiessstand.js`, `tageslauf.js`, `zweitwaffe.js`.
 
 ## Archiv
-Entfernte Dateien und Seiten stehen hier, damit sie zurückgeholt werden können. Vor jedem Aufräumen werden Tags `archiv/vor-aufraeumen-<Datum>-<Branch>` gesetzt. Wiederherstellen: `git checkout <tag> -- <pfad>`. Ist ein Tag nicht im Remote, geht dasselbe mit dem Commit-Hash.
+Entfernte Dateien und Seiten stehen hier, damit sie zurückgeholt werden können. Tags lassen sich in diesem Repo nicht pushen (403), deshalb gibt es Archiv-Branches. **Regel:** Vor jedem Aufräumen einen Archiv-Branch `archiv/<datum>-<branch>` anlegen (z. B. `archiv/2026-12-15-main`) und pushen. Archiv-Branches nie löschen oder ändern. Wiederherstellen: `git checkout archiv/<name> -- <pfad>`.
 
 **Aufräumen 15.12.2026 (klein)**
-- `test-damwild/` (alter Test-Kanal: Seiten `index.html`, `schaufeln.html`, eigene Kopie von `js/` und `daten/`) – von `main` entfernt (Pull Request `feature/aufraeumen-main`, Stand: offen, nicht gemerged). Tag `archiv/vor-aufraeumen-2026-12-15-main` = Commit `9d8678f`. Zurückholen: `git checkout archiv/vor-aufraeumen-2026-12-15-main -- test-damwild` (oder `git checkout 9d8678f -- test-damwild`). Auf `entwicklung` ist der Ordner noch vorhanden (Tag `archiv/vor-aufraeumen-2026-12-15-entwicklung` = Commit `4a290e4`).
+- `test-damwild/` (alter Test-Kanal: Seiten `index.html`, `schaufeln.html`, eigene Kopie von `js/` und `daten/`) – von `main` entfernt (Pull Request `feature/aufraeumen-main`, Stand: offen, nicht gemerged). Archiv-Branch `archiv/2026-12-15-main` = Commit `9d8678f`. Zurückholen: `git checkout archiv/2026-12-15-main -- test-damwild`. Auf `entwicklung` ist der Ordner noch vorhanden (Archiv-Branch `archiv/2026-12-15-entwicklung` = Commit `4a290e4`).
 - Nicht entfernt: `js/trophaeen.js`, `js/damwild_trophaeen.js`, `js/damwild_schaufel.js` – sie werden von `test/trophaeen.html`, `test/hirsch_scan.html` und `test/damwild_stufen.html` geladen (siehe Baustellen).
+
+## Ablauf jedes Auftrags
+- Jeder Auftrag endet mit einem Pull Request `feature/<name>` → `entwicklung`. Nie selbst mergen, nie direkt in `entwicklung` oder `main` pushen (Ausnahme: Archiv-Branches).
+- Beschreibung des Pull Requests: was gebaut, geänderte Dateien, wie getestet, offene Punkte, Risiken.
+- Leopold startet danach `/code-review`. Funde mit Schwere hoch/mittel werden auf demselben Branch behoben, niedrige nur aufgelistet.
+- Bilder in Berichten als JPG, möglichst unter 150 KB pro Bild.
