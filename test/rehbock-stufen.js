@@ -220,7 +220,7 @@ function gehoern(T){const m=T.m,g=erbe(T.seed),farbe=farbeFn(m),sunk=.55,pfade=[
       if(m.hs[si]>0)skAst('rear',m.hs[si],pl.hinter,23+si);
       // Gabel: die Vorderspross teilt sich oben noch einmal (zweites Ende)
       if(m.fk[si]>0&&pl.gabel>.0005&&vt){const u0=vt.off2+vt.len*m.forkT,at=vt.TP.at(u0),rb=lerp(vt.rb*1.1,.2*vel,m.forkT);
-        marken.gabel[si]=at.p.clone();abzweig({at,rb},m.fk[si],pl.gabel,V3(s*.35,1,-.05),[.35,.65,.98],.5,31+si,.17*vel,12,1.2)}
+        marken.gabel[si]=at.p.clone();abzweig({at,rb},m.fk[si],pl.gabel,V3(s*.6,0,.45),[.3,.5,.72],.72,31+si,.22*vel,12,1.2)}
       // Rose
       rose(S,P,m,ns+si*5,farbe,bast)}
     const geo=fertig(S);if(cache.size>40)cache.clear();cache.set(key,geo);return geo}
