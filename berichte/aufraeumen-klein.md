@@ -38,7 +38,9 @@ Geprüft wurde `test/index.html` (Start ohne Anmeldung, Freie Jagd) einmal aus `
 Keine.
 
 ## 6. Zurückholen
-- `test-damwild/` (main und entwicklung): `git checkout archiv/2026-12-15-main -- test-damwild` (oder `archiv/2026-12-15-entwicklung`) (oder mit dem Hash: `git checkout 9d8678f -- test-damwild`). Oder den Pull Request zurücknehmen (`git revert` des Merge-Commits).
+- `test-damwild/` zurückholen, je Branch ein Archiv-Branch:
+  - `main`: `git checkout archiv/2026-12-15-main -- test-damwild` (zweiter Rückweg mit dem Hash: `git checkout 9d8678f -- test-damwild`).
+  - `entwicklung`: `git checkout archiv/2026-12-15-entwicklung -- test-damwild` (zweiter Rückweg: `git checkout 4a290e4 -- test-damwild`). `4a290e4` ist der Stand von `entwicklung` vor Pull Request #2; `test-damwild/` ist dort identisch mit dem Stand beim Entfernen.
 - Rückweg-Commit für `main`: `9d8678f`.
 
 ## 7. Offene Punkte
