@@ -350,8 +350,8 @@ const finde=id=>{for(const G of KAT)for(const e of G.L)if(e.id===id)return e;ret
 const SEED=0x2f6b1d3;
 // Die sechs Böcke der Stufenreihe: feste Seeds (aus der Regel gefunden, nicht erzwungen), Stärke = Erbwert des Seeds
 const REIH=[{id:'reh-spiesser',n:'Spießer (1 Jahr)',kk:'rehbock',jahre:1,seed:210916838},{id:'reh-vorder',n:'Vordergabler (2 Jahre)',kk:'rehbock',jahre:2,seed:3622113032},
-  {id:'reh-hinter',n:'Hintergabler (2 Jahre)',kk:'rehbock',jahre:2,seed:3929864219},{id:'reh-sechser',n:'Sechser (4 Jahre)',kk:'rehbock',jahre:4,seed:3240188032},
-  {id:'reh-achter',n:'Achter (5 Jahre)',kk:'rehbock',jahre:5,seed:408739336},{id:'reh-alt',n:'Alter Bock (9 Jahre, wie Sechser links)',kk:'rehbock',jahre:9,seed:3240188032}];
+  {id:'reh-hinter',n:'Hintergabler (2 Jahre)',kk:'rehbock',jahre:2,seed:3929864219},{id:'reh-sechser',n:'Sechser (5 Jahre)',kk:'rehbock',jahre:5,seed:3240188032},
+  {id:'reh-achter',n:'Achter (5 Jahre)',kk:'rehbock',jahre:5,seed:408739336},{id:'reh-alt',n:'Alter Bock (9 Jahre, derselbe Bock wie der Sechser links)',kk:'rehbock',jahre:9,seed:3240188032}];
 let SEL=null,A=null,MO=clamp(+Q.get('monat')||6,1,12),NEU=Q.get('vorher')!=='1';
 const absM=m=>JAHR*12+m-1;
 function wbStueck(E,m){const a={rehbock:'h',kalb:'r'}[E.kk];if(!a)return null;let b;if(E.jahre)b=absM(5)-12*E.jahre;else{b=absM(6);if(6>m)b-=12}
