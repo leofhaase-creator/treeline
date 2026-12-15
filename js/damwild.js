@@ -91,6 +91,7 @@ function furShader(mat,V,tailIdx){
       'diffuseColor.rgb*=col*det;'].join('\n'));
   };
   mat.customProgramCacheKey=()=>'damG';
+  if(typeof eyeGloss==='function'){mat.userData.eyeG=0;eyeGloss(mat,'deer')}   // Augen feucht und glänzend (glbassets.js)
 }
 
 // ---------- Bau eines Stücks ----------

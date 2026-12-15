@@ -27,7 +27,7 @@ function pickGroup(){const ws=GROUPS.map(g=>MP.weights[g.k]!==undefined?MP.weigh
 
 const SPH=new THREE.SphereGeometry(1,20,14);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.92,metalness:0});
-const darkM=mat(0x17110d),whiteM=mat(0xf1e8da),hornM=mat(0xcdb68a),eyeM=new THREE.MeshStandardMaterial({color:0x0b0806,roughness:.25,metalness:.1});
+const darkM=mat(0x17110d),whiteM=mat(0xf1e8da),hornM=mat(0xcdb68a),eyeM=new THREE.MeshStandardMaterial({color:0x0b0806,roughness:.08,metalness:0});
 function ell(m,p,rx,ry,rz,x,y,z,zone){const e=new THREE.Mesh(SPH,m);e.scale.set(rx,ry,rz);e.position.set(x,y,z);e.castShadow=true;if(zone)e.userData.zone=zone;p.add(e);return e}
 function cyl(m,p,rt,rb,h,x,y,z,zone){const c=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),m);c.position.set(x,y,z);c.castShadow=true;if(zone)c.userData.zone=zone;p.add(c);return c}
 function cone(m,p,r,h,x,y,z){const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),m);c.position.set(x,y,z);c.castShadow=true;p.add(c);return c}

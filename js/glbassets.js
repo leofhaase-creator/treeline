@@ -60,6 +60,24 @@ function prepareRoe(){
   GLBA.roeAnt=g;GLBA.roeAntM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55});
   GLBA.roeSpots=[];for(let i=0;i<rd.spots.length;i+=3)GLBA.roeSpots.push(new THREE.Vector3(rd.spots[i],rd.spots[i+1],rd.spots[i+2]));
 }
+// ---------- Augen: feucht, glänzend, mit hellem Glanzpunkt (nur Material, keine neue Textur) ----------
+// Augenmitten (Modellraum, vor dem Skelett) und Augapfel-Radius je Modell: Rot-, Reh- und Damwild teilen das Hirschmodell (deer), dazu Schwarzwild (boar) und Fuchs (fox).
+// Im Auge: Rauheit klein (nass), die Fläche wölbt sich leicht (dome), ein heller Punkt sitzt oben links (Fensterlicht, immer zur Kamera hin gerechnet). Außerhalb ändert sich nichts.
+const EYE_GLOSS={deer:{c:[[106.9,94.98,7.47],[107.2,95.03,-7.4]],r:1.9,dome:.3},boar:{c:[[7.4,64.59,72.66],[-7.4,64.59,72.66]],r:1.4,dome:.3},fox:{c:[[-.025,.3105,.2753],[.025,.3111,.2754]],r:.0075,dome:1,tint:1}};
+function eyeGloss(m,src){const E=EYE_GLOSS[src];if(!E||m.userData.eyeG||window.TL_AUGEN_ALT)return;m.userData.eyeG=1;   // TL_AUGEN_ALT: nur Prüfseite (?augen=alt) für Vorher-Bilder
+  const prev=m.onBeforeCompile,pk=m.customProgramCacheKey,f3=v=>'vec3('+v.map(x=>x.toFixed(5)).join(',')+')',R=E.r.toFixed(5),R2=(E.r*1.35).toFixed(5);
+  m.onBeforeCompile=function(sh,rd){if(prev)prev.call(this,sh,rd);
+    sh.vertexShader='varying vec3 vEyeP,vEyeD0,vEyeD1;\n'+sh.vertexShader.replace('#include <begin_vertex>',['#include <begin_vertex>','vEyeP=position;',
+      '{vec3 d0=position-'+f3(E.c[0])+',d1=position-'+f3(E.c[1])+';vec3 t0=normalMatrix*(mat3(skinMatrix)*d0),t1=normalMatrix*(mat3(skinMatrix)*d1);',
+      'vEyeD0=t0*(length(d0)/max(length(t0),1e-9))/'+R+';vEyeD1=t1*(length(d1)/max(length(t1),1e-9))/'+R+';}'].join('\n'));
+    sh.fragmentShader='varying vec3 vEyeP,vEyeD0,vEyeD1;\n'+sh.fragmentShader
+      .replace('#include <roughnessmap_fragment>',['#include <roughnessmap_fragment>',
+        'float eyeW=0.;vec3 eyeD=vec3(0.);{float d0=distance(vEyeP,'+f3(E.c[0])+'),d1=distance(vEyeP,'+f3(E.c[1])+');eyeW=smoothstep('+R2+','+R+',min(d0,d1));eyeD=d0<d1?vEyeD0:vEyeD1;}',
+        'roughnessFactor=mix(roughnessFactor,.07,eyeW);',
+        E.tint?'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,.8,.42),eyeW*.85);':'diffuseColor.rgb*=1.-.2*eyeW;'].join('\n'))
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+eyeD*eyeW*'+E.dome.toFixed(2)+');')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.97,.92)*smoothstep(.13,.055,length(eyeD.xy-vec2(-.28,.1)))*eyeW*1.4;')};
+  m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'|eye'+src;m.needsUpdate=true}
 function roeShaderG(m,V){
   const n=GLBA.roeSpots.length,U={uTint:{value:new THREE.Vector3(...V.tint)},uKitz:{value:V.spots?1:0},uSp:{value:GLBA.roeSpots}};
   m.userData.roeU=U;   // Jahreszeiten: Fellfarbe/Flecken je Monat (geweihfell.js)
@@ -158,7 +176,7 @@ function makeGLBAnimal(kk){
   const root=THREE.SkeletonUtils.clone(G.scene);if(src==='deer'){root.scale.setScalar(.01);root.rotation.y=-Math.PI/2}g.add(root);
   const bones={},mats=[];
   root.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.raycast=()=>{};
-    if(o.isSkinnedMesh){o.material=o.material.clone();if(V.roe&&GLBA.roeOK)roeShaderG(o.material,V);else o.material.color.setRGB(...V.tint);if(V.stripes)stripeShaderG(o.material);if(src==='fox')foxShaderG(o.material);mats.push(o.material)}
+    if(o.isSkinnedMesh){o.material=o.material.clone();if(V.roe&&GLBA.roeOK)roeShaderG(o.material,V);else o.material.color.setRGB(...V.tint);if(V.stripes)stripeShaderG(o.material);if(src==='fox')foxShaderG(o.material);eyeGloss(o.material,src);mats.push(o.material)}
     else if(src==='deer'){o.visible=V.antler===1}
     else if(src==='fox'){}
     else{o.visible=V.tusk>0;if(V.tusk>0&&V.tusk!==1)scaleInPlace(o,V.tusk)}}});
