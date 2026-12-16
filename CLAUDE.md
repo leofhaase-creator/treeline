@@ -15,7 +15,7 @@
 - **Landkarte pflegen:** Wer eine Datei anlegt, löscht, umbenennt oder ihre Aufgabe ändert, aktualisiert den Abschnitt „Landkarte“ (unten) im selben Commit.
 
 ## Landkarte
-Stand 15.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `index.html` (alles CSS + ein Skript-Block) lädt `lib/` und `js/` der Reihe nach per `<script>`; alle Dateien teilen sich die globalen Namen (Reihenfolge in `index.html` zählt). `test/js/` ist eine **erzeugte Kopie** von `js/` (`testordner.sh`) – nie von Hand ändern.
+Stand 16.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `index.html` (alles CSS + ein Skript-Block) lädt `lib/` und `js/` der Reihe nach per `<script>`; alle Dateien teilen sich die globalen Namen (Reihenfolge in `index.html` zählt). `test/js/` ist eine **erzeugte Kopie** von `js/` (`testordner.sh`) – nie von Hand ändern.
 
 **Seiten, Ordner:** `index.html` Spiel · `shop.html` Waffenladen/Forschung (eigenes Skript, lädt nur shopobj, zielfernrohr, shop3d, optik, magazine) · `lab.html` Gangart-Labor (nur `js/lab.js`) · `netz.html` Netz-Check · `datenschutz.html` · `manifest.webmanifest` + `img/` Homescreen-App · `lib/` three.js r128, GLTFLoader, SkeletonUtils · `models/` Modelle (`*.b64.txt` = ins Skript geladene GLB, `gun_*.json` Waffen, `shop/`, `trophaeen/`, `bauen/`, `kirrung/`, `damwild_scan/`, `gras2*`) · `supabase/` SQL · `werkzeuge/` Skripte und Browsertests · `berichte/` Berichte · `test/` Testordner und Prüfseiten.
 
@@ -77,7 +77,11 @@ Stand 15.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - anatomie.js – Organe, Knochen, Geschossweg – `ANA`
 - nachsuche.js – Nachsuche mit Wundbett – `NSU`
 - wildkammer.js – Bergen, Wildkammer, Zerwirken – `WK`
-- hirschtrophaeen.js – Hirsch-Trophäen (Scan), Wertung, Wand – `HT`
+- hirschtrophaeen.js – Hirsch- und Rehbock-Trophäen (Stufe, CIC-Wertung, präparieren, Wand, Betrachter) – `HT`
+- rotwildscan.js – Rothirsch-Scan-Geweihe je Stufe (schwach/mittel/stark, Kopf-Anpassung, Brett) – `RWS`; Dateien `models/trophaeen/rotwild_stufen/`
+- rehbockstufen.js – Rehbock-Regeln ohne 3D: Stufe, Erbanlage, Masse, CIC – `RBS`
+- rehbockscan.js – Rehbock-Scan-Gehörne (Spießer … alter Bock, Kopf-Anpassung, Brett, Einbau in `makeGLBAnimal`) – `RSC`; Dateien `models/trophaeen/rehbock_stufen/`
+- geweihwuchs.js – Bast-Wachstum (Abwurf → Wachstum → Bast → Fegen → gefegt) für alle Geweihe, ohne Skalieren – `GWW`
 - damwild_scanschaufel.js – Damhirsch-Schaufeln aus Scan (`models/trophaeen/damhirsch_schaufeln.bin`) – `DSS`
 - damwild_trophaeen.js / damwild_schaufel.js / trophaeen.js – von `index.html`, `shop.html`, `lab.html`, `netz.html` **nicht geladen**, aber noch gebraucht von Prüfseiten in `test/` (`test/trophaeen.html`, `test/hirsch_scan.html` laden `trophaeen.js`; `test/damwild_stufen.html` lädt alle drei) – `DTRO DSCH TRO`. Nicht löschen, solange diese Seiten bleiben: `testordner.sh` kopiert `js/*.js` nach `test/js/`.
 - lab.js – nur für `lab.html` – `LAB_KINDS GAIT_UI`
@@ -97,7 +101,7 @@ Stand 15.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - Zwei Trophäen-Welten: `trophaeen.js` (`TRO`, Reh/Rothirsch/Keiler, alt) und `hirschtrophaeen.js` (`HT`, Scan). `index.html` lädt nur `hirschtrophaeen.js`; `damwild_scanschaufel.js` fragt `DTRO` nur ab, wenn es da ist. Im Spiel werden sie nicht gebraucht; nur `test/trophaeen.html`, `test/hirsch_scan.html` und `test/damwild_stufen.html` hängen daran (Prüfung 15.12.2026, siehe `berichte/aufraeumen-klein.md`). Erst diese Prüfseiten abschalten, dann können die Dateien ins Archiv.
 - Zwei Damhirsch-Geweihe: `damwild_schaufel.js` (`DSCH`, aus Formen im Code) und `damwild_scanschaufel.js` (`DSS`, Scan). Das Spiel nutzt nur den Scan; `DSCH`/`DTRO` hängen nur noch an `test/damwild_stufen.html`.
 - Zwei Schießstand-Dateien: `range.js` (Revier) und `schiessstand.js` (Üben); zwei Tutorials: `tutorial.js` und `storytut.js`; zwei Gehen-Dateien: `gangarten.js` und `gehen.js`.
-- Migrationstests liegen verstreut in `werkzeuge/browsertests/` (`release/`, `jahreszeiten/`, `fahrzeuge/`, außerdem `bauen/`, `liste3/`, `kirrung3/`).
+- Migrationstests liegen verstreut in `werkzeuge/browsertests/` (`release/`, `jahreszeiten/`, `fahrzeuge/`, außerdem `bauen/`, `liste3/`, `kirrung3/`; Geweih-Prüfungen in `geweihe/`).
 - Sehr große Dateien: `anatomie.js` (68 KB), `kirrung.js`, `bauen.js`, `island.js`, `storytut.js`, `modi.js`, `wildkammer.js` (alle 40–60 KB), `shop.html` (60 KB), `index.html` (42 KB, CSS + Skript in einer Datei). `player.js` (Spielzustand, Ton, Schuss) und `ui.js` (HUD, Schleife) sammeln vieles ohne klare Grenze.
 - `models/*.b64.txt` (je 4–5 MB, zusammen ca. 39 MB) halten das Spiel beim ersten Laden schwer; `test/` wiegt ca. 100 MB (`gang-evolution` 75 MB, `models` 17 MB), `.git` ca. 176 MB.
 - Alte Test-Kanäle, vermutlich entbehrlich (`test-damwild/` ist schon entfernt, siehe Archiv): `test/gehen_20.html`, `gehen_neu.html`, `gehen_ruhig.html`, `gehen_video.html`, `gang-evolution*`, `gang-stuecke*`, `damhirsch_scan*`, `hirsch_scan*`, `test/*.bin`, `lab.html` + `js/lab.js`, `werkzeuge/vendor/` (zweite Kopie von `lib/`).

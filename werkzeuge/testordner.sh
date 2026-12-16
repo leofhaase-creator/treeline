@@ -41,6 +41,10 @@ done
 rm -rf test/models && mkdir -p test/models/trophaeen
 [ -f models/gras2.bin ] && cp -r models/gras2.bin models/gras2 test/models/
 [ -f models/trophaeen/damhirsch_schaufeln.bin ] && cp models/trophaeen/damhirsch_schaufeln.bin test/models/trophaeen/
+# Rehbock-Stufen aus Scans (Prüfseite rehbock-scan-1215): je Stufe Form (TLR2) + Farb- und Normalentextur
+[ -d models/trophaeen/rehbock_stufen ] && cp -r models/trophaeen/rehbock_stufen test/models/trophaeen/
+# Rotwild-Geweihe aus Scans (Prüfseite rotwild-scan-1216): je Stufe Form (TLH1) + Farb- und Normalentextur
+[ -d models/trophaeen/rotwild_stufen ] && cp -r models/trophaeen/rotwild_stufen test/models/trophaeen/
 # Damhirsch-Scan: Scan-Hirsch, alte Schaufeln (für ?alt=1) und die Prüfseiten damhirsch_scan / damwild_stufen
 [ -d models/damwild_scan ] && cp -r models/damwild_scan test/models/
 for f in werkzeuge/testordner/seiten/*; do [ -f "$f" ] && cp "$f" test/; done

@@ -74,7 +74,7 @@ const boarShellMats=Array.from({length:BOAR_SHELLS},(_,i)=>{const k=(i+1)/BOAR_S
   m.color.setScalar(.62+.55*k);
   m.onBeforeCompile=sh=>{sh.uniforms.uK={value:k};sh.vertexShader='uniform float uK;\nattribute float fl;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=objectNormal*uK*fl*1.25+vec3(0.,-.35,-.6)*uK*uK*fl;')};
   m.customProgramCacheKey=()=>'boarshell'+i;return m});
-const boarEyeMat=new THREE.MeshStandardMaterial({color:0x0c0907,roughness:.12,metalness:.25});
+const boarEyeMat=new THREE.MeshStandardMaterial({color:0x0c0907,roughness:.06,metalness:0});
 const boarTuskMat=new THREE.MeshStandardMaterial({color:0xe9dfc8,roughness:.35});
 const hitProxyMat=new THREE.MeshBasicMaterial({visible:false});
 const noRay=()=>{};

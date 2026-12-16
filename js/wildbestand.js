@@ -153,9 +153,11 @@ const wbAn=()=>typeof tdOn==='function'&&tdOn()&&!(typeof STUT!=='undefined'&&ST
 const DAM_STUECK=typeof DAMSPIEL!=='undefined'&&DAMSPIEL.STUFE_STUECK||[];
 {const _mk=makeAnimal;makeAnimal=function(kk){const Q=WB.S.q,x=Q&&Q[kk]&&Q[kk].length?Q[kk].shift():null;if(!x)return _mk.apply(this,arguments);
   const t=JL.abs(),st=WB.stufe(x,t),kf=WB.kgAnteil(x,t),HTok=typeof HT!=='undefined';
-  if(kk==='hirsch'&&HTok)HT.next={st,seed:x.seed,kg:kf};
+  if(kk==='hirsch'&&HTok)HT.next={st:WB.alterM(x,t)/12>=13&&st>=3?3:st,seed:x.seed,kg:kf,alt:WB.alterM(x,t)/12>=13&&st>=3};
+  // Rehbock: Alter im Geweih-Jahr (ab Januar), Stärke und Seed → Stufe, Maße und CIC (rehbockstufen.js)
+  if(kk==='rehbock'&&typeof RSC!=='undefined'){const mo=((t%12)+12)%12+1,tA=t-(mo-1+12)%12;RSC.next={seed:x.seed,jahre:Math.max(1,WB.jg(x,tA)),staerke:x.s/100}}
   if(kk==='damhirsch'&&typeof DAMSPIEL!=='undefined'&&DAMSPIEL.setNext)DAMSPIEL.setNext({seed:x.seed,tier:st});
-  let a;try{a=_mk.apply(this,arguments)}finally{if(HTok)HT.next=null;if(typeof DAMSPIEL!=='undefined'&&DAMSPIEL.setNext)DAMSPIEL.setNext(null)}
+  let a;try{a=_mk.apply(this,arguments)}finally{if(HTok)HT.next=null;if(typeof RSC!=='undefined')RSC.next=null;if(typeof DAMSPIEL!=='undefined'&&DAMSPIEL.setNext)DAMSPIEL.setNext(null)}
   if(!a)return a;a.wbI=x;
   // Gewicht: Spanne der Wildart nach Stärke/Alter; Damhirsch nach Stufe (DAM.STUECKE), Einjährige (Spießer, Jährling) leichter
   const K=a.k.kg,DS=kk==='damhirsch'&&typeof DAM!=='undefined'&&DAM.STUECKE[DAM_STUECK[st]];let kg=K[0]+(K[1]-K[0])*kf;

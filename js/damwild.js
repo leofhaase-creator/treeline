@@ -91,6 +91,7 @@ function furShader(mat,V,tailIdx){
       'diffuseColor.rgb*=col*det;'].join('\n'));
   };
   mat.customProgramCacheKey=()=>'damG';
+  if(typeof eyeGloss==='function'){mat.userData.eyeG=0;eyeGloss(mat,'deer')}   // Augen feucht und glänzend (glbassets.js)
 }
 
 // ---------- Bau eines Stücks ----------
@@ -122,12 +123,14 @@ function setFell(A,fell,seed){const V=variation(fell,seed),U=A.mat&&A.mat.userDa
 
 // Rosenstöcke: Oberseite des Schädels im Kopf-Raum (Modell-Einheiten; x quer, −z oben, y vorne)
 // → {bh: halber Abstand der Rosenböden in echten cm, at: Mitte zwischen den Rosenböden im Kopf-Raum, k: Kopf-Einheiten je cm}
+// Rosenboden liegt ROSE_EIN Kopf-Einheiten unter der höchsten Hautstelle (Haut fällt nach außen ab → kein Luftspalt unter der Rose)
+const ROSE_EIN=1.9;
 function pedicles(A){if(A.ped)return A.ped;const root=A.root,head=A.head;root.updateMatrixWorld(true);let sk=null;root.traverse(q=>{if(q.isSkinnedMesh&&!sk)sk=q});
   const inv=new THREE.Matrix4().copy(head.matrixWorld).invert(),p=new THREE.Vector3(),pa=sk.geometry.attributes.position,top=[1e9,1e9];
   for(let i=0;i<pa.count;i++){p.fromBufferAttribute(pa,i);sk.boneTransform(i,p);p.applyMatrix4(sk.matrixWorld).applyMatrix4(inv);
     for(let k=0;k<2;k++){const sx=k?1:-1;if(Math.abs(p.x-sx*4.2)<1.6&&p.y>5&&p.y<13&&p.z<top[k])top[k]=p.z}}
   const hs=new THREE.Vector3();head.getWorldScale(hs);const unitM=(hs.x+hs.y+hs.z)/3;// Meter je Kopf-Einheit
-  A.ped={bh:4.2*unitM*100,at:new THREE.Vector3(0,9,Math.min(top[0],top[1])-.5),k:.01/unitM};return A.ped}
+  A.ped={bh:4.2*unitM*100,at:new THREE.Vector3(0,9,Math.min(top[0],top[1])+ROSE_EIN),k:.01/unitM};return A.ped}
 // Geweih (Gruppe im Trophäen-Raum in cm, Rosenböden bei (±bh,0,0)) an den Kopf setzen; tilt = Neigung nach hinten
 function mountAntler(A,ant,tilt){const P=pedicles(A),w=new THREE.Group();
   w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),new THREE.Vector3(0,0,-1),new THREE.Vector3(0,1,0)));
