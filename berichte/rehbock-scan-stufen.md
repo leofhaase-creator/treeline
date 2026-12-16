@@ -1,6 +1,6 @@
 # Bericht: Rehbock-Stufen aus den echten Scans (nur Prüfseite)
 
-Branch `feature/rehbock-scan-stufen` (von `origin/feature/rehbock-scan`). Im Spiel (`js/`, `shop.html`) ist **nichts** geändert, nichts auf `main` geschoben.
+Branch `feature/rehbock-scan-stufen` (von `origin/feature/rehbock-scan`). Im Spiel (`js/`, `shop.html`) ist **nichts** geändert. Auf `main` kam nur der Testordner (siehe unten).
 **Rückweg-Commit:** `dc204f1` (main vor diesem Auftrag). Auf `main` kam nur der Testordner: Commit `83b7160` (nur `test/rehbock-scan-1215.*` und `test/models/trophaeen/rehbock_stufen/`). Bei einem Fehler: `git revert 83b7160`.
 
 ## Was gebaut wurde
