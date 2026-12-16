@@ -176,7 +176,7 @@ const Jahre={jung:2,mittel:4,alt:7};
 function roeAlt(a,on){const hd=a.glb&&a.glb.head;if(!hd||typeof GLBA==='undefined'||!GLBA.roeAnt)return;const am=hd.children.find(o=>o.isMesh&&o.geometry===GLBA.roeAnt);if(am)am.visible=on}
 function rbAttach(a){if(!a||a.removed||a.rscR||!a.rb||!a.glb||!a.glb.head)return;
   if(!RSC.ready){if(RSC.failed)return;ATT.push(a);return}
-  try{a.rscR=RSC.anbringen(a,a.rb);if(a.rscR){a.rscR.w.traverse(o=>{o.userData.htEigen=1});roeAlt(a,false);if(typeof GWF!=='undefined')GWF.anwenden(a,null,true)}}catch(e){console.warn('Rehbock-Geweih:',e)}}
+  try{a.rscR=RSC.anbringen(a,a.rb);if(a.rscR){GWW.melde(a,()=>RSC.entfernen(a.rscR));a.rscR.w.traverse(o=>{o.userData.htEigen=1});roeAlt(a,false);if(typeof GWF!=='undefined')GWF.anwenden(a,null,true)}}catch(e){console.warn('Rehbock-Geweih:',e)}}
 const ATT=[];RSC.laden().then(()=>{while(ATT.length)rbAttach(ATT.shift())});
 // Stück: Seed, Alter (Geweih-Jahr) und Stärke aus dem Wildbestand (RSC.next); sonst Zufall nach Altersklasse
 {const _mk=makeGLBAnimal;makeGLBAnimal=function(kk){const a=_mk.apply(this,arguments);

@@ -40,7 +40,7 @@ function damTeile(a){if(a.gwDT)return a.gwDT;const w=a.damAnt;if(!w)return null;
     for(let i=0;i<P.length/3;i++)hmin=Math.min(hmin,h(P[i*3],P[i*3+1],P[i*3+2]));
     me.geometry=geo;me.userData.gwEigen=1;
     T.push({kk:'damhirsch',mesh:me,geo,matOrig:me.material,seed:(i,x,y,z)=>{const v=h(x,y,z)-hmin;return v<.6?v:-1},axis:()=>[-ad.x,-ad.y,-ad.z],stange:s})}
-  return a.gwDT=T}
+  GWW.melde(a,()=>{GWW.frei(T);T.forEach(t=>t.geo.dispose());a.gwDT=null});return a.gwDT=T}
 function damhirsch(a,Z){const T=damTeile(a);if(!T)return false;GWW.zeigen(T,Z);return true}
 
 // ---------- Rothirsch (Rückfall: bisheriges Geweih aus hirschtrophaeen.js) ----------
@@ -97,7 +97,7 @@ function anwenden(a,mo,neu){mo=mo||JL.monat;let ok=true;if(neu){a.gwFell=null;a.
   try{ok=a.kk==='hirsch'?hirsch(a,Z):a.kk==='damhirsch'?damhirsch(a,Z):rehbock(a,Z)}catch(e){console.warn('Geweih/Jahreszeit',e);ok=true}
   if(ok)a.gwKey=key;a.gwOk=ok;return ok}
 let tT=0;
-function tick(dt){if((tT-=dt)>0||typeof animals==='undefined')return;tT=.4;for(const a of animals)if(!a.removed&&(a.gwKey==null||a.gwFell!==JL.monat||a.gwOk===false))anwenden(a)}
+function tick(dt){if((tT-=dt)>0||typeof animals==='undefined')return;tT=.4;GWW.sweep();for(const a of animals)if(!a.removed&&(a.gwKey==null||a.gwFell!==JL.monat||a.gwOk===false))anwenden(a)}
 // Trophäe: im Bast / abgeworfen
 const KEINE={ab:'Geweih abgeworfen',bast:'im Bast'};
 function keine(a){return a&&JZW.T['g:'+a.kk]&&a.gwZ&&a.gwZ!=='fegt'?KEINE[a.gwZ]:null}

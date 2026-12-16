@@ -186,7 +186,7 @@ const htNum=v=>v==null?'–':(Math.round(v*100)/100).toLocaleString('de-DE',{min
 function htAttach(a){if(!a||a.removed||a.htW||a.rwsR||!a.glb||!a.glb.head||!a.ht)return;
   a.glb.root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.userData.htEigen==null)o.visible=false});
   // Scan-Geweih (RWS); fehlt es (nicht geladen), das bisherige Geweih
-  if(typeof RWS!=='undefined'&&RWS.ready){try{a.rwsR=RWS.anbringen(a,a.ht);if(a.rwsR){a.rwsR.w.traverse(o=>{o.userData.htEigen=1});if(typeof GWF!=='undefined')GWF.anwenden(a,null,true);return}}catch(e){console.warn('Scan-Geweih:',e)}}
+  if(typeof RWS!=='undefined'&&RWS.ready){try{a.rwsR=RWS.anbringen(a,a.ht);if(a.rwsR){GWW.melde(a,()=>RWS.entfernen(a.rwsR));a.rwsR.w.traverse(o=>{o.userData.htEigen=1});if(typeof GWF!=='undefined')GWF.anwenden(a,null,true);return}}catch(e){console.warn('Scan-Geweih:',e)}}
   try{a.htW=HT.onHead(a.glb.root,a.glb.head,a.ht.S,{tint:HT_TINT})}catch(e){console.warn('Geweih:',e)}}
 // Geweih erst ansetzen, wenn Hirsch-Geweih-Daten und Scan-Dateien da sind (Scan ist nur eine Verbesserung: scheitert das Laden, bleibt das alte Geweih)
 let RWSdone=false;const rwsOk=()=>typeof RWS==='undefined'||RWSdone;const ATT=[];

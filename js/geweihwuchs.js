@@ -262,5 +262,9 @@ function job(fn){JOBS.push(fn);if(!pump)pump=setTimeout(lauf,16)}
 function lauf(){pump=0;const f=JOBS.shift();try{f()}catch(e){console.warn('Geweih',e)}if(JOBS.length)pump=setTimeout(lauf,16)}
 // Lizenzzeile der Scans (einmal) in die Liste auf dem Startbildschirm
 function lizenz(text){const c=typeof document!=='undefined'&&document.getElementById('credits');if(c&&c.textContent.indexOf(text.slice(0,30))<0)c.textContent+=' · '+text}
-return {WG,BAST_M,BAST_U,vorbereiten,zeigen,frei,fetzenBauen,abwaerts,BAST_O,PREP_O,FARBE,job,lizenz};
+// Stücke, die aus dem Spiel genommen werden (a.removed), geben ihre Geweih-Geometrien frei (Speicher auf dem iPad)
+const REG=[];
+function melde(a,fn){REG.push({a,fn})}
+function sweep(){for(let i=REG.length-1;i>=0;i--){const r=REG[i];if(r.a.removed){try{r.fn()}catch(e){}REG.splice(i,1)}}}
+return {WG,BAST_M,BAST_U,vorbereiten,zeigen,frei,fetzenBauen,abwaerts,BAST_O,PREP_O,FARBE,job,lizenz,melde,sweep};
 })();

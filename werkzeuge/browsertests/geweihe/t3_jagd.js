@@ -18,7 +18,7 @@ const opt={hirsch:{st:4,seed:777,kg:.6},rehbock:{jahre:5,seed:3240188032,staerke
   console.log('Schuss: Zustand',st);await pg.q("optWant=null");await W(800);
   await pg.q(`(()=>{const a=window._ta;PL.onFoot=true;PL.x=a.g.position.x+1.6;PL.z=a.g.position.z+1.2;document.body.classList.add('walk');updatePirsch(.016);updateInteract();return 1})()`);await W(2000);
   await pg.q('harvestA=harvestA||window._ta;harvest()');await W(3000);
-  console.log('Auswertung-Kasten:',await pg.q('(document.getElementById("htBox")||{}).innerText'));await pg.shot('rev_'+T);
+  console.log('Auswertung-Kasten:',await pg.q('(document.getElementById("htBox")||{}).innerText'));await pg.q('(()=>{const b=document.getElementById("htBox");if(b)b.scrollIntoView({block:"end"});const l=document.getElementById("revLP");return l.scrollHeight+"/"+l.clientHeight})()').then(x=>console.log('Panel scroll/Höhe:',x));await W(500);await pg.shot('rev_'+T);
  }
  if(schritte.includes('p')){await pg.q('earn(3000)');const ok=await pg.q('(()=>{const b=document.getElementById("htPrepB");if(b){b.click();return 1}return 0})()');await W(1500);
   console.log('Präparieren geklickt:',ok,'Liste:',await pg.q('JSON.stringify(htList_dbg())').catch(()=>pg.q('JSON.stringify(SH.trophaeen)')));await pg.shot('prep_'+T)}
