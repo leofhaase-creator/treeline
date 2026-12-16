@@ -74,7 +74,7 @@ for m,(vm,idx,uvs) in zip(M,res):
         s=(v[mm]-J)@d;w[mm]=sst(rp*.8,rp*.8+1.0,s)
     seg=np.where((seg>0)&(w<=0),0,seg)
     rad=np.clip(-probe(m['F'],m['lo'],v-nv*0.0)*0+dd,0,2.5)   # Abstand zur Mittellinie ≈ Radius
-    rose=float(np.linalg.norm(v[v[:,1]<.35][:,[0,2]],axis=1).max())
+    u=v[v[:,1]<.35][:,[0,2]];rose=float(np.quantile(np.linalg.norm(u-u.mean(0),axis=1),.85))   # robuster Rosenradius (nicht der weiteste Perlen-Zacken)
     q=np.round(v*300).astype(np.int16);n8=np.round(nv*127).astype(np.int8);u16=np.round(np.clip(uvs,0,1)*65535).astype(np.uint16);ix=idx.astype(np.uint16)
     at=np.column_stack([seg,np.round(w*255),np.round(rad/2.5*255)]).astype(np.uint8)
     blk=struct.pack('<IIfI',len(v),len(idx),rose,len(A))+b''.join(rows)+q.tobytes()+n8.tobytes()
