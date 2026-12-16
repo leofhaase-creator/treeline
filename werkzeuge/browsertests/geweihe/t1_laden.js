@@ -1,0 +1,12 @@
+const {W,start,spiel,draussen,helfer,speichern}=require('./basis2.js');
+(async()=>{const b=await start();const {pg}=await spiel(b,{w:1180,h:820});
+ await draussen(pg);await pg.until('typeof RWS!=="undefined"&&RWS.ready&&RSC.ready&&HT.ready',300);await helfer(pg);
+ console.log('Monat',await pg.q('JL.monat'),'geladen',await pg.q('JSON.stringify([RWS.ready,RSC.ready,RSC.failed])'));
+ await pg.q('(()=>{JL.setzen(9,3,true);TS.leeren()})()');
+ await pg.q(`(()=>{TS.stell('hirsch',{st:4,seed:777,kg:.6,x:-3});TS.stell('rehbock',{jahre:5,seed:3240188032,staerke:.5,x:3,d:5});TS.takt(10);return 1})()`);
+ await pg.until('animals.every(a=>a.rwsR||a.rscR)',120);
+ console.log(await pg.q('JSON.stringify(animals.map(a=>({kk:a.kk,rws:!!a.rwsR,rsc:!!a.rscR,ht:a.ht&&a.ht.name,rb:a.rb&&a.rb.name+" "+a.rb.text,z:a.gwZ})))'));
+ await W(500);
+ const img=await pg.q('TS.bild(animals[0],{dist:2.6,yaw:.9,pitch:.2})');speichern(img,'t1_hirsch');
+ const img2=await pg.q('TS.bild(animals[1],{dist:1.1,yaw:.9,pitch:.2})');speichern(img2,'t1_reh');
+ console.log('Fehler:',pg.fehler().slice(0,8).join(' | ')||'keine');await b.close()})().catch(e=>{console.error('FEHLER',e.message);process.exit(1)});

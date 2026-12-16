@@ -10,7 +10,12 @@
 const GWF=(()=>{
 // Alle Monatswerte (Geweih-Zustand, Wachstum, Bast-Dicke/-Farbe, Winterfell, Helligkeit, Sättigung, Flecken, Streifen): JZW (jahreszeit_werte.js).
 // Geweih-Zustand je Art und Monat: z = 'ab' | 'bast' | 'fegt', g = Wachstum im Bast (0–1)
-function zustand(kk,mo){return JZW.geweih(kk,mo||JL.monat)}
+// Fegen: der erste gefegte Monat nach dem Bast (Rothirsch Aug, Damhirsch Sep, Rehbock Mai). Fortschritt 0–1 = Tageszeit des Spieltags (ein Spieltag = ein Monat).
+function fegenFort(){const t=typeof TD!=='undefined'&&TD.min!=null?TD.min/1440:.5;return Math.round(clamp01(t)*20)/20}
+const clamp01=v=>Math.max(0,Math.min(1,v));
+function zustand(kk,mo){mo=mo||JL.monat;const Z=JZW.geweih(kk,mo);if(!Z)return Z;
+  if(Z.z==='fegt'){const V=JZW.geweih(kk,(mo+10)%12+1);if(V&&V.z==='bast')return Object.assign({},Z,{z:'fegen',g:fegenFort()})}
+  return Z}
 const ROT={hirsch:1,alttier:1,kalb:1,schmaltier:1},REH={rehbock:1,ricke:1,kitz:1,schmalreh:1},DAM={damhirsch:1,damtier:1,damschmaltier:1,damkalb:1},SAU={keiler:1,bache:1,ueberl:1,frischling:1};
 const VELVET=[.2,.15,.12];
 
@@ -23,8 +28,23 @@ function bastMat(src,U,opt){const m=src.clone();m.roughness=1;m.metalness=0;m.us
     sh.fragmentShader='uniform vec3 gwVel;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float L=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=gwVel*(.75+.5*L);}')};
   m.customProgramCacheKey=()=>'gwBast'+(opt.grow?1:0)+(src.vertexColors?'v':'')+(src.map?'m':'');m.needsUpdate=true;return m}
 
-// ---------- Rothirsch (Scan-Geweih aus hirschtrophaeen.js) ----------
-function hirsch(a,Z){const w=a.htW;if(!w||!a.ht)return false;const m=w.children[0];if(!m||!m.isMesh)return false;
+// ---------- Geweih-Wachstum und Fegen (GWW): Scan-Geweihe Rothirsch und Rehbock, Damhirsch-Schaufeln ----------
+// Die alten Fassungen (hirschAlt, damhirschAlt, rehbockAlt: Skalieren) bleiben nur als Rückfall, falls die Scan-Dateien nicht laden.
+function hirsch(a,Z){if(a.rwsR){GWW.zeigen(a.rwsR.teile,Z);return true}return a.htW?hirschAlt(a,Z):false}
+function rehbock(a,Z){if(a.rscR){GWW.zeigen(a.rscR.teile,Z);return true}
+  if(a.rb&&typeof RSC!=='undefined'&&!RSC.failed)return false;   // Scan wird noch angesetzt (nächster Takt versucht es wieder)
+  return rehbockAlt(a,Z)}
+function damTeile(a){if(a.gwDT)return a.gwDT;const w=a.damAnt;if(!w)return null;let grp=null;w.traverse(o=>{if(!grp&&o.userData&&o.userData.stangen)grp=o});if(!grp)return null;
+  const T=[];for(const s of grp.userData.stangen){const me=s.mesh,geo=me.geometry.clone(),an=s.H.ansatz,ap=new THREE.Vector3(...an.pos),ad=new THREE.Vector3(...an.dir).normalize();
+    const P=geo.attributes.position.array;let hmin=1e9;const h=(x,y,z)=>-((x-ap.x)*ad.x+(y-ap.y)*ad.y+(z-ap.z)*ad.z);
+    for(let i=0;i<P.length/3;i++)hmin=Math.min(hmin,h(P[i*3],P[i*3+1],P[i*3+2]));
+    me.geometry=geo;me.userData.gwEigen=1;
+    T.push({kk:'damhirsch',mesh:me,geo,matOrig:me.material,seed:(i,x,y,z)=>{const v=h(x,y,z)-hmin;return v<.6?v:-1},axis:()=>[-ad.x,-ad.y,-ad.z],stange:s})}
+  return a.gwDT=T}
+function damhirsch(a,Z){const T=damTeile(a);if(!T)return false;GWW.zeigen(T,Z);return true}
+
+// ---------- Rothirsch (Rückfall: bisheriges Geweih aus hirschtrophaeen.js) ----------
+function hirschAlt(a,Z){const w=a.htW;if(!w||!a.ht)return false;const m=w.children[0];if(!m||!m.isMesh)return false;
   if(!a.gwH){const G=typeof HT!=='undefined'&&HT.GEW;if(!G)return false;const S=a.ht.S,anc=[],rings=[];
     m.children.forEach((f,s)=>{if(s>1)return;const L=G.st[S.sides[s]].loop[s];anc.push(L.c.clone().applyMatrix4(f.matrix));
       f.traverse(o=>{if(o.isMesh&&o.material===m.material)rings.push(o)});a.gwR=(a.gwR||0)+L.r.reduce((p,q)=>p+q,0)/L.r.length});
@@ -35,7 +55,7 @@ function hirsch(a,Z){const w=a.htW;if(!w||!a.ht)return false;const m=w.children[
   for(const r of H.rings){r.visible=Z.z!=='ab';r.material=b?H.ringBast:H.orig}
   m.castShadow=Z.z!=='ab';return true}
 // ---------- Damhirsch (Scan-Schaufeln): Stangen wachsen vom Rosenboden aus, Bast dunkel ----------
-function damhirsch(a,Z){const w=a.damAnt;if(!w)return false;let grp=null;w.traverse(o=>{if(!grp&&o.userData&&o.userData.stangen)grp=o});if(!grp)return false;
+function damhirschAlt(a,Z){const w=a.damAnt;if(!w)return false;let grp=null;w.traverse(o=>{if(!grp&&o.userData&&o.userData.stangen)grp=o});if(!grp)return false;
   if(!a.gwD){a.gwD=grp.userData.stangen.map(s=>({s,sc:s.g.scale.clone(),orig:s.mesh.material,bast:bastMat(s.mesh.material,{gwVel:{value:new THREE.Vector3(...VELVET)}},{grow:false})}))}
   w.visible=Z.z!=='ab';for(const d of a.gwD){d.s.g.scale.copy(d.sc).multiplyScalar(Z.z==='bast'?Math.max(.3,Z.g):1);d.s.mesh.material=Z.z==='bast'?d.bast:d.orig;d.bast.userData.gwU.gwVel.value.set(...Z.farbe)}return true}
 // ---------- Rehbock (Gehörn aus dem Modell): Größe nach Alter/Stärke, Bast, Abwurf ----------
@@ -46,7 +66,7 @@ function roeBase(){if(ROE_BASE||!GLBA.roeAnt)return ROE_BASE;const g=GLBA.roeAnt
   for(let i=0;i<P.count;i++){const v=P['get'+ax.toUpperCase()](i);lo=Math.min(lo,v);hi=Math.max(hi,v)}
   // der Fuß liegt näher am Kopf-Ursprung (Kopfknochen)
   const base=c.clone();base[ax]=Math.abs(lo)<Math.abs(hi)?lo:hi;ROE_BASE=base;return base}
-function rehbock(a,Z){const hd=a.glb&&a.glb.head;if(!hd||typeof GLBA==='undefined'||!GLBA.roeAnt)return false;
+function rehbockAlt(a,Z){const hd=a.glb&&a.glb.head;if(!hd||typeof GLBA==='undefined'||!GLBA.roeAnt)return false;
   if(!a.gwRB){const am=hd.children.find(o=>o.isMesh&&o.geometry===GLBA.roeAnt);if(!am)return false;const base=roeBase();
     let k=1;if(a.wbI&&typeof WB!=='undefined'){const t=JL.abs(),y=WB.alterM(a.wbI,t)/12,s=a.wbI.s/100;k=WB.jg(a.wbI,t)<=1?.55:Math.min(1.2,(.72+.1*(y-1))*(.85+.3*s));if(y>7)k-=(y-7)*.04;k=Math.max(.5,k)}
     a.gwRB={am,base,k,orig:am.material,bast:bastMat(am.material,{gwVel:{value:new THREE.Vector3(...VELVET)}},{grow:false})}}
@@ -71,7 +91,7 @@ function fell(a,mo){if(!a.glb)return;const t=typeof JL!=='undefined'?JL.abs():0,
 
 // ---------- Anwenden (beim Erscheinen, Monatswechsel, sobald ein Geweih nachgeladen ist) ----------
 function anwenden(a,mo,neu){mo=mo||JL.monat;let ok=true;if(neu){a.gwFell=null;a.gwKey=null}
-  try{if(a.gwFell!==mo){fell(a,mo);a.gwFell=mo}}catch(e){}
+  try{if(a.gwFell!==mo){fell(a,mo);a.gwFell=mo;if(a.rwsR)RWS.farbe(a.rwsR,a);if(a.rscR)RSC.farbe(a.rscR,JZW.fell(a.kk,mo).winter)}}catch(e){}
   const Z=zustand(a.kk,mo);if(!Z){a.gwKey='-';return true}a.gwZ=Z.z;a.gwG=Z.g;a.gwMo=mo;
   const key=Z.z+Z.g+'|'+Z.dicke+'|'+Z.farbe;if(a.gwKey===key)return true;
   try{ok=a.kk==='hirsch'?hirsch(a,Z):a.kk==='damhirsch'?damhirsch(a,Z):rehbock(a,Z)}catch(e){console.warn('Geweih/Jahreszeit',e);ok=true}

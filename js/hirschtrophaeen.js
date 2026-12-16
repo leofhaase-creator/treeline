@@ -31,11 +31,13 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),r1=v=>(Math.round(v*10)/10).toLoc
 function pickStage(age,kgFrac,rnd){const w=(ALTER_W[age]||ALTER_W.mittel).map((x,i)=>x*(x>0?Math.max(.2,1+1.2*((kgFrac==null?.5:kgFrac)-.5)*(i-3)/3):0));
   let s=w.reduce((a,b)=>a+b,0)*rnd();for(let i=0;i<w.length;i++){if(w[i]<=0)continue;if((s-=w[i])<=0)return i}return w.findIndex(x=>x>0)}
 // Aus Stufe + Zufallszahl: ungerade (eine Stange eine Stufe schwächer), Länge/Stärke, Auslage
-function spec(st,seed,kgFrac){const R=rng((seed^0x2c1b3c6d)>>>0);
+function spec(st,seed,kgFrac,alt){const R=rng((seed^0x2c1b3c6d)>>>0);
   const odd=st>=2&&R()<.2,weak=R()<.5?0:1,b=odd?st-1:st;
   const q=clamp(.93+.14*(.6*(kgFrac==null?.5:kgFrac)+.4*R()),.93,1.07);
+  // alter (zurückgesetzter) Hirsch: Zehner-Stufe, beide Stangen gleich, etwa ein Siebtel kürzer, nie ungerade
+  if(alt){const k=R()*.04;return {a:3,sides:[3,3],lk:[.86+k,.86+k],sp:(R()-.5)*.12,q:.93,seed,kgFrac,alt:true}}
   return {a:st,sides:weak?[st,b]:[b,st],lk:[q*(1+(R()-.5)*.03),q*(1+(R()-.5)*.03)],sp:(R()-.5)*.12,q,seed,kgFrac};}
-function nameOf(e){const hi=Math.max(e[0],e[1]);return e[0]===e[1]?NAME_E[e[0]*2]:'ungerader '+NAME_E[hi*2]}
+function nameOf(e,alt){const hi=Math.max(e[0],e[1]);return alt?'Alter Hirsch · '+NAME_E[hi*2]:e[0]===e[1]?NAME_E[e[0]*2]:'ungerader '+NAME_E[hi*2]}
 // CIC-Wertung (an die CIC-Formel angelehnt, vereinfacht), Zeilen wie in TRO
 function cic(S){const M=S.sides.map((st,i)=>{const m=MASS[st],k=S.lk[i];return {L:m.L*k,aug:m.aug*k,mit:m.mit*k,rose:m.rose*k,uU:m.uU*k,oU:m.oU*k,kg:m.kg*Math.pow(k,3),kr:m.kr,au:m.au,sch:m.sch}});
   const ø=f=>(M[0][f]+M[1][f])/2,e=S.sides.map(s=>ST[s].e),ends=e[0]+e[1],kg=(M[0].kg+M[1].kg)/2;
@@ -47,8 +49,8 @@ function cic(S){const M=S.sides.map((st,i)=>{const m=MASS[st],k=S.lk[i];return {
   const medal=pts>=MED.d?'diamant':pts>=MED.g?'gold':pts>=MED.s?'silber':pts>=MED.b?'bronze':'none';
   return {rows,pts,medal,e,ends,kg,L:ø('L')}}
 // Vollständige Trophäe aus Stufe + Zufall
-function make(st,seed,kgFrac){const S=spec(st,seed,kgFrac),c=cic(S),wert=S.a>=AB_STUFE;
-  return Object.assign({kk:'hirsch',st,seed,kgFrac,S,name:nameOf(c.e),wert},c,wert?{}:{pts:null,medal:'none'})}
+function make(st,seed,kgFrac,alt){const S=spec(st,seed,kgFrac,alt),c=cic(S),wert=S.a>=AB_STUFE;
+  return Object.assign({kk:'hirsch',st:S.a,seed,kgFrac,S,alt:!!S.alt,name:nameOf(c.e,S.alt),wert,preis:PREIS},c,wert?{}:{pts:null,medal:'none'})}
 // Wertung eines Stücks: {ok, why, tro}
 function wertung(a){if(!a)return {ok:false,why:''};const kk=a.kk;
   if(WEIBLICH[kk])return {ok:false,why:'weibliches Stück – keine Wertung'};
@@ -174,19 +176,27 @@ const HT_TINT=(typeof GLB_VAR!=='undefined'&&GLB_VAR.hirsch&&GLB_VAR.hirsch.tint
 const htEsc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const htNum=v=>v==null?'–':(Math.round(v*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
 // ---------- Rothirsch: Stufe würfeln und Scan-Geweih aufsetzen (statt des Geweihs aus dem Tiermodell) ----------
-function htAttach(a){if(!a||a.htW||!a.glb||!a.glb.head||!a.ht)return;
+function htAttach(a){if(!a||a.removed||a.htW||a.rwsR||!a.glb||!a.glb.head||!a.ht)return;
   a.glb.root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.userData.htEigen==null)o.visible=false});
+  // Scan-Geweih (RWS); fehlt es (nicht geladen), das bisherige Geweih
+  if(typeof RWS!=='undefined'&&RWS.ready){try{a.rwsR=RWS.anbringen(a,a.ht);if(a.rwsR){a.rwsR.w.traverse(o=>{o.userData.htEigen=1});if(typeof GWF!=='undefined')GWF.anwenden(a,null,true);return}}catch(e){console.warn('Scan-Geweih:',e)}}
   try{a.htW=HT.onHead(a.glb.root,a.glb.head,a.ht.S,{tint:HT_TINT})}catch(e){console.warn('Geweih:',e)}}
+// Geweih erst ansetzen, wenn Hirsch-Geweih-Daten und Scan-Dateien da sind (Scan ist nur eine Verbesserung: scheitert das Laden, bleibt das alte Geweih)
+let RWSdone=false;const rwsOk=()=>typeof RWS==='undefined'||RWSdone;const ATT=[];
+function htBereit(a,sofort){if(HT.ready&&rwsOk()){if(sofort)htAttach(a);else GWW.job(()=>htAttach(a))}else ATT.push([a,sofort])}
+function htFlush(){if(HT.ready&&rwsOk())while(ATT.length){const [a,sf]=ATT.shift();htBereit(a,sf)}}
+HT.onReady.push(htFlush);HT.rwsFertig=()=>{RWSdone=true;htFlush()};
+HT.bereit=htBereit;
 {const _mk=makeGLBAnimal;makeGLBAnimal=function(kk){const a=_mk.apply(this,arguments);
   if(kk==='hirsch'&&a&&a.glb&&a.glb.src==='deer'){const n=HT.next,K=a.k.kg,kf=Math.max(0,Math.min(1,(a.kg-K[0])/(K[1]-K[0])));
-    const st=n?n.st:HT.pickStage(a.age,kf,Math.random),seed=n?n.seed:(Math.random()*4294967295)>>>0;a.ht=HT.make(st,seed,n&&n.kg!=null?n.kg:kf);
+    const st=n?n.st:HT.pickStage(a.age,kf,Math.random),seed=n?n.seed:(Math.random()*4294967295)>>>0,alt=n?!!n.alt:(a.age==='alt'&&st>=3&&Math.random()<.3);a.ht=HT.make(st,seed,n&&n.kg!=null?n.kg:kf,alt);
     // Geweih aus dem Tiermodell gleich ausblenden, Scan-Geweih sobald geladen
     a.glb.root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)o.visible=false});
-    if(HT.ready)htAttach(a);else HT.onReady.push(()=>htAttach(a))}
+    htBereit(a,!!HT.sofort)}
   return a}}
 // Wildkammer: Stück behält sein Geweih (Stufe + Zufall im Eintrag)
-if(typeof wkMakeItem==='function'){const _wi=wkMakeItem;wkMakeItem=function(a){const it=_wi.apply(this,arguments);if(it&&a&&a.ht)it.ht={st:a.ht.st,seed:a.ht.seed,kg:a.ht.kgFrac};return it}}
-if(typeof wkModel==='function'){const _wm=wkModel;wkModel=function(it){HT.next=it&&it.ht||null;try{return _wm.apply(this,arguments)}finally{HT.next=null}}}
+if(typeof wkMakeItem==='function'){const _wi=wkMakeItem;wkMakeItem=function(a){const it=_wi.apply(this,arguments);if(it&&a&&a.ht)it.ht={st:a.ht.st,seed:a.ht.seed,kg:a.ht.kgFrac,alt:a.ht.alt?1:0};if(it&&a&&a.rb)it.rb={seed:a.rb.seed,jahre:a.rb.jahre,staerke:+a.rb.staerke.toFixed(3)};return it}}
+if(typeof wkModel==='function'){const _wm=wkModel;wkModel=function(it){HT.next=it&&it.ht||null;HT.sofort=true;if(typeof RSC!=='undefined')RSC.next=it&&it.rb||null;try{return _wm.apply(this,arguments)}finally{HT.next=null;HT.sofort=false;if(typeof RSC!=='undefined')RSC.next=null}}}
 
 // ---------- Wertung: weibliche Stücke, Jungtiere und zu schwache Hirsche ohne Wertung ----------
 {const _tr=trophy;trophy=function(a){const w=HT.wertung(a);
