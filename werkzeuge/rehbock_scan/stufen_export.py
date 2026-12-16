@@ -63,7 +63,7 @@ for m,(vm,idx,uvs) in zip(M,res):
     for a in A:
         p=np.array(a['pfad']);J=np.array(a['J']) if a['typ']!='stange' else p[0];T=p[-1];d=T-J;L=float(np.linalg.norm(d));d/=L
         n3=max(2,len(p)//4);dt=p[-1]-p[-n3];dt/=np.linalg.norm(dt)
-        rows.append(struct.pack('<I11f',TYP[a['typ']],*J,*d,L,*dt)+struct.pack('<3f',*T));paths.append(p)
+        rows.append(struct.pack('<I10f',TYP[a['typ']],*J,*d,L,*dt)+struct.pack('<3f',*T));paths.append(p)
     # Punkt → Ast: nächster Pfadpunkt; Gewicht: 0 am Ansatz (bis Elternradius), 1 ab Elternradius + 1 cm
     from scipy.spatial import cKDTree
     allp=np.vstack(paths);owner=np.concatenate([np.full(len(p),i) for i,p in enumerate(paths)]);dd,ii=cKDTree(allp).query(v);seg=owner[ii]

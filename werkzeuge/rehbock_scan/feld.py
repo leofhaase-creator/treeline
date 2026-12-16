@@ -30,20 +30,14 @@ def ebene_kappen(P,I,punkt,n):
     u=np.unique(allt);rm=-np.ones(len(Pall),np.int64);rm[u]=np.arange(len(u))
     return Pall[u],rm[allt]
 def dichte(P,I,max_kante):
-    """Punkte auf den Dreiecken, dicht genug für die Rasterung"""
+    """Punkte auf den Dreiecken, dicht genug für die Rasterung (je Unterteilungsstufe k ein festes Baryzentrik-Gitter, vektorisiert)"""
     A=P[I[:,0]];B=P[I[:,1]];C=P[I[:,2]]
     e=np.maximum(np.maximum(np.linalg.norm(A-B,axis=1),np.linalg.norm(B-C,axis=1)),np.linalg.norm(C-A,axis=1))
     k=np.maximum(1,np.ceil(e/max_kante).astype(int));out=[P]
-    for n in range(1,int(k.max())+1):
-        m=k>=n
+    for n in np.unique(k):
         if n==1:continue
-        # Gitterpunkte (i,j) i+j<=n
-        for i in range(0,n+1):
-            for j in range(0,n+1-i):
-                if i==0 and j==0 or (i==n and j==0) or (i==0 and j==n):continue
-                u=i/n;v=j/n
-                mm=k>=n
-                out.append(A[mm]*(1-u-v)+B[mm]*u+C[mm]*v)
+        m=k==n;g=np.array([(i/n,j/n) for i in range(n+1) for j in range(n+1-i)]);u=g[:,0];v=g[:,1]
+        out.append((A[m][:,None]*(1-u-v)[None,:,None]+B[m][:,None]*u[None,:,None]+C[m][:,None]*v[None,:,None]).reshape(-1,3))
     return np.vstack(out)
 def volumen(P,I,vox,rand=1.2):
     """Gefülltes Volumen aus geschlossenem (oder fast geschlossenem) Netz. Rückgabe: sdf (positiv außen, cm), Ursprung"""
@@ -85,7 +79,7 @@ def loecher_fuellen(P,I,eps=1e-4,max_len=60):
             prev=cur;cur=c[0];loop.append(cur);seen.add(cur)
             if len(loop)>5000:break
         if len(loop)<3:continue
-        if len(loop)>max_len:gross+=1;continue
+        if len(loop)>max_len and not (Pw[loop][:,1].mean()<1.5 and len(loop)<3000):gross+=1;continue   # unten (Bodenrand) auch große Löcher schließen
         cen=Pw[loop].mean(0);Pn.append(cen[None]);ci=n;n+=1
         for i in range(len(loop)):new.append([ci,loop[i],loop[(i+1)%len(loop)]])
         anz+=1
