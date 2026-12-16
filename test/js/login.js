@@ -4,6 +4,13 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  // Release Geweihe 16.12.2026 (enthält die Jahreszeiten)
+  {v:'2026-12-16',titel:'Neue Geweihe, Bast und Jahreszeiten',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Rehbock und Rothirsch tragen jetzt echt aussehende Geweihe nach 3D-Scans: vom Spießer bis zum Sechzehnender, jedes Stück ein bisschen anders – und der gleiche Bock bleibt von Jahr zu Jahr derselbe.',
+    'Bast: Rothirsch, Damhirsch und Rehbock werfen ab und schieben neu. Das Geweih wächst von unten nach oben, ist erst weich und samtig, dann fegen die Tiere den Bast ab. Im Bast und ohne Geweih gibt es keine Trophäe.',
+    'Alle Tiere haben jetzt feuchte Augen mit Glanzpunkt. Rehbock-Spießer und -Gabler werden nicht gewertet, präparieren kostet 300 $.',
+    'Jeder Spieltag ist ein Monat: Schnee im Winter, buntes Laub im Herbst, es gelten die Jagdzeiten von Schleswig-Holstein (Einstellungen → Jagdzeiten).']},
   // Fahrzeuge 09.12.2026: Carry Pick-up und Truck
   {v:'2026-12-09',titel:'Neue Fahrzeuge: Carry Pick-up und Truck',punkte:[
     'Dein Spielstand bleibt komplett erhalten.',
