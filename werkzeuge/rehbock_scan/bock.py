@@ -31,7 +31,7 @@ def lokale_achse(P,c0,a0,rb,n=6,tl=1.6,th=1.6,dr=1.5):
         cl=P[lo].mean(0);ch=P[hi].mean(0);a=(ch-cl);a/=np.linalg.norm(a);c=(cl+ch)/2
     return c,a,int(lo.sum()),int(hi.sum())
 
-def stange_raus(d,c,a,rb,tcut,mid_n,mid_d,seite_vz,eps=None):
+def stange_raus(d,c,a,rb,tcut,mid_n,mid_d,seite_vz,eps=None,basis_r=None):
     """Stange einer Seite aus dem Quellnetz: Dreiecke jenseits der Ebene (t > tcut entlang a ab c) und auf der richtigen Seite der Mittelebene,
     größte zusammenhängende Komponente, die den Punkt c+a·rb enthält. Rückgabe: Teilnetz (P,N,UV,C,M,I) mit eigenen Indizes + Schweiß-Index"""
     P,I=d['P'],d['I'];eps=eps or rb/300
@@ -39,6 +39,8 @@ def stange_raus(d,c,a,rb,tcut,mid_n,mid_d,seite_vz,eps=None):
     # Dreiecke wählen
     t=(P-c)@a;s=((P@mid_n)-mid_d)*seite_vz
     ok=(t>tcut)&(s>0)
+    if basis_r:   # nahe der Rose nur innerhalb basis_r·rb von der Achse (Schädelteile über der Schnittebene weg)
+        r=np.linalg.norm((P-c)-np.outer(t,a),axis=1);ok&=~((t<basis_r[1]*rb)&(r>basis_r[0]*rb))
     tri=I[ok[I].all(1)]
     tw=inv[tri];n=len(Pw)
     k,lab=komponenten(n,tw)

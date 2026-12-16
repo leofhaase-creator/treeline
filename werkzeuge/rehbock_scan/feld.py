@@ -30,20 +30,14 @@ def ebene_kappen(P,I,punkt,n):
     u=np.unique(allt);rm=-np.ones(len(Pall),np.int64);rm[u]=np.arange(len(u))
     return Pall[u],rm[allt]
 def dichte(P,I,max_kante):
-    """Punkte auf den Dreiecken, dicht genug für die Rasterung"""
+    """Punkte auf den Dreiecken, dicht genug für die Rasterung (je Unterteilungsstufe k ein festes Baryzentrik-Gitter, vektorisiert)"""
     A=P[I[:,0]];B=P[I[:,1]];C=P[I[:,2]]
     e=np.maximum(np.maximum(np.linalg.norm(A-B,axis=1),np.linalg.norm(B-C,axis=1)),np.linalg.norm(C-A,axis=1))
     k=np.maximum(1,np.ceil(e/max_kante).astype(int));out=[P]
-    for n in range(1,int(k.max())+1):
-        m=k>=n
+    for n in np.unique(k):
         if n==1:continue
-        # Gitterpunkte (i,j) i+j<=n
-        for i in range(0,n+1):
-            for j in range(0,n+1-i):
-                if i==0 and j==0 or (i==n and j==0) or (i==0 and j==n):continue
-                u=i/n;v=j/n
-                mm=k>=n
-                out.append(A[mm]*(1-u-v)+B[mm]*u+C[mm]*v)
+        m=k==n;g=np.array([(i/n,j/n) for i in range(n+1) for j in range(n+1-i)]);u=g[:,0];v=g[:,1]
+        out.append((A[m][:,None]*(1-u-v)[None,:,None]+B[m][:,None]*u[None,:,None]+C[m][:,None]*v[None,:,None]).reshape(-1,3))
     return np.vstack(out)
 def volumen(P,I,vox,rand=1.2):
     """Gefülltes Volumen aus geschlossenem (oder fast geschlossenem) Netz. Rückgabe: sdf (positiv außen, cm), Ursprung"""
@@ -85,10 +79,38 @@ def loecher_fuellen(P,I,eps=1e-4,max_len=60):
             prev=cur;cur=c[0];loop.append(cur);seen.add(cur)
             if len(loop)>5000:break
         if len(loop)<3:continue
-        if len(loop)>max_len:gross+=1;continue
+        if len(loop)>max_len and not (Pw[loop][:,1].mean()<1.5 and len(loop)<3000):gross+=1;continue   # unten (Bodenrand) auch große Löcher schließen
         cen=Pw[loop].mean(0);Pn.append(cen[None]);ci=n;n+=1
         for i in range(len(loop)):new.append([ci,loop[i],loop[(i+1)%len(loop)]])
         anz+=1
     Pw=np.vstack(Pn);T2=np.vstack([T,np.array(new)]) if new else T
     print('Löcher gefüllt:',anz,'zu groß:',gross)
     return Pw,T2
+
+def zylinder(r,y0,y1,n=48):
+    """Geschlossener Zylinder (Achse y) als Dreiecksnetz – Bodenverschluss unter der Rose (liegt unter der Haut)."""
+    th=np.linspace(0,2*np.pi,n,endpoint=False);ring=np.column_stack([np.cos(th)*r,np.zeros(n),np.sin(th)*r])
+    P=np.vstack([ring+[0,y0,0],ring+[0,y1,0],[[0,y0,0],[0,y1,0]]]);I=[]
+    for i in range(n):
+        j=(i+1)%n;I+= [[i,j,n+i],[j,n+j,n+i],[2*n,j,i],[2*n+1,n+i,n+j]]
+    return P,np.array(I)
+def volumen2(P,I,vox,k=4,rand=1.2):
+    """Wie volumen(), aber robust gegen Löcher und lose Flächen: Hülle um k Zellen verdicken, Außenraum fluten, Außenraum um k Zellen zurückwachsen.
+    Offene Flächen (z. B. Schädelreste) verschwinden dabei, Löcher bis ca. 2k Zellen werden glatt überbrückt."""
+    lo=P.min(0)-rand;hi=P.max(0)+rand;shape=np.ceil((hi-lo)/vox).astype(int)+1
+    S=dichte(P,I,vox*.6);ij=np.floor((S-lo)/vox).astype(int);shell=np.zeros(shape,bool);shell[ij[:,0],ij[:,1],ij[:,2]]=True
+    st=ndi.generate_binary_structure(3,1)
+    shk=ndi.binary_dilation(shell,st,iterations=k);lab,n=ndi.label(~shk);ext=lab==lab[0,0,0]
+    ext=ndi.binary_dilation(ext,st,iterations=k)
+    inside=~ext
+    lab2,n2=ndi.label(inside);
+    if n2>1:sz=ndi.sum(inside,lab2,range(1,n2+1));inside=lab2==(1+int(np.argmax(sz)))   # nur das größte Stück
+    print('Volumen innen:',int(inside.sum()),'Teile:',n2,flush=True)
+    dout=ndi.distance_transform_edt(~inside)*vox;din=ndi.distance_transform_edt(inside)*vox
+    sdf=(dout-din+np.where(inside,vox*.5,-vox*.5)).astype(np.float32)
+    from scipy.spatial import cKDTree
+    S2=dichte(P,I,vox*.45);tree=cKDTree(S2);band=np.argwhere(np.abs(sdf)<vox*2.2)
+    pos=lo+band*vox;dd,_=tree.query(pos,workers=-1);ok=dd<vox*2.5   # nur wo wirklich Fläche liegt (nicht über Löchern)
+    b=band[ok];sg=np.where(inside[b[:,0],b[:,1],b[:,2]],-1.0,1.0)
+    sdf[b[:,0],b[:,1],b[:,2]]=(sg*dd[ok]).astype(np.float32)
+    return sdf,lo

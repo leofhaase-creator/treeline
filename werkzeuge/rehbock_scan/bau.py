@@ -3,11 +3,11 @@ import sys;sys.path.insert(0,'.')
 import numpy as np
 from bock import *
 from feld import *
-CAP=dict(name='capreolus',einheit=1.0,rg=14.0,fwd=np.array([1.,0,0]),rechts=np.array([0,0,1.]),mitte_n=np.array([0,0,1.]),mitte_d=-104.5,
+CAP=dict(name='capreolus',einheit=1.0,rg=14.0,basis_r=(1.8,2.5),fwd=np.array([1.,0,0]),rechts=np.array([0,0,1.]),mitte_n=np.array([0,0,1.]),mitte_d=-104.5,
          seiten={'R':dict(c=np.array([-52.,10,-86]),a=np.array([-.7,.75,.2]),sv=1),'L':dict(c=np.array([-52.,10,-122]),a=np.array([-.7,.75,-.2]),sv=-1)},tp=-0.5)
 def kanon(d,M,seite,sc):
     S=M['seiten'][seite];rg=M['rg'];c=S['c'];a=S['a']/np.linalg.norm(S['a']);tp=M['tp']*rg
-    tri=stange_raus(d,c,a,rg,tp-.25*rg,M['mitte_n'],M['mitte_d']-S['sv']*.35*rg,S['sv'])   # großzügig; genau gekappt wird danach
+    tri=stange_raus(d,c,a,rg,tp-.25*rg,M['mitte_n'],M['mitte_d']-S['sv']*.35*rg,S['sv'],basis_r=M.get('basis_r'))   # großzügig; genau gekappt wird danach
     s=teilnetz(d,tri);P=s['P'];I=s['I']
     a2,cb,best=kanonisch(P,c,a,M['fwd'],rg,tp)
     right=M['rechts']-a2*(M['rechts']@a2);right/=np.linalg.norm(right)
