@@ -2,7 +2,7 @@
 # Liest arbeit/st_<stufe>R|L_sdf/_lo/_aeste.json. Schreibt arbeit/aus/rw_<stufe>.bin, _farbe.jpg, _normal.jpg.
 # TLH1: Kopf 'TLH1', Anzahl Netze (4: R nah, L nah, R leicht, L leicht), Maßstab Ort (Einheiten je cm).
 #   Je Netz: Punkte, Dreiecke, Rosenradius (cm), Anzahl Äste, Art (0 nah mit UV, 1 leicht mit Punktfarbe);
-#   je Ast: Typ (0 Stange, 1 Augspross, 2 Eisspross, 3 Mittelspross, 4 Kronenende/Gabel), Ansatz J, Richtung d, Länge L, Richtung der Spitze dt, Spitze T;
+#   je Ast: Typ (0 Stange, 1 Augspross, 2 Eisspross, 3 Mittelspross, 4 Kronenende/Gabel), Ansatz J, Richtung d (Ansatz → Spitze), Länge L (entlang der Mittellinie), Richtung der Spitze dt, Spitze T;
 #   Ort int16, Normale int8, [nah: UV uint16 | leicht: Farbe uint8×3], je Punkt 3 Byte (Ast, Gewicht, Abstand zur Mittellinie ·8/255 cm), Index uint16.
 import sys,struct,time,json,os;sys.path.insert(0,'.')
 from export import vereinfachen,glaetten_netz,uv_packen,texel_info,gradient,probe
@@ -86,7 +86,7 @@ def attribute(v,nv,A):
 def aeste_blk(A,TY):
     rows=[]
     for n,a in enumerate(A):
-        p=np.array(a['pfad']);J=np.array(a['J']) if n>0 else p[0];T=p[-1];d=T-J;L=float(np.linalg.norm(d));d/=L;n3=max(2,len(p)//4);dt=p[-1]-p[-n3];dt/=np.linalg.norm(dt)
+        p=np.array(a['pfad']);J=np.array(a['J']) if n>0 else p[0];T=p[-1];d=T-J;d/=float(np.linalg.norm(d));L=float(np.linalg.norm(np.diff(p,axis=0),axis=1).sum());n3=max(2,len(p)//4);dt=p[-1]-p[-n3];dt/=np.linalg.norm(dt)
         rows.append(struct.pack('<I10f',TY[n],*J,*d,L,*dt)+struct.pack('<3f',*T))
     return b''.join(rows)
 def rose(v):
