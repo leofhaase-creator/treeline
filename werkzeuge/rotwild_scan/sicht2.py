@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 from rtest import gitter,VIEWS
 from sicht import farben,schraeg
-R0={'cervus':[[1,0,0],[0,0,1],[0,-1,0]],'skull':[[0,0,1],[0,1,0],[-1,0,0]],'stag':[[0,0,1],[0,1,0],[-1,0,0]],'abwurf':[[1,0,0],[0,1,0],[0,0,1]]}
+R0={'cervus':[[-1,0,0],[0,0,1],[0,1,0]],'skull':[[0,0,1],[0,1,0],[-1,0,0]],'stag':[[0,0,1],[0,1,0],[-1,0,0]],'abwurf':[[1,0,0],[0,1,0],[0,0,1]]}
 def lade(n):
     d=np.load('arbeit/%s.npz'%n);P=d['P']@np.array(R0[n],float).T;return P,d['I'],farben(n,d)
 if __name__=='__main__':

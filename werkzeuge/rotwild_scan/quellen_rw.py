@@ -4,9 +4,9 @@ import numpy as np
 def _n(v):v=np.array(v,float);return v/np.linalg.norm(v)
 X=np.array([1.,0,0]);Z=np.array([0,0,1.])
 # Rosenebene aus ring.py (Grenze dunkles Geweih / heller Knochen); links die Normale von rechts gespiegelt (die gemessene linke Grenze ist unruhig)
-CER=dict(name='cervus',rg=0.15,fwd=Z,mitte_n=X,mitte_d=-5.9,basis_r=None,unten=0.25,
-         seiten={'R':dict(c=np.array([-5.521,-4.105,1.579]),a=_n([.41,.488,-.771]),sv=1,ebene=([-5.521,-4.105,1.579],[.41,.488,-.771])),
-                 'L':dict(c=np.array([-6.278,-4.018,1.789]),a=_n([-.41,.488,-.771]),sv=-1,ebene=([-6.278,-4.018,1.789],[-.41,.488,-.771]))})
+CER=dict(name='cervus',rg=0.15,fwd=Z,mitte_n=X,mitte_d=5.9,basis_r=None,unten=0.25,
+         seiten={'R':dict(c=np.array([6.278,-4.018,-1.789]),a=_n([.41,.488,.771]),sv=1,ebene=([6.278,-4.018,-1.789],[.41,.488,.771])),
+                 'L':dict(c=np.array([5.521,-4.105,-1.579]),a=_n([-.41,.488,.771]),sv=-1,ebene=([5.521,-4.105,-1.579],[-.41,.488,.771]))})
 SKU=dict(name='skull',rg=0.021,fwd=Z,mitte_n=X,mitte_d=-0.145,basis_r=None,unten=0.25,
          seiten={'R':dict(c=np.array([-0.0949,0.1444,-1.2158]),a=_n([.692,.547,.471]),sv=1,ebene=([-0.0949,0.1444,-1.2158],[.692,.547,.471])),
                  'L':dict(c=np.array([-0.1954,0.145,-1.2161]),a=_n([-.742,.383,.55]),sv=-1,ebene=([-0.1954,0.145,-1.2161],[-.742,.383,.55]))})

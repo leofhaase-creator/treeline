@@ -5,7 +5,7 @@ import numpy as np
 from scipy import ndimage as ndi
 from PIL import Image,ImageDraw
 import fast_simplification as fs,xatlas
-VOX=0.04
+VOX=0.25
 def lade(name):
     z=np.load('arbeit/%s_hoch.npz'%name);return z['v'],z['f'],np.load('arbeit/%s_sdf.npy'%name),np.load('arbeit/%s_lo.npy'%name)
 def probe(F,lo,p,order=1):
@@ -29,7 +29,7 @@ def glaetten_netz(v,f,it=40,lam=.5):
     return v
 def uv_packen(meshes,res=1024,pad=5):
     """xatlas mit fester Texeldichte; Dichte per Halbierung so wählen, dass der Atlas in res×res passt"""
-    lo_,hi_=20.,120.;best=None
+    lo_,hi_=1.,60.;best=None
     for _ in range(9):
         tpu=(lo_+hi_)/2
         at=xatlas.Atlas()
