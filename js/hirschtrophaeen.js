@@ -260,7 +260,7 @@ const htEn=t=>t.kk==='rehbock'?(t.en||(t.e&&t.e[0])||0)+' Enden':t.e[0]+' + '+t.
 function htWall(){if(typeof LODGE==='undefined'||!LODGE.int||!HT.ready)return;const L=htSorted().slice(0,3),key=L.map(t=>t.id).join(',');if(key===HTW.key&&HTW.g)return;
   if(HTW.g){LODGE.int.remove(HTW.g);HTW.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry!==HT.SCH)o.geometry.dispose()})}
   HTW.key=key;HTW.g=new THREE.Group();const X=L.length===1?[2.3]:L.length===2?[1.85,2.75]:[2.3,1.45,3.15];
-  L.forEach((T,i)=>{const g=HT.trophyGroup(htFull(T));g.scale.setScalar((i?.0062:.0074)*(g.userData.sk||1));g.position.set(X[i],i?1.86:1.92,-2.98);HTW.g.add(g)});LODGE.int.add(HTW.g);
+  L.forEach((T,i)=>{const g=HT.trophyGroup(htFull(T));g.scale.setScalar((i?.0062:.0074)*(g.userData.sk?1.3*g.userData.sk:1));g.position.set(X[i],i?1.86:1.92,-2.98);HTW.g.add(g)});LODGE.int.add(HTW.g);
   // runde Platzhalter-Schilder der Wand ausblenden, sobald Trophäen hängen
   LODGE.int.children.forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='CylinderGeometry'&&Math.abs(o.position.y-1.85)<.01&&Math.abs(o.position.z+3)<.01)o.visible=!L.length})}
 if(typeof lodgeEnter==='function'){const _le=lodgeEnter;lodgeEnter=function(){const x=_le.apply(this,arguments);try{htWall()}catch(e){console.warn(e)}return x}}
