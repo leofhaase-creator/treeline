@@ -92,3 +92,31 @@ def loecher_fuellen(P,I,eps=1e-4,max_len=60):
     Pw=np.vstack(Pn);T2=np.vstack([T,np.array(new)]) if new else T
     print('Löcher gefüllt:',anz,'zu groß:',gross)
     return Pw,T2
+
+def zylinder(r,y0,y1,n=48):
+    """Geschlossener Zylinder (Achse y) als Dreiecksnetz – Bodenverschluss unter der Rose (liegt unter der Haut)."""
+    th=np.linspace(0,2*np.pi,n,endpoint=False);ring=np.column_stack([np.cos(th)*r,np.zeros(n),np.sin(th)*r])
+    P=np.vstack([ring+[0,y0,0],ring+[0,y1,0],[[0,y0,0],[0,y1,0]]]);I=[]
+    for i in range(n):
+        j=(i+1)%n;I+= [[i,j,n+i],[j,n+j,n+i],[2*n,j,i],[2*n+1,n+i,n+j]]
+    return P,np.array(I)
+def volumen2(P,I,vox,k=4,rand=1.2):
+    """Wie volumen(), aber robust gegen Löcher und lose Flächen: Hülle um k Zellen verdicken, Außenraum fluten, Außenraum um k Zellen zurückwachsen.
+    Offene Flächen (z. B. Schädelreste) verschwinden dabei, Löcher bis ca. 2k Zellen werden glatt überbrückt."""
+    lo=P.min(0)-rand;hi=P.max(0)+rand;shape=np.ceil((hi-lo)/vox).astype(int)+1
+    S=dichte(P,I,vox*.6);ij=np.floor((S-lo)/vox).astype(int);shell=np.zeros(shape,bool);shell[ij[:,0],ij[:,1],ij[:,2]]=True
+    st=ndi.generate_binary_structure(3,1)
+    shk=ndi.binary_dilation(shell,st,iterations=k);lab,n=ndi.label(~shk);ext=lab==lab[0,0,0]
+    ext=ndi.binary_dilation(ext,st,iterations=k)
+    inside=~ext
+    lab2,n2=ndi.label(inside);
+    if n2>1:sz=ndi.sum(inside,lab2,range(1,n2+1));inside=lab2==(1+int(np.argmax(sz)))   # nur das größte Stück
+    print('Volumen innen:',int(inside.sum()),'Teile:',n2,flush=True)
+    dout=ndi.distance_transform_edt(~inside)*vox;din=ndi.distance_transform_edt(inside)*vox
+    sdf=(dout-din+np.where(inside,vox*.5,-vox*.5)).astype(np.float32)
+    from scipy.spatial import cKDTree
+    S2=dichte(P,I,vox*.45);tree=cKDTree(S2);band=np.argwhere(np.abs(sdf)<vox*2.2)
+    pos=lo+band*vox;dd,_=tree.query(pos,workers=-1);ok=dd<vox*2.5   # nur wo wirklich Fläche liegt (nicht über Löchern)
+    b=band[ok];sg=np.where(inside[b[:,0],b[:,1],b[:,2]],-1.0,1.0)
+    sdf[b[:,0],b[:,1],b[:,2]]=(sg*dd[ok]).astype(np.float32)
+    return sdf,lo
