@@ -46,7 +46,7 @@ Geändert: `index.html` (4 Skripte), `js/hirschtrophaeen.js`, `js/geweihfell.js`
 - **Ins echte Spiel erst nach dem Test mit echten Spielständen** (`release/migration_test.js` + Testmaterial vom Hauptchat) – dazu v9 → v10 für die Jahreszeiten.
 - Rehbock-Bast: Parameter (`GWW.PREP_O.rehbock`) nur nach Augenmaß eingestellt; Nahaufnahmen im Bast sehen gut aus, Feinschliff möglich.
 - Rehbock-Wandbild nutzt einen verkleinerten Hirsch-Schädel (kein eigener Rehbock-Schädel).
-- Bei einem Schuss durch den Bast-Hirsch im Wildkammer-Fenster am Haken wurde nur ein Rehbock geprüft; ein Hirsch am Haken (Quad nötig) ist über `wkMakeItem`/`wkModel` geprüft (`t6_wk.js`).
+- Wildkammer: ein Hirsch am Haken (braucht das Quad) wurde nicht im Spiel gehängt, sondern über `wkMakeItem`/`wkModel` geprüft (`t6_wk.js`): Scan-Geweih und Bast-Zustand stimmen.
 - Rothirsch-Scan „sku“ steht unter CC BY-SA 4.0 – die Geweih-Dateien daraus ebenfalls.
 
 ## Vorschlag „Was ist neu“ (schon in `js/login.js`, Datum 16.12.2026)
