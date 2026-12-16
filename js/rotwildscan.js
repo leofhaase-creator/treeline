@@ -171,6 +171,7 @@ function brett(T,bases){const St=stueckAus(T),g=new THREE.Group(),teile=[];
   for(let k=0;k<2;k++){const s=St.seiten[k],sv=k===0?1:-1,q=drehung(s.aeste,sv,null),m=new THREE.Mesh(s.nah,s.mat);
     const b=bases[1-k];m.position.set(b.x,b.y,b.z);m.quaternion.copy(q);m.raycast=()=>{};m.frustumCulled=false;g.add(m);teile.push(m)}
   g.userData.St=St;return g}
+if(typeof GWW!=='undefined')GWW.lizenz('Rothirsch-Geweih (verändert, aus 3D-Scans/Modellen auf Sketchfab): „Cervus canadensis #1, Crania“ (University of Wyoming Libraries, CC BY 4.0), „Deer skull“ (Giebel, CC BY-SA 4.0 – die Geweih-Dateien stehen deshalb ebenfalls unter CC BY-SA 4.0), „Day 235: Massive elk antler“ (emm, CC BY 4.0), „Realistic (Stag) Deer animal 3d model free“ (iRahulRajput, CC BY 4.0, KI-Modell)');
 const R={laden,get ready(){return READY},stueckAus,anbringen,entfernen,farbe,brett,freigeben,STUFEN,IDS};
 laden().then(()=>{if(typeof HT!=='undefined'&&HT.rwsFertig)HT.rwsFertig()});
 return R;

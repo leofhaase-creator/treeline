@@ -155,10 +155,18 @@ function anbringen(a,T){if(!SCAN.ok||!a||!a.glb||!a.glb.head)return null;const S
     s.geo.computeBoundingBox();const y0=s.geo.boundingBox.min.y;
     teile.push({kk:'rehbock',mesh:m,geo:s.geo,matOrig:St.mat,seed:(i,x,y,z)=>{const v=y-y0;return v<.35?v:-1},axis:()=>[0,1,0]})});
   return {w,St,meshes,kr,teile,km}}
+// Gehörn für das Trophäenbrett (Kopf-Raum cm): beide Stangen symmetrisch an den Rosenstöcken, ohne Haut
+function brett(T){const St=stueckAus(T),g=new THREE.Group(),V=(x,y,z)=>new THREE.Vector3(x,y,z),Z=V(0,0,1);
+  const b0=SOCKEL.map(S=>V(...S.b)),ax0=SOCKEL.map(S=>V(...S.ax).normalize());
+  const mx=(Math.abs(b0[0].x)+Math.abs(b0[1].x))/2,mz=(b0[0].z+b0[1].z)/2,my=(b0[0].y+b0[1].y)/2,mid=ax0[0].clone().add(V(-ax0[1].x,ax0[1].y,ax0[1].z)).normalize();
+  for(let k=0;k<2;k++){const Y=k===0?mid.clone():V(-mid.x,mid.y,mid.z),B=basis(Y,Z),m=new THREE.Mesh(St.seiten[k].geo,St.mat);
+    m.position.set(k===0?mx:-mx,my,mz).addScaledVector(Y,-SINK);m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(B.X,B.Y,B.Zz));m.raycast=()=>{};m.frustumCulled=false;g.add(m)}
+  g.userData={St,mx,my,mz};return g}
 function entfernen(R){if(!R)return;R.w.parent&&R.w.parent.remove(R.w);R.kr.forEach(m=>m.geometry.dispose());R.km.dispose();freigeben(R.St);if(typeof GWW!=='undefined')GWW.frei(R.teile)}
 // Kragenfarbe nach Fell (Winter 0–1)
 function farbe(R,winter){if(R&&R.km)kragenFarbe(R.km,winter)}
-return {laden,get ready(){return SCAN.ok},get failed(){return FAIL},stueckAus,anbringen,entfernen,farbe,freigeben,STUECKE,SECHSER};
+if(typeof GWW!=='undefined')GWW.lizenz('Rehbock-Gehörn (verändert, aus 3D-Scans auf Sketchfab, alle CC BY 4.0): „Capreolus capreolus (Roe deer)“ (Mammal Research Institute PAS, Polen), „P1 Cranium“ (Department of Archaeology in Nitra), „Roe deer skull“ (Sofia Menconero), „test scan of deer skull table mount“ (Jakob.Normand)');
+return {laden,get ready(){return SCAN.ok},get failed(){return FAIL},stueckAus,anbringen,entfernen,farbe,brett,freigeben,STUECKE,SECHSER};
 })();
 
 // ===================== Einbau ins Spiel =====================

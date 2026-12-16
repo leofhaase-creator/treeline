@@ -55,6 +55,7 @@ function make(st,seed,kgFrac,alt){const S=spec(st,seed,kgFrac,alt),c=cic(S),wert
 function wertung(a){if(!a)return {ok:false,why:''};const kk=a.kk;
   if(WEIBLICH[kk])return {ok:false,why:'weibliches Stück – keine Wertung'};
   if(JUNG[kk])return {ok:false,why:'Jungtier – keine Wertung'};
+  if(kk==='rehbock'&&a.rb){if(a.rb.keine)return {ok:false,why:'Spießer und Gabler werden nicht gewertet',tro:a.rb};return {ok:true,tro:a.rb}}
   if(kk==='hirsch'&&a.ht){if(!a.ht.wert)return {ok:false,why:'zu schwach für eine Wertung',tro:a.ht};return {ok:true,tro:a.ht}}
   return {ok:true}}
 
@@ -161,8 +162,14 @@ function onHead(root,head,S,opt){opt=opt||{};const ped=pedicles(root,head);if(!p
 // UV einer Knochenstelle des Schädels nahe am Rosenboden (für den Rosenstock auf dem Brett)
 function knochenUV(b){const P=SCH.attributes.position,U=SCH.attributes.uv;let best=1e9,j=0;for(let i=0;i<P.count;i++){const d=(P.getX(i)-b.x)**2+(P.getY(i)-b.y+2.5)**2+(P.getZ(i)-b.z)**2;if(d<best){best=d;j=i}}return [U.getX(j),U.getY(j)]}
 // Präparierte Trophäe: Schädel auf Brett + Geweih (Anzeige-Raum, cm)
-function trophyGroup(T){const g=new THREE.Group(),S=T.S||spec(T.st,T.seed,T.kgFrac);
+function trophyGroup(T){const g=new THREE.Group(),S=T.S||spec(T.st,T.seed,T.kgFrac,T.alt);
   const sm=new THREE.MeshStandardMaterial({map:TEX,roughness:.75,metalness:0,side:THREE.DoubleSide});const sk=new THREE.Mesh(SCH,sm);sk.raycast=()=>{};g.add(sk);
+  // Rehbock: Hirsch-Schädel verkleinert gezeigt (g.userData.sk = Maßstab), Scan-Gehörn dazu
+  if(T.kk==='rehbock'&&typeof RSC!=='undefined'&&RSC.ready){const R=RSC.brett(T),k=R.userData.mx*2/GEW.bases[0].distanceTo(GEW.bases[1]),bm=GEW.bases[0].clone().add(GEW.bases[1]).multiplyScalar(.5);
+    sk.scale.setScalar(.72);sk.position.copy(bm).multiplyScalar(.28);   // Rehbock-Schädel kürzer als der verkleinerte Hirsch-Schädel
+    R.scale.setScalar(1/k);R.position.set(bm.x,bm.y-R.userData.my/k,bm.z-R.userData.mz/k);g.add(R);g.userData.sk=k;g.userData.St=R.userData.St;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
+  // Rothirsch: Scan-Geweih auf den Rosenstöcken des Schädels
+  if(typeof RWS!=='undefined'&&RWS.ready){try{const R=RWS.brett(T,GEW.bases);g.add(R);g.userData.St=R.userData.St;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}catch(e){console.warn('Scan-Brett:',e)}}
   const m=new THREE.Mesh(geo(S,GEW.bases),mat(S.a));m.raycast=()=>{};m.frustumCulled=false;g.add(m);
   for(let s=0;s<2;s++){const F=ROSE[S.sides[s]][s],f=fuss(S,s,'brett',[F[8],F[9]],mat(S.a));f.matrix.premultiply(new THREE.Matrix4().makeTranslation(GEW.bases[s].x,GEW.bases[s].y,GEW.bases[s].z));m.add(f)}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
 return {ready:false,onReady:[],HOCH:-2.3,FELL:.55,NAH:22,ZELLE:1.4,ST,MASS,MED,MEDAL,PREIS,AB_STUFE,load,pickStage,spec,cic,make,nameOf,wertung,geo,light,onHead,trophyGroup,pedicles,rng,
@@ -206,24 +213,24 @@ if(typeof wkModel==='function'){const _wm=wkModel;wkModel=function(it){HT.next=i
 
 // ---------- Präparieren (800 $): Eintrag in SH.trophaeen ----------
 function htList(){if(typeof SH==='undefined'||!SH)shopLoad();if(!Array.isArray(SH.trophaeen))SH.trophaeen=[];return SH.trophaeen}
-function htPrep(a){if(!a||!a.ht||a.htPrep)return;if(typeof SH==='undefined'||!SH)shopLoad();
-  if(SH.money<HT.PREIS){msg('Zu wenig Geld: Präparieren kostet '+fmtD(HT.PREIS),2.6);return}
-  const T=a.ht;earn(-HT.PREIS);const L=htList();
-  L.push({id:'t'+Date.now().toString(36),kk:'hirsch',st:T.st,seed:T.seed,kg:+T.kgFrac.toFixed(3),n:T.name,e:T.e,p:T.pts,m:T.medal,
-    alter:a.ageLabel,gew:a.kg,tag:typeof SAVE!=='undefined'?SAVE.tag:1,t:Date.now()});
+function htPrep(a){const T=a&&(a.ht||a.rb);if(!T||a.htPrep)return;if(typeof SH==='undefined'||!SH)shopLoad();
+  const preis=T.preis||HT.PREIS;if(SH.money<preis){msg('Zu wenig Geld: Präparieren kostet '+fmtD(preis),2.6);return}
+  earn(-preis);const L=htList();
+  const E=a.rb?{kk:'rehbock',st:T.stufe,seed:T.seed,jahre:T.jahre,staerke:+T.staerke.toFixed(3),n:T.name,e:[T.ends,0],en:T.ends,p:T.pts,m:T.medal}:{kk:'hirsch',st:T.st,seed:T.seed,kg:+T.kgFrac.toFixed(3),alt:T.alt?1:0,n:T.name,e:T.e,p:T.pts,m:T.medal};
+  L.push(Object.assign({id:'t'+Date.now().toString(36)},E,{alter:a.ageLabel,gew:a.kg,tag:typeof SAVE!=='undefined'?SAVE.tag:1,t:Date.now()}));
   a.htPrep=true;shopSave();if(typeof saveSoon==='function')saveSoon('Trophäe präpariert');htWall();
   msg('Trophäe wird präpariert – sie hängt jetzt an der Trophäenwand in der Lodge',3.2);if(typeof revOpen!=='undefined'&&revOpen)htBox()}
 // ---------- Auswertung: Kasten „Trophäe“ links ----------
 let htCur=null;
 function htBox(){const lp=$('revLP');if(!lp)return;let box=$('htBox');const r=typeof RL==='function'?RL()[revI]:null,a=r&&r.animal;
-  if(!a||!(a.ht||HT.wertung(a).why)||a.state!=='down'){if(box)box.remove();return}
+  if(!a||!(a.ht||a.rb||HT.wertung(a).why)||a.state!=='down'){if(box)box.remove();return}
   if(!box){box=document.createElement('div');box.id='htBox';lp.insertBefore(box,$('revSum'))}
-  htCur=a;const w=HT.wertung(a),T=a.ht;let h='<div class="htH">Trophäe'+(T?' · Geweih':'')+'</div>';
-  if(T){h+='<div class="htN"><b>'+htEsc(T.name)+'</b><span>'+T.e[0]+' + '+T.e[1]+' Enden</span></div>'}
+  htCur=a;const w=HT.wertung(a),T=a.ht||a.rb;let h='<div class="htH">Trophäe'+(T?(a.rb?' · Gehörn':' · Geweih'):'')+'</div>';
+  if(T){h+='<div class="htN"><b>'+htEsc(T.name)+'</b><span>'+(a.rb?T.ends:T.e[0]+' + '+T.e[1])+' Enden</span></div>'}
   if(w.ok&&T){const M=HT.MEDAL[T.medal];h+='<div class="htP"><span><b>'+htNum(T.pts)+'</b> CIC-Punkte</span><span class="htM" style="color:'+M.c+';border-color:'+M.c+'">'+(M.i?M.i+' ':'')+M.n+'</span></div>'
     +'<details class="htD"><summary>Messwerte</summary><table>'+T.rows.map(r=>'<tr><td>'+htEsc(r[0])+'<br><small>'+htEsc(r[1])+'</small></td><td>'+htNum(r[3])+'</td></tr>').join('')+'</table></details>'}
   else h+='<div class="htK">Keine Wertung – '+htEsc(w.why.replace(/ – keine Wertung$/,''))+'</div>';
-  if(T){if(a.htPrep)h+='<div class="htOk">✓ präpariert – hängt an der Trophäenwand</div>';else h+='<button id="htPrepB" class="panel">Trophäe präparieren lassen · '+fmtD(HT.PREIS)+'</button>'}
+  if(T){if(a.htPrep)h+='<div class="htOk">✓ präpariert – hängt an der Trophäenwand</div>';else h+='<button id="htPrepB" class="panel">Trophäe präparieren lassen · '+fmtD(T.preis||HT.PREIS)+'</button>'}
   box.innerHTML=h;const b=$('htPrepB');if(b)b.onclick=e=>{e.stopPropagation();htPrep(htCur)};
   // alte Zeile „Trophäe“ in der Tabelle weglassen (steht jetzt im Kasten)
   const tf=$('revFacts');if(tf)for(const tr of [...tf.querySelectorAll('tr')])if(tr.firstChild&&tr.firstChild.textContent==='Trophäe')tr.remove()}
@@ -245,11 +252,15 @@ if(typeof revPanels==='function'){const _rp=revPanels;revPanels=function(){const
 
 // ---------- Lodge: Trophäenwand (die drei stärksten) ----------
 const HTW={g:null,key:''};
-function htSorted(){return htList().slice().sort((a,b)=>(b.p||0)-(a.p||0)||b.t-a.t)}
+const htScore=t=>t.kk==='rehbock'?(t.p!=null?t.p+80:0):(t.p||0);   // Rehbock-Punkte sind niedriger: +80 gleicht an die Hirsche an
+function htSorted(){return htList().slice().sort((a,b)=>htScore(b)-htScore(a)||b.t-a.t)}
+// Listeneintrag → fertiges Stück (Rothirsch: HT.make, Rehbock: RBS.bock); alte Einträge ohne alt/kk bleiben gültig
+function htFull(T){if(T.kk==='rehbock'&&typeof RBS!=='undefined')return Object.assign(RBS.bock(T.seed,T.jahre||3,T.staerke==null?-1:T.staerke),{kk:'rehbock'});return HT.make(T.st,T.seed,T.kg,!!T.alt)}
+const htEn=t=>t.kk==='rehbock'?(t.en||(t.e&&t.e[0])||0)+' Enden':t.e[0]+' + '+t.e[1]+' Enden';
 function htWall(){if(typeof LODGE==='undefined'||!LODGE.int||!HT.ready)return;const L=htSorted().slice(0,3),key=L.map(t=>t.id).join(',');if(key===HTW.key&&HTW.g)return;
   if(HTW.g){LODGE.int.remove(HTW.g);HTW.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry!==HT.SCH)o.geometry.dispose()})}
   HTW.key=key;HTW.g=new THREE.Group();const X=L.length===1?[2.3]:L.length===2?[1.85,2.75]:[2.3,1.45,3.15];
-  L.forEach((T,i)=>{const g=HT.trophyGroup(T);g.scale.setScalar(i?.0062:.0074);g.position.set(X[i],i?1.86:1.92,-2.98);HTW.g.add(g)});LODGE.int.add(HTW.g);
+  L.forEach((T,i)=>{const g=HT.trophyGroup(htFull(T));g.scale.setScalar((i?.0062:.0074)*(g.userData.sk||1));g.position.set(X[i],i?1.86:1.92,-2.98);HTW.g.add(g)});LODGE.int.add(HTW.g);
   // runde Platzhalter-Schilder der Wand ausblenden, sobald Trophäen hängen
   LODGE.int.children.forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='CylinderGeometry'&&Math.abs(o.position.y-1.85)<.01&&Math.abs(o.position.z+3)<.01)o.visible=!L.length})}
 if(typeof lodgeEnter==='function'){const _le=lodgeEnter;lodgeEnter=function(){const x=_le.apply(this,arguments);try{htWall()}catch(e){console.warn(e)}return x}}
@@ -269,16 +280,16 @@ function htOvEl(){let ov=$('htOv');if(ov)return ov;ov=document.createElement('di
   const up=e=>pts.delete(e.pointerId);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
   d.addEventListener('wheel',e=>{HV.dist=Math.max(.6,Math.min(4,HV.dist*(1+e.deltaY*.001)));e.preventDefault()},{passive:false});
   return ov}
-function htShow(i){const L=htSorted();if(!L.length)return;HV.i=Math.max(0,Math.min(L.length-1,i));const T=L[HV.i],F=HT.make(T.st,T.seed,T.kg);
+function htShow(i){const L=htSorted();if(!L.length)return;HV.i=Math.max(0,Math.min(L.length-1,i));const T=L[HV.i],F=htFull(T);
   if(HV.g){HV.sc.remove(HV.g);HV.g.traverse(o=>{if(o.isMesh&&o.geometry!==HT.SCH)o.geometry.dispose()})}
-  HV.g=HT.trophyGroup(F);HV.g.scale.setScalar(.01);HV.g.position.y=-.1;HV.sc.add(HV.g);
-  $('htL').innerHTML='<h3>Trophäen ('+L.length+')</h3>'+L.map((t,k)=>{const M=HT.MEDAL[t.m||'none'];return '<button class="it'+(k===HV.i?' on':'')+'" data-i="'+k+'">'+htEsc(t.n)+' · '+t.e[0]+' + '+t.e[1]+
+  HV.g=HT.trophyGroup(F);HV.g.scale.setScalar(.01*(HV.g.userData.sk?1.5*HV.g.userData.sk:1));HV.g.position.y=-.1;HV.sc.add(HV.g);
+  $('htL').innerHTML='<h3>Trophäen ('+L.length+')</h3>'+L.map((t,k)=>{const M=HT.MEDAL[t.m||'none'];return '<button class="it'+(k===HV.i?' on':'')+'" data-i="'+k+'">'+htEsc(t.n)+' · '+htEn(t)+
     '<small>'+(t.p!=null?htNum(t.p)+' CIC'+(M.i?' · '+M.i+' '+M.n:''):'keine Wertung')+' · Tag '+t.tag+'</small></button>'}).join('');
   $('htL').querySelectorAll('button.it').forEach(b=>b.onclick=()=>htShow(+b.dataset.i));
-  const M=HT.MEDAL[F.medal];let h='<div class="htT">'+htEsc(F.name)+'</div><div>Rothirsch · '+htEsc(T.alter||'')+(T.gew?' · '+T.gew+' kg':'')+' · Tag '+T.tag+'</div><div class="big">'+F.e[0]+' + '+F.e[1]+' Enden</div>';
-  if(F.wert)h+='<div class="big"><b>'+htNum(F.pts)+'</b> CIC-Punkte</div><div class="htM" style="color:'+M.c+';border-color:'+M.c+'">'+(M.i?M.i+' ':'')+M.n+'</div><table>'+F.rows.map(r=>'<tr><td>'+htEsc(r[0])+' <small style="opacity:.7">'+htEsc(r[1])+'</small></td><td>'+htNum(r[3])+'</td></tr>').join('')+'</table>';
-  else h+='<div style="opacity:.8;margin-top:6px">Keine Wertung – zu schwach</div>';
-  h+='<p style="font-size:12px;opacity:.6;margin-top:10px">Schädel und Geweih nach „Deer skull“ von Giebel (Sketchfab), CC BY-SA 4.0, bearbeitet</p>';$('htR').innerHTML=h;HV.auto=true}
+  const M=HT.MEDAL[F.medal];let h='<div class="htT">'+htEsc(F.name)+'</div><div>'+(T.kk==='rehbock'?'Rehbock':'Rothirsch')+' · '+htEsc(T.alter||'')+(T.gew?' · '+T.gew+' kg':'')+' · Tag '+T.tag+'</div><div class="big">'+htEn(T)+'</div>';
+  if(T.kk==='rehbock'?!F.keine:F.wert)h+='<div class="big"><b>'+htNum(F.pts)+'</b> CIC-Punkte</div><div class="htM" style="color:'+M.c+';border-color:'+M.c+'">'+(M.i?M.i+' ':'')+M.n+'</div><table>'+F.rows.map(r=>'<tr><td>'+htEsc(r[0])+' <small style="opacity:.7">'+htEsc(r[1])+'</small></td><td>'+htNum(r[3])+'</td></tr>').join('')+'</table>';
+  else h+='<div style="opacity:.8;margin-top:6px">'+(T.kk==='rehbock'?'Keine Wertung – Spießer und Gabler werden nicht gewertet':'Keine Wertung – zu schwach')+'</div>';
+  h+='<p style="font-size:12px;opacity:.6;margin-top:10px">Schädel nach „Deer skull“ von Giebel (Sketchfab), CC BY-SA 4.0, bearbeitet; Geweih aus Scans (siehe Lizenzen im Menü)</p>';$('htR').innerHTML=h;HV.auto=true}
 function htOpen(){const L=htList();if(!L.length){msg('Noch keine präparierten Trophäen – nach dem Bergen eines Hirschs in der Auswertung „Trophäe präparieren lassen“',3.6);return}
   if(!HT.ready){msg('Trophäen werden noch geladen – gleich nochmal',2.4);return}
   if(!HV.sc){HV.sc=new THREE.Scene();HV.sc.background=new THREE.Color(0x231a12);HV.sc.add(new THREE.HemisphereLight(0xfff1dc,0x3a2a1c,.85));const l=new THREE.DirectionalLight(0xffe6c4,1.05);l.position.set(1.5,2,3);HV.sc.add(l);
