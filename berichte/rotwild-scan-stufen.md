@@ -69,11 +69,12 @@ stehen die Geweih-Dateien unter CC-BY-SA-4.0. Die GLB-Quellen liegen nicht im Re
 - geändert: `werkzeuge/testordner.sh` (eine Zeile: kopiert `rotwild_stufen` nach `test/models/trophaeen/`).
 - **nicht** geändert: `js/`, `shop.html`, `index.html`, `SAVE_V`, `SAVE_MIGR`, `TL_NEWS`.
 - Neue Spielstand-Felder: keine. Neue globale Namen: nur auf der Prüfseite `RWS` und `vmLights` (vorher gesucht, keine Kollision im Spiel).
-- Auf `main`: eigener Commit nur mit `test/rotwild-scan-1216.*`, `test/models/trophaeen/rotwild_stufen/`, `models/trophaeen/rotwild_stufen/`.
+- Auf `main`: eigener Commit **`8473e01`** nur mit `test/rotwild-scan-1216.*`, `test/models/trophaeen/rotwild_stufen/`, `models/trophaeen/rotwild_stufen/`.
 
 ## Tests
 - `werkzeuge/browsertests/rotwild_scan/bilder.sh` (Server aus `aufbau.sh`): Einzelansicht alle Knöpfe, Ziehen + Mausrad, Vorher/Nachher, Touch 844×390, Übersicht ganz (24 Bilder), „Neue Varianz“, Zelle antippen,
   Nahbilder aller Verschmelzstellen und der Rose je Stufe. Zusätzlich gegen den aktuellen `main`-Stand (dortiges `test/js/`) geprüft: lädt, keine Konsolenfehler.
+- **Live geprüft:** GitHub Pages hat `8473e01` veröffentlicht; die Adresse oben lädt im Testbrowser alle 8 Stufen, zeigt den neuen Stand, Konsole ohne Fehler (`live_pages.jpg`).
 - Geladen werden nur Hirschmodell, die 8 Geweih-Dateien und das alte Geweih (für Vorher) – kein Schwarzwild, Fuchs, Pflanzen, Wald.
 
 ## Offene Punkte
