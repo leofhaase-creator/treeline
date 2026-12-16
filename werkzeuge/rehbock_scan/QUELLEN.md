@@ -10,3 +10,15 @@ Die vier GLB-Dateien liegen nur in der Arbeitsumgebung (`quelle/`, nicht im Repo
 | normand | test scan of deer skull table mount | Jakob.Normand | https://sketchfab.com/3d-models/test-scan-of-deer-skull-table-mount-453f261323814606847cb7ccc96d5381 | Sechser, dunkelbraun mit hellen Perlenspitzen, Textur 4096², mit Ständer und Brett (werden abgeschnitten) |
 
 Hinweis: Im Auftrag standen 3 Modelle, angehängt waren 4 Dateien. Alle vier wurden angesehen.
+
+## Wo welcher Scan steckt (Stufen, Prüfseite „Alle Stücke“, `models/trophaeen/rehbock_stufen/`)
+
+| Stufe | Form aus | Hinweis |
+|---|---|---|
+| Spießer | p1 | p1 ist in Wahrheit ein Spießer (beide Stangen ohne Sprosse); Spitze weich gerundet, kürzer |
+| Vordergabler | p1 + Vorderspross aus menconero | Spross weich angesetzt |
+| Hintergabler | p1 + Hinterspross aus normand | der Hinterspross von capreolus ist zu kurz (≈1,5 cm) – darum normand |
+| Sechser | capreolus, menconero, normand | drei echte Sechser, Ständer/Brett von normand entfernt; Seed wählt einen |
+| Achter | menconero + Gabel aus normand | Vorderspross oben gegabelt, Gabel = echte Sprossspitze von normand |
+| alter Bock | einer der drei Sechser | erst beim Anzeigen verformt: kürzer, dünner, stumpfer |
+| Farbe (alle) | normand | Farbverlauf und Perlenspitzen aus der normand-Textur, Normalentextur aus der Form gebacken |
