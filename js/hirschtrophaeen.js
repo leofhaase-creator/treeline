@@ -146,7 +146,7 @@ function fuss(S,s,art,uvFuss,matFuss){const F=ROSE[S.sides[s]][s],L=GEW.st[S.sid
   const rows=[];for(let j=0;j<=8;j++){const v=j/8*Math.PI*2;rows.push((i,d)=>{const t=t0*pe[i]*(Math.sin(v)>0?1:.7);return L.c.clone().addScaledVector(d,L.r[i]*.96+Math.cos(v)*t).addScaledVector(n,-Math.sin(v)*t*.9+t*.15)})}
   if(S.sides[s]>0){const ring=new THREE.Mesh(loft(L,rows,[F[8],F[9]]),mat(S.a));ring.raycast=()=>{};ring.castShadow=true;g.add(ring)}
   // Rosenstock: oben knapp in der Stange, unten breiter in den Kopf
-  const len=art==='kopf'?3.6:3.2,flare=art==='kopf'?1.12:1.08,st=[[-.5,.9],[.6,.94],[len*.45,1.06],[len,flare]].map(([z,k])=>(i,d)=>L.c.clone().addScaledVector(d,L.r[i]*k).addScaledVector(n,z));
+  const len=art==='kopf'?3.6:4.4,flare=art==='kopf'?1.12:1.14,st=[[-.5,.9],[.6,.94],[len*.45,1.06],[len,flare]].map(([z,k])=>(i,d)=>L.c.clone().addScaledVector(d,L.r[i]*k).addScaledVector(n,z));
   const sm=new THREE.Mesh(loft(L,st,uvFuss||[.5,.5],art==='kopf'?[.008,.006]:[.01,.01]),matFuss);sm.raycast=()=>{};sm.castShadow=true;g.add(sm);
   return g}
 // Geweih an einen Kopfknochen hängen; liefert die Gruppe (für Entfernen/Tausch)
