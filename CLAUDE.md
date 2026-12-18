@@ -72,13 +72,15 @@ Stand 18.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - wildbestand.js – fester Wildbestand (jedes Stück eigenes Tier) – `WB`
 - wildgruppen.js – Wild erscheint, zieht, Rudel – `WG`
 - wildlichtung.js – mehr Wild auf Lichtungen vor Kanzeln – `WLICHT`
+- hauptansicht.js – Auswertung: Knopf „Haupt“ (Kamera fliegt an Kopf und Geweih) – `HAUPT`
+- muskeln_innen.js – Schussanalyse: Muskeln bleiben im Körper (Eckpunkte außerhalb der Trefferzonen werden zurückgesetzt) – `MUSI`
 - health.js – Gesundheit, Anschuss, Schweiß-Zeichen – `hpHit updateHealth ANSCHUSS`
 - blood.js – Blut: Flecken, Spritzer, Fährte – `BLOOD_FX addDecal`
 - review.js – Shot-Review (Treffer am durchsichtigen Stück) – `recordShot revScene`
 - anatomie.js – Organe, Knochen, Geschossweg – `ANA`
 - nachsuche.js – Nachsuche mit Wundbett – `NSU`
 - wildkammer.js – Bergen, Wildkammer, Zerwirken – `WK`
-- hirschtrophaeen.js – Hirsch- und Rehbock-Trophäen (Stufe, CIC-Wertung, präparieren, Wand, Betrachter) – `HT`
+- hirschtrophaeen.js – Hirsch-, Damhirsch- und Rehbock-Trophäen (Stufe, Auslage, CIC-Wertung, präparieren, Wand, Betrachter) – `HT`
 - rotwildscan.js – Rothirsch-Scan-Geweihe je Stufe (schwach/mittel/stark, Kopf-Anpassung, Brett) – `RWS`; Dateien `models/trophaeen/rotwild_stufen/`
 - rehbockstufen.js – Rehbock-Regeln ohne 3D: Stufe, Erbanlage, Masse, CIC – `RBS`
 - rehbockscan.js – Rehbock-Scan-Gehörne (Spießer … alter Bock, Kopf-Anpassung, Brett, Einbau in `makeGLBAnimal`) – `RSC`; Dateien `models/trophaeen/rehbock_stufen/`
@@ -86,6 +88,8 @@ Stand 18.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - damwild_scanschaufel.js – Damhirsch-Schaufeln aus Scan (`models/trophaeen/damhirsch_schaufeln.bin`) – `DSS`
 - damwild_trophaeen.js / damwild_schaufel.js / trophaeen.js – von `index.html`, `shop.html`, `lab.html`, `netz.html` **nicht geladen**, aber noch gebraucht von Prüfseiten in `test/` (`test/trophaeen.html`, `test/hirsch_scan.html` laden `trophaeen.js`; `test/damwild_stufen.html` lädt alle drei) – `DTRO DSCH TRO`. Nicht löschen, solange diese Seiten bleiben: `testordner.sh` kopiert `js/*.js` nach `test/js/`.
 - lab.js – nur für `lab.html` – `LAB_KINDS GAIT_UI`
+
+- Testordner-Werkzeuge (nur `werkzeuge/testordner/`, `testordner.sh` baut sie ein): `testhilfen.js` (Test-Menü, +XP), `trophaeenraum.js` (Trophäenraum, `TRR`), `hegetest.js` (Hege-Test mit Marken, `HEGE`). Nie in `js/`.
 
 **Wo kommt Neues hin?**
 - Neue Tierart: eigene `js/<name>.js` (Muster `damwild_spiel.js`), Eintrag in `index.html` **nach** `animals.js` und `wildbestand.js`; Jagdzeit in `jagdzeiten.js`, Werte je Monat in `jahreszeit_werte.js`. Nie in `animals.js` hineinwuchern.

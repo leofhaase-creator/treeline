@@ -3,15 +3,16 @@
 // Jedes Stück ist ein eigenes Tier: id, Art, Geschlecht, Geburtsmonat (fortlaufend, JL.abs), Stärke 0–99, Muttertier (id), Geweih-Seed, Zahl der Jungtiere.
 // Die Wildgruppen auf der Insel werden aus diesem Bestand gezogen (dieselben Stücke kommen wieder), erlegte Stücke verschwinden.
 // Monatswechsel: Altern (Klassen aus dem Alter: am 1. April wird aus dem Kalb ein Schmaltier …), Setzzeit, natürliche Verluste, Zuwachs mit Obergrenze.
+// mm: zusätzliche Sterblichkeit männlicher Stücke ab 2 Jahren je Monat (Jagd, Kämpfe, Brunft) → die meisten Hirsche sind jung · wm: Altersabfall der Männchen im Startbestand (Faktor je Jahr)
 // Spielstand (SAVE_V 10): wild = {n: nächste id, l: [[id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf], …]}
 //   code: 0/1 Rotwild m/w, 2/3 Damwild, 4/5 Rehwild, 6/7 Schwarzwild, 8/9 Fuchs. wild = null → neuer Startbestand.
 // Neuer globaler Name: WB.
 const WB=(()=>{
 const ART={ // start: Startbestand · K: Obergrenze (Lebensraum) · alt: ab hier steigt die Sterblichkeit · max: Höchstalter (Jahre) · setz: Setzmonate (1–12)
-  r:{n:'Rotwild',start:40,K:70,alt:13,max:18,setz:[6],jung:1,fy:.22,f1:.14,wf:.6},
-  d:{n:'Damwild',start:40,K:70,alt:12,max:16,setz:[6],jung:1,fy:.24,f1:.15,wf:.6},
+  r:{n:'Rotwild',start:40,K:70,alt:13,max:18,setz:[6],jung:1,fy:.22,f1:.14,wf:.6,mm:.014,wm:.74},
+  d:{n:'Damwild',start:40,K:70,alt:12,max:16,setz:[6],jung:1,fy:.24,f1:.15,wf:.6,mm:.014,wm:.74},
   h:{n:'Rehwild',start:50,K:90,alt:9,max:13,setz:[5],jung:2,fy:.28,f1:.16,wf:.6},
-  s:{n:'Schwarzwild',start:60,K:110,alt:8,max:12,setz:[3,4],jung:6,fy:.42,f1:.24,wf:.65},
+  s:{n:'Schwarzwild',start:84,K:154,alt:8,max:12,setz:[3,4],jung:6,fy:.42,f1:.24,wf:.65},
   f:{n:'Fuchs',start:10,K:20,alt:6,max:9,setz:[4],jung:5,fy:.3,f1:0,wf:.5}};
 const ARTEN=Object.keys(ART),CODE=['r','r','d','d','h','h','s','s','f','f'];
 const S={n:1,l:[],byId:new Map(),q:null};
@@ -54,8 +55,11 @@ function startArt(a,N,t){const A=ART[a],setz=A.setz,yb=()=>{const mo=pick(setz);
   // Alte Stücke: Alter 2 … max, nach oben seltener
   const W=[];for(let y=2;y<=A.max-1;y++)W.push(Math.pow(.84,y-2));const ws=W.reduce((p,q)=>p+q,0);
   const ageY=()=>{let r=rnd()*ws;for(let i=0;i<W.length;i++){if((r-=W[i])<=0)return i+2}return 2};
+  // Männchen (Rot-/Damwild): Alter fällt steiler ab – die meisten sind 1–4 Jahre, über 8 Jahre nur wenige
+  const WM=[];if(A.wm){for(let y=2;y<=A.max-1;y++)WM.push(Math.pow(A.wm,y-2))}const wms=WM.reduce((p,q)=>p+q,0);
+  const ageM=()=>{let r=rnd()*wms;for(let i=0;i<WM.length;i++){if((r-=WM[i])<=0)return i+2}return 2};
   const str=()=>50+(rnd()+rnd()+rnd()-1.5)*42;
-  for(let i=0;i<na;i++){const w=rnd()<A.wf,y=ageY(),x=neu(a,w,yb()-12*y,str());if(w&&y>=3&&rnd()<.85)x.p=ri(1,y-2);ad.push(x)}
+  for(let i=0;i<na;i++){const w=rnd()<A.wf,y=!w&&A.wm?ageM():ageY(),x=neu(a,w,yb()-12*y,str());if(w&&y>=3&&rnd()<.85)x.p=ri(1,y-2);ad.push(x)}
   for(let i=0;i<n1;i++)neu(a,rnd()<.5,yb()-12,str());
   // Jungtiere: je Muttertier (erwachsen, weiblich) höchstens A.jung
   const mut=ad.filter(x=>x.w&&alterM(x,t)>=20);let k=0;
@@ -73,6 +77,7 @@ function monat(){const t=now(),mo=((t%12)+12)%12+1,dicht={};for(const a of ARTEN
   for(const x of S.l){const A=ART[x.a],m=alterM(x,t),y=m/12,j=jg(x,t),d=dicht[x.a];
     let p=j===0?(m<1?.03:.018)*([12,1,2,3].includes(mo)?1.7:1):.006;
     if(y>A.alt)p=.03+(y-A.alt)*.012;if(y>=A.max)p=1;
+    if(!x.w&&A.mm&&j>=2)p+=A.mm;
     p*=1+4*Math.max(0,d-.75);if(rnd()<p)tot.add(x.id)}
   // Setzzeit: Rehwild Mai, Rot-/Damwild Juni, Frischlinge vor allem März–April (wenige übers Jahr), Füchse April
   for(const a of ARTEN){const A=ART[a],d=dicht[a],fd=clamp(1.3-d,.05,1);if(d>1.1)continue;
@@ -138,6 +143,8 @@ return {ART,ARTEN,S,start,startArt,monat,weg,grob,packen,laden,kk,jg,stufe,kgAnt
 // ===================== Einbau ins Spiel =====================
 if(typeof pickGroup==='function'&&typeof document!=='undefined'){
 const wbAn=()=>typeof tdOn==='function'&&tdOn()&&!(typeof STUT!=='undefined'&&STUT.on);
+// Schwarzwild kommt etwa 40 % häufiger vor (mehr Rotten und Einzelstücke): Gruppen-Gewichte der Sauen × 1,4 (Bestand: start/K × 1,4 in ART)
+if(typeof GROUPS!=='undefined'&&!GROUPS.sauMehr){GROUPS.sauMehr=1;for(const g of GROUPS)if(g.k==='bache'||g.k==='ueberl'||g.k==='keiler')g.w*=1.4}
 // Gruppe: welche Art kommt, entscheidet wie bisher die Tageszeit (pickGroup); welche Stücke, entscheidet der Bestand
 {const _pg=pickGroup;pickGroup=function(){if(!wbAn())return _pg.apply(this,arguments);
   for(let n=0;n<8;n++){const L=WB.gruppe(_pg.apply(this,arguments));if(L)return L}
@@ -153,7 +160,7 @@ const wbAn=()=>typeof tdOn==='function'&&tdOn()&&!(typeof STUT!=='undefined'&&ST
 const DAM_STUECK=typeof DAMSPIEL!=='undefined'&&DAMSPIEL.STUFE_STUECK||[];
 {const _mk=makeAnimal;makeAnimal=function(kk){const Q=WB.S.q,x=Q&&Q[kk]&&Q[kk].length?Q[kk].shift():null;if(!x)return _mk.apply(this,arguments);
   const t=JL.abs(),st=WB.stufe(x,t),kf=WB.kgAnteil(x,t),HTok=typeof HT!=='undefined';
-  if(kk==='hirsch'&&HTok)HT.next={st:WB.alterM(x,t)/12>=13&&st>=3?3:st,seed:x.seed,kg:kf,alt:WB.alterM(x,t)/12>=13&&st>=3};
+  if(kk==='hirsch'&&HTok)HT.next={st:WB.alterM(x,t)/12>=13&&st>=3?3:st,seed:x.seed,kg:kf,alt:WB.alterM(x,t)/12>=13&&st>=3,aw:HT.auslage?HT.auslage(x.seed):undefined};
   // Rehbock: Alter im Geweih-Jahr (ab Januar), Stärke und Seed → Stufe, Maße und CIC (rehbockstufen.js)
   if(kk==='rehbock'&&typeof RSC!=='undefined'){const mo=((t%12)+12)%12+1,tA=t-(mo-1+12)%12;RSC.next={seed:x.seed,jahre:Math.max(1,WB.jg(x,tA)),staerke:x.s/100}}
   if(kk==='damhirsch'&&typeof DAMSPIEL!=='undefined'&&DAMSPIEL.setNext)DAMSPIEL.setNext({seed:x.seed,tier:st});

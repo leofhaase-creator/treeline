@@ -46,8 +46,9 @@ function material(id,perl){const D=DATEN[id],k=Math.round(clamp(perl,.4,1.8)*20)
 const MAT_LEICHT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.66,metalness:0});
 
 // Umform-Werte: Stärke st 0–1 (schwach 0 / mittel 0,5 / stark 1) → ±15 % Länge, Masse, Auslage, Perlung, Kronengröße; Seed → ±5 % und leicht verschiedene Sprosslängen
-function werte(st,seed,alt){const R=HT.rng((seed^0x2545f491)>>>0);R();const f=(st-.5)*2,v=()=>R()-.5;
-  const o={f,kL:1+.15*f,kD:1+.15*f,perl:1+.3*f,ausl:.15*f+v()*.08,krone:1+.15*f,stumpf:alt?.6:0,seiten:[]};
+function werte(st,seed,alt,aw){const R=HT.rng((seed^0x2545f491)>>>0);R();const f=(st-.5)*2,v=()=>R()-.5;
+  // Auslage: aw 0–1 (eng … sehr weit, wie die CIC-Zeile); ohne aw (alte Einträge) wie früher
+  const o={f,kL:1+.15*f,kD:1+.15*f,perl:1+.3*f,ausl:aw!=null?-.38+1.3*aw+v()*.04:.15*f+v()*.08,krone:1+.15*f,stumpf:alt?.6:0,seiten:[]};
   o.kL*=1+v()*.10;o.kD*=1+v()*.06;o.perl*=1+v()*.16;
   for(let s=0;s<2;s++){const kS=[];for(let k=0;k<12;k++)kS.push(1+v()*.16);o.seiten.push({kL:1+v()*.03,kS})}
   // ungerade: welche Seite (0/1) aus welcher Nachbarstufe
@@ -83,7 +84,7 @@ function geometrie(S,o,sv,ss,kG){const {pos,nor}=umformen(S,o,sv,ss,kG),g=new TH
 const IDS=['spiesser','sechser','achter','zehner','zwoelfer','vierzehner','sechzehn'];   // HT-Stufe (0–6) → Datei
 let READY=false,LOADP=null;
 function laden(){if(LOADP)return LOADP;LOADP=stufenLaden().then(()=>{READY=true;return true}).catch(e=>{console.warn('Rotwild-Scan nicht geladen:',e&&e.message);return false});return LOADP}
-function stueckAus(T){const S=T.S,alt=!!T.alt,hi=Math.max(S.sides[0],S.sides[1]),id=alt?'alt':IDS[hi],st=T.kgFrac==null?.5:T.kgFrac,o=werte(st,S.seed,alt),D=DATEN[id];
+function stueckAus(T){const S=T.S,alt=!!T.alt,hi=Math.max(S.sides[0],S.sides[1]),id=alt?'alt':IDS[hi],st=T.kgFrac==null?.5:T.kgFrac,o=werte(st,S.seed,alt,S.aw),D=DATEN[id];
   // Seite k (0 = +x) gehört zu HT-Seite 1−k (wie HT.onHead: ped.p[s])
   const quelle=[0,1].map(k=>alt?'alt':IDS[S.sides[1-k]]);
   const seiten=[0,1].map(k=>{const q=quelle[k],Dq=DATEN[q],Sn=Dq.nah[k],Sl=Dq.leicht[k],kG=q===id?1:D.nah[k].aeste[0].L/Sn.aeste[0].L,sv=k===0?1:-1;
@@ -121,8 +122,10 @@ function rosenOrt(T,b0,Y,r){const b=b0.clone();for(let it=0;it<3;it++){const R=r
 // die Vorwärtsrichtung des Scans (z) bleibt vorn. ?tilt mischt die Rosenachse zur Kopfhaut hin (0 = nur Sehne).
 const SINK=.35,TILT=.25;
 const ZIEL=[.30,.84,-.45];
-function drehung(ae,sv,hautY){const dm=V3(...ae[0].d).normalize(),zm=V3(0,0,1).addScaledVector(dm,-dm.z).normalize(),xm=new THREE.Vector3().crossVectors(zm,dm);
-  const dt=V3(ZIEL[0]*sv,ZIEL[1],ZIEL[2]).normalize(),zt=V3(0,0,1).addScaledVector(dt,-dt.z).normalize(),xt=new THREE.Vector3().crossVectors(zt,dt);
+// Auf dem Brett stehen die Stangen aufrecht in der Brett-Ebene (Rothirsch am Kopf: nach hinten geneigt, an der Wand würde das in die Wand ragen)
+const ZIEL_BRETT=[.34,.94,.02];
+function drehung(ae,sv,hautY,ziel){ziel=ziel||ZIEL;const dm=V3(...ae[0].d).normalize(),zm=V3(0,0,1).addScaledVector(dm,-dm.z).normalize(),xm=new THREE.Vector3().crossVectors(zm,dm);
+  const dt=V3(ziel[0]*sv,ziel[1],ziel[2]).normalize(),zt=V3(0,0,1).addScaledVector(dt,-dt.z).normalize(),xt=new THREE.Vector3().crossVectors(zt,dt);
   const M=new THREE.Matrix4().makeBasis(dm,zm,xm),T=new THREE.Matrix4().makeBasis(dt,zt,xt),R=T.multiply(M.transpose()),q=new THREE.Quaternion().setFromRotationMatrix(R);
   if(hautY&&TILT>0){const Y=V3(0,1,0).applyQuaternion(q),Yz=Y.clone().lerp(hautY,TILT).normalize();q.premultiply(new THREE.Quaternion().setFromUnitVectors(Y,Yz))}
   return q}
@@ -168,7 +171,7 @@ function entfernen(R){if(!R)return;R.w.parent&&R.w.parent.remove(R.w);R.kr.forEa
 function farbe(R,a){if(R&&R.km){const sk=hautMat(a);if(sk.color)R.km.color.copy(sk.color)}}
 // Geweih eines präparierten Stücks auf dem Schädel-Brett (Anzeige-Raum cm): Stangen auf den Rosenstöcken des Schädels, kein Kragen
 function brett(T,bases){const St=stueckAus(T),g=new THREE.Group(),teile=[];
-  for(let k=0;k<2;k++){const s=St.seiten[k],sv=k===0?1:-1,q=drehung(s.aeste,sv,null),m=new THREE.Mesh(s.nah,s.mat);
+  for(let k=0;k<2;k++){const s=St.seiten[k],sv=k===0?1:-1,q=drehung(s.aeste,sv,null,ZIEL_BRETT),m=new THREE.Mesh(s.nah,s.mat);
     const b=bases[1-k];m.position.set(b.x,b.y,b.z);m.quaternion.copy(q);m.raycast=()=>{};m.frustumCulled=false;g.add(m);teile.push(m)}
   g.userData.St=St;return g}
 if(typeof GWW!=='undefined')GWW.lizenz('Rothirsch-Geweih (verändert, aus 3D-Scans/Modellen auf Sketchfab): „Cervus canadensis #1, Crania“ (University of Wyoming Libraries, CC BY 4.0), „Deer skull“ (Giebel, CC BY-SA 4.0 – die Geweih-Dateien stehen deshalb ebenfalls unter CC BY-SA 4.0), „Day 235: Massive elk antler“ (emm, CC BY 4.0), „Realistic (Stag) Deer animal 3d model free“ (iRahulRajput, CC BY 4.0, KI-Modell)');

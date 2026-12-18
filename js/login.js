@@ -4,6 +4,13 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  // Wild & Trophäen 18.12.2026
+  {v:'2026-12-18',titel:'Wild & Trophäen',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Trophäen hängen sauber: Geweih steht gerade auf dem Brett, der Schädel sitzt mittig, das Brett liegt flach an der Wand. Auch der Damhirsch lässt sich jetzt präparieren und aufhängen.',
+    'Der Damhirsch bekommt CIC-Punkte und Medaille wie der Rothirsch (Spießer: keine Wertung). Die Auslage der Rothirsche streut jetzt deutlich – eng, normal, weit, sehr weit – und zählt in der CIC-Zeile „Krone · Auslage“.',
+    'Es gibt weniger alte Hirsche (die meisten sind 1 bis 4 Jahre alt) und etwa 40 % mehr Schwarzwild.',
+    'Auswertung: neuer Knopf „Haupt“ fliegt nah an Kopf und Geweih. In der Muskelansicht bleiben die Muskeln jetzt im Körper.']},
   // Release Geweihe 16.12.2026 (enthält die Jahreszeiten)
   {v:'2026-12-16',titel:'Neue Geweihe, Bast und Jahreszeiten',punkte:[
     'Dein Spielstand bleibt komplett erhalten.',
