@@ -15,7 +15,7 @@
 - **Landkarte pflegen:** Wer eine Datei anlegt, löscht, umbenennt oder ihre Aufgabe ändert, aktualisiert den Abschnitt „Landkarte“ (unten) im selben Commit.
 
 ## Landkarte
-Stand 16.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `index.html` (alles CSS + ein Skript-Block) lädt `lib/` und `js/` der Reihe nach per `<script>`; alle Dateien teilen sich die globalen Namen (Reihenfolge in `index.html` zählt). `test/js/` ist eine **erzeugte Kopie** von `js/` (`testordner.sh`) – nie von Hand ändern.
+Stand 18.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `index.html` (alles CSS + ein Skript-Block) lädt `lib/` und `js/` der Reihe nach per `<script>`; alle Dateien teilen sich die globalen Namen (Reihenfolge in `index.html` zählt). `test/js/` ist eine **erzeugte Kopie** von `js/` (`testordner.sh`) – nie von Hand ändern.
 
 **Seiten, Ordner:** `index.html` Spiel · `shop.html` Waffenladen/Forschung (eigenes Skript, lädt nur shopobj, zielfernrohr, shop3d, optik, magazine) · `lab.html` Gangart-Labor (nur `js/lab.js`) · `netz.html` Netz-Check · `datenschutz.html` · `manifest.webmanifest` + `img/` Homescreen-App · `lib/` three.js r128, GLTFLoader, SkeletonUtils · `models/` Modelle (`*.b64.txt` = ins Skript geladene GLB, `gun_*.json` Waffen, `shop/`, `trophaeen/`, `bauen/`, `kirrung/`, `damwild_scan/`, `gras2*`) · `supabase/` SQL · `werkzeuge/` Skripte und Browsertests · `berichte/` Berichte · `test/` Testordner und Prüfseiten.
 
@@ -27,6 +27,7 @@ Stand 16.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - hud2.js – Ladebild, neue HUD-Anordnung, Karte, Reisen – `HUD2 TRAVEL travel`
 - steuerung.js – Einstellungen mit Reitern, Steuerung anpassen – `STEU`
 - desktop.js – Laptop: Tastatur und Maus – `PC pcLike pcOn`
+- schusswarm.js – wärmt Schweiß-Shader und -Texturen vor dem ersten Schuss auf (kein Ruckeln) – `SCHWARM`
 - aktionen.js – Knopf-Reihe (Einsteigen, Abladen …) – `REIHE reiheZeigen waehle`
 - stance.js – Liegend-Anschlag – `setProne proneAllowed`
 - lampe.js – Taschenlampe – `LAMP lampToggle`
