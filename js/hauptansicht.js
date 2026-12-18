@@ -8,7 +8,8 @@ let fly=null;
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function ziel(){const r=typeof RL==='function'?RL()[revI]:null;if(!r||!revObj)return null;const a=r.animal,g=r.g;g.updateMatrixWorld(true);
   let c=null,rad=0;
-  const hd=a&&a.glb&&a.glb.head;
+  // Der Kopf wird am Abbild g gesucht (das Stück selbst ist nach dem Schuss meist weitergelaufen); gleiche Knochennamen durch das Klonen
+  const hn=a&&a.glb&&a.glb.head,hd=hn&&hn.name?g.getObjectByName(hn.name):null;
   if(hd){const box=new THREE.Box3().setFromObject(hd);if(!box.isEmpty()){c=box.getCenter(V3(0,0,0));rad=box.getSize(V3(0,0,0)).length()/2}
     // Kopfknochen allein: Mitte des Kopfs (Geweih soll nicht die Mitte nach oben ziehen)
     const hp=hd.getWorldPosition(V3(0,0,0));if(!c)c=hp;else c.lerp(hp,.35)}

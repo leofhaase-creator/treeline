@@ -35,6 +35,6 @@ Z.erlegen=async(kk,opt)=>{try{closeReview&&closeReview()}catch(e){}optWant=null;
   TS.leeren();const a=TS.stell(kk,Object.assign({d:35},opt||{}));a.g.userData.animal=a;window._ta=a;TS.takt(10);a.wait=999;const z=Z.treffer(opt&&opt.hoehe,opt&&opt.laenge);
   for(let i=0;i<60&&a.state!=='down';i++){TS.takt(20);await new Promise(r=>setTimeout(r,100))}
   if(a.state!=='down')a.state='down';return z+' → '+a.state};
-Z.musBild=async(kk,name,opt,aus)=>{MUSI.aus=!!aus;const z=await Z.erlegen(kk,opt);Z.auswerten();await new Promise(r=>setTimeout(r,2500));
+Z.musBild=async(kk,name,opt,aus)=>{MUSI.aus=!!aus;const z=await Z.erlegen(kk,opt);Z.auswerten();document.getElementById('trophy').style.display='none';paused=true;await new Promise(r=>setTimeout(r,2500));
   revFur='halb';revOrg=false;revBone=false;revMus=true;buildReview();orb.yaw=.7;orb.pitch=.25;orb.dist*=.78;await new Promise(r=>setTimeout(r,1500));return z+' '+JSON.stringify(RL()[revI].ana.musInInfo||null)};
 Z.musNach=async()=>{MUSI.aus=false;const rec=RL()[revI];buildReview();await new Promise(r=>setTimeout(r,1800));return JSON.stringify(rec.ana&&rec.ana.musInInfo||null)};
