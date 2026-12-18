@@ -182,9 +182,19 @@ function knochenUV(b){const P=SCH.attributes.position,U=SCH.attributes.uv;let be
 // Rückgabe: tiefster Punkt (z) des ganzen Stücks minus Wand – darf nicht unter 0 liegen (sonst steckt etwas in der Wand)
 function wandFit(g,k,x,y,wz){g.scale.setScalar(k);g.position.set(x,y,0);g.updateMatrixWorld(true);
   const sk=g.children.find(o=>o.isMesh&&o.geometry===SCH),b=new THREE.Box3().setFromObject(sk||g);g.position.z=wz-b.min.z+.002;g.updateMatrixWorld(true);
-  return new THREE.Box3().setFromObject(g).min.z-wz}
+  // Genau über alle Eckpunkte (die Boxen gedrehter Netze sind zu grob): ragt irgendwo etwas hinter die Wandebene, kommt das ganze Stück samt Abstandsklotz nach vorn
+  let mn=1e9;const v=new THREE.Vector3();g.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position||m.userData.klotz)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);if(v.z<mn)mn=v.z}});
+  const extra=Math.max(0,wz+.003-mn);
+  if(extra>0){g.position.z+=extra;g.updateMatrixWorld(true);
+    // Abstandsklotz hinter dem Brett (wie eine Wandhalterung), damit nichts in der Wand steckt und das Brett nicht schwebt
+    if(sk){const sb=new THREE.Box3().setFromObject(sk),c=sb.getCenter(new THREE.Vector3()),sz=sb.getSize(new THREE.Vector3()),w=sz.x*.34/k,h=sz.y*.5/k,d=extra/k;
+      const bm=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.9}));bm.userData.klotz=1;bm.raycast=()=>{};
+      const lc=g.worldToLocal(new THREE.Vector3(c.x,c.y-sz.y*.04,sb.min.z));bm.position.set(lc.x,lc.y,lc.z-d/2+.02/k);g.add(bm)}}
+  return extra}
 // Trophäe in einen Platz an der Wand einpassen (Breite/Höhe des Platzes in m): Maßstab so, dass sie hineinpasst; Mitte (x, yc); Rückseite auf der Wand wz
-function haengen(g,x,yc,platzB,platzH,wz,kmax){g.scale.setScalar(1);g.position.set(0,0,0);g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(g),
+function haengen(g,x,yc,platzB,platzH,wz,kmax){g.scale.setScalar(1);g.position.set(0,0,0);g.updateMatrixWorld(true);
+  g.children.filter(o=>o.userData.klotz).forEach(o=>{g.remove(o);o.geometry.dispose()});
+  const b=new THREE.Box3().setFromObject(g),
   k=Math.min(kmax||.0085,platzB/(b.max.x-b.min.x),platzH/(b.max.y-b.min.y)),cx=(b.min.x+b.max.x)/2,cy=(b.min.y+b.max.y)/2;
   return {k,tief:wandFit(g,k,x-cx*k,yc-cy*k,wz)}}
 // Präparierte Trophäe: Schädel auf Brett + Geweih (Anzeige-Raum, cm)
@@ -192,7 +202,7 @@ function haengen(g,x,yc,platzB,platzH,wz,kmax){g.scale.setScalar(1);g.position.s
 function damBrett(T){const g=new THREE.Group();
   const sm=new THREE.MeshStandardMaterial({map:TEX,roughness:.75,metalness:0,side:THREE.DoubleSide}),sk=new THREE.Mesh(SCH,sm),bm=GEW.bases[0].clone().add(GEW.bases[1]).multiplyScalar(.5),K=.8;
   sk.raycast=()=>{};sk.scale.setScalar(K);sk.position.copy(bm).multiplyScalar(1-K);g.add(sk);
-  const T2=Object.assign({},T,{bh:Math.abs(GEW.bases[0].x-GEW.bases[1].x)/2*K,tilt:.04,yaw:0}),ant=DSS.build(T2,{farbe:0,ansatz:false});
+  const T2=Object.assign({},T,{bh:Math.abs(GEW.bases[0].x-GEW.bases[1].x)/2*K,tilt:-.26,yaw:0}),ant=DSS.build(T2,{farbe:0,ansatz:false});
   ant.position.copy(bm).add(V3(0,-.35,.3));g.add(ant);g.userData.sk=K;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.raycast=()=>{};o.frustumCulled=false}});return g}
 function trophyGroup(T){if(T.kk==='damhirsch'&&typeof DSS!=='undefined'&&DSS.ready)return damBrett(T);
   const g=new THREE.Group(),S=T.S||spec(T.st,T.seed,T.kgFrac,T.alt,T.aw);

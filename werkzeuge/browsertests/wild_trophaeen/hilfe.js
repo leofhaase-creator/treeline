@@ -38,3 +38,5 @@ Z.erlegen=async(kk,opt)=>{try{closeReview&&closeReview()}catch(e){}optWant=null;
 Z.musBild=async(kk,name,opt,aus)=>{MUSI.aus=!!aus;const z=await Z.erlegen(kk,opt);Z.auswerten();document.getElementById('trophy').style.display='none';paused=true;await new Promise(r=>setTimeout(r,2500));
   revFur='halb';revOrg=false;revBone=false;revMus=true;buildReview();orb.yaw=.7;orb.pitch=.25;orb.dist*=.78;await new Promise(r=>setTimeout(r,1500));return z+' '+JSON.stringify(RL()[revI].ana.musInInfo||null)};
 Z.musNach=async()=>{MUSI.aus=false;const rec=RL()[revI];buildReview();await new Promise(r=>setTimeout(r,1800));return JSON.stringify(rec.ana&&rec.ana.musInInfo||null)};
+// Genaue Tiefe: kleinster z-Wert aller Eckpunkte der Gruppe (Wand bei z=0); AABB-Boxen sind bei gedrehten Netzen zu grob
+Z.tiefGenau=g=>{g.updateMatrixWorld(true);let mn=1e9;const v=new THREE.Vector3();g.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.position)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=1){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);if(v.z<mn)mn=v.z}});return mn};
