@@ -19,3 +19,22 @@ Z.eintraege=(liste)=>{let k=0;return liste.map(e=>{k++;const t=1000+k;
   const T=DAMSPIEL.trophae(e.tier,e.seed);return {id:'z'+k,kk:'damhirsch',tier:e.tier,seed:e.seed,n:T.name,e:T.endsLR,p:T.pts,m:T.medal,alter:'mittel',gew:90,tag:k,t}})};
 Z.wandSetze=l=>{SH.trophaeen=Z.eintraege(l);HT.wall()};
 Z.lodge=async(p,t,fov)=>{const I=LODGE.int,c=new THREE.PerspectiveCamera(fov||50,innerWidth/innerHeight,.05,50),a=new THREE.Vector3(...p),b=new THREE.Vector3(...t);I.updateMatrixWorld(true);I.localToWorld(a);I.localToWorld(b);c.position.copy(a);c.lookAt(b);renderer.render(scene,c);return renderer.domElement.toDataURL('image/jpeg',.88)};
+// Schuss + Auswertung: Z.schiessen(kk) stellt ein Stück, schießt es (Zielfernrohr, Blatt) und öffnet die Auswertung
+Z.zustand=()=>window._ta&&window._ta.state;
+Z.stelle=(kk,o)=>{if(LODGE.in)lodgeLeave();TS.leeren();const a=TS.stell(kk,Object.assign({d:70},o||{}));a.g.userData.animal=a;window._ta=a;TS.takt(10);return a.kk};
+Z.schuss=()=>{const a=window._ta,fr=bodyFrame(a);const t=new THREE.Vector3(0,fr.yB+.42*(fr.yT-fr.yB),fr.zf-.22*(fr.zf-fr.zr));a.g.localToWorld(t);
+  const dx=t.x-cam.position.x,dz=t.z-cam.position.z;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(t.y-cam.position.y,Math.hypot(dx,dz));cam.lookAt(t);cam.updateMatrixWorld();cool=0;boltT=1;relT=-1;fire();return mag};
+Z.auswerten=()=>{const a=window._ta;optWant=null;PL.onFoot=true;PL.x=a.g.position.x+1.6;PL.z=a.g.position.z+1.2;document.body.classList.add('walk');updatePirsch(.016);updateInteract();harvestA=harvestA||a;harvest();return 1};
+
+// Treffer ohne Streuung: Strahl von der Kamera auf das Blatt, hitAnimal wie resolveShot
+Z.treffer=(hoehe,laenge)=>{const a=window._ta,fr=bodyFrame(a);const t=new THREE.Vector3(0,fr.yB+(hoehe||.42)*(fr.yT-fr.yB),fr.zf-(laenge||.22)*(fr.zf-fr.zr));a.g.localToWorld(t);
+  cam.updateMatrixWorld();const o=cam.position.clone(),d=t.clone().sub(o).normalize(),h=animalHit(o,d);if(!h)return 'kein Treffer';const w=W();shotText='';hitAnimal(rootAnimal(h.object),h,w,d);if(lastRec){lastRec.result=shotText;lastRec=null}return a.state};
+Z.lade=async(datei)=>{const t=await (await fetch(datei+'?'+Date.now())).text();(0,eval)(t.replace(/^'use strict';/,'').replace(/^const (\w+)=/m,'window.$1=').replace('const MUSI=','window.MUSI='));return 1};
+// Ein Stück erlegen (Treffer Blatt) und die Auswertung öffnen: Z.erlegen(kk,opt) → Zustand
+Z.erlegen=async(kk,opt)=>{try{closeReview&&closeReview()}catch(e){}optWant=null;yaw=0;pitch=0;await new Promise(r=>setTimeout(r,1500));
+  TS.leeren();const a=TS.stell(kk,Object.assign({d:35},opt||{}));a.g.userData.animal=a;window._ta=a;TS.takt(10);a.wait=999;const z=Z.treffer(opt&&opt.hoehe,opt&&opt.laenge);
+  for(let i=0;i<60&&a.state!=='down';i++){TS.takt(20);await new Promise(r=>setTimeout(r,100))}
+  if(a.state!=='down')a.state='down';return z+' → '+a.state};
+Z.musBild=async(kk,name,opt,aus)=>{MUSI.aus=!!aus;const z=await Z.erlegen(kk,opt);Z.auswerten();await new Promise(r=>setTimeout(r,2500));
+  revFur='halb';revOrg=false;revBone=false;revMus=true;buildReview();orb.yaw=.7;orb.pitch=.25;orb.dist*=.78;await new Promise(r=>setTimeout(r,1500));return z+' '+JSON.stringify(RL()[revI].ana.musInInfo||null)};
+Z.musNach=async()=>{MUSI.aus=false;const rec=RL()[revI];buildReview();await new Promise(r=>setTimeout(r,1800));return JSON.stringify(rec.ana&&rec.ana.musInInfo||null)};
