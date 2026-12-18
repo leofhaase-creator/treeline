@@ -2,7 +2,7 @@
 // ===================== Schussanalyse: Muskeln bleiben im Körper =====================
 // Die Muskel-Teilstücke (anatomie.js) sind einmal je Wildart in einer Mess-Haltung gebaut und hängen an den Knochen des Stücks. Bei anderer Haltung, Größe oder Kopf/Hals-Form
 // des einzelnen Tieres standen Kanten über die Haut hinaus (z. B. breite Hals-Scheiben, Blatt und Keule). Hier wird beim Öffnen der Ansicht „Muskeln“ je Teilstück
-// jeder Eckpunkt, der außerhalb der Haut liegt, auf die nächste Stelle innerhalb der Haut gesetzt (Raster aus der Haut des Stücks, einmal je Auswertung).
+// jeder Eckpunkt, der außerhalb aller Trefferkörper (Ellipsoide der Zonen Körper, Hals, Kopf, Läufe, etwas aufgeblasen) liegt, auf die Oberfläche des nächsten Trefferkörpers gesetzt (einmal je Auswertung).
 // Es ändert nur die Anzeige (Kopie der Geometrie am Stück), keine Werte (Wildbret, Zonen). Einziger neuer globaler Name: MUSI.
 const MUSI=(()=>{
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);

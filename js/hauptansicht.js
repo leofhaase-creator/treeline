@@ -16,7 +16,7 @@ function ziel(){const r=typeof RL==='function'?RL()[revI]:null;if(!r||!revObj)re
   if(!c){const f=r.path.f,H=f.yT-f.yB;c=g.localToWorld(V3(0,f.yB+.82*H,f.zf));rad=H*g.scale.x*.45}
   const s=(a&&a.s)||1;rad=clamp(rad,.22*s,2.2*s);
   const ry=g.rotation.y;                         // Blickrichtung des Stücks: lokal +z
-  return {c,dist:clamp(rad*2.6,.55,6),yaw:ry+.62,pitch:.14,rad}}
+  return {c,dist:clamp(rad*2.0,.5,6),yaw:ry+.62,pitch:.14,rad}}
 function los(){const z=ziel();if(!z)return false;fly={yaw:z.yaw,pitch:z.pitch,dist:z.dist,c:z.c};return true}
 function stop(){fly=null}
 const ang=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};

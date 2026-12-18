@@ -3,7 +3,7 @@
 // Diese Datei liegt bewusst NICHT in js/. werkzeuge/testordner.sh kopiert sie nach test/js/ und lädt sie nur in test/index.html.
 // Frage des Tests: Kommt ein Stück, das nicht erlegt wurde, später wieder – mit derselben Nummer (id), demselben Geweih (seed), nur älter und meist stärker?
 // Das leistet js/wildbestand.js (WB) schon: jedes Stück hat eine id und bleibt im Bestand, bis es erlegt wird. Hier kommt nur das Werkzeug zum Prüfen dazu:
-//   • Im Fernglas/Zielfernrohr ein angesprochenes Stück mit dem Knopf „Markieren“ versehen (Nummer + Name) – gelbe Ohrmarke über dem Stück, Eintrag in der Karte.
+//   • Im Fernglas/Zielfernrohr ein angesprochenes Stück mit dem Knopf „Markieren“ (Laptop: Taste H) versehen (Nummer + Name) – gelbe Ohrmarke über dem Stück, Eintrag in der Karte.
 //   • Knopf „Hege“ (unten links): nächster Monat · Gebiet leeren (alles Wild weg, es kommt neu) · markiertes Stück herbeirufen · Marken ansehen/löschen.
 //   • Taucht ein markiertes Stück wieder auf, meldet das Spiel: „Wiedererkannt: Nr. 3 …“ mit Alter und Geweih von damals und jetzt.
 // Marken: eigener Schlüssel „hegemarken“ (im Testordner automatisch mit tltest: vorn) – nicht im Spielstand, nur Test. Passt id UND seed nicht mehr
@@ -82,6 +82,11 @@ setInterval(()=>{const k=$('hgMark');if(!k)return;
   k.style.display=ok?'block':'none';if(ok){k.textContent=marke(lookA.wbI)?'Marke ändern':'Markieren';
     // direkt unter die Karte setzen (Karte sitzt je nach Bildschirm rechts oben oder links oben)
     const r=$('card').getBoundingClientRect();k.style.right='auto';k.style.left=Math.round(r.left)+'px';k.style.top=Math.round(r.bottom+8)+'px'}},250);
+
+// Laptop: im Fernglas/Zielfernrohr ist die Maus gefangen, der Knopf nicht erreichbar → Taste H öffnet dasselbe Fenster (Maus wird dazu freigegeben)
+addEventListener('keydown',e=>{if(e.repeat||(e.key!=='h'&&e.key!=='H')||e.ctrlKey||e.metaKey||e.altKey)return;if(/input|textarea|select/i.test((e.target&&e.target.tagName)||''))return;
+  const k=$('hgMark');if(!k||k.style.display!=='block'||typeof lookA==='undefined'||!lookA)return;
+  e.preventDefault();e.stopPropagation();try{if(document.pointerLockElement)document.exitPointerLock()}catch(x){}dialog(lookA);setTimeout(()=>{const n=$('hgName');if(n)n.focus()},50)},true);
 
 // ---------- Ohrmarke über dem Stück ----------
 const TAGS=new Map();   // Tier → Sprite
