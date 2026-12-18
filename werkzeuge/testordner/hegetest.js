@@ -114,7 +114,7 @@ setInterval(()=>{if(typeof animals==='undefined'||typeof WB==='undefined')return
 
 // ---------- Test-Knöpfe ----------
 function naechsterMonat(){if(typeof JL==='undefined')return;JL.weiter();msg('Nächster Monat: '+JL.MON[JL.monat-1]+(JL.monat===1?' · Jahr '+JL.jahr:'')+' · Bestand: '+WB.anzahl+' Stücke',3.2);liste()}
-function leeren(){let n=0;for(let i=animals.length-1;i>=0;i--){const a=animals[i];if(a.state==='down'||a.wounded)continue;scene.remove(a.g);a.removed=true;animals.splice(i,1);n++}tags();msg('Gebiet leer ('+n+' Stücke weg) – das Wild kommt neu aus dem Bestand',3);liste()}
+function leeren(){let n=0;for(let i=animals.length-1;i>=0;i--){const a=animals[i];if(a.state==='down'||a.wounded)continue;scene.remove(a.g);a.removed=true;animals.splice(i,1);n++}GEMELDET.clear();tags();msg('Gebiet leer ('+n+' Stücke weg) – das Wild kommt neu aus dem Bestand',3);liste()}
 // Markiertes Stück herbeirufen: wie eine Gruppe aus dem Bestand, nur mit diesem einen Stück (geht nur, wenn es lebt und nicht schon da ist)
 function rufen(id){const mk=M.l.find(q=>q.id===id),x=mk&&WB.stueck(mk.id);if(!x||x.seed!==mk.seed){msg('Dieses Stück gibt es nicht mehr (erlegt oder gestorben)',3);return}
   if(WB.imSpiel().has(x.id)){msg('Nr. '+mk.nr+' ist schon im Gebiet',2.4);return}

@@ -23,7 +23,7 @@ body.trRaum>*:not(#game):not(#trrOv):not(#htOv):not(#rotate):not(#fade):not(scri
 #trrTitel{left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);pointer-events:none;white-space:nowrap}
 #trrTitel small{opacity:.7;font-weight:500;margin-left:8px}
 #trrBar{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;padding:6px}
-#trrBar button{min-height:42px;padding:0 16px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif;cursor:pointer;display:block}
+#trrBar button{white-space:nowrap;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif;cursor:pointer;display:block}
 #trrBar button.main{background:rgba(200,70,31,.55)}
 #trrLeer{left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;display:none;pointer-events:none;max-width:70vw}
 `;document.head.appendChild(css);
