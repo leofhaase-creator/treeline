@@ -205,7 +205,7 @@ function trophyGroup(T){if(T.kk==='damhirsch'&&typeof DSS!=='undefined'&&DSS.rea
   if(typeof RWS!=='undefined'&&RWS.ready){try{const R=RWS.brett(T,GEW.bases);g.add(R);g.userData.St=R.userData.St;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}catch(e){console.warn('Scan-Brett:',e)}}
   const m=new THREE.Mesh(geo(S,GEW.bases),mat(S.a));m.raycast=()=>{};m.frustumCulled=false;g.add(m);
   for(let s=0;s<2;s++){const F=ROSE[S.sides[s]][s],f=fuss(S,s,'brett',[F[8],F[9]],mat(S.a));f.matrix.premultiply(new THREE.Matrix4().makeTranslation(GEW.bases[s].x,GEW.bases[s].y,GEW.bases[s].z));m.add(f)}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
-return {ready:false,onReady:[],HOCH:-2.3,FELL:.55,NAH:22,ZELLE:1.4,ST,MASS,MED,MEDAL,PREIS,AB_STUFE,load,pickStage,spec,auslage,AUSL,cic,make,nameOf,wertung,geo,light,onHead,trophyGroup,pedicles,rng,
+return {ready:false,onReady:[],HOCH:-2.3,FELL:.55,NAH:22,ZELLE:1.4,ST,MASS,MED,MEDAL,PREIS,AB_STUFE,load,pickStage,spec,auslage,AUSL,cic,make,nameOf,wertung,damT,geo,light,onHead,trophyGroup,pedicles,rng,
   wandFit,haengen,get GEW(){return GEW},get SCH(){return SCH},get TEX(){return TEX},resetPed(){PED=null}};
 })();
 
@@ -246,7 +246,7 @@ if(typeof wkModel==='function'){const _wm=wkModel;wkModel=function(it){HT.next=i
 
 // ---------- Präparieren (800 $): Eintrag in SH.trophaeen ----------
 function htList(){if(typeof SH==='undefined'||!SH)shopLoad();if(!Array.isArray(SH.trophaeen))SH.trophaeen=[];return SH.trophaeen}
-function htPrep(a){const T=a&&(a.ht||a.rb||(a.kk==='damhirsch'?damT(a):null));if(!T||a.htPrep)return;if(a.kk==='damhirsch'&&T.pts==null)return;if(typeof SH==='undefined'||!SH)shopLoad();
+function htPrep(a){const T=a&&(a.ht||a.rb||(a.kk==='damhirsch'?HT.damT(a):null));if(!T||a.htPrep)return;if(a.kk==='damhirsch'&&T.pts==null)return;if(typeof SH==='undefined'||!SH)shopLoad();
   const preis=T.preis||T.price||HT.PREIS;if(SH.money<preis){msg('Zu wenig Geld: Präparieren kostet '+fmtD(preis),2.6);return}
   earn(-preis);const L=htList();
   const E=a.kk==='damhirsch'?{kk:'damhirsch',tier:T.tier,seed:T.seed,n:T.name,e:T.endsLR,p:T.pts,m:T.medal}:a.rb?{kk:'rehbock',st:T.stufe,seed:T.seed,jahre:T.jahre,staerke:+T.staerke.toFixed(3),n:T.name,e:[T.ends,0],en:T.ends,p:T.pts,m:T.medal}:{kk:'hirsch',st:T.st,seed:T.seed,kg:+T.kgFrac.toFixed(3),alt:T.alt?1:0,aw:T.aw,n:T.name,e:T.e,p:T.pts,m:T.medal};
@@ -256,9 +256,9 @@ function htPrep(a){const T=a&&(a.ht||a.rb||(a.kk==='damhirsch'?damT(a):null));if
 // ---------- Auswertung: Kasten „Trophäe“ links ----------
 let htCur=null;
 function htBox(){const lp=$('revLP');if(!lp)return;let box=$('htBox');const r=typeof RL==='function'?RL()[revI]:null,a=r&&r.animal;
-  if(!a||!(a.ht||a.rb||a.kk==='damhirsch'&&damT(a)||HT.wertung(a).why)||a.state!=='down'){if(box)box.remove();return}
+  if(!a||!(a.ht||a.rb||a.kk==='damhirsch'&&HT.damT(a)||HT.wertung(a).why)||a.state!=='down'){if(box)box.remove();return}
   if(!box){box=document.createElement('div');box.id='htBox';lp.insertBefore(box,$('revSum'))}
-  htCur=a;const w=HT.wertung(a),T=a.ht||a.rb||(a.kk==='damhirsch'?damT(a):null),dam=a.kk==='damhirsch';let h='<div class="htH">Trophäe'+(T?(a.rb?' · Gehörn':dam?' · Schaufeln':' · Geweih'):'')+'</div>';
+  htCur=a;const w=HT.wertung(a),T=a.ht||a.rb||(a.kk==='damhirsch'?HT.damT(a):null),dam=a.kk==='damhirsch';let h='<div class="htH">Trophäe'+(T?(a.rb?' · Gehörn':dam?' · Schaufeln':' · Geweih'):'')+'</div>';
   if(T){h+='<div class="htN"><b>'+htEsc(T.name)+'</b><span>'+(a.rb?T.ends:dam?T.endsLR[0]+' + '+T.endsLR[1]:T.e[0]+' + '+T.e[1])+' Enden</span></div>'}
   if(w.ok&&T){const M=HT.MEDAL[T.medal];h+='<div class="htP"><span><b>'+htNum(T.pts)+'</b> CIC-Punkte</span><span class="htM" style="color:'+M.c+';border-color:'+M.c+'">'+(M.i?M.i+' ':'')+M.n+'</span></div>'
     +'<details class="htD"><summary>Messwerte</summary><table>'+T.rows.map(r=>'<tr><td>'+htEsc(r[0])+'<br><small>'+htEsc(r[1])+'</small></td><td>'+htNum(r[3])+'</td></tr>').join('')+'</table></details>'}
@@ -292,8 +292,8 @@ function htFull(T){if(T.kk==='damhirsch')return typeof DAMSPIEL!=='undefined'&&D
 const htEn=t=>t.kk==='rehbock'?(t.en||(t.e&&t.e[0])||0)+' Enden':t.e[0]+' + '+t.e[1]+' Enden';
 function htWall(){if(typeof LODGE==='undefined'||!LODGE.int||!HT.ready)return;const L=htSorted().slice(0,3),key=L.map(t=>t.id).join(',');if(key===HTW.key&&HTW.g)return;
   if(HTW.g){LODGE.int.remove(HTW.g);HTW.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry!==HT.SCH)o.geometry.dispose()})}
-  HTW.key=key;HTW.g=new THREE.Group();const X=L.length===1?[2.3]:L.length===2?[1.85,2.75]:[2.3,1.45,3.15];
-  L.forEach((T,i)=>{const F=htFull(T);if(!F)return;const g=HT.trophyGroup(F);HT.haengen(g,X[i],1.76,i?.78:.9,1.32,-3.04);HTW.g.add(g)});LODGE.int.add(HTW.g);
+  HTW.key=key;HTW.g=new THREE.Group();const X=L.length===1?[2.3]:L.length===2?[1.85,2.75]:[2.3,1.4,3.2];
+  L.forEach((T,i)=>{const F=htFull(T);if(!F)return;const g=HT.trophyGroup(F);HT.haengen(g,X[i],1.75,i?.8:1.06,i?1.22:1.4,-3.04,.012);HTW.g.add(g)});LODGE.int.add(HTW.g);
   // runde Platzhalter-Schilder der Wand ausblenden, sobald Trophäen hängen
   LODGE.int.children.forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='CylinderGeometry'&&Math.abs(o.position.y-1.85)<.01&&Math.abs(o.position.z+3)<.01)o.visible=!L.length})}
 if(typeof lodgeEnter==='function'){const _le=lodgeEnter;lodgeEnter=function(){const x=_le.apply(this,arguments);try{htWall()}catch(e){console.warn(e)}return x}}
