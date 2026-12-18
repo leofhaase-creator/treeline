@@ -92,20 +92,16 @@ function gueltig(typ,x,z,yaw,ohne){const e=M[typ],T=TYP[typ];if(!e||!e.ready)ret
 // ---------- Anzeige ----------
 const S={pal:null,palStapel:null,stapel:new Map(),obj:new Map(),fz:{}};
 function schild(lines){return new THREE.Mesh(new THREE.PlaneGeometry(.5,.3),new THREE.MeshBasicMaterial({map:signTex(lines,384,230,'#f3ead6','#2a1d12')}))}
-function etikett(o){const T=TYP[o.typ],c=document.createElement('canvas');c.width=320;c.height=110;const x=c.getContext&&c.getContext('2d');
-  if(x){x.fillStyle='rgba(16,22,30,.72)';x.strokeStyle='rgba(140,200,255,.8)';x.lineWidth=3;x.beginPath();if(x.roundRect)x.roundRect(4,4,312,102,18);else x.rect(4,4,312,102);x.fill();x.stroke();
-    x.fillStyle='#d8efff';x.font='600 30px "Barlow Condensed",sans-serif';x.textAlign='center';x.fillText(T.name,160,44);x.font='700 38px "Barlow Condensed",sans-serif';x.fillStyle='#ffd77a';x.fillText('Holz '+o.holz+'/'+T.holz,160,90)}
-  const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(3.2,1.1,1);s.renderOrder=5;return s}
 function zeigeObj(o){const e=laden(o.typ);if(!e.ready)return;let v=S.obj.get(o.id);const T=TYP[o.typ];
   const key=(o.fertig?'f':'b')+'|'+o.x.toFixed(2)+'|'+o.z.toFixed(2)+'|'+o.yaw.toFixed(3);
   if(v&&v.key!==key){isleG.remove(v.G);S.obj.delete(o.id);v=null}
   if(!v){const G=new THREE.Group();G.position.set(o.x,boden(o.typ,o.x,o.z,o.yaw),o.z);G.rotation.y=o.yaw;isleG.add(G);G.updateMatrixWorld(true);
-    v={key,G,real:echt(o.typ,o.fertig),geist:null,lab:null,labKey:''};G.add(v.real);
-    if(!o.fertig){v.geist=geist(o.typ,false);G.add(v.geist);v.lab=etikett(o);v.lab.position.set(0,e.h+1,0);G.add(v.lab);v.labKey=o.holz;o.pv=o.pv==null?o.holz/T.holz:o.pv;fortschritt(v.real,o.pv)}
+    v={key,G,real:echt(o.typ,o.fertig),geist:null};G.add(v.real);
+    if(!o.fertig){v.geist=geist(o.typ,false);G.add(v.geist);o.pv=o.pv==null?o.holz/T.holz:o.pv;fortschritt(v.real,o.pv)}
     S.obj.set(o.id,v);G.updateMatrixWorld(true);
     if(o.fertig&&T.art!=='hochsitz'&&typeof KIRRUNG!=='undefined'&&KIRRUNG.stelleNeu){const st=KIRRUNG.stelleNeu({id:o.id,typ:T.art,name:T.name,x:o.x,z:o.z,yaw:o.yaw,g:G,
       trogM:T.art==='schale'?{hl:e.hx,hw:e.hz,top:e.h}:null},!!o.neu);if(st&&T.art==='schale'&&!st.trogM)st.trogM={hl:e.hx,hw:e.hz,top:e.h};delete o.neu}}
-  if(!o.fertig&&v.lab&&v.labKey!==o.holz){v.G.remove(v.lab);v.lab=etikett(o);v.lab.position.set(0,e.h+1,0);v.G.add(v.lab);v.labKey=o.holz}}
+}
 function sync(){if(!insel()||typeof isleG==='undefined')return;
   // Holz-Palette vor dem Schuppen
   if(!S.pal&&typeof WK!=='undefined'&&WK.ext&&typeof KIRRUNG!=='undefined'&&KIRRUNG.paletteMesh){const p=palW(),G=new THREE.Group();G.position.set(p.x,heightAt(p.x,p.z),p.z);isleG.add(G);S.pal=G;
@@ -125,19 +121,17 @@ function fzSync(){if(typeof FZ==='undefined')return;for(const f of FZ.list){if(!
   while(g.children.length)g.remove(g.children[0]);if(!n)continue;
   if(f.id==='quad'){const s=holzStapel(n,true,4,.72);s.position.set(0,.95,.71);g.add(s)}
   else{const b=f.t.bed,zs=b.z,zc=(zs[0]+zs[zs.length-1])/2,s=holzStapel(n,true,f.id==='truck'?6:5,f.id==='truck'?1.08:.9);s.position.set(b.x,b.y+.02,zc);g.add(s)}}}
-// Liste 3: Ladeplatz für Holz auf den Fahrzeugen zeigen – Schild „Holz 8/16“ über der Ladung; liegt Holz in der Nähe, zeigt ein blauer Rahmen die leere Ladefläche
+// Liste 3: Ladeplatz für Holz auf den Fahrzeugen zeigen – Schild „Holz 8/16“ über der Ladung; (der blaue Rahmen um die leere Ladefläche ist weg – 12/2026 „Flüssig“)
 function ladeOrt(f){if(f.id==='quad')return {x:0,y:.95,z:.71,w:.82,l:.66};const b=f.t.bed,zs=b.z;return {x:b.x,y:b.y,z:(zs[0]+zs[zs.length-1])/2,w:f.id==='truck'?1.3:1.1,l:Math.abs(zs[zs.length-1]-zs[0])+(f.id==='truck'?1.1:.9)}}
 function fzSchild(n,cap){const c=document.createElement('canvas');c.width=256;c.height=84;const x=c.getContext&&c.getContext('2d');
   if(x){x.fillStyle='rgba(16,22,30,.72)';x.strokeStyle=n?'rgba(255,215,122,.85)':'rgba(140,200,255,.85)';x.lineWidth=3;x.beginPath();if(x.roundRect)x.roundRect(4,4,248,76,16);else x.rect(4,4,248,76);x.fill();x.stroke();
     x.fillStyle=n?'#ffd77a':'#d8efff';x.font='700 40px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Holz '+n+'/'+cap,128,44)}
   const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(1.5,.5,1);s.renderOrder=5;return s}
-const RAHMEN_M=new THREE.LineBasicMaterial({color:0x8cc8ff,transparent:true,opacity:.95,depthTest:false}),RAHMEN_F=new THREE.MeshBasicMaterial({color:0x5aa8ff,transparent:true,opacity:.16,depthWrite:false});
 function holzNahFz(f){if(holzAuf(f.id)||fremdLadung(f))return false;const p=palW();if(B.holz>0&&fzDist(f,p.x,p.z)<12)return true;return B.stapel.some(st=>st.n>0&&fzDist(f,st.x,st.z)<12)}
 function fzInfo(){if(typeof FZ==='undefined')return;for(const f of FZ.list){if(!f.g||!f.owned)continue;const n=B.lad[f.id]||0,nah=!n&&holzNahFz(f),g=fzLadeGruppe(f,'holzInfo'),key=n+'|'+(nah?1:0);
   if(g.userData.key!==key){g.userData.key=key;while(g.children.length)g.remove(g.children[0]);const o=ladeOrt(f);
     if(n||nah){const s=fzSchild(n,LAD[f.id]||0);s.position.set(o.x,o.y+(n?(f.id==='quad'?1.0:1.15):.85),o.z);g.add(s)}
-    if(nah){const bg=new THREE.BoxGeometry(o.w,.42,o.l),r=new THREE.LineSegments(new THREE.EdgesGeometry(bg),RAHMEN_M);r.position.set(o.x,o.y+.22,o.z);r.renderOrder=4;g.add(r);
-      const m=new THREE.Mesh(bg,RAHMEN_F);m.position.copy(r.position);g.add(m)}}
+  }
   // nicht vor der Fahrersicht, nur in der Nähe
   g.visible=(n>0||nah)&&!(FZ.driving===f&&FZ.kamera!=='aussen')&&Math.hypot(f.x-cam.position.x,f.z-cam.position.z)<35}}
 // ---------- Fahrzeuge: Holz nur auf leerer Ladefläche ----------
@@ -324,7 +318,7 @@ function tick(dt){if(!started||!insel())return;
   for(const o of B.obj){if(o.fertig)continue;const T=TYP[o.typ],v=S.obj.get(o.id),z=o.holz/T.holz;if(o.pv==null)o.pv=z;
     if(o.pv<z){o.pv=Math.min(z,o.pv+dt*.45);if(v)fortschritt(v.real,o.pv)}else if(o.pv>z){o.pv=z;if(v)fortschritt(v.real,o.pv)}
     if(o.holz>=T.holz&&o.pv>=1){o.fertig=true;o.neu=true;B.dirty=true;save('fertig')}
-    if(v&&v.lab)v.lab.visible=Math.hypot(o.x-cam.position.x,o.z-cam.position.z)<160}
+    }
   planTick(dt);hudKnopf();
   if(B.dirty){B.dirty=false;sync()}else fzSync();fzInfo()}
 if(typeof updateAnimals==='function'){const _ua=updateAnimals;updateAnimals=function(dt){const r=_ua.apply(this,arguments);try{tick(dt)}catch(e){console.warn('Bauen',e)}return r}}
