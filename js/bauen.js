@@ -127,13 +127,12 @@ function fzSchild(n,cap){const c=document.createElement('canvas');c.width=256;c.
   if(x){x.fillStyle='rgba(16,22,30,.72)';x.strokeStyle=n?'rgba(255,215,122,.85)':'rgba(140,200,255,.85)';x.lineWidth=3;x.beginPath();if(x.roundRect)x.roundRect(4,4,248,76,16);else x.rect(4,4,248,76);x.fill();x.stroke();
     x.fillStyle=n?'#ffd77a':'#d8efff';x.font='700 40px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Holz '+n+'/'+cap,128,44)}
   const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(1.5,.5,1);s.renderOrder=5;return s}
-function holzNahFz(f){if(holzAuf(f.id)||fremdLadung(f))return false;const p=palW();if(B.holz>0&&fzDist(f,p.x,p.z)<12)return true;return B.stapel.some(st=>st.n>0&&fzDist(f,st.x,st.z)<12)}
-function fzInfo(){if(typeof FZ==='undefined')return;for(const f of FZ.list){if(!f.g||!f.owned)continue;const n=B.lad[f.id]||0,nah=!n&&holzNahFz(f),g=fzLadeGruppe(f,'holzInfo'),key=n+'|'+(nah?1:0);
+function fzInfo(){if(typeof FZ==='undefined')return;for(const f of FZ.list){if(!f.g||!f.owned)continue;const n=B.lad[f.id]||0,g=fzLadeGruppe(f,'holzInfo'),key=String(n);
+  // „Flüssig“: nur noch das Schild „Holz 8/16“, wenn wirklich Holz geladen ist – kein Schild und kein Rahmen auf der leeren Ladefläche
   if(g.userData.key!==key){g.userData.key=key;while(g.children.length)g.remove(g.children[0]);const o=ladeOrt(f);
-    if(n||nah){const s=fzSchild(n,LAD[f.id]||0);s.position.set(o.x,o.y+(n?(f.id==='quad'?1.0:1.15):.85),o.z);g.add(s)}
-  }
+    if(n){const s=fzSchild(n,LAD[f.id]||0);s.position.set(o.x,o.y+(f.id==='quad'?1.0:1.15),o.z);g.add(s)}}
   // nicht vor der Fahrersicht, nur in der Nähe
-  g.visible=(n>0||nah)&&!(FZ.driving===f&&FZ.kamera!=='aussen')&&Math.hypot(f.x-cam.position.x,f.z-cam.position.z)<35}}
+  g.visible=n>0&&!(FZ.driving===f&&FZ.kamera!=='aussen')&&Math.hypot(f.x-cam.position.x,f.z-cam.position.z)<35}}
 // ---------- Fahrzeuge: Holz nur auf leerer Ladefläche ----------
 const holzAuf=id=>(B.lad[id]||0)>0;
 function fremdLadung(f){try{const L=fzLadung(f);return L.w.length+L.k.length}catch(e){return 0}}
