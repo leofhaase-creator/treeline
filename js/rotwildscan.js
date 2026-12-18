@@ -46,8 +46,9 @@ function material(id,perl){const D=DATEN[id],k=Math.round(clamp(perl,.4,1.8)*20)
 const MAT_LEICHT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.66,metalness:0});
 
 // Umform-Werte: Stärke st 0–1 (schwach 0 / mittel 0,5 / stark 1) → ±15 % Länge, Masse, Auslage, Perlung, Kronengröße; Seed → ±5 % und leicht verschiedene Sprosslängen
-function werte(st,seed,alt){const R=HT.rng((seed^0x2545f491)>>>0);R();const f=(st-.5)*2,v=()=>R()-.5;
-  const o={f,kL:1+.15*f,kD:1+.15*f,perl:1+.3*f,ausl:.15*f+v()*.08,krone:1+.15*f,stumpf:alt?.6:0,seiten:[]};
+function werte(st,seed,alt,aw){const R=HT.rng((seed^0x2545f491)>>>0);R();const f=(st-.5)*2,v=()=>R()-.5;
+  // Auslage: aw 0–1 (eng … sehr weit, wie die CIC-Zeile); ohne aw (alte Einträge) wie früher
+  const o={f,kL:1+.15*f,kD:1+.15*f,perl:1+.3*f,ausl:aw!=null?-.38+1.3*aw+v()*.04:.15*f+v()*.08,krone:1+.15*f,stumpf:alt?.6:0,seiten:[]};
   o.kL*=1+v()*.10;o.kD*=1+v()*.06;o.perl*=1+v()*.16;
   for(let s=0;s<2;s++){const kS=[];for(let k=0;k<12;k++)kS.push(1+v()*.16);o.seiten.push({kL:1+v()*.03,kS})}
   // ungerade: welche Seite (0/1) aus welcher Nachbarstufe
@@ -83,7 +84,7 @@ function geometrie(S,o,sv,ss,kG){const {pos,nor}=umformen(S,o,sv,ss,kG),g=new TH
 const IDS=['spiesser','sechser','achter','zehner','zwoelfer','vierzehner','sechzehn'];   // HT-Stufe (0–6) → Datei
 let READY=false,LOADP=null;
 function laden(){if(LOADP)return LOADP;LOADP=stufenLaden().then(()=>{READY=true;return true}).catch(e=>{console.warn('Rotwild-Scan nicht geladen:',e&&e.message);return false});return LOADP}
-function stueckAus(T){const S=T.S,alt=!!T.alt,hi=Math.max(S.sides[0],S.sides[1]),id=alt?'alt':IDS[hi],st=T.kgFrac==null?.5:T.kgFrac,o=werte(st,S.seed,alt),D=DATEN[id];
+function stueckAus(T){const S=T.S,alt=!!T.alt,hi=Math.max(S.sides[0],S.sides[1]),id=alt?'alt':IDS[hi],st=T.kgFrac==null?.5:T.kgFrac,o=werte(st,S.seed,alt,S.aw),D=DATEN[id];
   // Seite k (0 = +x) gehört zu HT-Seite 1−k (wie HT.onHead: ped.p[s])
   const quelle=[0,1].map(k=>alt?'alt':IDS[S.sides[1-k]]);
   const seiten=[0,1].map(k=>{const q=quelle[k],Dq=DATEN[q],Sn=Dq.nah[k],Sl=Dq.leicht[k],kG=q===id?1:D.nah[k].aeste[0].L/Sn.aeste[0].L,sv=k===0?1:-1;

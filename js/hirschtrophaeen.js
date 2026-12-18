@@ -31,7 +31,12 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),r1=v=>(Math.round(v*10)/10).toLoc
 function pickStage(age,kgFrac,rnd){const w=(ALTER_W[age]||ALTER_W.mittel).map((x,i)=>x*(x>0?Math.max(.2,1+1.2*((kgFrac==null?.5:kgFrac)-.5)*(i-3)/3):0));
   let s=w.reduce((a,b)=>a+b,0)*rnd();for(let i=0;i<w.length;i++){if(w[i]<=0)continue;if((s-=w[i])<=0)return i}return w.findIndex(x=>x>0)}
 // Aus Stufe + Zufallszahl: ungerade (eine Stange eine Stufe schwächer), Länge/Stärke, Auslage
-function spec(st,seed,kgFrac,alt){const R=rng((seed^0x2c1b3c6d)>>>0);
+// Auslage (Weite der Stangen): eng 20 % · normal 42 % · weit 28 % · sehr weit 10 %; aw 0–1 gehört fest zum Stück (Seed). Ohne aw: alte Einträge (Auslage wie früher)
+const AUSL=['eng','normal','weit','sehr weit'],AUSL_GRENZE=[.25,.55,.8];
+function auslage(seed){const R=rng((seed^0x7f4a7c15)>>>0);R();const u=R(),v=R(),k=u<.2?0:u<.62?1:u<.9?2:3,lo=[0,.25,.55,.8][k],hi=[.25,.55,.8,1][k];return Math.round((lo+(hi-lo)*(.08+.84*v))*1000)/1000}
+const auKlasse=aw=>aw<AUSL_GRENZE[0]?0:aw<AUSL_GRENZE[1]?1:aw<AUSL_GRENZE[2]?2:3;
+function spec(st,seed,kgFrac,alt,aw){const S=spec0(st,seed,kgFrac,alt);if(aw!=null&&isFinite(aw))S.aw=aw;return S}
+function spec0(st,seed,kgFrac,alt){const R=rng((seed^0x2c1b3c6d)>>>0);
   const odd=st>=2&&R()<.2,weak=R()<.5?0:1,b=odd?st-1:st;
   const q=clamp(.93+.14*(.6*(kgFrac==null?.5:kgFrac)+.4*R()),.93,1.07);
   // alter (zurückgesetzter) Hirsch: Zehner-Stufe, beide Stangen gleich, etwa ein Siebtel kürzer, nie ungerade
@@ -41,16 +46,16 @@ function nameOf(e,alt){const hi=Math.max(e[0],e[1]);return alt?'Alter Hirsch · 
 // CIC-Wertung (an die CIC-Formel angelehnt, vereinfacht), Zeilen wie in TRO
 function cic(S){const M=S.sides.map((st,i)=>{const m=MASS[st],k=S.lk[i];return {L:m.L*k,aug:m.aug*k,mit:m.mit*k,rose:m.rose*k,uU:m.uU*k,oU:m.oU*k,kg:m.kg*Math.pow(k,3),kr:m.kr,au:m.au,sch:m.sch}});
   const ø=f=>(M[0][f]+M[1][f])/2,e=S.sides.map(s=>ST[s].e),ends=e[0]+e[1],kg=(M[0].kg+M[1].kg)/2;
-  const kr=clamp(Math.round(Math.min(M[0].kr,M[1].kr)+(S.q-1)*12),0,10),au=clamp(Math.round(ø('au')+S.sp*8),0,3),sch=clamp(Math.round(Math.min(M[0].sch,M[1].sch)+(S.q-1)*10),0,6);
+  const kr=clamp(Math.round(Math.min(M[0].kr,M[1].kr)+(S.q-1)*12),0,10),au=S.aw!=null?auKlasse(S.aw):clamp(Math.round(ø('au')+S.sp*8),0,3),sch=clamp(Math.round(Math.min(M[0].sch,M[1].sch)+(S.q-1)*10),0,6);
   const rows=[['Stangenlänge Ø',r1(ø('L'))+' cm','× 0,5',ø('L')*.5],['Augsprossen Ø',r1(ø('aug'))+' cm','× 0,25',ø('aug')*.25],['Mittelsprossen Ø',r1(ø('mit'))+' cm','× 0,25',ø('mit')*.25],
     ['Rosenumfang R + L',r1(M[0].rose)+' + '+r1(M[1].rose)+' cm','× 1',M[0].rose+M[1].rose],['Stangenumfang unten + oben Ø',r1(ø('uU'))+' + '+r1(ø('oU'))+' cm','× 1',ø('uU')+ø('oU')],
-    ['Enden',e[0]+' + '+e[1],'× 1',ends],['Geweihgewicht',r2(kg)+' kg','× 2',kg*2],['Krone · Auslage',kr+' · '+au,'0–10 · 0–3',kr+au],['Farbe · Perlung · Spitzen','','0–6',sch]];
+    ['Enden',e[0]+' + '+e[1],'× 1',ends],['Geweihgewicht',r2(kg)+' kg','× 2',kg*2],['Krone · Auslage',kr+' · '+au+(S.aw!=null?' ('+AUSL[au]+')':''),'0–10 · 0–3',kr+au],['Farbe · Perlung · Spitzen','','0–6',sch]];
   const pts=Math.round(rows.reduce((a,r)=>a+r[3],0)*100)/100;
   const medal=pts>=MED.d?'diamant':pts>=MED.g?'gold':pts>=MED.s?'silber':pts>=MED.b?'bronze':'none';
   return {rows,pts,medal,e,ends,kg,L:ø('L')}}
 // Vollständige Trophäe aus Stufe + Zufall
-function make(st,seed,kgFrac,alt){const S=spec(st,seed,kgFrac,alt),c=cic(S),wert=S.a>=AB_STUFE;
-  return Object.assign({kk:'hirsch',st:S.a,seed,kgFrac,S,alt:!!S.alt,name:nameOf(c.e,S.alt),wert,preis:PREIS},c,wert?{}:{pts:null,medal:'none'})}
+function make(st,seed,kgFrac,alt,aw){const S=spec(st,seed,kgFrac,alt,aw),c=cic(S),wert=S.a>=AB_STUFE;
+  return Object.assign({kk:'hirsch',st:S.a,seed,kgFrac,aw:S.aw==null?null:S.aw,S,alt:!!S.alt,name:nameOf(c.e,S.alt),wert,preis:PREIS},c,wert?{}:{pts:null,medal:'none'})}
 // Wertung eines Stücks: {ok, why, tro}
 function wertung(a){if(!a)return {ok:false,why:''};const kk=a.kk;
   if(WEIBLICH[kk])return {ok:false,why:'weibliches Stück – keine Wertung'};
@@ -99,7 +104,11 @@ function ohneSplitter(ix,nV){const par=new Int32Array(nV).map((_,i)=>i),f=i=>{wh
 function parseSchaedel(buf){const dv=new DataView(buf),nV=dv.getUint32(4,true),nT=dv.getUint32(8,true);let o=12;
   const q=new Int16Array(buf,o,nV*3);o+=nV*6;const nn=new Int8Array(buf,o,nV*3);o+=nV*3;if(o%2)o++;const uu=new Uint16Array(buf,o,nV*2);o+=nV*4;let ix=new Uint16Array(buf.slice(o,o+nT*6));ix=ohneSplitter(ix,nV);
   const pos=new Float32Array(nV*3),nor=new Float32Array(nV*3),uv=new Float32Array(nV*2);for(let i=0;i<nV*3;i++){pos[i]=q[i]/300;nor[i]=nn[i]/127}for(let i=0;i<nV*2;i++)uv[i]=uu[i]/65535;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();return g}
+  // nur benutzte Punkte behalten (Rahmen des Schädels = wirklicher Umriss)
+  const map=new Int32Array(nV).fill(-1);let m=0;for(let i=0;i<ix.length;i++)if(map[ix[i]]<0)map[ix[i]]=m++;
+  const P2=new Float32Array(m*3),N2=new Float32Array(m*3),U2=new Float32Array(m*2);for(let i=0;i<nV;i++){const j=map[i];if(j<0)continue;P2.set(pos.subarray(i*3,i*3+3),j*3);N2.set(nor.subarray(i*3,i*3+3),j*3);U2.set(uv.subarray(i*2,i*2+2),j*2)}
+  const ix2=new Uint16Array(ix.length);for(let i=0;i<ix.length;i++)ix2[i]=map[ix[i]];
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P2,3));g.setAttribute('normal',new THREE.BufferAttribute(N2,3));g.setAttribute('uv',new THREE.BufferAttribute(U2,2));g.setIndex(new THREE.BufferAttribute(ix2,1));g.computeVertexNormals();return g}
 function mat(k){if(!MATS[k]){const m=new THREE.MeshStandardMaterial({map:TEX,roughness:.6,metalness:0,side:THREE.DoubleSide});m.color.setScalar(HELL[k]);MATS[k]=m}return MATS[k]}
 
 // ---------- Geometrie: zwei Stangen (je eigene Stufe), Länge/Stärke und Auslage je Stück, Rosenböden auf off[0]/off[1] ----------
@@ -186,7 +195,7 @@ function damBrett(T){const g=new THREE.Group();
   const T2=Object.assign({},T,{bh:Math.abs(GEW.bases[0].x-GEW.bases[1].x)/2*K,tilt:.04,yaw:0}),ant=DSS.build(T2,{farbe:0,ansatz:false});
   ant.position.copy(bm).add(V3(0,-.35,.3));g.add(ant);g.userData.sk=K;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.raycast=()=>{};o.frustumCulled=false}});return g}
 function trophyGroup(T){if(T.kk==='damhirsch'&&typeof DSS!=='undefined'&&DSS.ready)return damBrett(T);
-  const g=new THREE.Group(),S=T.S||spec(T.st,T.seed,T.kgFrac,T.alt);
+  const g=new THREE.Group(),S=T.S||spec(T.st,T.seed,T.kgFrac,T.alt,T.aw);
   const sm=new THREE.MeshStandardMaterial({map:TEX,roughness:.75,metalness:0,side:THREE.DoubleSide});const sk=new THREE.Mesh(SCH,sm);sk.raycast=()=>{};g.add(sk);
   // Rehbock: Hirsch-Schädel verkleinert gezeigt (g.userData.sk = Maßstab), Scan-Gehörn dazu
   if(T.kk==='rehbock'&&typeof RSC!=='undefined'&&RSC.ready){const R=RSC.brett(T),k=R.userData.mx*2/GEW.bases[0].distanceTo(GEW.bases[1]),bm=GEW.bases[0].clone().add(GEW.bases[1]).multiplyScalar(.5);
@@ -196,7 +205,7 @@ function trophyGroup(T){if(T.kk==='damhirsch'&&typeof DSS!=='undefined'&&DSS.rea
   if(typeof RWS!=='undefined'&&RWS.ready){try{const R=RWS.brett(T,GEW.bases);g.add(R);g.userData.St=R.userData.St;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}catch(e){console.warn('Scan-Brett:',e)}}
   const m=new THREE.Mesh(geo(S,GEW.bases),mat(S.a));m.raycast=()=>{};m.frustumCulled=false;g.add(m);
   for(let s=0;s<2;s++){const F=ROSE[S.sides[s]][s],f=fuss(S,s,'brett',[F[8],F[9]],mat(S.a));f.matrix.premultiply(new THREE.Matrix4().makeTranslation(GEW.bases[s].x,GEW.bases[s].y,GEW.bases[s].z));m.add(f)}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
-return {ready:false,onReady:[],HOCH:-2.3,FELL:.55,NAH:22,ZELLE:1.4,ST,MASS,MED,MEDAL,PREIS,AB_STUFE,load,pickStage,spec,cic,make,nameOf,wertung,geo,light,onHead,trophyGroup,pedicles,rng,
+return {ready:false,onReady:[],HOCH:-2.3,FELL:.55,NAH:22,ZELLE:1.4,ST,MASS,MED,MEDAL,PREIS,AB_STUFE,load,pickStage,spec,auslage,AUSL,cic,make,nameOf,wertung,geo,light,onHead,trophyGroup,pedicles,rng,
   wandFit,haengen,get GEW(){return GEW},get SCH(){return SCH},get TEX(){return TEX},resetPed(){PED=null}};
 })();
 
@@ -220,13 +229,13 @@ HT.onReady.push(htFlush);HT.rwsFertig=()=>{RWSdone=true;htFlush()};
 HT.bereit=htBereit;
 {const _mk=makeGLBAnimal;makeGLBAnimal=function(kk){const a=_mk.apply(this,arguments);
   if(kk==='hirsch'&&a&&a.glb&&a.glb.src==='deer'){const n=HT.next,K=a.k.kg,kf=Math.max(0,Math.min(1,(a.kg-K[0])/(K[1]-K[0])));
-    const st=n?n.st:HT.pickStage(a.age,kf,Math.random),seed=n?n.seed:(Math.random()*4294967295)>>>0,alt=n?!!n.alt:(a.age==='alt'&&st>=3&&Math.random()<.3);a.ht=HT.make(st,seed,n&&n.kg!=null?n.kg:kf,alt);
+    const st=n?n.st:HT.pickStage(a.age,kf,Math.random),seed=n?n.seed:(Math.random()*4294967295)>>>0,alt=n?!!n.alt:(a.age==='alt'&&st>=3&&Math.random()<.3);a.ht=HT.make(st,seed,n&&n.kg!=null?n.kg:kf,alt,n?n.aw:HT.auslage(seed));
     // Geweih aus dem Tiermodell gleich ausblenden, Scan-Geweih sobald geladen
     a.glb.root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)o.visible=false});
     htBereit(a,!!HT.sofort)}
   return a}}
 // Wildkammer: Stück behält sein Geweih (Stufe + Zufall im Eintrag)
-if(typeof wkMakeItem==='function'){const _wi=wkMakeItem;wkMakeItem=function(a){const it=_wi.apply(this,arguments);if(it&&a&&a.ht)it.ht={st:a.ht.st,seed:a.ht.seed,kg:a.ht.kgFrac,alt:a.ht.alt?1:0};if(it&&a&&a.rb)it.rb={seed:a.rb.seed,jahre:a.rb.jahre,staerke:+a.rb.staerke.toFixed(3)};return it}}
+if(typeof wkMakeItem==='function'){const _wi=wkMakeItem;wkMakeItem=function(a){const it=_wi.apply(this,arguments);if(it&&a&&a.ht)it.ht={st:a.ht.st,seed:a.ht.seed,kg:a.ht.kgFrac,alt:a.ht.alt?1:0,aw:a.ht.aw};if(it&&a&&a.rb)it.rb={seed:a.rb.seed,jahre:a.rb.jahre,staerke:+a.rb.staerke.toFixed(3)};return it}}
 if(typeof wkModel==='function'){const _wm=wkModel;wkModel=function(it){HT.next=it&&it.ht||null;HT.sofort=true;if(typeof RSC!=='undefined')RSC.next=it&&it.rb||null;try{return _wm.apply(this,arguments)}finally{HT.next=null;HT.sofort=false;if(typeof RSC!=='undefined')RSC.next=null}}}
 
 // ---------- Wertung: weibliche Stücke, Jungtiere und zu schwache Hirsche ohne Wertung ----------
@@ -240,7 +249,7 @@ function htList(){if(typeof SH==='undefined'||!SH)shopLoad();if(!Array.isArray(S
 function htPrep(a){const T=a&&(a.ht||a.rb||(a.kk==='damhirsch'?damT(a):null));if(!T||a.htPrep)return;if(a.kk==='damhirsch'&&T.pts==null)return;if(typeof SH==='undefined'||!SH)shopLoad();
   const preis=T.preis||T.price||HT.PREIS;if(SH.money<preis){msg('Zu wenig Geld: Präparieren kostet '+fmtD(preis),2.6);return}
   earn(-preis);const L=htList();
-  const E=a.kk==='damhirsch'?{kk:'damhirsch',tier:T.tier,seed:T.seed,n:T.name,e:T.endsLR,p:T.pts,m:T.medal}:a.rb?{kk:'rehbock',st:T.stufe,seed:T.seed,jahre:T.jahre,staerke:+T.staerke.toFixed(3),n:T.name,e:[T.ends,0],en:T.ends,p:T.pts,m:T.medal}:{kk:'hirsch',st:T.st,seed:T.seed,kg:+T.kgFrac.toFixed(3),alt:T.alt?1:0,n:T.name,e:T.e,p:T.pts,m:T.medal};
+  const E=a.kk==='damhirsch'?{kk:'damhirsch',tier:T.tier,seed:T.seed,n:T.name,e:T.endsLR,p:T.pts,m:T.medal}:a.rb?{kk:'rehbock',st:T.stufe,seed:T.seed,jahre:T.jahre,staerke:+T.staerke.toFixed(3),n:T.name,e:[T.ends,0],en:T.ends,p:T.pts,m:T.medal}:{kk:'hirsch',st:T.st,seed:T.seed,kg:+T.kgFrac.toFixed(3),alt:T.alt?1:0,aw:T.aw,n:T.name,e:T.e,p:T.pts,m:T.medal};
   L.push(Object.assign({id:'t'+Date.now().toString(36)},E,{alter:a.ageLabel,gew:a.kg,tag:typeof SAVE!=='undefined'?SAVE.tag:1,t:Date.now()}));
   a.htPrep=true;shopSave();if(typeof saveSoon==='function')saveSoon('Trophäe präpariert');htWall();
   msg('Trophäe wird präpariert – sie hängt jetzt an der Trophäenwand in der Lodge',3.2);if(typeof revOpen!=='undefined'&&revOpen)htBox()}
@@ -279,7 +288,7 @@ const HTW={g:null,key:''};
 const htScore=t=>t.kk==='rehbock'?(t.p!=null?t.p+80:0):(t.p||0);   // Rehbock-Punkte sind niedriger: +80 gleicht an die Hirsche an
 function htSorted(){return htList().slice().sort((a,b)=>htScore(b)-htScore(a)||b.t-a.t)}
 // Listeneintrag → fertiges Stück (Rothirsch: HT.make, Rehbock: RBS.bock); alte Einträge ohne alt/kk bleiben gültig
-function htFull(T){if(T.kk==='damhirsch')return typeof DAMSPIEL!=='undefined'&&DAMSPIEL.trophae(T.tier,T.seed)||null;if(T.kk==='rehbock'&&typeof RBS!=='undefined')return Object.assign(RBS.bock(T.seed,T.jahre||3,T.staerke==null?-1:T.staerke),{kk:'rehbock'});return HT.make(T.st,T.seed,T.kg,!!T.alt)}
+function htFull(T){if(T.kk==='damhirsch')return typeof DAMSPIEL!=='undefined'&&DAMSPIEL.trophae(T.tier,T.seed)||null;if(T.kk==='rehbock'&&typeof RBS!=='undefined')return Object.assign(RBS.bock(T.seed,T.jahre||3,T.staerke==null?-1:T.staerke),{kk:'rehbock'});return HT.make(T.st,T.seed,T.kg,!!T.alt,T.aw)}
 const htEn=t=>t.kk==='rehbock'?(t.en||(t.e&&t.e[0])||0)+' Enden':t.e[0]+' + '+t.e[1]+' Enden';
 function htWall(){if(typeof LODGE==='undefined'||!LODGE.int||!HT.ready)return;const L=htSorted().slice(0,3),key=L.map(t=>t.id).join(',');if(key===HTW.key&&HTW.g)return;
   if(HTW.g){LODGE.int.remove(HTW.g);HTW.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry!==HT.SCH)o.geometry.dispose()})}
