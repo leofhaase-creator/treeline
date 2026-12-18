@@ -17,7 +17,7 @@ const setze=`(()=>{for(const a of animals)scene.remove(a.g);animals.length=0;con
   await W(2500);
   await pg.q('TM.calls.length=0;TM.mark=TM.f.length;TM.rec=1;TM.added.length=0;window.fire()');
   await W(+(process.env.WARTEN||10000));
-  const r=JSON.parse(await pg.q(`JSON.stringify({warm:SCHWARM.log,fertig:SCHWARM.fertig,f:TM.f.slice(TM.mark-3,TM.mark+14),calls:TM.calls,mark:TM.mark,state:ZT.state,txt:typeof shotText!=='undefined'?shotText:'',rep:report.length,np:TM.np||[],added:TM.added.slice(0,40),vor:TM.f.slice(TM.mark-30,TM.mark-1).map(x=>x.js)})`));
+  const r=JSON.parse(await pg.q(`JSON.stringify({warm:(window.SCHWARM?SCHWARM.log:[]),fertig:(window.SCHWARM?SCHWARM.fertig:0),f:TM.f.slice(TM.mark-3,TM.mark+14),calls:TM.calls,mark:TM.mark,state:ZT.state,txt:typeof shotText!=='undefined'?shotText:'',rep:report.length,np:TM.np||[],added:TM.added.slice(0,40),vor:TM.f.slice(TM.mark-30,TM.mark-1).map(x=>x.js)})`));
   console.log('\n=== Schuss '+nr+' ('+(nr===1?'kalt':'warm')+') · Ziel-Zustand '+r.state+' · Text: '+r.txt+' · Abschüsse: '+r.rep);
   if(nr===1)console.log('Aufwärmen: Schritte (ms) '+r.warm+' fertig '+r.fertig);
   console.log('Aufrufe: '+r.calls.filter(c=>c[1]>=.3).map(c=>c[0]+' '+c[1]+'ms@'+(c[2]-r.mark)).join(' | '));
