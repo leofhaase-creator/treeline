@@ -1,6 +1,6 @@
 'use strict';
 // ===================== Treeline-Insel: Lodge, drei Kanzeln, Wegpunkte, große Karte =====================
-// Lodge (Izba) in der Mitte. Innen: Waffenschrank (Shop), Bett (Uhrzeit für 100 $), Trophäenwand (später), Tür zum Schießstand.
+// Lodge (Izba) in der Mitte. Innen: Waffenschrank (Shop), Bett (Schlafen für 50 $), Trophäenwand (später), Tür zum Schießstand.
 // Der Innenraum liegt abseits der Insel (bei z = 6000) und wird beim Betreten mit kurzem Abblenden erreicht.
 const LODGE={in:false,ready:false,loading:false,ext:null,int:null,IX:0,IZ:6000,FY:50,spots:[],win:[],rects:[],obst:[],outPos:null};
 const isleG=new THREE.Group();isleG.name='treelineInsel';scene.add(isleG);
@@ -226,8 +226,8 @@ function lodgeLeave(quick){
   if(a&&isIsle()){ISLE.arrive=a;isleSetup()}return r}}
 var TRAVEL_KEEP=null;
 
-// ---------- Schlafen (Teil 2, 05.12.): Aufwachzeit per Regler, bis 24 h später, immer 100 $ ----------
-const SLEEP_COST=100;
+// ---------- Schlafen (Teil 2, 05.12.): Aufwachzeit per Regler, bis 24 h später, immer 50 $ ----------
+const SLEEP_COST=50;
 function openSleep(){
   if(typeof tdOn!=='function'||!tdOn()){msg('Schlafen geht nur auf der Insel',2.5);return}
   const ov=$('sleepOv');paused=true;optWant=null;
@@ -382,10 +382,10 @@ toggleMap=function(show){
 
   // Schlafen-Dialog
   const sl=document.createElement('div');sl.className='ov';sl.id='sleepOv';sl.style.display='none';
-  sl.innerHTML='<div class="sp" id="sleepBox"><h2>Schlafen</h2><p class="sleepP">Wann möchtest du aufwachen? Kosten immer 100 $.</p>'+
+  sl.innerHTML='<div class="sp" id="sleepBox"><h2>Schlafen</h2><p class="sleepP">Wann möchtest du aufwachen? Kosten immer 50 $.</p>'+
     '<div id="slTime">06:30</div><div id="slDay"></div><input type="range" id="slRange" min="5" max="1440" step="5" value="480"><div id="slDur"></div>'+
     '<div id="slQuick"><button data-h="5">Morgen&shy;dämmerung<small>05:00</small></button><button data-h="12">Mittag<small>12:00</small></button><button data-h="18.5">Abend<small>18:30</small></button><button data-h="23">Nacht<small>23:00</small></button></div>'+
-    '<div id="slHint"></div><div class="slRow"><button class="sec" id="sleepNo">Doch nicht</button><button class="main" id="slGo">Schlafen · 100 $</button></div></div>';
+    '<div id="slHint"></div><div class="slRow"><button class="sec" id="sleepNo">Doch nicht</button><button class="main" id="slGo">Schlafen · 50 $</button></div></div>';
   document.body.appendChild(sl);$('sleepNo').addEventListener('click',()=>{sl.style.display='none';paused=false});
   $('slRange').addEventListener('input',sleepRender);$('slGo').addEventListener('click',sleepGo);
   for(const b of sl.querySelectorAll('#slQuick button'))b.addEventListener('click',()=>sleepQuick(+b.dataset.h));

@@ -79,7 +79,7 @@ const STUT_STEPS=[
  {id:'schrank',sec:5,t:'Waffenschrank',d:'Am Waffenschrank kaufst du Waffen, Gläser und Munition. Geh hin und tippe auf „Waffenschrank öffnen“.',pc:'Am Waffenschrank kaufst du Waffen, Gläser und Munition. Geh hin und drücke E.',
   el:()=>actTarget&&actTarget.k==='isle_shop'?'act':null,done:()=>STUT.f.shop},
  {id:'schrankZu',sec:5,t:'Laden',d:'Was du noch nicht erforscht hast, zeigt ein Schloss. Schließe den Laden mit „Zurück zur Jagd“.',el:()=>STUT_inFrame('shopFr','back'),done:()=>!stOv('shopOv')},
- {id:'bett',sec:5,t:'Bett',d:'Im Bett schläfst du bis zu einer Uhrzeit deiner Wahl (100 $). Geh hin und tippe auf „Schlafen“.',pc:'Im Bett schläfst du bis zu einer Uhrzeit deiner Wahl (100 $). Geh hin und drücke E.',
+ {id:'bett',sec:5,t:'Bett',d:'Im Bett schläfst du bis zu einer Uhrzeit deiner Wahl (50 $). Geh hin und tippe auf „Schlafen“.',pc:'Im Bett schläfst du bis zu einer Uhrzeit deiner Wahl (50 $). Geh hin und drücke E.',
   el:()=>actTarget&&actTarget.k==='isle_bed'?'act':null,done:()=>STUT.f.bett},
  {id:'bettZu',sec:5,t:'Noch nicht schlafen',d:'Hier stellst du die Aufwachzeit ein. Heute noch nicht – tippe auf „Doch nicht“.',el:'sleepNo',done:()=>!stOv('sleepOv')},
  {id:'tv',sec:5,t:'Fernseher',d:'Am Fernseher siehst du alle deine Schüsse noch einmal. Geh hin und schalte ihn ein.',pc:'Am Fernseher siehst du alle deine Schüsse noch einmal. Geh hin und drücke E.',

@@ -45,7 +45,7 @@ const TL_NEWS=[
     'Auf der großen Karte gibt es „Wegpunkt hierher“ – tippe auf die Lodge oder eine Kanzel. Am Laptop: G setzt einen Wegpunkt, Z ändert die Fleck-Entfernung.']},
   {v:'2026-12-06',titel:'Tag und Nacht, Taschenlampe, Schießstand, zwei Waffen',punkte:[
     'Der Tag läuft jetzt durch: Abend, Nacht, Morgendämmerung, Tag. Oben links siehst du, welcher Tag es ist. Das Wild verteilt sich je nach Tageszeit anders.',
-    'Schlafen: Am Bett stellst du die Aufwachzeit mit einem Regler ein – bis 24 Stunden später, immer 100 $.',
+    'Schlafen: Am Bett stellst du die Aufwachzeit mit einem Regler ein – bis 24 Stunden später, immer 50 $.',
     'Neu im Waffenschrank unter „Zubehör“: Taschenlampe für die Nachsuche. Schweiß leuchtet im Licht auf – aber das Wild sieht dich auch früher.',
     'Schießstand: Treffer sitzen genau wie auf der Jagd. Mit „Türme“ kannst du deine Waffe selbst einschießen und festlegen. Mit „Entdecken“ probierst du jede Waffe, jedes Glas und das Wärmebild kostenlos aus.',
     'Wärmebild-Test am Schießstand: ein Fuchs auf 25 bis 400 m, Tag oder Nacht.',
