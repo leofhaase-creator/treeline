@@ -7,7 +7,7 @@ const {W,spiel,lodge}=require('../fahrzeuge/f.js');const mess=require('./mess.js
  await pg.q(`(()=>{paused=false;const f=FZ.by['${id}'];const k=ISLE.kanz[${ki}];const dx=k.cl.x-k.x,dz=k.cl.z-k.z,L=Math.hypot(dx,dz);
    // Start im Wald vor der Kanzel, Blick zur Lichtung, schon mit 30 km/h unterwegs
    f.x=k.x-dx/L*60;f.z=k.z-dz/L*60;f.h=Math.atan2(-dx,-dz);f.y=heightAt(f.x,f.z);vehPose(1,f);vehMount(f);f.v=8.5;fzKamera('innen');
-   window.__auto=setInterval(()=>{const want=Math.atan2(-(k.cl.x-f.x),-(k.cl.z-f.z));let d=want-f.h;d=Math.atan2(Math.sin(d),Math.cos(d));QIN.wheelTouch=1;QIN.wheel=clamp(-d*3,-2.4,2.4);QIN.gas=1;QIN.brake=0},50)})()`);
+   window.__auto=setInterval(()=>{const want=Math.atan2(-(k.cl.x-f.x),-(k.cl.z-f.z));let d=want-f.h;d=Math.atan2(Math.sin(d),Math.cos(d));QIN.wheelTouch=1;QIN.wheel=clamp(-d*3,-2.4,2.4);if(${process.env.KEYS?1:0}){keys.w=true;QIN.gas=0}else QIN.gas=1;QIN.brake=0},50)})()`);
  await W(4000);const m0=await pg.q('TM.f.length');await pg.q('TM.calls.length=0;TM.mark=TM.f.length');
  await W(sek*1000);
  const r=JSON.parse(await pg.q(`JSON.stringify({f:TM.f.slice(TM.mark),calls:TM.calls,x:FZ.by['${id}'].x,z:FZ.by['${id}'].z,v:FZ.by['${id}'].v})`));
