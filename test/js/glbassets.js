@@ -260,4 +260,10 @@ function glbPose(a,dt){
   boneRotate(G.head,_lat,hx+(nb.length<3?px*.2:0));boneRotate(G.head,_up,py*.4);
   if(N)gangBeine(a,dt);
 }
-function glbUpdateAll(dt){for(const a of animals)if(a.glb)glbPose(a,dt)}
+// Beim Autofahren („Flüssig“, 12/2026): Wild weiter als 90 m wird nur jedes 3. Bild neu gestellt (mit dem aufgelaufenen Zeitschritt) – aus dem Auto nicht zu sehen. Zu Fuß: jedes Bild wie vorher.
+let glbBild=0;
+function glbUpdateAll(dt){glbBild++;const fahr=typeof FZ!=='undefined'&&FZ.driving&&typeof cam!=='undefined';let i=0;
+  for(const a of animals){if(!a.glb)continue;i++;
+    if(fahr&&a.state!=='down'){const p=a.g.position,dx=p.x-cam.position.x,dz=p.z-cam.position.z;
+      if(dx*dx+dz*dz>8100){a.lsDt=(a.lsDt||0)+dt;if((glbBild+i)%3)continue;glbPose(a,a.lsDt);a.lsDt=0;continue}}
+    a.lsDt=0;glbPose(a,dt)}}

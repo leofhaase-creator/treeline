@@ -110,22 +110,28 @@ function isleForestBuild(list){
 const lodgeFootW=(x,z,m)=>{const L=ISLE.lodge,lx=x-L.x,lz=z-L.z;return lx>-7.7-m&&lx<5.1+m&&lz>-4.25-m&&lz<4.65+m+1.5};
 
 // Nachsortieren: nur Sichtbares in die Instanzen schreiben
+// „Flüssig“ (12/2026): (1) Zum Grafikkarten-Speicher geht nur der benutzte Teil des Puffers (updateRange) – vorher jedes Mal alle Plätze (rund 19 MB je Nachsortieren),
+// (2) beim Autofahren weniger weit gezeichnet und seltener nachsortiert (nur dann; zu Fuß bleibt alles wie vorher).
+const ISF_FAHR={baum:340,thin1:115,thin2:200,boden:.6,schritt:7,dreh:.16};
+const isfFahrt=()=>typeof FZ!=='undefined'&&!!FZ.driving;
 function isfUpdate(force){
   if(!ISF.on||!ISF.types.length)return;
-  const cx=cam.position.x,cz=cam.position.z,L=ISF.last,now=performance.now();
+  const cx=cam.position.x,cz=cam.position.z,L=ISF.last,now=performance.now(),fahr=isfFahrt();
   const moved=Math.hypot(cx-L.x,cz-L.z),dy=Math.abs(Math.atan2(Math.sin(yaw-L.yaw),Math.cos(yaw-L.yaw)));
-  if(!force&&moved<4&&dy<.09&&Math.abs(cam.fov-L.fov)<.5&&now-L.t<700)return;
-  L.x=cx;L.z=cz;L.yaw=yaw;L.fov=cam.fov;L.t=now;
+  if(L.fahr!==fahr)force=true;
+  if(!force&&moved<(fahr?ISF_FAHR.schritt:4)&&dy<(fahr?ISF_FAHR.dreh:.09)&&Math.abs(cam.fov-L.fov)<.5&&now-L.t<(fahr?1400:700))return;
+  L.x=cx;L.z=cz;L.yaw=yaw;L.fov=cam.fov;L.t=now;L.fahr=fahr;
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),halfV=cam.fov*Math.PI/360,halfH=Math.atan(Math.tan(halfV)*(cam.aspect||1.5)),thr=Math.cos(Math.min(Math.PI,halfH+.22));
   // im Zielfernrohr/Fernglas (enges Sichtfeld) weiter weg weniger ausdünnen
-  const zoom=cam.fov<35,T1=(zoom?300:165)**2,T2=(zoom?420:290)**2;
+  const zoom=cam.fov<35,T1=fahr?ISF_FAHR.thin1**2:(zoom?300:165)**2,T2=fahr?ISF_FAHR.thin2**2:(zoom?420:290)**2;
   let drawn=0,tris=0;
-  for(const t of ISF.types){const {X,Z,M,n,cap,maxD2,ims,thin}=t;let k=0;const A1=t.t1?(t.t1*(zoom?1.5:1))**2:T1,A2=t.t2?(t.t2*(zoom?1.5:1))**2:T2;const arrs=ims.map(im=>im.instanceMatrix.array);
+  for(const t of ISF.types){const {X,Z,M,n,cap,ims,thin}=t;let k=0;const A1=t.t1?(t.t1*(zoom?1.5:1))**2:T1,A2=t.t2?(t.t2*(zoom?1.5:1))**2:T2;const arrs=ims.map(im=>im.instanceMatrix.array);
+    let maxD2=t.maxD2;if(fahr){if(t.baum===undefined)t.baum=/^Tree-|^Teebaum|^Busch|^Bush-|^Hedge/.test(t.name);maxD2=t.baum?Math.min(maxD2,ISF_FAHR.baum**2):maxD2*ISF_FAHR.boden**2}
     for(let i=0;i<n&&k<cap;i++){const dx=X[i]-cx,dz=Z[i]-cz,d2=dx*dx+dz*dz;if(d2>maxD2)continue;
       if(thin&&d2>A1&&(d2>A2?i%3:i%2))continue;
       if(d2>196){const d=Math.sqrt(d2);if(dx*fx+dz*fz<thr*d)continue}
       const o=i*16,w=k*16;for(const a of arrs)a.set(M.subarray(o,o+16),w);k++}
-    for(const im of ims){im.count=k;im.instanceMatrix.needsUpdate=true;const g=im.geometry;tris+=k*((g.index?g.index.count:g.attributes.position.count)/3)}
+    for(const im of ims){im.count=k;const at=im.instanceMatrix;at.needsUpdate=true;at.updateRange.offset=0;at.updateRange.count=Math.max(16,k*16);const g=im.geometry;tris+=k*((g.index?g.index.count:g.attributes.position.count)/3)}
     drawn+=k}
   ISF.stats.sichtbar=drawn;ISF.stats.dreiecke=Math.round(tris);
 }
