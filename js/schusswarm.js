@@ -1,0 +1,43 @@
+'use strict';
+// ===================== Schuss ohne Ruckeln („Flüssig“, 12/2026) =====================
+// Gemessen: Im ersten Bild nach dem Abdrücken baute die Grafik erst die Schweiß-Shader (Lache, Tropfen, Wolke) und lud die
+// Schweiß-Texturen (blood_*.png/jpg) – ein Bild mit Zehntelsekunde-Stau. Hier wird das einmal vorher erledigt, in kleinen Schritten
+// (je Schritt eine Sache, ein Bild lang unter dem Boden mitgezeichnet) kurz nach dem Start der Jagd und wieder, wenn sich Licht/Nebel der Szene ändern.
+// Einziger neuer globaler Name: SCHWARM.
+const SCHWARM={sig:'',schritt:0,fertig:0,log:[],halt:[]};
+(function(){
+const NEU=()=>typeof scene!=='undefined'&&typeof renderer!=='undefined'&&typeof cam!=='undefined'&&typeof bloodTex==='function'&&typeof mkBloodMat==='function'&&typeof mistTexture==='function';
+// Ändert sich Licht (Zahl/Art/Schatten), Nebel oder Schattenkarte, brauchen die Schweiß-Shader eine neue Fassung
+function signatur(){let s='';scene.traverse(o=>{if(o.isLight)s+=o.type[0]+(o.castShadow?'s':'')});return s+'|'+(scene.fog?'f':'')+(renderer.shadowMap.enabled?'S':'')}
+function bereit(){
+  if(!NEU()||typeof started==='undefined'||!started||(typeof ended!=='undefined'&&ended))return false;
+  if(typeof LODGE!=='undefined'&&LODGE.in)return false;      // in der Lodge gibt es keine Schüsse
+  const T=bloodTex();return [T.splat,T.splatN,T.drops,T.dropsN].every(t=>t.image&&(t.image.complete!==false)&&t.image.width>0)}
+function warm(){
+  const T=bloodTex(),tint=BLOOD_TINT.vital,teile=[
+    ()=>new THREE.Mesh(new THREE.PlaneGeometry(.05,.05),mkBloodMat(true,tint,false)),                                       // Tropfen (Fährte, Kranz)
+    ()=>new THREE.Mesh(new THREE.PlaneGeometry(.05,.05),mkBloodMat(false,tint,true)),                                       // Lache am Anschuss (wächst)
+    ()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTexture(),transparent:true,depthWrite:false,opacity:.85}));sp.scale.setScalar(.05);return sp},   // Schweißwolke
+    ()=>new THREE.Mesh(new THREE.SphereGeometry(.05,6,4),new THREE.MeshBasicMaterial({color:0x8a6a45,transparent:true,opacity:.8}))];   // Staubwolke bei Fehlschuss (player.js resolveShot)
+  const hin=SCHWARM.schritt;
+  if(hin===0){for(const t of [T.splat,T.splatN,T.drops,T.dropsN])renderer.initTexture(t);renderer.initTexture(mistTexture())}   // Schweiß-Texturen in die Grafikkarte
+  else if(hin<=teile.length){
+    // Die Shader hängen vom Licht der Szene mit Schatten ab, renderer.compile kennt die Schatten nicht – darum zeichnet die Hauptschleife
+    // das Teil zwei Bilder lang, versteckt unter dem Boden vor der Kamera (Tiefenprüfung verdeckt es), danach wird es entfernt.
+    const o=teile[hin-1](),f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();
+    const x=cam.position.x+f.x*14,z=cam.position.z+f.z*14;o.position.set(x,(typeof heightAt==='function'?heightAt(x,z):0)-2.5,z);o.frustumCulled=false;scene.add(o);
+    SCHWARM.halt.push(o);   // Material NICHT freigeben: sonst wirft die Grafik den Shader sofort wieder weg
+    requestAnimationFrame(()=>requestAnimationFrame(()=>scene.remove(o)))}
+  SCHWARM.schritt++;
+  return SCHWARM.schritt>teile.length}
+function tick(){
+  try{
+    if(!NEU()||typeof started==='undefined'||!started)return;
+    const s=signatur();
+    if(s!==SCHWARM.sig){if(!bereit())return;SCHWARM.sig=s;SCHWARM.schritt=0;SCHWARM.fertig=0}
+    if(SCHWARM.fertig)return;
+    if(typeof paused!=='undefined'&&paused&&SCHWARM.schritt>0)return;
+    const t0=performance.now(),ende=warm();SCHWARM.log.push(+(performance.now()-t0).toFixed(1));if(ende)SCHWARM.fertig=1;
+  }catch(e){SCHWARM.fertig=1;console.warn('Schuss-Aufwärmen',e)}}
+setInterval(tick,700);
+})();
