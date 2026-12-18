@@ -99,7 +99,7 @@ function tags(){if(typeof animals==='undefined')return;
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTex(mk.nr),depthTest:false,transparent:true}));sp.userData.nr=mk.nr;sp.renderOrder=20;sp.raycast=()=>{};
     const bb=new THREE.Box3().setFromObject(a.g);a.hgH=Math.max(.5,bb.max.y-a.g.position.y);scene.add(sp);TAGS.set(a,sp)}}
 function folgen(){for(const [a,sp] of TAGS){const d=Math.hypot(a.g.position.x-cam.position.x,a.g.position.z-cam.position.z);
-    sp.position.set(a.g.position.x,a.g.position.y+(a.hgH||1.6)+.35,a.g.position.z);const s=Math.max(.35,d*.04);sp.scale.set(s,s,1);sp.visible=d<400}
+    sp.position.set(a.g.position.x,a.g.position.y+(a.hgH||1.6)+.35,a.g.position.z);const s=Math.max(.3,d*.011);sp.scale.set(s,s,1);sp.visible=d<400}
   requestAnimationFrame(folgen)}
 requestAnimationFrame(folgen);
 

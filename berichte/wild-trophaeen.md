@@ -3,8 +3,8 @@
 **Branch:** `feature/wild-trophaeen` (von `entwicklung` 206b238). **Ins echte Spiel (`main`)? Nein** – erst nach dem Merge in `entwicklung`, dem Testordner und dem OK von Leopold.
 
 ## Rückweg
-- Letzter `main`-Stand vor einem Release: **`5d5ca4f838ca1dbdd038085931586d391d5dd4fd`** (Testordner-Stand Geweihe). Im echten Spiel (Hauptordner) steht `main` noch auf dem Stand vor dem Geweihe-Release (`8473e01`, Archiv `archiv/2026-12-16-main`); dieser Auftrag ändert `main` nicht.
-- Bei einem gemeldeten Fehler nach einem späteren Release: `git revert -m 1 <Merge-Commit>` oder zurück auf diesen Stand.
+- Letzter `main`-Stand vor einem Release: **`5d5ca4f838ca1dbdd038085931586d391d5dd4fd`**. Dieser Auftrag ändert `main` nicht.
+- Bei einem gemeldeten Fehler nach einem späteren Release: `git revert -m 1 <Merge-Commit>` oder zurück auf `5d5ca4f`.
 
 ## Was gebaut ist (nach Auftragspunkten)
 1. **Trophäen sitzen sauber** (`js/rotwildscan.js`, `js/hirschtrophaeen.js`)
@@ -30,10 +30,10 @@
 
    Vorher lag der Anteil über 8 Jahren bei 19–23 %. Bestehende Spielstände: der alte Bestand bleibt, die Zusatz-Sterblichkeit lässt die ältesten Stücke nach und nach verschwinden.
 6. **Mehr Schwarzwild** (`js/wildbestand.js`): Startbestand 60 → 84, Obergrenze 110 → 154 (+40 %); die Gruppen-Gewichte für Bache, Überläufer und Keiler × 1,4 (kein Eingriff in `tageslauf.js`). Nach 5 Jahren rund 160 statt rund 118 Sauen.
-7. **Knopf „Haupt“** (`js/hauptansicht.js`, `HAUPT`): in der Auswertung zwischen „Knochen“ und „Muskeln“. Die Kamera fliegt weich an Kopf und Geweih des erlegten Stücks (Kopfknochen im Abbild, Größe aus Kopf samt Geweih), danach wie immer drehbar und zoombar; wer die Ansicht anfasst, beendet den Flug. Bild: `haupt_hirsch.jpg`.
+7. **Knopf „Haupt“** (`js/hauptansicht.js`, `HAUPT`): in der Auswertung zwischen „Knochen“ und „Muskeln“. Die Kamera fliegt weich an Kopf und Geweih des erlegten Stücks (Kopfknochen im Abbild, Größe aus Kopf samt Geweih), Abstand etwa das Doppelte der Kopf-Geweih-Größe (Rothirsch ca. 2,5 m statt 4,5 m, Damhirsch ca. 1,9 m statt 2,9 m); danach wie immer drehbar und zoombar; wer die Ansicht anfasst, beendet den Flug. Bild: `haupt_hirsch.jpg`.
 8. **Muskeln bleiben im Körper** (`js/muskeln_innen.js`, `MUSI`): Beim Öffnen von „Muskeln“ werden Eckpunkte, die außerhalb aller Trefferzonen-Hüllen des Stücks liegen, auf die nächste Stelle der Hülle gesetzt (alle Wildarten, einmal je Auswertung, ca. 10–20 ms). Verschoben werden je Stück rund 150–210 Punkte um bis zu 5–8 cm (Fuchs rund 1.900 von 7.600). Bilder: `muskeln_hirsch.jpg`, `muskeln_keiler.jpg`, `muskeln_fuchs.jpg` (links vorher, rechts nachher).
 9. **Hege-Test – nur Testordner** (`werkzeuge/testordner/hegetest.js`, `HEGE`): Der Wildbestand (`WB`) bringt nicht erlegte Stücke schon mit derselben id und demselben Geweih-Seed zurück, nur älter (stärker bis etwa 10–12 Jahre). Neu ist das Werkzeug zum Prüfen:
-   - Im Fernglas/Zielfernrohr ein angesprochenes Stück: Knopf „Markieren“ unter der Karte → Nummer + Name. Gelbe Ohrmarke mit Nummer über dem Stück, Eintrag in der Karte („★ Nr. 1 «Der Alte»“).
+   - Im Fernglas/Zielfernrohr ein angesprochenes Stück: Knopf „Markieren“ unter der Karte → Nummer + Name. Am Laptop ist im Fernglas die Maus gefangen: dort öffnet die Taste **H** dasselbe Fenster. Gelbe Ohrmarke mit Nummer über dem Stück, Eintrag in der Karte („★ Nr. 1 «Der Alte»“).
    - Knopf „Hege“: Nächster Monat · Gebiet leeren · Liste der Marken mit „Herbeirufen“ · Marken löschen.
    - Taucht ein markiertes Stück wieder auf: „Wiedererkannt: Nr. 1 «Der Alte» · markiert vor 4 Monaten · damals 4 Jahre 3 Monate, jetzt 4 Jahre 7 Monate · Geweih gleich stark (Stufe 2)“.
    - Alterung am Beispiel (Rothirsch id 6): 44 Monate Stufe 2 → 59 Monate Stufe 3 (die Geweih-Stufe wechselt im April, weil ein Geweih je Jahr wächst).
