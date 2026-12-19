@@ -1,6 +1,6 @@
 'use strict';
 // ===================== Treeline-Insel: Lodge, drei Kanzeln, Wegpunkte, große Karte =====================
-// Lodge (Izba) in der Mitte. Innen: Waffenschrank (Shop), Bett (Schlafen für 50 $), Trophäenwand (später), Tür zum Schießstand.
+// Lodge (Izba) in der Mitte. Innen: Waffenschrank (Shop), Bett (Schlafen für 50 $), Trophäenwand + Schild „Trophäen ansehen“, Tür zum Schießstand.
 // Der Innenraum liegt abseits der Insel (bei z = 6000) und wird beim Betreten mit kurzem Abblenden erreicht.
 const LODGE={in:false,ready:false,loading:false,ext:null,int:null,IX:0,IZ:6000,FY:50,spots:[],win:[],rects:[],obst:[],outPos:null};
 const isleG=new THREE.Group();isleG.name='treelineInsel';scene.add(isleG);
@@ -110,10 +110,11 @@ function buildInterior(A){
   else for(const x of [-1.4,-.62])box(.52,1.83,.37,x,.92,-2.95,new THREE.MeshStandardMaterial({color:0x2e3236,metalness:.5,roughness:.5}));
   box(1.95,.05,.05,-1.01,1.98,-2.6,brass);box(.05,1.98,.05,-1.97,.99,-2.6,brass);box(.05,1.98,.05,-.05,.99,-2.6,brass);
   {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.42),new THREE.MeshBasicMaterial({map:signTex(['WAFFEN & MUNITION','Antippen zum Öffnen'],512,128,'#2a1d12','#e8c98a')}));s.position.set(-1.01,2.35,-3.08);G.add(s)}
-  // Trophäenwand (kommt später)
+  // Trophäenwand: ein Hirsch (hirschtrophaeen.js), darunter das Schild „Trophäen ansehen“
   box(2.5,1.5,.06,2.3,1.75,-3.07,new THREE.MeshStandardMaterial({map:plankTex([92,62,40],21,2,1),roughness:.8}));
   for(const x of [1.5,2.3,3.1]){const sh=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.05,6),new THREE.MeshStandardMaterial({color:0x6b4428,roughness:.6}));sh.rotation.x=Math.PI/2;sh.position.set(x,1.85,-3.0);G.add(sh)}
   {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:signTex(['TROPHÄEN'],384,96,'#3a2716','#e8c98a')}));s.position.set(2.3,2.68,-3.03);G.add(s)}
+  {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.4),new THREE.MeshBasicMaterial({map:signTex(['TROPHÄEN ANSEHEN','Antippen oder E'],480,128,'#2a1d12','#e8c98a')}));s.position.set(2.3,.78,-3.03);G.add(s)}
   // Schild über der Schießstand-Tür
   {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.32),new THREE.MeshBasicMaterial({map:signTex(['SCHIESSSTAND','Tür antippen'],416,120,'#2a1d12','#e8c98a')}));s.position.set(2.6,2.45,3.08);s.rotation.y=Math.PI;G.add(s)}
   // Möbel (Vorderseite der Modelle zeigt nach +z; ry=PI/2 → Front nach +x, -PI/2 → -x, PI → -z)
@@ -155,10 +156,10 @@ function buildInterior(A){
   G.add(new THREE.AmbientLight(0xffe0c0,.22));
   // begehbare Flächen und Hindernisse (lokal)
   LODGE.rects=[[-3.9,3.9,-2.9,2.9],[3.7,4.7,-.95,-.05],[4.5,7.7,-2.9,.7]];
-  LODGE.obst=[[-2.05,0,-3.3,-2.4],[-4.2,-3.05,-.4,1.9],[-2.7,-2.0,.15,1.35],[-3.1,-1.6,-1.8,-.7],[-4.0,-3.6,-.85,-.4],[3.55,4.2,.75,2.35],[-.65,.65,2.55,3.3],[4.95,7.35,-3.3,-1.1],[6.2,7.6,.2,1.1]];
+  LODGE.obst=[[1.6,3.0,-3.3,-2.75],[-2.05,0,-3.3,-2.4],[-4.2,-3.05,-.4,1.9],[-2.7,-2.0,.15,1.35],[-3.1,-1.6,-1.8,-.7],[-4.0,-3.6,-.85,-.4],[3.55,4.2,.75,2.35],[-.65,.65,2.55,3.3],[4.95,7.35,-3.3,-1.1],[6.2,7.6,.2,1.1]];
   // Stellen zum Antippen (lokal): x,z, Radius, Text
   LODGE.spots=[{k:'out',x:-2.6,z:2.7,r:1.7,label:'Lodge verlassen'},{k:'stand',x:2.6,z:2.7,r:1.7,label:'Zum Schießstand'},
-    {k:'shop',x:-1.0,z:-2.55,r:2.1,label:'Waffenschrank öffnen'},{k:'troph',x:2.3,z:-2.9,r:2.0,label:'Trophäenwand'},{k:'bed',x:6.15,z:-1.6,r:2.4,label:'Schlafen'},{k:'tv',x:3.0,z:1.55,r:1.7,label:'Fernseher: alle Schüsse'}];
+    {k:'shop',x:-1.0,z:-2.55,r:2.1,label:'Waffenschrank öffnen'},{k:'troph',x:2.3,z:-2.9,r:2.0,label:'Trophäen ansehen'},{k:'bed',x:6.15,z:-1.6,r:2.4,label:'Schlafen'},{k:'tv',x:3.0,z:1.55,r:1.7,label:'Fernseher: alle Schüsse'}];
 }
 
 // ---------- Shop nur am Waffenschrank, alle Schüsse nur am Fernseher ----------
@@ -211,7 +212,7 @@ function lodgeLeave(quick){
   else if(k==='shop')openShop();
   else if(k==='bed')openSleep();
   else if(k==='tv'){if(!reviews.length){msg('Noch keine Schüsse auf Wild',2.5);return}openReview(null,null,true)}
-  else if(k==='troph')msg('Hier hängen bald deine Trophäen',2.6);
+  else if(k==='troph'){if(typeof HT!=='undefined'&&HT.ansicht)HT.ansicht();else msg('Trophäen werden noch geladen – gleich nochmal',2.4)}
   else if(k==='stand')fadeDo(()=>{LODGE.in=false;document.body.classList.remove('inLodge');if(LODGE.int)LODGE.int.visible=false;scene.fog.near=MP.fog[0];scene.fog.far=MP.fog[1];travel('stand')});
 }}
 // In der Lodge wird nicht geschossen

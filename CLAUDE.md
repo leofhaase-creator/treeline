@@ -15,7 +15,7 @@
 - **Landkarte pflegen:** Wer eine Datei anlegt, löscht, umbenennt oder ihre Aufgabe ändert, aktualisiert den Abschnitt „Landkarte“ (unten) im selben Commit.
 
 ## Landkarte
-Stand 18.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `index.html` (alles CSS + ein Skript-Block) lädt `lib/` und `js/` der Reihe nach per `<script>`; alle Dateien teilen sich die globalen Namen (Reihenfolge in `index.html` zählt). `test/js/` ist eine **erzeugte Kopie** von `js/` (`testordner.sh`) – nie von Hand ändern.
+Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `index.html` (alles CSS + ein Skript-Block) lädt `lib/` und `js/` der Reihe nach per `<script>`; alle Dateien teilen sich die globalen Namen (Reihenfolge in `index.html` zählt). `test/js/` ist eine **erzeugte Kopie** von `js/` (`testordner.sh`) – nie von Hand ändern.
 
 **Seiten, Ordner:** `index.html` Spiel · `shop.html` Waffenladen/Forschung (eigenes Skript, lädt nur shopobj, zielfernrohr, shop3d, optik, magazine) · `lab.html` Gangart-Labor (nur `js/lab.js`) · `netz.html` Netz-Check · `datenschutz.html` · `manifest.webmanifest` + `img/` Homescreen-App · `lib/` three.js r128, GLTFLoader, SkeletonUtils · `models/` Modelle (`*.b64.txt` = ins Skript geladene GLB, `gun_*.json` Waffen, `shop/`, `trophaeen/`, `bauen/`, `kirrung/`, `damwild_scan/`, `gras2*`) · `supabase/` SQL · `werkzeuge/` Skripte und Browsertests · `berichte/` Berichte · `test/` Testordner und Prüfseiten.
 
@@ -45,7 +45,7 @@ Stand 18.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - tutorial.js – Tutorial beim ersten Ansitz – `TUT TUT_STEPS`
 
 **js/ – Welt, Insel, Zeit**
-- island.js – Insel, Lodge, Kanzeln, Wegpunkte, große Karte – `LODGE WP isleSetup`
+- island.js – Insel, Lodge (mit Trophäenwand und Schild „Trophäen ansehen“), Kanzeln, Wegpunkte, große Karte – `LODGE WP isleSetup`
 - islandforest.js – Bäume, Büsche, Gras auf der Insel (nur Sichtbares) – `ISF isfUpdate`
 - forest.js – Waldboden, Relief, Steine – `FOREST buildForestGround`
 - gras2.js – Gras-Büschel aus `models/gras2.bin` – `GRAS2`
@@ -80,7 +80,7 @@ Stand 18.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - anatomie.js – Organe, Knochen, Geschossweg – `ANA`
 - nachsuche.js – Nachsuche mit Wundbett – `NSU`
 - wildkammer.js – Bergen, Wildkammer, Zerwirken – `WK`
-- hirschtrophaeen.js – Hirsch-, Damhirsch- und Rehbock-Trophäen (Stufe, Auslage, CIC-Wertung, präparieren, Wand, Betrachter) – `HT`
+- hirschtrophaeen.js – Hirsch-, Damhirsch- und Rehbock-Trophäen (Stufe, Auslage, CIC-Wertung, präparieren). Brett-Schädel ohne Löcher; Geweih wächst vom Rosenstock-Rand (`HT.ROSEN`) im Winkel des Schädels und wird sanft zur Wand hin gebogen (`bogen`). Lodge-Wand = **ein** Hirsch (Rot-/Damhirsch mit den meisten CIC-Punkten, sonst leer). Trophäen-Ansicht als eigene Funktion `HT.ansicht({liste,start,zurueck,text})` (nicht an die Wand gekoppelt, auch für ein späteres Trophäenhaus) – `HT`
 - rotwildscan.js – Rothirsch-Scan-Geweihe je Stufe (schwach/mittel/stark, Kopf-Anpassung, Brett) – `RWS`; Dateien `models/trophaeen/rotwild_stufen/`
 - rehbockstufen.js – Rehbock-Regeln ohne 3D: Stufe, Erbanlage, Masse, CIC – `RBS`
 - rehbockscan.js – Rehbock-Scan-Gehörne (Spießer … alter Bock, Kopf-Anpassung, Brett, Einbau in `makeGLBAnimal`) – `RSC`; Dateien `models/trophaeen/rehbock_stufen/`
@@ -90,6 +90,7 @@ Stand 18.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - lab.js – nur für `lab.html` – `LAB_KINDS GAIT_UI`
 
 - Testordner-Werkzeuge (nur `werkzeuge/testordner/`, `testordner.sh` baut sie ein): `testhilfen.js` (Test-Menü, +XP), `trophaeenraum.js` (Trophäenraum, `TRR`), `hegetest.js` (Hege-Test mit Marken, `HEGE`). Nie in `js/`.
+- Trophäen-Prüfungen (Wand, Brett, Geweih-Winkel, Ansicht): `werkzeuge/browsertests/trophaeen_schild/` (`wand_test.js`, `ansicht.js`, `blatt.py`) und `werkzeuge/browsertests/wild_trophaeen/` (Abstandsprüfung zur Wand).
 
 **Wo kommt Neues hin?**
 - Neue Tierart: eigene `js/<name>.js` (Muster `damwild_spiel.js`), Eintrag in `index.html` **nach** `animals.js` und `wildbestand.js`; Jagdzeit in `jagdzeiten.js`, Werte je Monat in `jahreszeit_werte.js`. Nie in `animals.js` hineinwuchern.
