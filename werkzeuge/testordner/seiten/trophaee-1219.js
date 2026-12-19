@@ -58,7 +58,7 @@ function ansicht(a,ohneRueck){ans=a;const m=masse(),c=V3((m.min.x+m.max.x)/2,(m.
   const d=r/Math.tan(cam.fov*Math.PI/360)*1.5;
   if(a==='vorn'){cv.yaw=KOPF?0:0;cv.pitch=KOPF?.05:0;cv.dist=d}
   else if(a==='seite'){cv.yaw=1.5708;cv.pitch=0;cv.dist=d}
-  else if(a==='rose'){const s=G.userData.sitz[0],p=s.c.clone().applyMatrix4(G.userData.kopf.matrix);cv.tgt.copy(p);cv.yaw=.55;cv.pitch=.4;cv.dist=Math.max(55,(s.rb||3)*16)}
+  else if(a==='rose'){const s=G.userData.sitz[0],p=s.c.clone().applyMatrix4(G.userData.kopf.matrix);cv.tgt.copy(p);cv.yaw=.55;cv.pitch=.4;cv.dist=Math.max(85,(s.rb||3)*24)}
   else{cv.yaw=.75;cv.pitch=.18;cv.dist=d}
   if(!ohneRueck)for(const b of document.querySelectorAll('#ansichten button'))b.classList.toggle('on',b.dataset.a===a);
   dirty=true}
