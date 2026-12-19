@@ -71,7 +71,7 @@ function laden(o){M.n=1;M.l=[];if(!o||!Array.isArray(o.l))return;
   for(const e of o.l)if(Array.isArray(e)&&e.length>=9)M.l.push(e.slice());
   M.n=Math.max(1,o.n|0,1+M.l.reduce((q,e)=>Math.max(q,e[IX.nr]),0))}
 if(typeof saveCollect==='function'){const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.marken=packen();if(BEN)s.benannt=packenBenannt()}catch(e){}return s}}
-if(typeof saveApply==='function'){const _a=saveApply;saveApply=function(s){try{laden((SAVE.base&&SAVE.base.marken)||null);ladenBenannt(SAVE.base&&SAVE.base.benannt)}catch(e){console.warn('Marken laden',e);laden(null);B.clear()}   // zuerst die Marken, damit der Bestand (WB.laden → nach) die benannten Stücke kennt
+if(typeof saveApply==='function'){const _a=saveApply;saveApply=function(s){try{const m=saveMigrate(JSON.parse(JSON.stringify(s)));laden(m.marken||null);ladenBenannt(m.benannt)}catch(e){console.warn('Marken laden',e);laden(null);B.clear()}   // zuerst die Marken, damit der Bestand (WB.laden → nach) die benannten Stücke kennt
     const r=_a.apply(this,arguments);try{sichern();listeNeu()}catch(e){console.warn('Marken sichern',e)}return r}}
 if(typeof saveBegin==='function'){const _b=saveBegin;saveBegin=function(save,from){if(!save){laden(null);B.clear()}return _b.apply(this,arguments)}}
 
