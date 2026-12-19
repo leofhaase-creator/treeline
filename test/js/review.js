@@ -121,7 +121,7 @@ function buildReview(){
   g.updateMatrixWorld(true);orb.c.copy(g.localToWorld(P(.5,.5)));orb.dist=L*g.scale.x*(innerWidth/innerHeight<1.5?7:6.2);revFloor.position.y=0;
   // Text (links Daten, rechts Treffer/Wildbret/Legende, unten Aktionen)
   revPanels(r);
-  $('revTitle').textContent=r.name;
+  $('revTitle').textContent=r.name+(typeof MARKE!=='undefined'?MARKE.titel(r.animal):'');   // markiertes Stück: Name dazu (marken.js)
   const names=r.onPath.map(o=>ZONE_NAME[o]||o).join(' → ');
   if(!r.ana)$('revInfo').textContent=(r.miss?'Vorbei: '+r.miss.cm+' cm an der Körpermitte vorbei, '+r.miss.txt:'Schusskanal: '+names)+'\n'+r.result;
   $('revIn').textContent=r.miss?'Kugel':'Einschuss';$('revOut').textContent=r.ana&&!r.ana.durch?'Geschoss steckt':'Ausschuss';$('revOut').style.visibility=r.miss?'hidden':'visible';

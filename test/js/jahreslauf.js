@@ -174,9 +174,7 @@ function jlName(m,j){return JL.name(m,j)}
 // ---------- Mitternacht: nächster Monat (der Tageszähler läuft weiter für Strecke und Wildkammer) ----------
 {const _n=tdNewDay;tdNewDay=function(){JL.weiter();const r=_n.apply(this,arguments);tdHud();
   try{msg('Mitternacht – der '+JL.MON[JL.monat-1]+' beginnt'+(JL.monat===1?' · Jahr '+JL.jahr:''),3.5)}catch(e){}return r}}
-// ---------- Schlafen: Aufwachen „morgen · November“ statt „Tag N“ ----------
-if(typeof sleepRender==='function'){const _r=sleepRender;sleepRender=function(){const r=_r.apply(this,arguments);try{const {m}=sleepTarget(),k=Math.floor(m/1440);let mo=JL.monat,j=JL.jahr;for(let i=0;i<k;i++){mo++;if(mo>12){mo=1;j++}}
-  $('slDay').textContent=(k?(k>1?'übermorgen':'morgen'):'heute')+' · '+JL.name(mo,j)+' · '+TD_NAME[tdPhaseOf(m%1440)]}catch(e){}return r}}
+// (Schlafen: Aufwachzeiten und Monatsnamen kommen aus island.js – sleepZeiten/sleepRender nutzen JL.SONNE und JL.name)
 // ---------- Takt: aus der Hauptschleife (tdTick läuft jedes Bild, solange die Insel-Uhr läuft) ----------
 {const _t=tdTick;tdTick=function(dt){const r=_t.apply(this,arguments);if(r)JL.tick(dt);return r}}
 // ---------- Spielstand: monat, jahr (fehlen sie → September, Jahr 1) ----------

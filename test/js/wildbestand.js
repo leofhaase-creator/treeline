@@ -6,6 +6,9 @@
 // mm: zusätzliche Sterblichkeit männlicher Stücke ab 2 Jahren je Monat (Jagd, Kämpfe, Brunft) → die meisten Hirsche sind jung · wm: Altersabfall der Männchen im Startbestand (Faktor je Jahr)
 // Spielstand (SAVE_V 10): wild = {n: nächste id, l: [[id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf], …]}
 //   code: 0/1 Rotwild m/w, 2/3 Damwild, 4/5 Rehwild, 6/7 Schwarzwild, 8/9 Fuchs. wild = null → neuer Startbestand.
+// Sterne (Fernglas, Sterne-Update 12/2026): nur männliches Rot-/Dam-/Rehwild ab einem Jahr. 1–5 ganze Sterne = geschätztes Potenzial. Die Schätzung mischt die echte Stärke (x.s) mit dem,
+//   was man am Geweih (stufe) im Verhältnis zum Alter sieht; je jünger das Stück, desto weniger genau. Die Abweichung ist je Stück und Geweih-Jahr fest (Seed), im nächsten Jahr eine andere.
+// Hege (Sterne-Update): Jungtiere von Rot-, Dam- und Rehwild erben ihre Stärke zu 50 % von der Mutter und zu 50 % von einem der überlebenden Männchen (ab 2 Jahren) plus Zufall.
 // Neuer globaler Name: WB.
 const WB=(()=>{
 const ART={ // start: Startbestand · K: Obergrenze (Lebensraum) · alt: ab hier steigt die Sterblichkeit · max: Höchstalter (Jahre) · setz: Setzmonate (1–12)
@@ -36,10 +39,10 @@ const jahreS=x=>alterM(x)/12;
 // Stärke männlicher Stücke: Hirsch-Stufe (0 Spießer … 6 Sechzehnender), Damhirsch-Stufe (0 Spießer … 6 kapitaler Schaufler)
 // Höhepunkt etwa mit 10–12 Jahren, danach leicht zurück. Seed gibt eine kleine feste Abweichung (dasselbe Stück bleibt eher stark oder schwach).
 // Gerechnet wird mit dem Alter zu Beginn des Geweih-Jahres (Rotwild April, Damwild Juni, Rehwild Januar): ein Geweih je Jahr, stärker erst mit dem nächsten.
+function stufeK(s,y,j,h){const mx=3.6+2.6*s/100;let g=mx*(1-Math.exp(-(y-1)/4));if(y>12)g-=(y-12)*.45;return clamp(Math.round(g+h*.5),j===2?1:0,6)}
 function stufe(x,t){t=t==null?now():t;const mo=((t%12)+12)%12+1,ref={r:4,d:6,h:1}[x.a]||4;t-=(mo-ref+12)%12;
-  const j=jg(x,t);if(j<=1)return 0;const y=alterM(x,t)/12,s=x.s/100,mx=3.6+2.6*s;
-  let g=mx*(1-Math.exp(-(y-1)/4));if(y>12)g-=(y-12)*.45;const h=((x.seed*2654435761)>>>0)/4294967296-.5;
-  return clamp(Math.round(g+h*.5),j===2?1:0,6)}
+  const j=jg(x,t);if(j<=1)return 0;const y=alterM(x,t)/12,h=((x.seed*2654435761)>>>0)/4294967296-.5;
+  return stufeK(x.s,y,j,h)}
 // Gewichtsanteil (0–1) für KINDS.kg: Stärke + Alter, Jungtiere wachsen über das Jahr
 function kgAnteil(x,t){const m=alterM(x,t),s=x.s/100,j=jg(x,t);
   if(j===0)return clamp((m/10)*(.55+.45*s),.03,1);const y=m/12,top={r:9,d:8,h:5,s:6,f:3}[x.a];
@@ -48,6 +51,23 @@ function kgAnteil(x,t){const m=alterM(x,t),s=x.s/100,j=jg(x,t);
 function klasse(x,t){const j=jg(x,t),y=alterM(x,t)/12;if(j===0||j===1)return 'jung';
   const g={r:[5,10],d:[4,8],h:[3,6],s:[3,6],f:[2,5]}[x.a];return y<g[0]?'jung':y<g[1]?'mittel':'alt'}
 function alterText(x,t){const m=alterM(x,t);return m<12?m+(m===1?' Monat':' Monate'):Math.floor(m/12)+(m<24?' Jahr':' Jahre')}
+
+// ---------- Sterne: geschätztes Potenzial männlicher Hirsche und Rehböcke ----------
+// 15 Stärkepunkte = 1 Stern, 50 = 3 Sterne (so verteilen sich die Stücke etwa 10 / 25 / 30 / 25 / 10 % auf 1–5 Sterne)
+const sternWahr=x=>3+(x.s-50)/15;
+// Zufall 0–1 aus Seed und Geweih-Jahr (dasselbe Stück im selben Geweih-Jahr immer gleich)
+const zuf=(a,b,k)=>{let h=(Math.imul(a>>>0,2654435761)^Math.imul((b|0)+k*7919,40503))>>>0;h=Math.imul(h^(h>>>15),2246822519)>>>0;h=Math.imul(h^(h>>>13),3266489917)>>>0;return ((h^(h>>>16))>>>0)/4294967296};
+const sternKK=k=>k==='hirsch'||k==='damhirsch'||k==='rehbock';
+// Erwartete Geweih-Stufe eines durchschnittlichen Stücks in diesem Alter (gemittelt über die Stärkeverteilung und den Seed-Anteil) – daran misst man „Geweih im Verhältnis zum Alter“
+const STU_ERW=new Map();
+function stufeErw(y,j){const k=Math.round(y*4)+'|'+(j===2?1:0);let v=STU_ERW.get(k);if(v!=null)return v;v=0;
+  const W=[[8,.02],[22,.09],[36,.23],[50,.32],[64,.23],[78,.09],[92,.02]];for(const [s,w] of W)for(const h of [-.5,-.25,0,.25,.5])v+=w*stufeK(s,y,j,h)/5;STU_ERW.set(k,v);return v}
+function sterne(x,t){t=t==null?now():t;if(!sternKK(kk(x,t)))return 0;
+  const mo=((t%12)+12)%12+1,ref={r:4,d:6,h:1}[x.a]||4,tg=t-(mo-ref+12)%12,y=Math.max(1,alterM(x,tg)/12),j=jg(x,tg),
+    c=clamp(.3+.7*(y-1)/8,0,1),                                           // Vertrauen in die echte Stärke: Jährling 30 %, ab 9 Jahren 100 %
+    ea=3+clamp(stufe(x,t)-stufeErw(y,j),-1.2,1.2)*1.5,                    // Eindruck vom Geweih im Verhältnis zum Alter (grob: höchstens ±1,8 Sterne)
+    n=zuf(x.seed,tg,1)+zuf(x.seed,tg,2)-1;                                // Abweichung −1…+1 (dreieckig), fest je Stück und Geweih-Jahr
+  return clamp(Math.round(c*clamp(sternWahr(x),.5,5.5)+(1-c)*ea+n*2*(1-c)),1,5)}
 
 // ---------- Startbestand: gemischte Altersstruktur, Jungtiere mit Muttertier ----------
 function startArt(a,N,t){const A=ART[a],setz=A.setz,yb=()=>{const mo=pick(setz);let b=Math.floor(t/12)*12+mo-1;if(b>t)b-=12;return b}; // letzter Setzmonat
@@ -72,7 +92,11 @@ function start(){S.n=1;S.l=[];S.byId.clear();const t=now();for(const a of ARTEN)
 
 // ---------- Monatswechsel: altern (über das Datum), setzen, Verluste ----------
 function anzahl(a){let n=0;for(const x of S.l)if(x.a===a)n++;return n}
-function monat(){const t=now(),mo=((t%12)+12)%12+1,dicht={};for(const a of ARTEN)dicht[a]=anzahl(a)/ART[a].K;
+// Hege: Stärke der Jungtiere = 50 % Mutter + 50 % ein überlebendes Männchen (ab 2 Jahren, Rot-/Dam-/Rehwild) + Zufall (hält die Streuung). Ohne Männchen: wie bisher Mutter ± 15.
+const HEGE_V=.5,HEGE_Z=51;
+function vater(a,V,tot){if(!ART[a].mm&&a!=='h')return null;const L=(V[a]||(V[a]=S.l.filter(y=>y.a===a&&!y.w&&jg(y)>=2))).filter(y=>!tot.has(y.id));return L.length?pick(L):null}
+function erbe(m,v){return v?(1-HEGE_V)*m.s+HEGE_V*v.s+(rnd()-.5)*HEGE_Z:m.s+(rnd()-.5)*30}
+function monat(){const t=now(),mo=((t%12)+12)%12+1,dicht={},vaeter={};for(const a of ARTEN)dicht[a]=anzahl(a)/ART[a].K;
   const tot=new Set();
   for(const x of S.l){const A=ART[x.a],m=alterM(x,t),y=m/12,j=jg(x,t),d=dicht[x.a];
     let p=j===0?(m<1?.03:.018)*([12,1,2,3].includes(mo)?1.7:1):.006;
@@ -89,7 +113,7 @@ function monat(){const t=now(),mo=((t%12)+12)%12+1,dicht={};for(const a of ARTEN
       else if(a==='h'){if(m<22)continue;p=.85;n=rnd()<.55?2:1}
       else if(a==='s'){if(m<17)continue;p=mo===3?.45:mo===4?.45:.025;n=ri(3,6)}
       else{if(m<10)continue;p=.7;n=ri(3,5)}
-      if(rnd()>=p*fd)continue;x.p++;x.lw=t;for(let i=0;i<n;i++)neu(a,rnd()<.5,t,x.s+(rnd()-.5)*30,x.id)}}
+      if(rnd()>=p*fd)continue;x.p++;x.lw=t;const v=vater(a,vaeter,tot);for(let i=0;i<n;i++)neu(a,rnd()<.5,t,erbe(x,v),x.id)}}
   if(tot.size){S.l=S.l.filter(x=>!tot.has(x.id));for(const id of tot)S.byId.delete(id)}
   return tot.size}
 function weg(id){const x=S.byId.get(id);if(!x)return false;S.byId.delete(id);const i=S.l.indexOf(x);if(i>=0)S.l.splice(i,1);return true}
@@ -136,7 +160,7 @@ function gruppe(liste){const gt=Array.isArray(liste)&&liste.length?GT[liste[0]]:
   if(I[0].a==='d'&&!(typeof GLBA!=='undefined'&&GLBA.ready&&GLBA.useIn&&GLBA.useIn()))return null;
   const t=now(),L=I.map(x=>kk(x,t));L.wbI=I;return L}
 
-return {ART,ARTEN,S,start,startArt,monat,weg,grob,packen,laden,kk,jg,stufe,kgAnteil,klasse,alterText,alterM,gruppe,imSpiel,
+return {ART,ARTEN,S,start,startArt,monat,weg,grob,packen,laden,kk,jg,stufe,sterne,sternWahr,kgAnteil,klasse,alterText,alterM,gruppe,imSpiel,
   get anzahl(){return S.l.length},stueck:id=>S.byId.get(id)};
 })();
 
