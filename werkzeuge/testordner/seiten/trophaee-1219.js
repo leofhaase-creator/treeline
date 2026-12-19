@@ -101,7 +101,7 @@ $g('bAlle').onclick=()=>uebersicht();
 $g('bVar').onclick=()=>{SEEDV=(Math.imul(SEEDV,1664525)+1013904223)>>>0;if($g('alle').style.display==='block')uebersicht();else if(akt){akt.nr=(akt.nr||0)+100;bauen()}};
 $g('bKT').onclick=()=>{KOPF=!KOPF;$g('bKT').textContent=KOPF?'Kopf':'Trophäe';$g('bKT').classList.toggle('on',!KOPF);if(akt&&$g('alle').style.display!=='block')bauen()};
 for(const b of document.querySelectorAll('#ansichten button'))b.onclick=()=>{if(G)ansicht(b.dataset.a)};
-for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>{art=b.dataset.art;for(const x of document.querySelectorAll('#tabs button'))x.classList.toggle('on',x===b);akt=null;uebersicht()};
+for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>{art=b.dataset.art;for(const x of document.querySelectorAll('#tabs button'))x.classList.toggle('on',x===b);akt=null;$g('alle').scrollTop=0;uebersicht()};
 
 // ---------- Start ----------
 function lizenzen(){const c=$g('credits').textContent;$g('lizenz').addEventListener('click',e=>{if(e.target.closest('a'))return;$g('lizenz').classList.toggle('auf')});$g('lizenz').innerHTML='<span class="lt">Schädel, Schild-Vorbild und Geweihe aus 3D-Scans, <b>verändert</b> (zerschnitten, skaliert, verschmolzen, geglättet, neu eingefärbt). '+
