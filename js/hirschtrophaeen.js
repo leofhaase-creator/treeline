@@ -237,7 +237,7 @@ HT.bereit=htBereit;
     htBereit(a,!!HT.sofort)}
   return a}}
 // Wildkammer: Stück behält sein Geweih (Stufe + Zufall im Eintrag)
-if(typeof wkMakeItem==='function'){const _wi=wkMakeItem;wkMakeItem=function(a){const it=_wi.apply(this,arguments);if(it&&a&&a.ht)it.ht={st:a.ht.st,seed:a.ht.seed,kg:a.ht.kgFrac,alt:a.ht.alt?1:0,aw:a.ht.aw};if(it&&a&&a.rb)it.rb={seed:a.rb.seed,jahre:a.rb.jahre,staerke:+a.rb.staerke.toFixed(3)};return it}}
+if(typeof wkMakeItem==='function'){const _wi=wkMakeItem;wkMakeItem=function(a){const it=_wi.apply(this,arguments);if(it&&a&&a.ht)it.ht={st:a.ht.st,seed:a.ht.seed,kg:a.ht.kgFrac,alt:a.ht.alt?1:0,aw:a.ht.aw};if(it&&a&&a.rb)it.rb={seed:a.rb.seed,jahre:a.rb.jahre,staerke:a.rb.staerke};return it}}
 if(typeof wkModel==='function'){const _wm=wkModel;wkModel=function(it){HT.next=it&&it.ht||null;HT.sofort=true;if(typeof RSC!=='undefined')RSC.next=it&&it.rb||null;try{return _wm.apply(this,arguments)}finally{HT.next=null;HT.sofort=false;if(typeof RSC!=='undefined')RSC.next=null}}}
 
 // ---------- Wertung: weibliche Stücke, Jungtiere und zu schwache Hirsche ohne Wertung ----------
@@ -251,7 +251,7 @@ function htList(){if(typeof SH==='undefined'||!SH)shopLoad();if(!Array.isArray(S
 function htPrep(a){const T=a&&(a.ht||a.rb||(a.kk==='damhirsch'?HT.damT(a):null));if(!T||a.htPrep)return;if(a.kk==='damhirsch'&&T.pts==null)return;if(typeof SH==='undefined'||!SH)shopLoad();
   const preis=T.preis||T.price||HT.PREIS;if(SH.money<preis){msg('Zu wenig Geld: Präparieren kostet '+fmtD(preis),2.6);return}
   earn(-preis);const L=htList();
-  const E=a.kk==='damhirsch'?{kk:'damhirsch',tier:T.tier,seed:T.seed,n:T.name,e:T.endsLR,p:T.pts,m:T.medal}:a.rb?{kk:'rehbock',st:T.stufe,seed:T.seed,jahre:T.jahre,staerke:+T.staerke.toFixed(3),n:T.name,e:[T.ends,0],en:T.ends,p:T.pts,m:T.medal}:{kk:'hirsch',st:T.st,seed:T.seed,kg:+T.kgFrac.toFixed(3),alt:T.alt?1:0,aw:T.aw,n:T.name,e:T.e,p:T.pts,m:T.medal};
+  const E=a.kk==='damhirsch'?{kk:'damhirsch',tier:T.tier,seed:T.seed,n:T.name,e:T.endsLR,p:T.pts,m:T.medal}:a.rb?{kk:'rehbock',st:T.stufe,seed:T.seed,jahre:T.jahre,staerke:T.staerke,n:T.name,e:[T.ends,0],en:T.ends,p:T.pts,m:T.medal}:{kk:'hirsch',st:T.st,seed:T.seed,kg:T.kgFrac,alt:T.alt?1:0,aw:T.aw,n:T.name,e:T.e,p:T.pts,m:T.medal};
   const mk=typeof MARKE!=='undefined'?MARKE.name(a):'';   // Name der Marke (marken.js), nur wenn das Stück markiert war
   L.push(Object.assign({id:'t'+Date.now().toString(36)},E,{alter:a.ageLabel,gew:a.kg,tag:typeof SAVE!=='undefined'?SAVE.tag:1,t:Date.now()},mk?{mk}:{}));
   a.htPrep=true;shopSave();if(typeof saveSoon==='function')saveSoon('Trophäe präpariert');htWall();
@@ -322,8 +322,9 @@ function htOvEl(){let ov=$('htOv');if(ov)return ov;ov=document.createElement('di
   return ov}
 function htShow(i){const L=HV.L||htSorted();if(!L.length)return;HV.i=Math.max(0,Math.min(L.length-1,i));const T=L[HV.i],F=htFull(T);if(!F){msg('Schaufeln werden noch geladen – gleich nochmal',2.4);return}
   if(HV.g){HV.sc.remove(HV.g);HV.g.traverse(o=>{if(o.isMesh&&o.geometry!==HT.SCH)o.geometry.dispose()})}
-  HV.g=HT.trophyGroup(F);HV.g.scale.setScalar(.01*(HV.g.userData.sk?1.5*HV.g.userData.sk:1));HV.g.position.set(0,0,0);HV.g.updateMatrixWorld(true);
-  {const bb=new THREE.Box3().setFromObject(HV.g),c=bb.getCenter(new THREE.Vector3());HV.g.position.set(-c.x,.06-c.y,-c.z)}HV.sc.add(HV.g);
+  HV.g=HT.trophyGroup(F);HV.g.scale.setScalar(1);HV.g.position.set(0,0,0);
+  {const m=HT.masse(HV.g),k=1.05/Math.max(m.max.y-m.min.y,m.max.x-m.min.x,(m.max.z-m.min.z)*1.1),c=new THREE.Vector3().addVectors(m.min,m.max).multiplyScalar(.5);   // nur der Maßstab des ganzen Stücks, nie das Geweih
+    HV.g.scale.setScalar(k);HV.g.position.set(-c.x*k,.06-c.y*k,-c.z*k)}HV.sc.add(HV.g);
   $('htL').innerHTML='<h3>Trophäen ('+L.length+')</h3>'+L.map((t,k)=>{const M=HT.MEDAL[t.m||'none'];return '<button class="it'+(k===HV.i?' on':'')+'" data-i="'+k+'">'+htEsc(t.n)+' · '+htEn(t)+(t.mk?' · «'+htEsc(t.mk)+'»':'')+
     '<small>'+(t.p!=null?htNum(t.p)+' CIC'+(M.i?' · '+M.i+' '+M.n:''):'keine Wertung')+' · Tag '+t.tag+'</small></button>'}).join('');
   $('htL').querySelectorAll('button.it').forEach(b=>b.onclick=()=>htShow(+b.dataset.i));
