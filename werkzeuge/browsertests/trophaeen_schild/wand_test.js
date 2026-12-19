@@ -33,7 +33,7 @@ const ok=(c,t)=>{console.log((c?'OK   ':'FEHLT ')+t);if(!c)process.exitCode=1};
  await pg.until('document.body.classList.contains("htOv")',20).catch(()=>{});
  ok(await pg.q('document.body.classList.contains("htOv")'),(art==='touch'?'Antippen':'Taste E')+' öffnet die Ansicht');await W(2500);
  await pg.shot(name+'_ansicht_wand');
- if(art==='pc'){await pg.keyboard.press('Escape');await W(500);ok(await pg.q('!document.body.classList.contains("htOv")&&!PC.menu'),'Esc schließt die Ansicht (kein Pausenmenü)');await pg.q('paused=false')}
+ if(art==='pc'){await pg.keyboard.press('Escape');await W(500);ok(await pg.q('!document.body.classList.contains("htOv")&&!PC.menu&&paused===false'),'Esc schließt die Ansicht (kein Pausenmenü, Spiel läuft weiter)')}
  else{const r=await pg.q('(()=>{const r=document.getElementById("htX").getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()');await pg.touchscreen.tap(r[0],r[1]);await W(500);ok(await pg.q('!document.body.classList.contains("htOv")'),'Antippen von „Zurück in die Lodge“ schließt')}
  await pg.q('HT.ansicht({liste:HT.sorted()})');await W(1500);
  ok(await pg.q('LODGE.spots.find(s=>s.k==="troph").label')==='Trophäen ansehen','Ort heißt „Trophäen ansehen“');
@@ -47,6 +47,9 @@ const ok=(c,t)=>{console.log((c?'OK   ':'FEHLT ')+t);if(!c)process.exitCode=1};
  await pg.q('document.getElementById("htX").click()');await W(500);
  ok(await pg.q('!document.body.classList.contains("htOv")&&getComputedStyle(document.getElementById("htOv")).display==="none"'),'„Zurück in die Lodge“ schließt');
  ok(await pg.q('paused===false'),'Spiel läuft danach weiter');
+ // 4b) nur ein Rothirsch ohne Wertung: er hängt trotzdem (Wand nicht leer); Rehbock allein: Wand leer
+ ok(await setze([E('u1','hirsch',null,{st:1,kg:.4,alt:0,seed:5,m:'none'})])==='u1','nur ein Rothirsch ohne Wertung hängt an der Wand');
+ ok(await setze([E('u2','rehbock',150,{st:5,seed:3240188032,jahre:5,staerke:.6,e:[6,0],en:6})])===null,'nur ein Rehbock: Wand bleibt leer');
  // 5) Liste ohne Trophäen
  await setze([]);ok(await pg.q('HT.ansicht({liste:HT.sorted()})')===false,'leere Liste: Ansicht öffnet nicht (Hinweis)');
  console.log('Fehler:',pg.fehler().slice(0,8).join(' | ')||'keine');await b.close()})().catch(e=>{console.error('FEHLER',e.message);process.exit(1)});

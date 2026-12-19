@@ -351,8 +351,8 @@ function htSorted(){return htList().slice().sort((a,b)=>htScore(b)-htScore(a)||b
 // Listeneintrag → fertiges Stück (Rothirsch: HT.make, Rehbock: RBS.bock); alte Einträge ohne alt/kk bleiben gültig
 function htFull(T){if(T.kk==='damhirsch')return typeof DAMSPIEL!=='undefined'&&DAMSPIEL.trophae(T.tier,T.seed)||null;if(T.kk==='rehbock'&&typeof RBS!=='undefined')return Object.assign(RBS.bock(T.seed,T.jahre||3,T.staerke==null?-1:T.staerke),{kk:'rehbock'});return HT.make(T.st,T.seed,T.kg,!!T.alt,T.aw)}
 const htEn=t=>t.kk==='rehbock'?(t.en||(t.e&&t.e[0])||0)+' Enden':t.e[0]+' + '+t.e[1]+' Enden';
-// Wand: nur EIN Stück – der präparierte Rot- oder Damhirsch mit den meisten CIC-Punkten, mittig. Ohne Wertung (p fehlt) und Rehböcke hängen nicht; ohne Trophäe bleibt die Wand leer.
-function htWandStueck(){let b=null;for(const t of htList())if((t.kk==='hirsch'||t.kk==='damhirsch'||t.kk==null)&&t.p!=null&&(!b||t.p>b.p||(t.p===b.p&&t.t>b.t)))b=t;return b}
+// Wand: nur EIN Stück – der präparierte Rot- oder Damhirsch mit den meisten CIC-Punkten, mittig. Ohne Wertung (p fehlt) zählt ein Stück als letztes, Rehböcke hängen nicht; ohne Hirsch-Trophäe bleibt die Wand leer.
+function htWandStueck(){let b=null;const p=t=>t.p==null?-1:t.p;for(const t of htList())if((t.kk==='hirsch'||t.kk==='damhirsch'||t.kk==null)&&(!b||p(t)>p(b)||(p(t)===p(b)&&t.t>b.t)))b=t;return b}
 function htWall(){if(typeof LODGE==='undefined'||!LODGE.int||!HT.ready)return;const T=htWandStueck(),key=T?String(T.id):'',F=T&&htFull(T);if(T&&!F)return;if(key===HTW.key&&HTW.g)return;
   if(HTW.g){LODGE.int.remove(HTW.g);HTW.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry!==HT.SCH)o.geometry.dispose()})}
   HTW.key=key;HTW.g=new THREE.Group();
