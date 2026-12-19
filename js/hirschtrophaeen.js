@@ -260,7 +260,8 @@ function htPrep(a){const T=a&&(a.ht||a.rb||(a.kk==='damhirsch'?HT.damT(a):null))
   const preis=T.preis||T.price||HT.PREIS;if(SH.money<preis){msg('Zu wenig Geld: Präparieren kostet '+fmtD(preis),2.6);return}
   earn(-preis);const L=htList();
   const E=a.kk==='damhirsch'?{kk:'damhirsch',tier:T.tier,seed:T.seed,n:T.name,e:T.endsLR,p:T.pts,m:T.medal}:a.rb?{kk:'rehbock',st:T.stufe,seed:T.seed,jahre:T.jahre,staerke:+T.staerke.toFixed(3),n:T.name,e:[T.ends,0],en:T.ends,p:T.pts,m:T.medal}:{kk:'hirsch',st:T.st,seed:T.seed,kg:+T.kgFrac.toFixed(3),alt:T.alt?1:0,aw:T.aw,n:T.name,e:T.e,p:T.pts,m:T.medal};
-  L.push(Object.assign({id:'t'+Date.now().toString(36)},E,{alter:a.ageLabel,gew:a.kg,tag:typeof SAVE!=='undefined'?SAVE.tag:1,t:Date.now()}));
+  const mk=typeof MARKE!=='undefined'?MARKE.name(a):'';   // Name der Marke (marken.js), nur wenn das Stück markiert war
+  L.push(Object.assign({id:'t'+Date.now().toString(36)},E,{alter:a.ageLabel,gew:a.kg,tag:typeof SAVE!=='undefined'?SAVE.tag:1,t:Date.now()},mk?{mk}:{}));
   a.htPrep=true;shopSave();if(typeof saveSoon==='function')saveSoon('Trophäe präpariert');htWall();
   msg('Trophäe wird präpariert – sie hängt jetzt an der Trophäenwand in der Lodge',3.2);if(typeof revOpen!=='undefined'&&revOpen)htBox()}
 // ---------- Auswertung: Kasten „Trophäe“ links ----------
@@ -269,6 +270,7 @@ function htBox(){const lp=$('revLP');if(!lp)return;let box=$('htBox');const r=ty
   if(!a||!(a.ht||a.rb||a.kk==='damhirsch'&&HT.damT(a)||HT.wertung(a).why)||a.state!=='down'){if(box)box.remove();return}
   if(!box){box=document.createElement('div');box.id='htBox';lp.insertBefore(box,$('revSum'))}
   htCur=a;const w=HT.wertung(a),T=a.ht||a.rb||(a.kk==='damhirsch'?HT.damT(a):null),dam=a.kk==='damhirsch';let h='<div class="htH">Trophäe'+(T?(a.rb?' · Gehörn':dam?' · Schaufeln':' · Geweih'):'')+'</div>';
+  if(a.markeName)h+='<div class="htMk">«'+htEsc(a.markeName)+'»</div>';
   if(T){h+='<div class="htN"><b>'+htEsc(T.name)+'</b><span>'+(a.rb?T.ends:dam?T.endsLR[0]+' + '+T.endsLR[1]:T.e[0]+' + '+T.e[1])+' Enden</span></div>'}
   if(w.ok&&T){const M=HT.MEDAL[T.medal];h+='<div class="htP"><span><b>'+htNum(T.pts)+'</b> CIC-Punkte</span><span class="htM" style="color:'+M.c+';border-color:'+M.c+'">'+(M.i?M.i+' ':'')+M.n+'</span></div>'
     +'<details class="htD"><summary>Messwerte</summary><table>'+T.rows.map(r=>'<tr><td>'+htEsc(r[0])+'<br><small>'+htEsc(r[1])+'</small></td><td>'+htNum(r[3])+'</td></tr>').join('')+'</table></details>'}
@@ -289,7 +291,7 @@ if(typeof revPanels==='function'){const _rp=revPanels;revPanels=function(){const
 +'#htL{left:max(10px,env(safe-area-inset-left));width:min(250px,23vw)}#htR{right:max(10px,env(safe-area-inset-right));width:min(300px,27vw);font-size:15px}'
 +'#htL h3{margin:0 0 6px;font-size:20px}#htL button.it{display:block;width:100%;text-align:left;min-height:52px;margin:0 0 6px;padding:6px 8px;font:500 16px "Barlow Condensed",sans-serif;color:var(--ink);background:rgba(255,246,234,.06);border:1px solid rgba(255,236,210,.18);border-radius:9px}'
 +'#htL button.it.on{background:#5a3a1c;border-color:#e0a060}#htL button.it small{display:block;opacity:.75}#htR table{width:100%;border-collapse:collapse;font-size:14px}#htR td{padding:2px 0;vertical-align:top}#htR td:last-child{text-align:right;color:#b8e07a;padding-left:6px}'
-+'#htR .htT{font-size:22px;font-weight:700}#htR .htM{display:inline-block;border:1px solid;border-radius:8px;padding:1px 8px;font-weight:700;margin:4px 0}#htR .big{font-size:20px}#htR .big b{color:#b8e07a}'
++'#htR .htT{font-size:22px;font-weight:700}#htR .htMk,#htBox .htMk{font-style:italic;font-weight:600;font-size:17px;opacity:.95}#htR .htM{display:inline-block;border:1px solid;border-radius:8px;padding:1px 8px;font-weight:700;margin:4px 0}#htR .big{font-size:20px}#htR .big b{color:#b8e07a}'
 +'#htX{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:44px;padding:0 22px;font:600 17px "Barlow Condensed",sans-serif;color:var(--ink)}#htHint{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:14px;opacity:.7;pointer-events:none;white-space:nowrap}';
  document.head.appendChild(st)}
 
@@ -327,10 +329,10 @@ function htShow(i){const L=htSorted();if(!L.length)return;HV.i=Math.max(0,Math.m
   if(HV.g){HV.sc.remove(HV.g);HV.g.traverse(o=>{if(o.isMesh&&o.geometry!==HT.SCH)o.geometry.dispose()})}
   HV.g=HT.trophyGroup(F);HV.g.scale.setScalar(.01*(HV.g.userData.sk?1.5*HV.g.userData.sk:1));HV.g.position.set(0,0,0);HV.g.updateMatrixWorld(true);
   {const bb=new THREE.Box3().setFromObject(HV.g),c=bb.getCenter(new THREE.Vector3());HV.g.position.set(-c.x,.06-c.y,-c.z)}HV.sc.add(HV.g);
-  $('htL').innerHTML='<h3>Trophäen ('+L.length+')</h3>'+L.map((t,k)=>{const M=HT.MEDAL[t.m||'none'];return '<button class="it'+(k===HV.i?' on':'')+'" data-i="'+k+'">'+htEsc(t.n)+' · '+htEn(t)+
+  $('htL').innerHTML='<h3>Trophäen ('+L.length+')</h3>'+L.map((t,k)=>{const M=HT.MEDAL[t.m||'none'];return '<button class="it'+(k===HV.i?' on':'')+'" data-i="'+k+'">'+htEsc(t.n)+' · '+htEn(t)+(t.mk?' · «'+htEsc(t.mk)+'»':'')+
     '<small>'+(t.p!=null?htNum(t.p)+' CIC'+(M.i?' · '+M.i+' '+M.n:''):'keine Wertung')+' · Tag '+t.tag+'</small></button>'}).join('');
   $('htL').querySelectorAll('button.it').forEach(b=>b.onclick=()=>htShow(+b.dataset.i));
-  const M=HT.MEDAL[F.medal];let h='<div class="htT">'+htEsc(F.name)+'</div><div>'+(T.kk==='rehbock'?'Rehbock':T.kk==='damhirsch'?'Damhirsch':'Rothirsch')+' · '+htEsc(T.alter||'')+(T.gew?' · '+T.gew+' kg':'')+' · Tag '+T.tag+'</div><div class="big">'+htEn(T)+'</div>';
+  const M=HT.MEDAL[F.medal];let h='<div class="htT">'+htEsc(F.name)+'</div>'+(T.mk?'<div class="htMk">«'+htEsc(T.mk)+'»</div>':'')+'<div>'+(T.kk==='rehbock'?'Rehbock':T.kk==='damhirsch'?'Damhirsch':'Rothirsch')+' · '+htEsc(T.alter||'')+(T.gew?' · '+T.gew+' kg':'')+' · Tag '+T.tag+'</div><div class="big">'+htEn(T)+'</div>';
   if(T.kk==='rehbock'?!F.keine:T.kk==='damhirsch'?F.pts!=null:F.wert)h+='<div class="big"><b>'+htNum(F.pts)+'</b> CIC-Punkte</div><div class="htM" style="color:'+M.c+';border-color:'+M.c+'">'+(M.i?M.i+' ':'')+M.n+'</div><table>'+F.rows.map(r=>'<tr><td>'+htEsc(r[0])+' <small style="opacity:.7">'+htEsc(r[1])+'</small></td><td>'+htNum(r[3])+'</td></tr>').join('')+'</table>';
   else h+='<div style="opacity:.8;margin-top:6px">'+(T.kk==='rehbock'?'Keine Wertung – Spießer und Gabler werden nicht gewertet':T.kk==='damhirsch'?'Keine Wertung – Spießer werden nicht gewertet':'Keine Wertung – zu schwach')+'</div>';
   h+='<p style="font-size:12px;opacity:.6;margin-top:10px">Schädel nach „Deer skull“ von Giebel (Sketchfab), CC BY-SA 4.0, bearbeitet; Geweih aus Scans (siehe Lizenzen im Menü)</p>';$('htR').innerHTML=h;HV.auto=true}

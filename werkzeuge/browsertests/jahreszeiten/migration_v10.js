@@ -1,5 +1,6 @@
 // Jahreszeiten 12/2026: dieselben künstlichen Stände v1–v7 wie migration_v7.js, jetzt bis zur aktuellen Version (v10).
 // Zusätzlich: monat 9, jahr 1, wild null (→ neuer Startbestand beim Laden), abgelegter Stand ebenso, v10 bleibt.
+// Seit v11 (Sterne & Marken) geht die Prüfung bis zur jeweils aktuellen Version (ctx.SAVE_V); die v11-Prüfung selbst steht in migration_v11.js.
 // Aufruf: node werkzeuge/browsertests/jahreszeiten/migration_v10.js js/save.js
 const fs=require('fs'),vm=require('vm');const store={};
 const ctx={console,JSON,Math,Date,Object,Array,Number,String,isFinite,setTimeout,clearTimeout,setInterval:()=>0,Promise,
@@ -12,7 +13,7 @@ let bad=0;const c=(n,f)=>{if(!f)bad++;console.log((f?'OK  ':'FEHLER ')+n)};const
 const aus={weapons:['r308','r93'],glasses:['z28'],binos:['g8'],supps:[],ammo:{r308_tm:20},fit:{},active:'r308'};
 const v2={v:2,t:10,geld:5000,punkte:7,punkteGesamt:9,ausruestung:aus,modus:'insel',wegpunkte:{n:2,list:[{x:1,z:2}]},strecke:[{name:'Rehbock'}],schuesse:{gesamt:3,liste:[]},uhrzeit:1,tag:4,einstellungen:{map:'insel',sens:'mittel'},nullung:{r308:150}};
 const v5=Object.assign({},v2,{v:5,uhrzeitMin:700,wildkammer:{haken:[{name:'Bache'}]},spielmodus:'story',story:{xp:800,fpExtra:0,erforscht:['lampe'],zeit:20,tut:{i:3,fertig:1}},modusAblage:{frei:Object.assign({},v2,{v:5})}});
-c('SAVE_V ist 10',ctx.SAVE_V===10);
+c('SAVE_V ist mindestens 10 (aktuell: '+ctx.SAVE_V+')',ctx.SAVE_V>=10);
 let r=M({v:1,t:0,keys:{'ansitz-shop1':JSON.stringify(Object.assign({money:7777},aus))}});c('v1 → v10: Geld, Waffen, Kirrung leer',r.v===ctx.SAVE_V&&r.monat===9&&r.jahr===1&&r.wild===null&&r.geld===7777&&r.ausruestung.weapons.length===2&&r.kirrung===null);
 r=M(v2);c('v2 → v10: Geld, Strecke, Wegpunkte, Einstellungen, Nullung',r.v===ctx.SAVE_V&&r.monat===9&&r.jahr===1&&r.wild===null&&r.geld===5000&&r.strecke.length===1&&r.wegpunkte.list.length===1&&r.einstellungen.sens==='mittel'&&r.nullung.r308===150&&r.kirrung===null);
 r=M(Object.assign({},v2,{v:3,uhrzeitMin:800}));c('v3 → v10: Uhrzeit bleibt',r.v===ctx.SAVE_V&&r.monat===9&&r.jahr===1&&r.wild===null&&r.uhrzeitMin===800);
@@ -36,7 +37,7 @@ r=M([1,2,3]);c('Unlesbar: gesichert, nicht gelöscht',r.sicherung&&r.sicherung[0
 // ---------- Jahreszeiten (v9 → v10) ----------
 {const v9={v:9,t:50,geld:1234,punkte:3,punkteGesamt:8,ausruestung:aus,modus:'insel',wegpunkte:{n:1,list:[]},strecke:[{name:'Keiler',tag:2}],schuesse:{gesamt:1,liste:[]},uhrzeit:0,uhrzeitMin:300,tag:5,
   einstellungen:{map:'insel',sens:'mittel',knAus:['lie']},spielmodus:'story',story:{xp:900,erforscht:['a'],tut:{i:3,fertig:1}},modusAblage:{frei:{v:9,geld:99,strecke:[{name:'Fuchs'}]}},wildkammer:{items:[]},kirrung:null,bauen:null};
- const r=M(v9);c('v9 → v10: Monat September, Jahr 1, neuer Bestand; Strecke, Story, Geld, Tag bleiben',r.v===10&&r.monat===9&&r.jahr===1&&r.wild===null&&r.geld===1234&&r.strecke.length===1&&r.story.xp===900&&r.tag===5&&r.uhrzeitMin===300&&r.einstellungen.knAus[0]==='lie');
+ const r=M(v9);c('v9 → v10: Monat September, Jahr 1, neuer Bestand; Strecke, Story, Geld, Tag bleiben',r.v===ctx.SAVE_V&&r.monat===9&&r.jahr===1&&r.wild===null&&r.geld===1234&&r.strecke.length===1&&r.story.xp===900&&r.tag===5&&r.uhrzeitMin===300&&r.einstellungen.knAus[0]==='lie');
  c('v9 → v10: abgelegter Stand (anderer Modus) bekommt Monat/Jahr, Rest bleibt',r.modusAblage.frei.monat===9&&r.modusAblage.frei.jahr===1&&r.modusAblage.frei.geld===99&&r.modusAblage.frei.strecke[0].name==='Fuchs');
  const w={n:5,l:[[1,0,-60,70,0,12345,0,-999],[2,5,8,40,0,777,1,8],[3,4,8,40,2,778,0,-999]]};
  const r2=M(Object.assign({},v9,{v:10,monat:3,jahr:2,wild:w}));c('v10 bleibt: Monat, Jahr und Wildbestand unverändert',r2.monat===3&&r2.jahr===2&&JSON.stringify(r2.wild)===JSON.stringify(w));
