@@ -90,7 +90,7 @@ function karteBauen(){const c=$('card');if(!c||$('mkBtn'))return;
   // Antippen darf das Spiel nicht lenken (Blick, Schuss)
   for(const ev of ['pointerdown','touchstart','mousedown'])b.addEventListener(ev,e=>{e.stopPropagation()},{passive:false});
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dialog(lookA)});
-  b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault()})}
+  b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();if(knopfOk(lookA))dialog(lookA)})}   // Tastatur/Klick ohne Zeiger-Ereignis; dialog() ignoriert den zweiten Aufruf
 karteBauen();
 // Gilt Fernglas ohne Wärmebild?
 const fernglasOk=()=>typeof optKind!=='undefined'&&optKind==='glass'&&!(typeof thermalGlass==='function'&&thermalGlass());
@@ -176,7 +176,7 @@ function zeile(e){const g=e[IX.g],d=document.createElement('div');d.className='m
   if(e[IX.er]){const n=document.createElement('div');n.className='er';n.textContent='Von dir erlegt: '+datum(e[IX.er]);tx.appendChild(n)}
   d.appendChild(tx);
   const bt=document.createElement('div');bt.className='bt';
-  if(loeschFrage===e[IX.nr]){tx.style.display='none';const f=document.createElement('div');f.className='fr';f.textContent='Marke Nr. '+e[IX.nr]+' «'+e[IX.name]+'» wirklich löschen?';d.insertBefore(f,bt);
+  if(loeschFrage===e[IX.nr]){tx.style.display='none';const f=document.createElement('div');f.className='fr';f.textContent='Marke Nr. '+e[IX.nr]+' «'+e[IX.name]+'» wirklich löschen?';d.appendChild(f);
     const ja=document.createElement('button');ja.className='mkB rot';ja.type='button';ja.textContent='Ja, löschen';ja.addEventListener('click',()=>{loeschFrage=null;loeschen(e);listeNeu()});
     const nein=document.createElement('button');nein.className='mkB';nein.type='button';nein.textContent='Abbrechen';nein.addEventListener('click',()=>{loeschFrage=null;listeNeu()});bt.append(ja,nein)}
   else{const um=document.createElement('button');um.className='mkB';um.type='button';um.textContent='Umbenennen';um.addEventListener('click',()=>dialog(null,e));
