@@ -45,7 +45,7 @@ Stand 18.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - tutorial.js – Tutorial beim ersten Ansitz – `TUT TUT_STEPS`
 
 **js/ – Welt, Insel, Zeit**
-- island.js – Insel, Lodge, Kanzeln, Wegpunkte, große Karte – `LODGE WP isleSetup`
+- island.js – Insel, Lodge, Kanzeln, Wegpunkte, große Karte, Schlafen (1 Monat 100 $ mit Aufwachzeit / 1 Jahr 1000 $, Warnung vor verderbendem Wildbret) – `LODGE WP isleSetup openSleep sleepGo SLEEP_COST sleepZeiten`
 - islandforest.js – Bäume, Büsche, Gras auf der Insel (nur Sichtbares) – `ISF isfUpdate`
 - forest.js – Waldboden, Relief, Steine – `FOREST buildForestGround`
 - gras2.js – Gras-Büschel aus `models/gras2.bin` – `GRAS2`
@@ -72,14 +72,14 @@ Stand 18.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - wildbestand.js – fester Wildbestand (jedes Stück eigenes Tier) – `WB`
 - wildgruppen.js – Wild erscheint, zieht, Rudel – `WG`
 - wildlichtung.js – mehr Wild auf Lichtungen vor Kanzeln – `WLICHT`
-- hauptansicht.js – Auswertung: Knopf „Haupt“ (Kamera fliegt an Kopf und Geweih) – `HAUPT`
+- hauptansicht.js – Auswertung: orangener Knopf „Haupt ansehen“ unten rechts vor „Zurück“ (Kamera fliegt an Kopf und Geweih) – `HAUPT`
 - muskeln_innen.js – Schussanalyse: Muskeln bleiben im Körper (Eckpunkte außerhalb der Trefferzonen werden zurückgesetzt) – `MUSI`
 - health.js – Gesundheit, Anschuss, Schweiß-Zeichen – `hpHit updateHealth ANSCHUSS`
 - blood.js – Blut: Flecken, Spritzer, Fährte – `BLOOD_FX addDecal`
 - review.js – Shot-Review (Treffer am durchsichtigen Stück) – `recordShot revScene`
 - anatomie.js – Organe, Knochen, Geschossweg – `ANA`
 - nachsuche.js – Nachsuche mit Wundbett – `NSU`
-- wildkammer.js – Bergen, Wildkammer, Zerwirken – `WK`
+- wildkammer.js – Bergen, Wildkammer, Zerwirken; Aufbrechen ist Pflicht vor Ansehen/Aufnehmen/Verkaufen (`WK.mussAuf`, `wkPflicht`, Hinweis `wkHinweis`; Fuchs und schon aufgenommene Stücke ausgenommen); `WK.verdirbt` = was beim Schlafen verdirbt – `WK`
 - hirschtrophaeen.js – Hirsch-, Damhirsch- und Rehbock-Trophäen (Stufe, Auslage, CIC-Wertung, präparieren, Wand, Betrachter) – `HT`
 - rotwildscan.js – Rothirsch-Scan-Geweihe je Stufe (schwach/mittel/stark, Kopf-Anpassung, Brett) – `RWS`; Dateien `models/trophaeen/rotwild_stufen/`
 - rehbockstufen.js – Rehbock-Regeln ohne 3D: Stufe, Erbanlage, Masse, CIC – `RBS`
