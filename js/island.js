@@ -1,6 +1,6 @@
 'use strict';
 // ===================== Treeline-Insel: Lodge, drei Kanzeln, Wegpunkte, große Karte =====================
-// Lodge (Izba) in der Mitte. Innen: Waffenschrank (Shop), Bett (Schlafen für 50 $), Trophäenwand + Schild „Trophäen ansehen“, Tür zum Schießstand.
+// Lodge (Izba) in der Mitte. Innen: Waffenschrank (Shop), Bett (Schlafen: 1 Monat 100 $ oder 1 Jahr 1000 $), Trophäenwand + Schild „Trophäen ansehen“, Tür zum Schießstand.
 // Der Innenraum liegt abseits der Insel (bei z = 6000) und wird beim Betreten mit kurzem Abblenden erreicht.
 const LODGE={in:false,ready:false,loading:false,ext:null,int:null,IX:0,IZ:6000,FY:50,spots:[],win:[],rects:[],obst:[],outPos:null};
 const isleG=new THREE.Group();isleG.name='treelineInsel';scene.add(isleG);
@@ -227,36 +227,66 @@ function lodgeLeave(quick){
   if(a&&isIsle()){ISLE.arrive=a;isleSetup()}return r}}
 var TRAVEL_KEEP=null;
 
-// ---------- Schlafen (Teil 2, 05.12.): Aufwachzeit per Regler, bis 24 h später, immer 50 $ ----------
-const SLEEP_COST=50;
+// ---------- Schlafen (12/2026): 1 Monat (100 $, Aufwachzeit wählbar) oder 1 Jahr (1000 $, Aufwachen am Morgen) ----------
+// Jeder tdNewDay() ist ein Spielmonat (jahreslauf.js: JL.weiter → Wildbestand WB.monat). „1 Monat“ = genau einmal, „1 Jahr“ = genau zwölfmal –
+// unabhängig von der Uhrzeit beim Einschlafen. Nicht gekühltes, nicht abgegebenes Wildbret verdirbt (WK.verdirbt in wildkammer.js).
+const SLEEP_COST={monat:100,jahr:1000};
+const SLEEP_PHASEN=[['morgen','Morgen'],['tag','Mittag'],['abend','Abend'],['nacht','Nacht']];
+// Aufwachzeiten (Minuten) im Zielmonat: nach Sonnenauf- und -untergang des Monats (JL.SONNE), damit die Tageszeit auch stimmt
+function sleepZeiten(mo){const [sr,ss]=JL.SONNE[mo],r5=x=>Math.round(x/5)*5;
+  return {morgen:r5(sr),tag:r5((sr+ss)/2),abend:r5(ss-30),nacht:Math.min(1435,Math.max(1380,r5(ss+125)))}}
+function sleepZiel(n){return ((JL.monat-1+n)%12)+1}            // Zielmonat nach n Monaten
 function openSleep(){
   if(typeof tdOn!=='function'||!tdOn()){msg('Schlafen geht nur auf der Insel',2.5);return}
-  const ov=$('sleepOv');paused=true;optWant=null;
-  const now=TD.min,rg=$('slRange');rg.value=String(Math.min(1440,Math.max(15,Math.round(((390-now)%1440+1440)%1440/5)*5||480)));
-  sleepRender();ov.style.display='flex';
+  const ov=$('sleepOv');paused=true;optWant=null;ov.dataset.ask='';sleepRender();ov.style.display='flex';
 }
-// Regler = Minuten ab jetzt (5 … 1440)
-function sleepTarget(){const d=+$('slRange').value;return {d,m:TD.min+d}}
+// Verderbendes Wildbret als Text (leer = nichts verdirbt)
+function sleepWarn(){if(typeof STUT!=='undefined'&&STUT.on)return '';     // im Jagdschein-Tutorial wird nicht geschlafen
+  const L=typeof WK!=='undefined'&&WK.verdirbt?WK.verdirbt(false):[];if(!L.length)return '';
+  const t=L.slice(0,4).map(x=>x.name+(x.kg?' ('+x.kg+' kg)':'')+' – '+x.wo).join('; ')+(L.length>4?' und '+(L.length-4)+' weitere':'');
+  return (L.length>1?L.length+' Stücke verderben':'1 Stück verdirbt')+': '+t+'. Gekühltes Wildbret an den Haken, Teilstücke im Kühlhaus und deine Trophäen bleiben.'}
 function sleepRender(){
-  const {d,m}=sleepTarget(),tag=tdTag()+Math.floor(m/1440),ph=tdPhaseOf(m),night=ph==='nacht';
-  $('slTime').textContent=tdClock(m);
-  $('slDay').textContent=(Math.floor(m/1440)?(Math.floor(m/1440)>1?'übermorgen':'morgen'):'heute')+' · Tag '+tag+' · '+TD_NAME[ph];
-  $('slDur').textContent=('Du schläfst '+(d>=60?Math.floor(d/60)+' h ':'')+(d%60?(d%60)+' min':'')).trim();
-  const h=$('slHint');h.textContent=night&&!hasThermal()?'Nachts jagst du nur mit Wärmebild – im Shop unter Ferngläser oder Zielfernrohre.':'';
-  $('slGo').textContent='Schlafen · '+SLEEP_COST+' $';$('slGo').classList.toggle('off',SH.money<SLEEP_COST);
+  const ov=$('sleepOv'),g=SH.money,ziel=sleepZiel(1),Z=sleepZeiten(ziel),zj=sleepZeiten(sleepZiel(12));
+  const arm=ov.dataset.ask?ov.dataset.ask.split(':'):null;
+  $('slMonatT').textContent='1 Monat schlafen · '+SLEEP_COST.monat+' $';
+  $('slMonatS').textContent='Es wird '+JL.name(ziel,ziel<JL.monat?JL.jahr+1:JL.jahr)+'. Wann willst du aufwachen?';
+  for(const b of document.querySelectorAll('#slQuick button')){const k=b.dataset.p,m=Z[k];
+    b.innerHTML=SLEEP_PHASEN.find(x=>x[0]===k)[1]+'<small>'+tdClock(m)+' Uhr</small>';b.classList.toggle('off',g<SLEEP_COST.monat);b.classList.toggle('arm',!!arm&&arm[0]==='monat'&&arm[1]===k)}
+  $('slJahrT').textContent='1 Jahr schlafen · '+SLEEP_COST.jahr+' $';
+  $('slJahrS').textContent='Es wird wieder '+JL.MON[JL.monat-1]+', aber ein Jahr später. Du wachst am Morgen auf.';
+  const jb=$('slJahr');jb.innerHTML='Aufwachen am Morgen<small>'+tdClock(zj.morgen)+' Uhr · '+JL.name(JL.monat,JL.jahr+1)+'</small>';jb.classList.toggle('off',g<SLEEP_COST.jahr);jb.classList.toggle('arm',!!arm&&arm[0]==='jahr');
+  const w=sleepWarn(),wb=$('slWarn');wb.style.display=w?'block':'none';wb.textContent=w?'Achtung: '+w+(arm?' Wirklich schlafen? Tippe noch einmal auf den Knopf.':''):'';wb.classList.toggle('ask',!!(w&&arm));$('slInfo').style.display=w?'none':'block';
+  $('slKurz').textContent='Du hast '+fmtD(Math.round(g))+'.'+(g<SLEEP_COST.monat?' Zu wenig Geld zum Schlafen.':g<SLEEP_COST.jahr?' Für 1 Jahr fehlen dir '+fmtD(Math.ceil(SLEEP_COST.jahr-g))+'.':'');
+  const h=$('slHint');h.textContent=!hasThermal()?'Nachts jagst du nur mit Wärmebild – im Shop unter Ferngläser oder Zielfernrohre.':'';
 }
-function sleepQuick(h){const now=TD.min;let d=((h*60-now)%1440+1440)%1440;if(d<5)d+=1440;$('slRange').value=String(Math.min(1440,d));sleepRender()}
-function sleepGo(){
-  if(SH.money<SLEEP_COST){msg('Nicht genug Geld ('+SLEEP_COST+' $)',2.5);return}
-  const {d,m}=sleepTarget();$('sleepOv').style.display='none';
-  SH.money-=SLEEP_COST;shopSave();renderHud();
-  const f=$('fade'),t=$('slFadeT');t.textContent='… '+tdClock(m);f.classList.add('on','sleep');
+// Knopf gedrückt: Geld prüfen, bei verderbendem Wildbret erst noch einmal nachfragen (zweiter Druck auf denselben Knopf schläft wirklich)
+function sleepWahl(art,phase){
+  const ov=$('sleepOv'),kosten=SLEEP_COST[art];
+  if(typeof STUT!=='undefined'&&STUT.on){msg('Heute noch nicht – erst den Jagdschein machen',2.5);return}
+  if(SH.money<kosten){msg('Zu wenig Geld: '+(art==='jahr'?'1 Jahr':'1 Monat')+' schlafen kostet '+fmtD(kosten),2.8);return}
+  const key=art+':'+(phase||'');
+  if(sleepWarn()&&ov.dataset.ask!==key){ov.dataset.ask=key;sleepRender();return}
+  sleepGo(art,phase)}
+function sleepGo(art,phase){
+  const kosten=SLEEP_COST[art],n=art==='jahr'?12:1;
+  if(SH.money<kosten){msg('Zu wenig Geld: '+fmtD(kosten),2.5);return}
+  const mm=sleepZeiten(sleepZiel(n))[art==='jahr'?'morgen':phase];     // Aufwachzeit im Zielmonat
+  $('sleepOv').style.display='none';
+  SH.money-=kosten;shopSave();renderHud();
+  const f=$('fade'),t=$('slFadeT');t.textContent=art==='jahr'?'Ein Jahr vergeht …':'Ein Monat vergeht …';f.classList.add('on','sleep');
   setTimeout(()=>{
-    let mm=m;while(mm>=1440){mm-=1440;tdNewDay()}
-    TD.phase='';tdSet(mm,true);TD.phase=tdPhaseOf(mm);tdRedistribute(0);    // nach dem Schlafen steht das Wild neu
+    let weg=0;try{if(typeof WK!=='undefined'&&WK.verdirbt)weg=WK.verdirbt(true).length}catch(e){console.warn('Schlafen: Verderben',e)}
+    try{if(typeof anschuesseLoeschen==='function')anschuesseLoeschen()}catch(e){console.warn('Schlafen: Anschüsse',e)}   // nach einer Nacht über einen Monat ist die Nachsuche vorbei
+    for(let i=0;i<n;i++)tdNewDay();                                  // JL.weiter(): Monat, Jahreszeit, Wildbestand
+    TD.phase='';tdSet(mm,true);TD.phase=tdPhaseOf(mm);
+    // Wild neu verteilen: alles Lebende verschwindet, neue Gruppen kommen aus dem fortgeschriebenen Bestand (Alter, Setzzeit, Verluste)
+    for(const a of animals)if(a.state!=='down'&&!a.removed){a.removed=true;try{scene.remove(a.g)}catch(e){}}
+    for(let i=animals.length-1;i>=0;i--)if(animals[i].removed)animals.splice(i,1);
+    try{tdRedistribute(0)}catch(e){}
+    if(typeof spawnT!=='undefined')spawnT=Math.min(spawnT,1.5);
     PL.hr=0;paused=false;
     if(typeof saveSoon==='function')saveSoon('schlafen');
-    setTimeout(()=>{f.classList.remove('on','sleep');msg('Gut geschlafen – '+tdClock(mm)+' Uhr, '+(typeof jlName==='function'?jlName():'Tag '+tdTag())+' · −'+SLEEP_COST+' $',3.5)},1100);
+    setTimeout(()=>{f.classList.remove('on','sleep');msg('Gut geschlafen – '+tdClock(mm)+' Uhr, '+JL.name()+' · −'+kosten+' $'+(weg?' · '+(weg>1?weg+' Stücke':'1 Stück')+' verdorben':''),3.8)},1100);
   },520);
 }
 
@@ -381,20 +411,29 @@ toggleMap=function(show){
   cv.addEventListener('wheel',e=>{e.preventDefault();const [wx,wz]=mapS2W(e.offsetX,e.offsetY);MAPV.z*=e.deltaY<0?1.15:1/1.15;mapClampZ();const [nx,nz]=mapS2W(e.offsetX,e.offsetY);MAPV.cx+=wx-nx;MAPV.cz+=wz-nz;mapClampZ();mapRender()},{passive:false});
   addEventListener('resize',()=>{if($('mapOv').style.display==='flex')mapRender()});
 
-  // Schlafen-Dialog
+  // Schlafen-Dialog: zwei große Wahlmöglichkeiten (Milchglas)
   const sl=document.createElement('div');sl.className='ov';sl.id='sleepOv';sl.style.display='none';
-  sl.innerHTML='<div class="sp" id="sleepBox"><h2>Schlafen</h2><p class="sleepP">Wann möchtest du aufwachen? Kosten immer 50 $.</p>'+
-    '<div id="slTime">06:30</div><div id="slDay"></div><input type="range" id="slRange" min="5" max="1440" step="5" value="480"><div id="slDur"></div>'+
-    '<div id="slQuick"><button data-h="5">Morgen&shy;dämmerung<small>05:00</small></button><button data-h="12">Mittag<small>12:00</small></button><button data-h="18.5">Abend<small>18:30</small></button><button data-h="23">Nacht<small>23:00</small></button></div>'+
-    '<div id="slHint"></div><div class="slRow"><button class="sec" id="sleepNo">Doch nicht</button><button class="main" id="slGo">Schlafen · 50 $</button></div></div>';
-  document.body.appendChild(sl);$('sleepNo').addEventListener('click',()=>{sl.style.display='none';paused=false});
-  $('slRange').addEventListener('input',sleepRender);$('slGo').addEventListener('click',sleepGo);
-  for(const b of sl.querySelectorAll('#slQuick button'))b.addEventListener('click',()=>sleepQuick(+b.dataset.h));
+  sl.innerHTML='<div class="sp" id="sleepBox"><h2>Schlafen</h2>'+
+    '<div id="slCards"><div class="slC" id="slMonat"><b id="slMonatT"></b><span id="slMonatS"></span>'+
+      '<div id="slQuick">'+SLEEP_PHASEN.map(x=>'<button data-p="'+x[0]+'"></button>').join('')+'</div></div>'+
+    '<div class="slC" id="slJ"><b id="slJahrT"></b><span id="slJahrS"></span><div id="slQuick2"><button id="slJahr"></button></div></div></div>'+
+    '<div id="slWarn"></div><div id="slKurz"></div><div id="slInfo">Wildbret, das nicht gekühlt im Schlachthaus hängt, verdirbt beim Schlafen. Trophäen und Teilstücke im Kühlhaus bleiben.</div><div id="slHint"></div><div class="slRow"><button class="sec" id="sleepNo">Doch nicht</button></div></div>';
+  document.body.appendChild(sl);$('sleepNo').addEventListener('click',()=>{sl.style.display='none';sl.dataset.ask='';paused=false});
+  for(const b of sl.querySelectorAll('#slQuick button'))b.addEventListener('click',e=>{e.stopPropagation();sleepWahl('monat',b.dataset.p)});
+  $('slJahr').addEventListener('click',e=>{e.stopPropagation();sleepWahl('jahr')});
   {const ft=document.createElement('div');ft.id='slFadeT';$('fade').appendChild(ft)}
-  {const st=document.createElement('style');st.textContent='#sleepBox{max-width:460px}#slTime{font-size:54px;font-weight:700;text-align:center;line-height:1;margin:10px 0 2px;font-variant-numeric:tabular-nums}'+
-    '#slDay{text-align:center;font-size:15px;opacity:.85;margin-bottom:12px}#slRange{width:100%;height:34px;accent-color:#c8461f}#slDur{text-align:center;font-size:14px;opacity:.75;margin:2px 0 10px}'+
-    '#slQuick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}#slQuick button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:10px;padding:7px 2px;font:600 12px inherit;font-family:inherit;line-height:1.1}#slQuick small{display:block;opacity:.7;font-weight:500;margin-top:2px}'+
-    '#slHint{min-height:18px;font-size:13px;color:#ffcf8a;text-align:center;margin-bottom:8px}.slRow{display:flex;gap:8px}.slRow button{flex:1;margin:0!important;min-height:50px}#slGo.off{opacity:.45}'+
+  {const st=document.createElement('style');st.textContent='#sleepOv #sleepBox{max-width:760px}#sleepOv h2{margin-bottom:10px}'+
+    '#slCards{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-bottom:10px}'+
+    '.slC{display:flex;flex-direction:column;gap:6px;text-align:left;padding:12px 14px;border-radius:14px;background:rgba(12,14,12,.5);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'+
+    '.slC b{font-size:22px;font-weight:600;color:#ffd9a8}.slC>span{font-size:15px;opacity:.85;line-height:1.25;min-height:38px}'+
+    '#slQuick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:auto}#slQuick2{display:grid;margin-top:auto}'+
+    '#slQuick button,#slQuick2 button{display:block;min-height:58px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff6ea;border-radius:12px;padding:6px 4px;font:600 17px "Barlow Condensed",sans-serif;line-height:1.15;margin:0}'+
+    '#slQuick small,#slQuick2 small{display:block;opacity:.75;font-weight:500;font-size:13px;margin-top:2px}'+
+    '#slQuick button:active,#slQuick2 button:active{background:rgba(255,255,255,.2)}#slQuick button.off,#slQuick2 button.off{opacity:.35;filter:grayscale(1)}'+
+    '#slQuick button.arm,#slQuick2 button.arm{background:#5a3a1c;border-color:#e0a060}'+
+    '#slWarn{display:none;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:rgba(90,58,28,.6);border:1px solid #e0a060;color:#ffe2bd;font-size:15px;line-height:1.3;text-align:left}#slWarn.ask{background:rgba(140,50,30,.6);border-color:#ff9a6a}'+
+    '#slKurz{font-size:14px;opacity:.8;margin-bottom:2px}#slInfo{font-size:13px;opacity:.65;margin-bottom:4px}#slHint{min-height:16px;font-size:13px;color:#ffcf8a;text-align:center;margin-bottom:6px}.slRow{display:flex;gap:8px;justify-content:center}.slRow button{margin:0!important;min-height:46px;min-width:200px}'+
+    '@media(max-height:480px){#sleepOv{padding:10px}#sleepOv h2{font-size:22px!important;margin-bottom:6px}.slC{padding:8px 12px;gap:4px}.slC b{font-size:19px}.slC>span{font-size:13px;min-height:0}#slQuick button,#slQuick2 button{min-height:48px;font-size:16px}#slWarn{font-size:13px;padding:5px 10px;margin-bottom:4px}#slInfo{font-size:12px;margin-bottom:2px}#slKurz{font-size:13px}#slCards{margin-bottom:6px}.slRow button{min-height:40px}}'+
     '#slFadeT{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:700;letter-spacing:.04em}#fade.sleep #slFadeT{display:flex}';document.head.appendChild(st)}
 
   // Wegpunkt-Knopf (im Fernglas) und Markierungen im Bild
@@ -420,7 +459,6 @@ toggleMap=function(show){
 #mapPop{position:absolute;display:none;min-width:210px;max-width:280px;background:rgba(14,15,13,.92);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 12px;color:#f3ece2;font-size:14px;line-height:1.35;z-index:2}
 #mapPop b{font-size:17px;display:block;margin-bottom:3px}#mpD{opacity:.7;font-size:13px}.mpR{display:flex;gap:6px;margin-top:8px}.mpR .sec{flex:1;margin:0!important;min-height:38px;padding:6px 10px}
 #mpDel{border-color:rgba(226,85,58,.7)!important;color:#ffb3a3}
-#sleepBox{max-width:560px}.sleepP{opacity:.8;margin:4px 0 12px}
 #wpBtn{display:none;right:max(138px,calc(env(safe-area-inset-right) + 118px));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 246px);width:64px;height:64px}
 body.wpOn #wpBtn{display:grid}
 #wpLayer{position:fixed;inset:0;pointer-events:none;z-index:1}

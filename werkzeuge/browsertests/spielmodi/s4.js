@@ -26,7 +26,7 @@ const sec5=async(pg,pre)=>{
   await tap(pg,'tlmLv');await waitId(pg,'forschen');await W(1500);await pg.shot(pre+'e8_baum');
   {const r=await pg.evaluate('(()=>{const r=document.querySelector(\'#tlmInner .tlmK[data-k="lampe"]\').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');await pg.touchscreen.tap(r[0],r[1])}await W(1000);await pg.shot(pre+'e9_lampe');
   await pg.until('document.getElementById("tlmDo")',20);await tap(pg,'tlmDo');await waitId(pg,'baumZu');await W(800);
-  await tap(pg,'tlmClose');await waitId(pg,'urkunde');await W(2500);await pg.shot(pre+'f1_urkunde');
+  await tap(pg,'tlmClose');await waitId(pg,'knoepfe');await tap(pg,'stBtn');await waitId(pg,'urkunde');await W(2500);await pg.shot(pre+'f1_urkunde');
   console.log('urkunde',await st(pg));
   await tap(pg,'tlGo');await W(1500);
   console.log('fertig',await pg.evaluate('JSON.stringify({on:STUT.on,tut:TLPROG.st().tut,lv:TLPROG.level(),xp:TLPROG.xp(),fp:TLPROG.fp(),erf:TLPROG.st().erforscht})'));await pg.shot(pre+'f2_frei');

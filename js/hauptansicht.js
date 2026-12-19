@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Auswertung: Knopf „Haupt“ =====================
+// ===================== Auswertung: Knopf „Haupt ansehen“ (orange, unten rechts neben „Zurück“) =====================
 // Kamera fährt in sanftem Flug nah an Kopf und Geweih/Gehörn/Gewaff des erlegten Stücks (Kopfknochen aus dem Tiermodell, Größe aus dem Kopf samt Geweih).
 // Danach wie immer: mit einem Finger drehen, mit zwei Fingern (oder Mausrad) zoomen. Wer die Ansicht anfasst, beendet den Flug.
 // Hängt sich nur an review.js (revObj, orb, updateReview, buildReview). Einziger neuer globaler Name: HAUPT.
@@ -25,10 +25,12 @@ const ang=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.P
     if(Math.abs(ang(orb.yaw,fly.yaw))<.01&&Math.abs(orb.dist-fly.dist)<.01&&orb.c.distanceTo(fly.c)<.005)fly=null}
   return _u.apply(this,arguments)}}
 {const _b=buildReview;buildReview=function(){stop();return _b.apply(this,arguments)}}
-function knopf(){const bar=document.getElementById('revBar');if(!bar||document.getElementById('revHaupt'))return;
-  const b=document.createElement('button');b.className='panel';b.id='revHaupt';b.textContent='Haupt';
-  const x=document.getElementById('revMus');bar.insertBefore(b,x||null);
-  b.addEventListener('click',()=>{const ok=los();if(!ok&&typeof msg==='function')msg('Kein Kopf zu sehen',1.8)});
+function knopf(){const act=document.getElementById('revAct'),zu=document.getElementById('revClose');if(!act||!zu||document.getElementById('revHaupt'))return;
+  // Unten rechts direkt vor „Zurück“ (nicht in #revActX: das wird bei jedem Aufbau der Auswertung geleert). Orange wie „Trophäe präparieren lassen“.
+  const st=document.createElement('style');st.textContent='#revBot #revHaupt{display:inline-block;min-height:44px;padding:0 20px;font:600 18px "Barlow Condensed",sans-serif;color:var(--ink);background:#5a3a1c;border-color:#e0a060;box-shadow:0 0 0 1px rgba(224,160,96,.25),0 4px 14px rgba(0,0,0,.35)}#revBot #revHaupt:active{background:#7a4f26}';document.head.appendChild(st);
+  const b=document.createElement('button');b.className='panel';b.id='revHaupt';b.textContent='Haupt ansehen';
+  act.insertBefore(b,zu);
+  b.addEventListener('click',e=>{e.stopPropagation();const ok=los();if(!ok&&typeof msg==='function')msg('Kein Kopf zu sehen',1.8)});
   for(const id of ['revDrag','revVIn','revVOut','revVTop'])(e=>{if(e)e.addEventListener('pointerdown',stop)})(document.getElementById(id))}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',knopf);else setTimeout(knopf,0);
 return {los,stop,ziel,get fliegt(){return !!fly}};

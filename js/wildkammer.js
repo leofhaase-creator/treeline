@@ -92,6 +92,7 @@ function wkWahl(a){let w=$('wkWahl');
   for(const o of wkOptionen(a,f=>()=>{zu();f()})){const b=document.createElement('button');b.className='btn';
     b.style.cssText='position:static;transform:none;width:100%;height:auto;min-height:46px;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:16px;text-align:left;'+(o.cls==='prim'?'background:rgba(70,110,45,.75);':o.cls==='sell'?'background:rgba(150,110,30,.7);':'background:rgba(255,255,255,.1);')+(o.off?'opacity:.45;':'');
     b.innerHTML='<span>'+o.label+'</span>'+(o.sub?'<small style="opacity:.8;font-size:12px">'+o.sub+'</small>':'');if(!o.off&&o.fn)b.addEventListener('click',e=>{e.stopPropagation();o.fn()});w.appendChild(b)}
+  try{if(typeof pcUnlock==='function')pcUnlock(true)}catch(e){}
   const c=document.createElement('button');c.className='btn';c.textContent='Schließen';c.style.cssText='position:static;transform:none;width:100%;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px';
   c.addEventListener('click',e=>{e.stopPropagation();zu()});w.appendChild(c);w.style.display='flex'}
 // ---------- Aufbrechen: Organe als einfache Formen, nacheinander herausnehmen und neben das Stück legen ----------
@@ -106,8 +107,8 @@ const WK_ORG=(()=>{const S=new THREE.SphereGeometry(1,12,9),T=new THREE.TorusGeo
    {n:'Lunge',mk:()=>{const g=new THREE.Group();g.add(kugel(M.lunge,.065,.04,.1,-.06,.03,0));g.add(kugel(M.lunge,.065,.04,.1,.06,.03,0));return g}},
    {n:'Nieren',mk:()=>{const g=new THREE.Group();g.add(kugel(M.niere,.025,.02,.04,-.045,.02,0));g.add(kugel(M.niere,.025,.02,.04,.045,.02,0));return g}}]})();
 WK.aufbr=[];   // die letzten Aufbrüche im Revier (Organe bleiben liegen)
-function wkAufbrechen(a){if(!a||a.aufgebrochen||WK.aufbrLauf)return;if(a.kk==='fuchs'){msg('Den Fuchs bricht man nicht auf',2);return}
-  WK.aufbrLauf=true;a.aufgebrochen=true;if(a.wkItem)a.wkItem.aufg=true;
+function wkAufbrechen(a,dann){if(!a||a.aufgebrochen||WK.aufbrLauf)return;if(a.kk==='fuchs'){msg('Den Fuchs bricht man nicht auf',2);return}
+  WK.aufbrLauf=true;WK.aufbrA=a;a.aufgebrochen=true;if(a.wkItem)a.wkItem.aufg=true;
   // Mitte des liegenden Körpers (Pose mit Skelett), Organe auf die Seite zum Jäger hin
   let p=a.g.position.clone();try{const bb=wkBox(a.g);if(isFinite(bb.min.x)){bb.getCenter(p)}}catch(e){}
   const ry=a.g.rotation.y,f={x:Math.sin(ry),z:Math.cos(ry)},l={x:Math.cos(ry),z:-Math.sin(ry)},sz=clamp(Math.cbrt((a.kg||20)/20),.7,1.9),sau=!!(a.k&&a.k.body==='sau');
@@ -125,7 +126,37 @@ function wkAufbrechen(a){if(!a||a.aufgebrochen||WK.aufbrLauf)return;if(a.kk==='f
       o.m.position.set(start.x+(o.ende.x-start.x)*e,start.y+(o.ende.y-start.y)*e+Math.sin(e*Math.PI)*.32*sz,start.z+(o.ende.z-start.z)*e);o.m.rotation.y=ry+o.rot*e;
       if(u>=1&&!o.da){o.da=true;msg(o.n+' heraus',.9)}});
     la.scale.setScalar(.2+.8*clamp(t/(WK_ORG.length*(D+P)),0,1));
-    if(t<WK_ORG.length*(D+P)+60)requestAnimationFrame(an);else{WK.aufbrLauf=false;msg((a.k&&a.k.name||'Stück')+' ist aufgebrochen – hält jetzt länger frisch',2.6);saveSoon('aufbrechen')}})()}
+    if(t<WK_ORG.length*(D+P)+60)requestAnimationFrame(an);else{WK.aufbrLauf=false;msg((a.k&&a.k.name||'Stück')+' ist aufgebrochen – hält jetzt länger frisch',2.6);saveSoon('aufbrechen');if(dann)try{dann()}catch(e){console.warn('Aufbrechen:',e)}}})()}
+// ---------- Aufbrechen ist Pflicht (12/2026): vor „Stück ansehen“, Aufnehmen und Verkaufen ----------
+// Ausnahmen: Fuchs (wird nicht aufgebrochen) und jedes Stück, das schon einmal aufgenommen wurde (a.wkItem – das sind auch alle Stücke aus alten Spielständen,
+// die in der Wildkammer, auf dem Fahrzeug oder abgelegt im Revier liegen). Dafür gibt es kein neues Spielstand-Feld: ein frisch erlegtes Stück wird nie gespeichert.
+WK.mussAuf=a=>!!a&&a.kk!=='fuchs'&&!a.aufgebrochen&&!a.wkItem&&!a.wkItemRef;
+// Hinweis im Milchglas-Stil: erst aufbrechen, dann geht es weiter (Auswertung bzw. Auswahlfenster)
+function wkHinweis(a){let w=$('wkHinw');
+  if(!w){w=document.createElement('div');w.id='wkHinw';w.className='panel';
+    w.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(360px,90vw);padding:16px 18px;border-radius:16px;background:rgba(18,22,18,.78);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#eee;display:none;flex-direction:column;gap:10px;text-align:left';
+    w.innerHTML='<b style="font-size:19px">Erst aufbrechen</b><span id="wkHinwT" style="font-size:16px;line-height:1.3;opacity:.92"></span>'
+      +'<button class="btn" id="wkAufB" style="position:static;transform:none;width:100%;height:auto;min-height:48px;border-radius:12px;padding:8px 14px;font-size:18px;font-weight:600;background:#5a3a1c;border:1px solid #e0a060;color:#fff6ea">Aufbrechen</button>'
+      +'<button class="btn" id="wkHinwZu" style="position:static;transform:none;width:100%;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px">Später</button>';
+    document.body.appendChild(w);w.addEventListener('pointerdown',e=>e.stopPropagation());w.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+    $('wkHinwZu').addEventListener('click',e=>{e.stopPropagation();w.style.display='none';WK.hinwA=null});
+    $('wkAufB').addEventListener('click',e=>{e.stopPropagation();const b=WK.hinwA;w.style.display='none';WK.hinwA=null;if(b)wkAufbrechen(b,()=>wkWeiter(b))})}
+  WK.hinwA=a;const n=a.k&&a.k.name||'Stück';
+  $('wkHinwT').textContent='Das Stück ('+n+') ist noch nicht aufgebrochen. Erst aufbrechen – dann kannst du es ansehen, aufnehmen oder verkaufen. Aufgebrochenes Wildbret hält länger frisch.';
+  // Im Jagdschein-Tutorial steht die Hinweisblase rechts neben dem Knopf: das Fenster rückt nach links, damit nichts verdeckt wird
+  const tut=typeof STUT!=='undefined'&&STUT.on;w.style.left=tut?'max(12px,3vw)':'50%';w.style.transform=tut?'translateY(-50%)':'translate(-50%,-50%)';
+  try{if(typeof pcUnlock==='function')pcUnlock(true)}catch(e){}       // Laptop: Maus freigeben, sonst trifft der Klick den Schuss statt den Knopf
+  const pc=document.body.classList.contains('pc');$('wkAufB').textContent=pc?'Enter · Aufbrechen':'Aufbrechen';$('wkHinwZu').textContent=pc?'Esc · Später':'Später';
+  w.style.display='flex'}
+addEventListener('keydown',e=>{const w=$('wkHinw');if(!w||w.style.display!=='flex')return;
+  if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();$('wkAufB').click()}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();$('wkHinwZu').click()}},true);
+// nach dem Aufbrechen geht es dort weiter, wo der Spieler angefangen hat: Auswertung (wenn es Schüsse gibt) oder Auswahlfenster
+function wkWeiter(a){if(!a||a.removed)return;if(wkView(a))return;wkWahl(a)}
+// Prüfung: false = darf weiter; true = blockiert (Hinweis ist da)
+function wkPflicht(a){if(WK.aufbrLauf&&WK.aufbrA===a){msg('Einen Moment – das Stück wird gerade aufgebrochen',1.8);return true}
+  if(!WK.mussAuf(a))return false;
+  if(WK.aufbrLauf){msg('Einen Moment – ein Stück wird gerade aufgebrochen',1.8);return true}
+  wkHinweis(a);return true}
 // getragenes Stück gleich an den Wildhändler verkaufen
 function wkSellCarry(){const it=WK.carry;if(!it)return;if(it.kk==='fuchs'){msg('Den Fuchs nimmt der Wildhändler nicht – im Schlachthaus abziehen bringt Geld',3);return}const v=Math.round(wkStageVal(it,WK_F.revier));WK.carry=null;
   const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);earn(v);wkHud();msg(it.name+' an den Wildhändler verkauft · +'+fmtD(v),3);saveSoon('verkauf')}
@@ -152,6 +183,7 @@ function wkView(a){const mine=wkAnimalRecs(a);if(!mine.length)return false;WK.re
   document.body.classList.toggle('hvAn',b.style.display==='grid');
   return r}}
 function wkPickup(a,how){
+  if(wkPflicht(a))return;
   const it0=a.wkItem,kk=it0?it0.kk:a.kk;how=how||(wkSmall(kk)?'trag':'quad');
   if(how==='quad'){const q=wkQuadFit(kk);if(!q||!wkQuadNear(a.g.position.x,a.g.position.z,wkSmall(kk)?6:8)){msg(q?'Fahr mit dem Fahrzeug bis an das Stück heran (unter 8 m)':wkFz().t.der+' ist voll – erst am Schlachthaus abladen',2.8);return}
     const it=wkTake(a);wkToQuad(it);msg(it.name+' '+wkSeite(it.qpos)+' '+wkFz().t.auf+' geladen ('+it.kg+' kg)',2.8);return}
@@ -166,12 +198,12 @@ function wkTake(a,noItem){let it=a.wkItem;
   const i=animals.indexOf(a);if(i>=0)animals.splice(i,1);
   harvestA=null;$('harvest').style.display='none';return it}
 // Gleich im Revier an den Wildhändler verkaufen
-function wkSellField(a){const it0=wkFieldItem(a),v=Math.round(wkStageVal(it0,WK_F.revier));WK.soldNote='An den Wildhändler verkauft: +'+fmtD(v);
+function wkSellField(a){if(wkPflicht(a))return;const it0=wkFieldItem(a),v=Math.round(wkStageVal(it0,WK_F.revier));WK.soldNote='An den Wildhändler verkauft: +'+fmtD(v);
   const it=wkTake(a,true);WK.soldNote=null;const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1);earn(v);msg(it.name+' an den Wildhändler verkauft · +'+fmtD(v),3);saveSoon('verkauf')}
 {const _h=harvest;harvest=function(){
   if(typeof isIsle!=='function'||!isIsle()||typeof ANA==='undefined')return _h.apply(this,arguments);
   if(WK.carry&&WK.hb==='quad'){const it=WK.carry;WK.carry=null;wkToQuad(it);wkHud();msg(it.name+' '+wkSeite(it.qpos)+' '+wkFz().t.auf+' gelegt',2);return}
-  const a=harvestA;if(!a)return;if(wkView(a))return;wkWahl(a)}}
+  const a=harvestA;if(!a)return;if(wkPflicht(a))return;if(wkView(a))return;wkWahl(a)}}
 // Ablegen (getragenes Stück): liegt dann im Revier, kann wieder aufgenommen werden
 function wkDrop(){const it=WK.carry;if(!it)return;WK.carry=null;
   const x=PL.x-Math.sin(yaw)*1.3,z=PL.z-Math.cos(yaw)*1.3;it.ort='feld';it.x=x;it.z=z;it.ry=yaw;wkSpawnField(it);wkHud();msg(it.name+' abgelegt',1.6);saveSoon('ablegen')}
@@ -463,6 +495,25 @@ function wkAfterCut(it,quiet){const rows=wkRows(it),done=rows.every(r=>(it.cuts[
     if(WK.ov&&WK.sel===i){WK.sel=WK.hooks.findIndex(Boolean);if(WK.sel>=0)wkOvOpen(WK.sel);else{WK.view={x:PL.x,z:PL.z};wkOvRender()}}else if(WK.ov)wkOvRender()}
   else{wkRefreshHook(it.haken);if(WK.ov&&!quiet)wkOvRender()}saveSoon('zerwirken')}
 function wkSell(L){if(!L.length)return;const s=Math.round(L.reduce((a,x)=>a+x.wert,0));earn(s);msg((L.length>1?L.length+' Teile':L[0].n)+' verkauft · +'+fmtD(s),2.6);wkOvRender();saveSoon('verkauf')}
+// ---------- Schlafen: was verdirbt? (Warnung im Schlaf-Fenster und Aufräumen beim Aufwachen, siehe island.js) ----------
+// Verdirbt: alles Erlegte, das nicht gekühlt und nicht abgegeben ist – getragen, auf dem Fahrzeug, im Revier abgelegt oder noch gar nicht aufgenommen.
+// Bleibt: Stücke an den Haken (gekühlt), Teilstücke im Kühlhaus (WK.lager), präparierte Trophäen (SH.trophaeen). tun=true räumt auf, sonst nur die Liste.
+WK.verdirbt=function(tun){
+  const L=[],teil=(n,kg,wo)=>L.push({name:n,kg:Math.round(kg||0),wo});
+  if(WK.carry)teil(WK.carry.name,WK.carry.kg,'du trägst es');
+  for(const it of WK.ql){const t=typeof FZT!=='undefined'&&FZT[it.fz||'quad'];teil(it.name,it.kg,t?t.auf:'auf dem Fahrzeug')}
+  const liegt=[];
+  for(const a of animals){if(a.removed)continue;
+    if(a.wkDropped&&a.wkItem){teil(a.wkItem.name,a.wkItem.kg,'liegt im Revier');liegt.push(a)}
+    else if(a.state==='down'&&!a.harvested){teil(a.k&&a.k.name||'Stück',a.kg,'liegt im Revier');liegt.push(a)}}
+  if(!tun)return L;
+  const weg=it=>{const j=WK.items.indexOf(it);if(j>=0)WK.items.splice(j,1)};
+  if(WK.carry){weg(WK.carry);WK.carry=null}
+  for(const it of WK.ql)weg(it);WK.ql.length=0;
+  for(const a of liegt){if(a.wkItem)weg(a.wkItem);a.removed=true;a.harvested=true;scene.remove(a.g);const i=animals.indexOf(a);if(i>=0)animals.splice(i,1)}
+  try{if(typeof harvestA!=='undefined'){harvestA=null;const b=$('harvest');if(b)b.style.display='none'}}catch(e){}
+  try{wkHud();wkQuadLook()}catch(e){console.warn('Verderben:',e)}
+  saveSoon('verdorben');return L};
 // ---------- Spielstand ----------
 function wkCollect(){const pick=it=>({id:it.id,kk:it.kk,name:it.name,age:it.age,kg:it.kg,s:it.s,musLoss:it.musLoss,balgLoss:it.balgLoss,erlegt:it.erlegt,kuehl:it.kuehl,abzug:it.abzug,skinned:it.skinned,cuts:it.cuts,ort:it.ort,haken:it.haken,qpos:it.qpos||null,fz:it.ort==='quad'?(it.fz||'quad'):undefined,aufg:!!it.aufg,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),ry:+(+it.ry||0).toFixed(3)});
   const items=[];for(const it of WK.hooks)if(it)items.push(pick(it));for(const it of WK.ql)items.push(pick(it));if(WK.carry)items.push(pick(WK.carry));

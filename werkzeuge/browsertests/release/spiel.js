@@ -52,8 +52,8 @@ const zustand=pg=>pg.q('JSON.stringify({geld:SH.money,punkte:score,tag:SAVE.tag,
   console.log('Laden: Geld',g1,'→',await fr.evaluate('JSON.parse(localStorage.getItem("ansitz-shop1")).money'),'Munition',await fr.evaluate('JSON.stringify(JSON.parse(localStorage.getItem("ansitz-shop1")).ammo)'));await pg.shot('e8_laden');
   await pg.q('closeShop()');await W(2000);
   // 6) Schlafen (in der Lodge am Bett: Fenster direkt öffnen), 8 h
-  const vorSchlaf=await zustand(pg);await pg.q('openSleep();$("slRange").value="480";sleepRender()');await W(1200);await pg.shot('e9_schlafen');
-  await pg.q('sleepGo()');await W(8000);console.log('Schlafen: vorher',vorSchlaf,'nachher',await zustand(pg));await pg.shot('e10_nach_schlafen');
+  const vorSchlaf=await zustand(pg);await pg.q('openSleep()');await W(1200);await pg.shot('e9_schlafen');
+  await pg.q('sleepGo("monat","morgen")');await W(8000);console.log('Schlafen: vorher',vorSchlaf,'nachher',await zustand(pg));await pg.shot('e10_nach_schlafen');
   // 7) Speichern abwarten, neu laden (angemeldet bleiben) → alles wieder da
   await pg.q('saveNow("test",true)');try{await pg.until('!SAVE.pending&&SAVE.status==="ok"',60)}catch(e){}
   const vorher=await zustand(pg);
