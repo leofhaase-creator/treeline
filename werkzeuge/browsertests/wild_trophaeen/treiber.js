@@ -1,11 +1,12 @@
 // Dauer-Treiber: startet Chrome + Testordner einmal und nimmt dann JS-Befehle per HTTP (Port 9100) an – spart die lange Ladezeit je Versuch.
+//   (TOUCH=1 node treiber.js … → Touch-Gerät wie iPad; DSF=2 → Pixeldichte)
 //   node treiber.js [breite] [höhe] [url]     POST /q  (Body = JS, Antwort = JSON)      POST /bild?name=x (Body = JS mit Bild-Data-URL → /var/tmp/tlpg/bilder/x.jpg)
 //   POST /neu (Seite neu laden und starten)    POST /warte (Body = Bedingung, wartet bis wahr)   GET /fehler
 const http=require('http');const {W,neu,start}=require('../release/h.js');const fs=require('fs');
 const w=+process.argv[2]||1180,h=+process.argv[3]||820,SEITE=process.argv[4]||'http://localhost:8000/test/index.html';
 const DIR=process.env.BILDER||'/var/tmp/tlpg/bilder/';
 let pg,b;
-async function los(){if(!b)b=await start();const o=await neu(b,{w,h});pg=o.pg;await pg.goto(SEITE);
+async function los(){if(!b)b=await start();const o=await neu(b,{w,h,touch:!!process.env.TOUCH,dsf:+process.env.DSF||1});pg=o.pg;await pg.goto(SEITE);
   await pg.until('document.getElementById("tlmFrei")||(typeof started!=="undefined"&&started)',400);
   if(await pg.q('!!document.getElementById("tlmFrei")'))await pg.q('document.getElementById("tlmFrei").click()');
   await pg.until('typeof started!=="undefined"&&started&&SAVE.gateDone',400);await W(2500);

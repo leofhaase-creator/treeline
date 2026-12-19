@@ -3,7 +3,7 @@
 # Eigener Speicher (Präfix tltest:), kein Server, Start ohne Anmeldung, 100.000 $ Startgeld, Testgeld-Trick, Test-Menü + XP-Knopf.
 # Die Test-Hilfen liegen NICHT in js/ (also nie im echten Spiel), sondern in werkzeuge/testordner/ und kommen nur hier dazu:
 #   testhilfen.js → test/index.html (Gast-Start, Startgeld, Testgeld-Trick, Test-Menü, +XP)
-#   trophaeenraum.js, hegetest.js → test/index.html (Trophäenraum mit allen präparierten Trophäen; Hege-Test mit Marken)
+#   trophaeenraum.js, hegetest.js → test/index.html (Trophäenraum mit allen präparierten Trophäen; Hege-Test: Nächster Monat, Gebiet leeren, echte Marken herbeirufen)
 #   testladen.js  → test/shop.html  (Startgeld, Testgeld-Trick im Laden) – als Text ans Ende des Laden-Skripts, weil S/save/render dort gekapselt sind
 # Modelle, Bilder und three.js kommen aus dem Hauptordner (<base href="../">).
 set -e
