@@ -208,7 +208,7 @@ function trophyGroup(T){
   for(let s=0;s<2;s++){const F=ROSE[S.sides[s]][s],f=fuss(S,s,'brett',[F[8],F[9]],mat(S.a));f.matrix.premultiply(new THREE.Matrix4().makeTranslation(GEW.bases[s].x,GEW.bases[s].y,GEW.bases[s].z));m.add(f)}
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
 return {ready:false,onReady:[],ROSEN,HOCH:-2.3,FELL:.55,NAH:22,ZELLE:1.4,ST,MASS,MED,MEDAL,PREIS,AB_STUFE,load,pickStage,spec,auslage,AUSL,cic,make,nameOf,wertung,damT,geo,light,onHead,trophyGroup,pedicles,rng,
-  wandFit,haengen,masse,get GEW(){return GEW},get SCH(){return SCH},get TEX(){return TEX},resetPed(){PED=null}};
+  wandFit,haengen,masse,geteilt(g){return g===SCH||(typeof TBR!=='undefined'&&g===TBR.schaedel())},get GEW(){return GEW},get SCH(){return SCH},get TEX(){return TEX},resetPed(){PED=null}};
 })();
 
 // ===================== Einbau ins Spiel (nur wenn die Spiel-Dateien geladen sind) =====================
@@ -297,7 +297,7 @@ const htEn=t=>t.kk==='rehbock'?(t.en||(t.e&&t.e[0])||0)+' Enden':t.e[0]+' + '+t.
 // Wand: nur EIN Stück – der präparierte Rot- oder Damhirsch mit den meisten CIC-Punkten, mittig. Ohne Wertung (p fehlt) zählt ein Stück als letztes, Rehböcke hängen nicht; ohne Hirsch-Trophäe bleibt die Wand leer.
 function htWandStueck(){let b=null;const p=t=>t.p==null?-1:t.p;for(const t of htList())if((t.kk==='hirsch'||t.kk==='damhirsch'||t.kk==null)&&(!b||p(t)>p(b)||(p(t)===p(b)&&t.t>b.t)))b=t;return b}
 function htWall(){if(typeof LODGE==='undefined'||!LODGE.int||!HT.ready)return;const T=htWandStueck(),key=T?String(T.id):'',F=T&&htFull(T);if(T&&!F)return;if(key===HTW.key&&HTW.g)return;
-  if(HTW.g){LODGE.int.remove(HTW.g);HTW.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry!==HT.SCH)o.geometry.dispose()})}
+  if(HTW.g){LODGE.int.remove(HTW.g);HTW.g.traverse(o=>{if(o.isMesh&&o.geometry&&!HT.geteilt(o.geometry))o.geometry.dispose()})}
   HTW.key=key;HTW.g=new THREE.Group();
   if(T){const g=HT.trophyGroup(F);HT.haengen(g,2.3,1.75,1.9,1.4,-3.04,.012,.55);HTW.g.add(g)}   // höchstens 55 cm in den Raum
   LODGE.int.add(HTW.g);
@@ -321,7 +321,7 @@ function htOvEl(){let ov=$('htOv');if(ov)return ov;ov=document.createElement('di
   d.addEventListener('wheel',e=>{HV.dist=Math.max(.6,Math.min(4,HV.dist*(1+e.deltaY*.001)));e.preventDefault()},{passive:false});
   return ov}
 function htShow(i){const L=HV.L||htSorted();if(!L.length)return;HV.i=Math.max(0,Math.min(L.length-1,i));const T=L[HV.i],F=htFull(T);if(!F){msg('Schaufeln werden noch geladen – gleich nochmal',2.4);return}
-  if(HV.g){HV.sc.remove(HV.g);HV.g.traverse(o=>{if(o.isMesh&&o.geometry!==HT.SCH)o.geometry.dispose()})}
+  if(HV.g){HV.sc.remove(HV.g);HV.g.traverse(o=>{if(o.isMesh&&!HT.geteilt(o.geometry))o.geometry.dispose()})}
   HV.g=HT.trophyGroup(F);HV.g.scale.setScalar(1);HV.g.position.set(0,0,0);
   {const m=HT.masse(HV.g),k=1.05/Math.max(m.max.y-m.min.y,m.max.x-m.min.x,(m.max.z-m.min.z)*1.1),c=new THREE.Vector3().addVectors(m.min,m.max).multiplyScalar(.5);   // nur der Maßstab des ganzen Stücks, nie das Geweih
     HV.g.scale.setScalar(k);HV.g.position.set(-c.x*k,.06-c.y*k,-c.z*k)}HV.sc.add(HV.g);

@@ -10,6 +10,11 @@
 //   Das Spiel verrät NICHT, ob das Stück noch lebt (nur, ob du es selbst erlegt hast). Umbenennen, Marke löschen (mit Nachfrage).
 // Spielstand (SAVE_V 11): marken = {n: nächste Nummer, l: [[id, seed, nr, name, kk, t, m0, s0, erlegt, g], …]} (siehe save.js, saveMarken).
 //   t = Monat (JL.abs) · m0 = Alter in Monaten beim Markieren · s0 = Sterne beim Markieren (0 = keine) · erlegt = 0 oder Monat des eigenen Schusses · g = null oder zuletzt gesehen [t, Spieltag, Ort, Alter in Monaten, Sterne, kk]
+// BENANNTE STÜCKE (nur im Testordner: BEN = window.TL_TESTORDNER, im echten Spiel bleibt alles wie oben): Der Knopf heißt „Benennen“, der Vorschlag ist Tierart + Nummer („Rothirsch 12“), ein eigener Name geht auch.
+//   Ein benanntes Stück verschwindet nie aus dem Bestand: nicht beim Monatswechsel, nicht beim Neubefüllen (WB.start), nicht beim Speichern und Laden, nicht wenn das Gebiet geleert wird.
+//   Weg ist es nur, wenn du es erlegst, oder wenn es an Altersschwäche stirbt – und das erst über dem Höchstalter der Art plus WB.BENANNT_PLUS (4) Jahre (Rotwild 22, Damwild 20, Rehwild 17, Schwarzwild 16, Fuchs 13).
+//   Spielstand (SAVE_V 12): benannt = [[id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf, nr, name], …] – die ganze Bestandszeile (wie wild.l) + Nummer und Name der Marke;
+//   daraus legt MARKE.sichern() ein Stück wieder in den Bestand, falls es dort fehlt (z. B. neuer Bestand).
 // Neuer globaler Name: MARKE.
 const MARKE=(()=>{
 const $=id=>document.getElementById(id);
@@ -17,6 +22,8 @@ const M={n:1,l:[]};                       // l: Einträge als Arrays (wie im Spi
 const IX={id:0,seed:1,nr:2,name:3,kk:4,t:5,m0:6,s0:7,er:8,g:9};
 const key=(id,seed)=>id+':'+seed;
 const MAXNAME=24;
+const BEN=typeof window!=='undefined'&&!!window.TL_TESTORDNER;   // Benennen und Schutz nur im Testordner (später im echten Spiel: auf true setzen)
+const B=new Map();   // Marken-Nummer → Bestandszeile [id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf] eines lebenden benannten Stücks
 const jetzt=()=>typeof JL!=='undefined'?JL.abs():0;
 const sternText=n=>n>0?'★'.repeat(n)+'☆'.repeat(5-n):'';
 const kkName=kk=>(typeof KINDS!=='undefined'&&KINDS[kk]&&KINDS[kk].name)||kk||'Stück';
@@ -43,18 +50,36 @@ function ort(a){try{if(typeof isIsle!=='function'||!isIsle()||typeof ISLE==='und
 
 // ---------- Spielstand ----------
 function packen(){return M.l.length||M.n>1?{n:M.n,l:M.l.map(e=>e.slice())}:null}
+// benannte Stücke (Spielstand-Feld benannt): Zeile aus dem laufenden Bestand auffrischen, sonst die gemerkte behalten
+function packenBenannt(){if(!BEN)return null;const out=[];
+  for(const e of M.l){const nr=e[IX.nr];if(!B.has(nr))continue;let z=B.get(nr);const x=typeof WB!=='undefined'?WB.stueck(z[0]):null;if(x&&x.seed===z[5]){z=WB.zeileVon(x);B.set(nr,z)}
+    out.push(z.concat([nr,e[IX.name]]))}
+  return out.length?out:null}
+function ladenBenannt(b){B.clear();if(!BEN||!Array.isArray(b))return;
+  for(const r of b){if(!Array.isArray(r)||r.length<10)continue;const nr=r[8]|0,e=M.l.find(q=>q[IX.nr]===nr);if(!e||e[IX.er]>0)continue;B.set(nr,r.slice(0,8))}}
+// Lebende benannte Stücke wieder in den Bestand legen, falls sie dort fehlen (nach Laden, Neubefüllen). Bekommt ein Stück dabei eine neue id, wird die Marke nachgezogen.
+function sichern(){if(!BEN||typeof WB==='undefined')return 0;let n=0;
+  for(const e of M.l){const nr=e[IX.nr];if(!B.has(nr))continue;const z=B.get(nr),x=WB.einfuegen(z);if(!x)continue;
+    if(x.id!==e[IX.id]){e[IX.id]=x.id;n++}if(x.id!==z[0])B.set(nr,WB.zeileVon(x))}
+  return n}
+// Schutz vor dem normalen Sterben (WB.monat)
+const geschuetzt=x=>BEN&&!!x&&M.l.some(e=>e[IX.id]===x.id&&e[IX.seed]===x.seed&&B.has(e[IX.nr]));
+function benannt(a,e){if(BEN&&a&&a.wbI&&typeof WB!=='undefined')B.set(e[IX.nr],WB.zeileVon(a.wbI))}
+if(BEN&&typeof WB!=='undefined'){WB.setSchutz(geschuetzt);WB.nach(sichern);
+  WB.beiTod(x=>{const e=M.l.find(q=>q[IX.id]===x.id&&q[IX.seed]===x.seed);if(e){B.delete(e[IX.nr]);speichern()}})}   // Altersschwäche: die Marke bleibt in der Liste, der Schutz endet
 function laden(o){M.n=1;M.l=[];if(!o||!Array.isArray(o.l))return;
   for(const e of o.l)if(Array.isArray(e)&&e.length>=9)M.l.push(e.slice());
   M.n=Math.max(1,o.n|0,1+M.l.reduce((q,e)=>Math.max(q,e[IX.nr]),0))}
-if(typeof saveCollect==='function'){const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.marken=packen()}catch(e){}return s}}
-if(typeof saveApply==='function'){const _a=saveApply;saveApply=function(s){const r=_a.apply(this,arguments);try{laden((SAVE.base&&SAVE.base.marken)||null);listeNeu()}catch(e){console.warn('Marken laden',e);laden(null)}return r}}
-if(typeof saveBegin==='function'){const _b=saveBegin;saveBegin=function(save,from){if(!save)laden(null);return _b.apply(this,arguments)}}
+if(typeof saveCollect==='function'){const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.marken=packen();if(BEN)s.benannt=packenBenannt()}catch(e){}return s}}
+if(typeof saveApply==='function'){const _a=saveApply;saveApply=function(s){try{laden((SAVE.base&&SAVE.base.marken)||null);ladenBenannt(SAVE.base&&SAVE.base.benannt)}catch(e){console.warn('Marken laden',e);laden(null);B.clear()}   // zuerst die Marken, damit der Bestand (WB.laden → nach) die benannten Stücke kennt
+    const r=_a.apply(this,arguments);try{sichern();listeNeu()}catch(e){console.warn('Marken sichern',e)}return r}}
+if(typeof saveBegin==='function'){const _b=saveBegin;saveBegin=function(save,from){if(!save){laden(null);B.clear()}return _b.apply(this,arguments)}}
 
 // ---------- Marke setzen / ändern / löschen ----------
 function setzen(a,name){const x=a.wbI,t=jetzt(),k=stueckKK(x,t),m=WB.alterM(x,t),s=stueckSterne(x,t);
-  const e=[x.id,x.seed,M.n++,name,k,t,m,s,0,[t,typeof SAVE!=='undefined'?SAVE.tag:1,ort(a),m,s,k]];M.l.push(e);speichern();return e}
+  const e=[x.id,x.seed,M.n++,name,k,t,m,s,0,[t,typeof SAVE!=='undefined'?SAVE.tag:1,ort(a),m,s,k]];M.l.push(e);benannt(a,e);speichern();return e}
 function umbenennen(e,name){e[IX.name]=name;speichern()}
-function loeschen(e){const i=M.l.indexOf(e);if(i>=0)M.l.splice(i,1);speichern()}
+function loeschen(e){const i=M.l.indexOf(e);if(i>=0)M.l.splice(i,1);B.delete(e[IX.nr]);speichern()}
 // Beim Ansprechen eines markierten Stücks: „zuletzt gesehen“ auffrischen (nur wenn sich etwas ändert → nicht bei jedem Bild speichern)
 const SCAN={a:null,ms:0};
 function gesehen(a,e){const now=performance.now();if(SCAN.a===a&&now-SCAN.ms<4000){SCAN.ms=now;return}SCAN.a=a;SCAN.ms=now;
@@ -62,7 +87,7 @@ function gesehen(a,e){const now=performance.now();if(SCAN.a===a&&now-SCAN.ms<400
   if(alt0&&alt0.length>=6&&g.every((v,i)=>v===alt0[i]))return;e[IX.g]=g;speichern()}
 // Erlegt (auch Verenden im Wundbett): Marke merkt es sich, Name kommt in die Auswertung
 if(typeof bagIt==='function'){const _b=bagIt;bagIt=function(a){const r=_b.apply(this,arguments);try{const e=a&&a.wbI&&finden(a.wbI);
-  if(e){e[IX.er]=jetzt();a.markeName=e[IX.name];if(a.rep)a.rep.name=a.k.name+' «'+e[IX.name]+'»';speichern()}}catch(x){console.warn('Marke erlegt',x)}return r}}
+  if(e){e[IX.er]=jetzt();B.delete(e[IX.nr]);a.markeName=e[IX.name];if(a.rep)a.rep.name=a.k.name+' «'+e[IX.name]+'»';speichern()}}catch(x){console.warn('Marke erlegt',x)}return r}}
 
 // ---------- Oberfläche: Karte im Fernglas ----------
 (()=>{const css=document.createElement('style');css.textContent=`
@@ -105,7 +130,7 @@ const knopfOk=a=>!!a&&a===lookA&&fernglasOk()&&a.known&&a.wbI&&a.state!=='down'&
   const e=ok&&fernglasOk()?finden(a.wbI):null;
   if(e){m.textContent='«'+e[IX.name]+'»';m.style.display='block';if(a.state!=='down')gesehen(a,e)}else m.style.display='none';
   const zeigen=knopfOk(a);b.style.display=zeigen?'block':'none';
-  if(zeigen)b.textContent=(e?'Umbenennen':'Markieren')+(document.body.classList.contains('pc')?' (H)':'')}catch(x){console.warn('Marken-Karte',x)}}}
+  if(zeigen)b.textContent=(e?'Umbenennen':BEN?'Benennen':'Markieren')+(document.body.classList.contains('pc')?' (H)':'')}catch(x){console.warn('Marken-Karte',x)}}}
 
 // ---------- Fenster: Name eingeben ----------
 let DLG=null;
@@ -121,19 +146,21 @@ function dlgOffen(){const d=$('mkDlg');return !!d&&d.style.display==='flex'}
 // z = Zweck: a = Tier (markieren/umbenennen) oder e = Eintrag der Liste (umbenennen)
 function dialog(a,e){const lst=!a;if(!lst&&(!a.wbI||a.state==='down'))return;const x=a&&a.wbI;if(DLG)return;
   const eint=e||finden(x);DLG={a,e:eint,pause:paused,lock:!lst};
-  const d=dlgBauen();$('mkT').textContent=eint?'Marke umbenennen':'Stück markieren';
+  const d=dlgBauen();$('mkT').textContent=eint?(BEN?'Stück umbenennen':'Marke umbenennen'):BEN?'Stück benennen':'Stück markieren';
   $('mkInfo').textContent=lst?kkName(eint[IX.g]&&eint[IX.g][5]||eint[IX.kk])+' · Marke Nr. '+eint[IX.nr]:(()=>{const t=jetzt(),k=stueckKK(x,t),n=stueckSterne(x,t);return kkName(k)+' · '+alt(WB.alterM(x,t))+(n?' · '+sternText(n):'')})();
-  $('mkOk').textContent=eint?'Speichern':'Markieren';$('mkFehl').textContent='';
-  const inp=$('mkName');inp.value=eint?eint[IX.name]:'';
+  $('mkOk').textContent=eint?'Speichern':BEN?'Benennen':'Markieren';$('mkFehl').textContent='';
+  const inp=$('mkName');inp.value=eint?eint[IX.name]:BEN&&!lst?vorschlag(x):'';   // Testordner: Vorschlag Tierart + Nummer
   d.style.display='flex';if(!lst){paused=true;try{if(typeof pcUnlock==='function'&&document.pointerLockElement)pcUnlock(true)}catch(x){}}
   try{inp.focus()}catch(x){}setTimeout(()=>{try{inp.focus();inp.select()}catch(x){}},60)}
+// Vorschlag: Tierart + nächste Nummer (zum Beispiel „Rothirsch 12“)
+function vorschlag(x){const t=jetzt();return sauber(kkName(stueckKK(x,t))+' '+M.n)}
 function dlgZu(abbruch){const d=$('mkDlg');if(!d||!DLG)return;const z=DLG;DLG=null;d.style.display='none';try{document.activeElement&&document.activeElement.blur()}catch(x){}
   if(z.lock){paused=z.pause;try{if(typeof pcLock==='function'&&typeof PC!=='undefined'&&PC.on)pcLock()}catch(x){}}
   if(typeof listeNeu==='function')listeNeu()}
 function dlgOk(){if(!DLG)return;const name=sauber($('mkName').value);if(!name){$('mkFehl').textContent='Bitte einen Namen eingeben.';return}
   const z=DLG;
   if(z.e){umbenennen(z.e,name);dlgZu();if(z.a)msg('Umbenannt: «'+name+'»',2.2)}
-  else{const a=z.a;if(!a||a.state==='down'||!a.wbI){dlgZu();return}setzen(a,name);dlgZu();msg('Markiert: «'+name+'»',2.4)}}
+  else{const a=z.a;if(!a||a.state==='down'||!a.wbI){dlgZu();return}setzen(a,name);dlgZu();msg((BEN?'Benannt: «':'Markiert: «')+name+'»',2.4)}}
 // Laptop: Taste H (im Fernglas ist die Maus gefangen; H gehört sonst dem Schultern – nur solange der Knopf zu sehen ist, gehört H dem Markieren)
 addEventListener('keydown',e=>{if(e.repeat||(e.key!=='h'&&e.key!=='H')||e.ctrlKey||e.metaKey||e.altKey)return;
   if(/input|textarea|select/i.test((e.target&&e.target.tagName)||''))return;
@@ -213,5 +240,7 @@ return {
   name:a=>{const e=a&&a.wbI&&finden(a.wbI);return e?e[IX.name]:''},
   titel:a=>{const e=a&&a.wbI&&finden(a.wbI);return e?' «'+e[IX.name]+'»':''},
   dialog,liste:listeAuf,listeZu,packen,laden,ort,sterneText:sternText,
+  benennen:BEN,sichern,packenBenannt,ladenBenannt,geschuetzt,vorschlag,
+  geschuetztIds:()=>M.l.filter(e=>B.has(e[IX.nr])).map(e=>({id:e[IX.id],seed:e[IX.seed],nr:e[IX.nr],name:e[IX.name]})),
   _M:M}
 })();

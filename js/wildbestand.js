@@ -9,6 +9,8 @@
 // Sterne (Fernglas, Sterne-Update 12/2026): nur männliches Rot-/Dam-/Rehwild ab einem Jahr. 1–5 ganze Sterne = geschätztes Potenzial. Die Schätzung mischt die echte Stärke (x.s) mit dem,
 //   was man am Geweih (stufe) im Verhältnis zum Alter sieht; je jünger das Stück, desto weniger genau. Die Abweichung ist je Stück und Geweih-Jahr fest (Seed), im nächsten Jahr eine andere.
 // Hege (Sterne-Update): Jungtiere von Rot-, Dam- und Rehwild erben ihre Stärke zu 50 % von der Mutter und zu 50 % von einem der überlebenden Männchen (ab 2 Jahren) plus Zufall.
+// Benannte Stücke (Test, marken.js): WB.setSchutz(fn) – ein geschütztes Stück stirbt nie an den normalen Verlusten, nur an Altersschwäche mit max + 4 Jahren (BENANNT_PLUS);
+//   WB.einfuegen(zeile) legt ein Stück wieder in den Bestand (nach Laden/Neubefüllen); WB.beiTod(fn) meldet den Tod an Altersschwäche.
 // Neuer globaler Name: WB.
 const WB=(()=>{
 const ART={ // start: Startbestand · K: Obergrenze (Lebensraum) · alt: ab hier steigt die Sterblichkeit · max: Höchstalter (Jahre) · setz: Setzmonate (1–12)
@@ -18,7 +20,9 @@ const ART={ // start: Startbestand · K: Obergrenze (Lebensraum) · alt: ab hier
   s:{n:'Schwarzwild',start:84,K:154,alt:8,max:12,setz:[3,4],jung:6,fy:.42,f1:.24,wf:.65},
   f:{n:'Fuchs',start:10,K:20,alt:6,max:9,setz:[4],jung:5,fy:.3,f1:0,wf:.5}};
 const ARTEN=Object.keys(ART),CODE=['r','r','d','d','h','h','s','s','f','f'];
-const S={n:1,l:[],byId:new Map(),q:null};
+const S={n:1,l:[],byId:new Map(),q:null,schutz:null,tod:null};
+const BENANNT_PLUS=4;   // Jahre über dem üblichen Höchstalter (ART.max), ab denen auch ein benanntes Stück stirbt
+const NACH=[];          // wird nach jedem Neubefüllen und Laden aufgerufen (marken.js legt die benannten Stücke wieder hinein)
 const now=()=>typeof JL!=='undefined'?JL.abs():20;
 const rnd=Math.random,ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=L=>L[Math.floor(rnd()*L.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -88,7 +92,8 @@ function startArt(a,N,t){const A=ART[a],setz=A.setz,yb=()=>{const mo=pick(setz);
   for(const m of mut)delete m._n;
   // Rest auffüllen (zu wenig Muttertiere): als Einjährige
   for(let i=k;i<ny;i++)neu(a,rnd()<.5,yb()-12,str())}
-function start(){S.n=1;S.l=[];S.byId.clear();const t=now();for(const a of ARTEN)startArt(a,ART[a].start,t)}
+function start(){S.n=1;S.l=[];S.byId.clear();const t=now();for(const a of ARTEN)startArt(a,ART[a].start,t);nach()}
+function nach(){for(const f of NACH)try{f()}catch(e){console.warn('Wildbestand: nach dem Füllen',e)}}
 
 // ---------- Monatswechsel: altern (über das Datum), setzen, Verluste ----------
 function anzahl(a){let n=0;for(const x of S.l)if(x.a===a)n++;return n}
@@ -97,12 +102,14 @@ const HEGE_V=.5,HEGE_Z=51;
 function vater(a,V,tot){if(!ART[a].mm&&a!=='h')return null;const L=(V[a]||(V[a]=S.l.filter(y=>y.a===a&&!y.w&&jg(y)>=2))).filter(y=>!tot.has(y.id));return L.length?pick(L):null}
 function erbe(m,v){return v?(1-HEGE_V)*m.s+HEGE_V*v.s+(rnd()-.5)*HEGE_Z:m.s+(rnd()-.5)*30}
 function monat(){const t=now(),mo=((t%12)+12)%12+1,dicht={},vaeter={};for(const a of ARTEN)dicht[a]=anzahl(a)/ART[a].K;
-  const tot=new Set();
+  const tot=new Set(),alte=[];
   for(const x of S.l){const A=ART[x.a],m=alterM(x,t),y=m/12,j=jg(x,t),d=dicht[x.a];
     let p=j===0?(m<1?.03:.018)*([12,1,2,3].includes(mo)?1.7:1):.006;
     if(y>A.alt)p=.03+(y-A.alt)*.012;if(y>=A.max)p=1;
     if(!x.w&&A.mm&&j>=2)p+=A.mm;
-    p*=1+4*Math.max(0,d-.75);if(rnd()<p)tot.add(x.id)}
+    p*=1+4*Math.max(0,d-.75);
+    if(S.schutz&&S.schutz(x)){p=y>=A.max+BENANNT_PLUS?1:0;if(p&&S.tod)alte.push(x)}   // benanntes Stück: nur sehr, sehr alt
+    if(rnd()<p)tot.add(x.id)}
   // Setzzeit: Rehwild Mai, Rot-/Damwild Juni, Frischlinge vor allem März–April (wenige übers Jahr), Füchse April
   for(const a of ARTEN){const A=ART[a],d=dicht[a],fd=clamp(1.3-d,.05,1);if(d>1.1)continue;
     const haupt=A.setz.includes(mo);if(!haupt&&a!=='s')continue;
@@ -115,6 +122,7 @@ function monat(){const t=now(),mo=((t%12)+12)%12+1,dicht={},vaeter={};for(const 
       else{if(m<10)continue;p=.7;n=ri(3,5)}
       if(rnd()>=p*fd)continue;x.p++;x.lw=t;const v=vater(a,vaeter,tot);for(let i=0;i<n;i++)neu(a,rnd()<.5,t,erbe(x,v),x.id)}}
   if(tot.size){S.l=S.l.filter(x=>!tot.has(x.id));for(const id of tot)S.byId.delete(id)}
+  for(const x of alte)try{S.tod(x)}catch(e){console.warn('Wildbestand: Tod melden',e)}
   return tot.size}
 function weg(id){const x=S.byId.get(id);if(!x)return false;S.byId.delete(id);const i=S.l.indexOf(x);if(i>=0)S.l.splice(i,1);return true}
 // grober Bestand je Art (auf 5 gerundet) für die Anzeige
@@ -128,7 +136,12 @@ function laden(o){S.n=1;S.l=[];S.byId.clear();
     const x={id:r[0]|0,a:CODE[c],w:c&1,b:r[2]|0,s:clamp(r[3]|0,1,99),m:r[4]|0,seed:(r[5]>>>0)||1,p:Math.max(0,r[6]|0),lw:isFinite(r[7])?r[7]|0:-999};
     if(S.byId.has(x.id))continue;S.l.push(x);S.byId.set(x.id,x)}
   S.n=Math.max(isFinite(o.n)?o.n|0:1,1+S.l.reduce((m,x)=>Math.max(m,x.id),0));
-  if(!S.l.length)start();return true}
+  if(!S.l.length){start();return true}
+  nach();return true}
+// Ein Stück (Zeile wie in packen, 8 Zahlen) wieder in den Bestand legen. Gibt es die id schon mit demselben seed, bleibt es. Ist die id für ein anderes Stück vergeben, bekommt es eine neue id.
+function einfuegen(r){if(!Array.isArray(r)||r.length<6)return null;const c=r[1]|0;if(c<0||c>9||!isFinite(r[0])||!isFinite(r[2]))return null;const seed=(r[5]>>>0)||1,alt=S.byId.get(r[0]|0);if(alt&&alt.seed===seed)return alt;
+  const x={id:r[0]|0,a:CODE[c],w:c&1,b:r[2]|0,s:clamp(r[3]|0,1,99),m:r[4]|0,seed,p:Math.max(0,r[6]|0),lw:isFinite(r[7])?r[7]|0:-999};if(alt||x.id<1)x.id=S.n;S.n=Math.max(S.n,x.id+1);S.l.push(x);S.byId.set(x.id,x);return x}
+const zeileVon=x=>[x.id,ARTEN.indexOf(x.a)*2+x.w,x.b,x.s,x.m,x.seed,x.p,x.lw];
 
 // ---------- Gruppen aus dem Bestand ----------
 function imSpiel(){const s=new Set();if(typeof animals!=='undefined')for(const a of animals)if(a.wbI&&!a.removed&&a.state!=='down')s.add(a.wbI.id);return s}
@@ -161,7 +174,9 @@ function gruppe(liste){const gt=Array.isArray(liste)&&liste.length?GT[liste[0]]:
   const t=now(),L=I.map(x=>kk(x,t));L.wbI=I;return L}
 
 return {ART,ARTEN,S,start,startArt,monat,weg,grob,packen,laden,kk,jg,stufe,sterne,sternWahr,kgAnteil,klasse,alterText,alterM,gruppe,imSpiel,
-  get anzahl(){return S.l.length},stueck:id=>S.byId.get(id)};
+  get anzahl(){return S.l.length},stueck:id=>S.byId.get(id),
+  setSchutz(f){S.schutz=typeof f==='function'?f:null},beiTod(f){S.tod=typeof f==='function'?f:null},nach:f=>{NACH.push(f)},einfuegen,zeileVon,BENANNT_PLUS,
+  grenzeJahre:x=>ART[x.a].max+BENANNT_PLUS};
 })();
 
 // ===================== Einbau ins Spiel =====================
