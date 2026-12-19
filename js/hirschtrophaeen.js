@@ -186,88 +186,29 @@ function onHead(root,head,S,opt){opt=opt||{};const ped=pedicles(root,head);if(!p
   head.add(w);return w}
 // UV einer Knochenstelle des Schädels nahe am Rosenboden (für den Rosenstock auf dem Brett)
 function knochenUV(b){const P=SCH.attributes.position,U=SCH.attributes.uv;let best=1e9,j=0;for(let i=0;i<P.count;i++){const d=(P.getX(i)-b.x)**2+(P.getY(i)-b.y+2.5)**2+(P.getZ(i)-b.z)**2;if(d<best){best=d;j=i}}return [U.getX(j),U.getY(j)]}
-// Trophäe flach an eine Wand hängen (Wand = Ebene z = wz, Blick nach +z): Maßstab k, Mitte (x, y); die Rückseite des Bretts (Schädel-Modell) liegt genau auf der Wand.
-// Rückgabe: tiefster Punkt (z) des ganzen Stücks minus Wand – darf nicht unter 0 liegen (sonst steckt etwas in der Wand)
-function wandFit(g,k,x,y,wz){g.scale.setScalar(k);g.position.set(x,y,0);g.updateMatrixWorld(true);
-  const sk=g.children.find(o=>o.isMesh&&o.geometry===SCH),b=new THREE.Box3().setFromObject(sk||g);g.position.z=wz-b.min.z+.002;g.updateMatrixWorld(true);
-  // Genau über alle Eckpunkte (die Boxen gedrehter Netze sind zu grob): ragt irgendwo etwas hinter die Wandebene, kommt das ganze Stück samt Abstandsklotz nach vorn
-  let mn=1e9;const v=new THREE.Vector3();g.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position||m.userData.klotz)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);if(v.z<mn)mn=v.z}});
-  const extra=Math.max(0,wz+.003-mn);
-  if(extra>0){g.position.z+=extra;g.updateMatrixWorld(true);
-    // Abstandsklotz hinter dem Brett (wie eine Wandhalterung), damit nichts in der Wand steckt und das Brett nicht schwebt
-    if(sk){const sb=new THREE.Box3().setFromObject(sk),c=sb.getCenter(new THREE.Vector3()),sz=sb.getSize(new THREE.Vector3()),w=sz.x*.34/k,h=sz.y*.5/k,d=extra/k;
-      const bm=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:0x4a3220,roughness:.9}));bm.userData.klotz=1;bm.raycast=()=>{};
-      const lc=g.worldToLocal(new THREE.Vector3(c.x,c.y-sz.y*.04,sb.min.z));bm.position.set(lc.x,lc.y,lc.z-d/2+.02/k);g.add(bm)}}
-  return extra}
-// Trophäe in einen Platz an der Wand einpassen (Breite/Höhe des Platzes in m): Maßstab so, dass sie hineinpasst; Mitte (x, yc); Rückseite auf der Wand wz
-function haengen(g,x,yc,platzB,platzH,wz,kmax,tiefMax){g.scale.setScalar(1);g.position.set(0,0,0);g.updateMatrixWorld(true);
-  g.children.filter(o=>o.userData.klotz).forEach(o=>{g.remove(o);o.geometry.dispose()});
-  const b=new THREE.Box3().setFromObject(g),
-  k=Math.min(kmax||.0085,platzB/(b.max.x-b.min.x),platzH/(b.max.y-b.min.y),tiefMax?tiefMax/(b.max.z-b.min.z):1e9),cx=(b.min.x+b.max.x)/2,cy=(b.min.y+b.max.y)/2;
+// Genaue Ausdehnung einer Trophäe (alle Eckpunkte, im Raum der Gruppe g selbst, ohne g.matrix): {min, max} in cm
+function masse(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),v=new THREE.Vector3(),mn=new THREE.Vector3(1e9,1e9,1e9),mx=new THREE.Vector3(-1e9,-1e9,-1e9);
+  g.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position||!m.visible)return;M.multiplyMatrices(inv,m.matrixWorld);const p=m.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);mn.min(v);mx.max(v)}});return {min:mn,max:mx}}
+// Trophäe flach an eine Wand hängen (Wand = Ebene z = wz, Blick nach +z): Maßstab k, Mitte der Trophäe (x, y); die Rückseite des Schilds liegt genau auf der Wand.
+// Rückgabe: Abstand des hintersten Punkts des ganzen Stücks (Schild, Schädel, Geweih) vor der Wand – darf nicht unter 0 liegen (sonst steckt etwas in der Wand).
+function wandFit(g,k,x,y,wz){g.scale.setScalar(k);g.position.set(x,y,wz);g.updateMatrixWorld(true);const b=masse(g);return b.min.z*k}
+// Trophäe in einen Platz an der Wand einpassen (Breite/Höhe des Platzes in m): nur der Maßstab des GANZEN Stücks ändert sich (nie das Geweih), höchstens kmax und höchstens tiefMax m in den Raum
+function haengen(g,x,yc,platzB,platzH,wz,kmax,tiefMax){g.scale.setScalar(1);g.position.set(0,0,0);const b=masse(g),
+  k=Math.min(kmax||.0085,platzB/(b.max.x-b.min.x),platzH/(b.max.y-b.min.y),tiefMax?tiefMax/Math.max(.01,b.max.z):1e9),cx=(b.min.x+b.max.x)/2,cy=(b.min.y+b.max.y)/2;
   return {k,tief:wandFit(g,k,x-cx*k,yc-cy*k,wz)}}
-// ---------- Brett: Stangen wachsen aus dem Rosenstock und biegen sich in die Wand-Lage ----------
-// Der Schädel liegt flach auf dem Brett, die Rosenstöcke zeigen darum zum Betrachter (ROSEN.n). Die Stange wächst genau dort aus dem Rand heraus (gleiche Achse, keine Kante),
-// biegt sich dann innerhalb der ersten BOGEN.a1 cm nach oben (an der Wand: in Richtung +y), bis ihre Sehne (Rose → Spitzen) nur noch BOGEN.ziel von der Wand-Ebene wegzeigt.
-// So steht das Geweih im Winkel des gekippten Schädels, ragt aber nicht waagerecht in den Raum. Geometrie wird dabei in den Brett-Raum gebacken (eigene Kopie je Stück).
-const BOGEN={a0:2,a1:34,ziel:.36},BRETT_SINK=1.8;   // BRETT_SINK: Rose steckt so tief (cm) im Rosenstock-Rand
-const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-// Rosenstock-Ränder für einen Schädel mit Maßstab K um den Punkt bm (Rehbock .72, Damhirsch .8, Rothirsch 1)
-function rosenFuer(K,bm){return {c:ROSEN.c.map(c=>V3(...c).multiplyScalar(K).addScaledVector(bm,1-K)),n:ROSEN.n.map(n=>V3(...n).normalize())}}
-// Mitte des unteren Rands (Rose) einer Stange im Stangen-Raum: der Scan liegt nicht mittig auf dem Ursprung (bis 2 cm daneben); Rand = unterste 1 cm
-function fussMitte(g){const P=g.attributes.position;g.computeBoundingBox();const y0=g.boundingBox.min.y;let n=0,x=0,z=0;for(let i=0;i<P.count;i++)if(P.getY(i)<y0+1){x+=P.getX(i);z+=P.getZ(i);n++}return V3(n?x/n:0,y0,n?z/n:0)}
-// Drehung, die die Rosenachse aL einer Stange (Stangen-Raum nach dem Maßstab) auf die Rosenstock-Achse n am Brett legt; die Vorwärtsrichtung der Stange (z) zeigt dabei zur Nase (am Brett −y)
-function rosenDrehung(aL,n){const Y=aL.clone().normalize(),Zs=V3(0,0,1).addScaledVector(Y,-Y.z).normalize(),Xs=new THREE.Vector3().crossVectors(Y,Zs),
-    Yt=n.clone().normalize(),Zt=V3(0,-1,0).addScaledVector(Yt,-Yt.y).normalize(),Xt=new THREE.Vector3().crossVectors(Yt,Zt),
-    S=new THREE.Matrix4().makeBasis(Xs,Y,Zs),Tt=new THREE.Matrix4().makeBasis(Xt,Yt,Zt);return new THREE.Quaternion().setFromRotationMatrix(Tt.multiply(S.transpose()))}
-function bogen(g,rimsK,ziel){g.updateMatrixWorld(true);const ms=[];g.traverse(m=>{if(m.isMesh&&m.visible&&m.geometry!==SCH&&!m.userData.klotz&&!m.userData.ansatz&&m.geometry.attributes.position&&!m.userData.gebogen)ms.push(m)});
-  for(const m of ms){const ge=m.geometry,P=ge.attributes.position,N=ge.attributes.normal,n=P.count,W=new Float32Array(n*3),v=V3(0,0,0);
-    for(let i=0;i<n;i++){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);W[i*3]=v.x;W[i*3+1]=v.y;W[i*3+2]=v.z}
-    // Rose genau auf den Rosenstock-Rand: Mitte des unteren Stangenrands (m.userData.fuss oder aus dem Netz) um BRETT_SINK in den Rand hinein
-    {let j0=0,d0=[1e9,1e9];for(let i=0;i<n;i++)for(let r=0;r<2;r++){const d=Math.hypot(W[i*3]-rimsK.c[r].x,W[i*3+1]-rimsK.c[r].y,W[i*3+2]-rimsK.c[r].z);if(d<d0[r])d0[r]=d}j0=d0[1]<d0[0]?1:0;
-     const wf=(m.userData.fuss||fussMitte(ge)).clone().applyMatrix4(m.matrixWorld),tz=rimsK.c[j0].clone().addScaledVector(rimsK.n[j0],-BRETT_SINK).sub(wf);for(let i=0;i<n;i++){W[i*3]+=tz.x;W[i*3+1]+=tz.y;W[i*3+2]+=tz.z}}
-    let j=0,dm=1e9,d2=[1e9,1e9];for(let i=0;i<n;i++)for(let r=0;r<2;r++){const d=Math.hypot(W[i*3]-rimsK.c[r].x,W[i*3+1]-rimsK.c[r].y,W[i*3+2]-rimsK.c[r].z);if(d<d2[r])d2[r]=d}
-    j=d2[1]<d2[0]?1:0;const c=rimsK.c[j],ax=rimsK.n[j],ny=V3(0,ax.y,ax.z).normalize(),up=V3(0,1,0).addScaledVector(ny,-ny.y).normalize(),A=new Float32Array(n),B=new Float32Array(n),X=new Float32Array(n);let amax=0;
-    for(let i=0;i<n;i++){const rx=W[i*3]-c.x,ry=W[i*3+1]-c.y,rz=W[i*3+2]-c.z;X[i]=rx;A[i]=ry*ny.y+rz*ny.z;B[i]=ry*up.y+rz*up.z;if(A[i]>amax)amax=A[i]}
-    const A1=Math.min(BOGEN.a1,Math.max(BOGEN.a0+8,amax*.7));   // kurze Gehörne (Rehbock) werden auf kürzerer Strecke gebogen
-    // Mittellinie der Biegung: CL(a) = ∫cos β, ∫sin β (Tabelle, Schritt 0,25 cm)
-    const mk=bm=>{const st=.25,K=Math.ceil(A1/st)+1,ca=new Float32Array(K+1),cb=new Float32Array(K+1);for(let k=1;k<=K;k++){const a=(k-.5)*st,be=bm*sstep(BOGEN.a0,A1,a);ca[k]=ca[k-1]+Math.cos(be)*st;cb[k]=cb[k-1]+Math.sin(be)*st}
-      return a=>{if(a<=0)return [a,0,0];const be=bm*sstep(BOGEN.a0,A1,a);if(a>=A1){const e=a-A1;return [ca[K]+Math.cos(bm)*e,cb[K]+Math.sin(bm)*e,bm]}const f=a/st,k=Math.floor(f),t=f-k;return [ca[k]+(ca[Math.min(K,k+1)]-ca[k])*t,cb[k]+(cb[Math.min(K,k+1)]-cb[k])*t,be]}};
-    // Sehne der Stange: Mittel der äußersten 12 % der Punkte; β so wählen, dass ihr Abstand zur Wand-Ebene (sin = z/|v|) = ziel (Halbierungsverfahren)
-    const idx=[...Array(n).keys()].filter(i=>A[i]>amax*.88),sehne=bm=>{const f=mk(bm);let sx=0,sy=0,sz=0;for(const i of idx){const [a,b,be]=f(A[i]),co=Math.cos(be),si=Math.sin(be);
-        const pa=a+B[i]*-si,pb=b+B[i]*co;sx+=X[i];sy+=pa*ny.y+pb*up.y;sz+=pa*ny.z+pb*up.z}sx/=idx.length;sy/=idx.length;sz/=idx.length;const L=Math.hypot(sx,sy,sz)||1;return sz/L};
-    const zl=Math.sin(ziel==null?BOGEN.ziel:ziel);let lo=0,hi=1.5,bm=0;if(sehne(0)>zl){for(let it=0;it<14;it++){bm=(lo+hi)/2;if(sehne(bm)>zl)lo=bm;else hi=bm}bm=(lo+hi)/2}
-    const f=mk(bm),pos=new Float32Array(n*3),nor=new Float32Array(n*3);
-    for(let i=0;i<n;i++){const [a,b,be]=f(A[i]),co=Math.cos(be),si=Math.sin(be),pa=a-B[i]*si,pb=b+B[i]*co;
-      pos[i*3]=c.x+X[i];pos[i*3+1]=c.y+pa*ny.y+pb*up.y;pos[i*3+2]=c.z+pa*ny.z+pb*up.z;
-      if(N){v.fromBufferAttribute(N,i).transformDirection(m.matrixWorld);const na=v.y*ny.y+v.z*ny.z,nb=v.y*up.y+v.z*up.z,ra=na*co-nb*si,rb=na*si+nb*co;nor[i*3]=v.x;nor[i*3+1]=ra*ny.y+rb*up.y;nor[i*3+2]=ra*ny.z+rb*up.z}}
-    const h=new THREE.BufferGeometry();h.setAttribute('position',new THREE.BufferAttribute(pos,3));if(N)h.setAttribute('normal',new THREE.BufferAttribute(nor,3));
-    for(const k in ge.attributes)if(k!=='position'&&k!=='normal')h.setAttribute(k,ge.attributes[k]);if(ge.index){if(m.matrixWorld.determinant()<0){const I=ge.index.array.slice();for(let t=0;t<I.length;t+=3){const x=I[t+1];I[t+1]=I[t+2];I[t+2]=x}h.setIndex(new THREE.BufferAttribute(I,1))}else h.setIndex(ge.index)}h.computeBoundingSphere();h.computeBoundingBox();
-    m.geometry=h;m.userData.gebogen=bm;m.userData.seite=j;if(m.parent!==g){m.parent.remove(m);g.add(m)}m.position.set(0,0,0);m.quaternion.identity();m.scale.set(1,1,1);m.updateMatrix()}}
-// Präparierte Trophäe: Schädel auf Brett + Geweih (Anzeige-Raum, cm)
-// Damhirsch: Hirsch-Schädel auf 80 % (Damhirsch-Rosenabstand 7,8–9,2 cm), Scan-Schaufeln (DSS) aufrecht in der Brett-Ebene
-function damBrett(T){const g=new THREE.Group();
-  const sm=new THREE.MeshStandardMaterial({map:TEX,roughness:.75,metalness:0,side:THREE.DoubleSide}),sk=new THREE.Mesh(SCH,sm),bm=GEW.bases[0].clone().add(GEW.bases[1]).multiplyScalar(.5),K=.8;
-  sk.raycast=()=>{};sk.scale.setScalar(K);sk.position.copy(bm).multiplyScalar(1-K);g.add(sk);
-  const T2=Object.assign({},T,{bh:Math.abs(GEW.bases[0].x-GEW.bases[1].x)/2*K}),ant=DSS.build(T2,{farbe:0,ansatz:false}),rim=rosenFuer(K,bm);
-  // Jede Schaufel: Rosenachse (gegenüber dem Ansatz-Zapfen des Scans) auf die Rosenstock-Achse des Brett-Schädels legen
-  ant.userData.stangen.forEach((st,si)=>{const sx=si===0?1:-1,kk=T2.k[si],a=st.H.ansatz.dir,w=st.g;w.position.set(0,0,0);w.rotation.set(0,0,0);
-    w.quaternion.copy(rosenDrehung(V3(-a[0]*sx*kk,-a[1]*kk,-a[2]*kk),rim.n[si===0?1:0]));st.mesh.userData.fuss=V3(...st.H.ansatz.pos)});
-  g.add(ant);g.userData.sk=K;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.raycast=()=>{};o.frustumCulled=false}});bogen(g,rim);return g}
-function trophyGroup(T){if(T.kk==='damhirsch'&&typeof DSS!=='undefined'&&DSS.ready)return damBrett(T);
+// ---------- Präparierte Trophäe: Schädel auf Eichenschild + Geweih (Anzeige-Raum cm, Wand = Ebene z = 0) ----------
+// Gebaut in js/trophaeenbrett.js (TBR): das Geweih ist dasselbe Netz wie am lebenden Stück und wird nie gebogen; der Schädel steht schräg auf dem Schild (?neigung=).
+function trophyGroup(T){
+  if(typeof TBR!=='undefined'){try{const g=TBR.bau(T);if(g)return g}catch(e){console.warn('Trophäe:',e)}}
+  // Notlösung (Scan-Geweih nicht geladen): altes Geweih aus HT.geo flach auf dem Brett-Schädel, ungebogen
   const g=new THREE.Group(),S=T.S||spec(T.st,T.seed,T.kgFrac,T.alt,T.aw);
   const sm=new THREE.MeshStandardMaterial({map:TEX,roughness:.75,metalness:0,side:THREE.DoubleSide});const sk=new THREE.Mesh(SCH,sm);sk.raycast=()=>{};g.add(sk);
-  // Rehbock: Hirsch-Schädel verkleinert gezeigt (g.userData.sk = Maßstab), Scan-Gehörn dazu
-  if(T.kk==='rehbock'&&typeof RSC!=='undefined'&&RSC.ready){const R=RSC.brett(T),k=R.userData.mx*2/GEW.bases[0].distanceTo(GEW.bases[1]),bm=GEW.bases[0].clone().add(GEW.bases[1]).multiplyScalar(.5);
-    sk.scale.setScalar(.72);sk.position.copy(bm).multiplyScalar(.28);   // Rehbock-Schädel kürzer als der verkleinerte Hirsch-Schädel
-    R.scale.setScalar(1/k);R.position.set(bm.x,bm.y-R.userData.my/k,bm.z-R.userData.mz/k);g.add(R);g.userData.sk=k;
-    // Gehörn: Rosenachse (Stangen-Raum: y) auf die Rosenstock-Achse legen (Stange 0 = +x-Seite = Rosenstock 1), dann Rose auf den Rand und biegen
-    {const rim=rosenFuer(.72,bm);R.children.forEach((m,i)=>{m.quaternion.copy(rosenDrehung(V3(0,1,0),rim.n[i===0?1:0]))});g.updateMatrixWorld(true);bogen(g,rim)}g.userData.St=R.userData.St;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
-  // Rothirsch: Scan-Geweih auf den Rosenstöcken des Schädels
-  if(typeof RWS!=='undefined'&&RWS.ready){try{const R=RWS.brett(T,GEW.bases,ROSEN);g.add(R);bogen(g,rosenFuer(1,V3(0,0,0)));g.userData.St=R.userData.St;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}catch(e){console.warn('Scan-Brett:',e)}}
   const m=new THREE.Mesh(geo(S,GEW.bases),mat(S.a));m.raycast=()=>{};m.frustumCulled=false;g.add(m);
-  for(let s=0;s<2;s++){const F=ROSE[S.sides[s]][s],f=fuss(S,s,'brett',[F[8],F[9]],mat(S.a));f.matrix.premultiply(new THREE.Matrix4().makeTranslation(GEW.bases[s].x,GEW.bases[s].y,GEW.bases[s].z));m.add(f)}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
-return {ready:false,onReady:[],ROSEN,rosenDrehung,fussMitte,BOGEN,HOCH:-2.3,FELL:.55,NAH:22,ZELLE:1.4,ST,MASS,MED,MEDAL,PREIS,AB_STUFE,load,pickStage,spec,auslage,AUSL,cic,make,nameOf,wertung,damT,geo,light,onHead,trophyGroup,pedicles,rng,
-  wandFit,haengen,get GEW(){return GEW},get SCH(){return SCH},get TEX(){return TEX},resetPed(){PED=null}};
+  for(let s=0;s<2;s++){const F=ROSE[S.sides[s]][s],f=fuss(S,s,'brett',[F[8],F[9]],mat(S.a));f.matrix.premultiply(new THREE.Matrix4().makeTranslation(GEW.bases[s].x,GEW.bases[s].y,GEW.bases[s].z));m.add(f)}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
+return {ready:false,onReady:[],ROSEN,HOCH:-2.3,FELL:.55,NAH:22,ZELLE:1.4,ST,MASS,MED,MEDAL,PREIS,AB_STUFE,load,pickStage,spec,auslage,AUSL,cic,make,nameOf,wertung,damT,geo,light,onHead,trophyGroup,pedicles,rng,
+  wandFit,haengen,masse,get GEW(){return GEW},get SCH(){return SCH},get TEX(){return TEX},resetPed(){PED=null}};
 })();
 
 // ===================== Einbau ins Spiel (nur wenn die Spiel-Dateien geladen sind) =====================

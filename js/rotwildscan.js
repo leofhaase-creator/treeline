@@ -167,14 +167,18 @@ function anbringen(a,T){if(!READY||!a||!a.glb||!a.glb.head)return null;const K=k
 function entfernen(R){if(!R)return;R.w.parent&&R.w.parent.remove(R.w);R.kr.forEach(m=>m.geometry.dispose());R.km.dispose();freigeben(R.St);if(typeof GWW!=='undefined')GWW.frei(R.teile)}
 // Hautfarbe des Tieres (Sommer/Winter) auch auf den Kragen
 function farbe(R,a){if(R&&R.km){const sk=hautMat(a);if(sk.color)R.km.color.copy(sk.color)}}
-// Geweih eines präparierten Stücks auf dem Schädel-Brett (Anzeige-Raum cm): Die Stange wächst aus dem Rosenstock-Rand des Schädels in Richtung der Rosenstock-Achse (rosen.n);
-// die Scan-Stange behält dabei ihre eigene Neigung zur Rosenachse. Ihre Vorwärtsrichtung (z) zeigt zur Nase (am Brett nach unten, −y). Lage der Rose und Biegung: HT.trophyGroup (bogen).
-function brett(T,bases,rosen){const St=stueckAus(T),g=new THREE.Group();
-  for(let k=0;k<2;k++){const s=St.seiten[k],j=1-k,m=new THREE.Mesh(s.nah,s.mat);   // Seite k (0 = +x) sitzt auf dem Rosenstock j = 1−k (Seite 1 = +x)
-    m.quaternion.copy(HT.rosenDrehung(V3(0,1,0),V3(...rosen.n[j])));m.position.set(...rosen.c[j]);m.raycast=()=>{};m.frustumCulled=false;g.add(m)}
-  g.userData.St=St;return g}
+// Lage jeder Stange am lebenden Kopf (Kopf-Raum cm): Ort der Rose b und Drehung q – abhängig nur von der Quelldatei (Stufe) und der Seite, nicht vom Stück.
+// LAGE_FEST wurde einmal am Modell-Hirsch gemessen (lageTabelle) und gilt für alle Hirsche (die Haut-Daten K sind für das Modell fest). Die Trophäe benutzt genau diese Lage,
+// damit das Geweih am Brett zum Schädel steht wie am lebenden Kopf (keine eigene Aufstellung, keine Biegung).
+const LAGE_FEST={spiesser:[[4.7563,14.6745,10.0227,0.0925,-0.0247,-0.1081,0.9895],[-4.767,14.6837,10.0259,0.0932,0.024,0.1144,0.9888]],sechser:[[4.5961,13.86,9.8686,0.0798,-0.0262,-0.0642,0.9944],[-4.6158,14.0384,9.9003,-0.0103,-0.0015,0.1764,0.9843]],achter:[[4.8535,14.6934,9.6855,-0.1491,0.0253,-0.171,0.9736],[-4.7523,14.1784,9.8899,-0.0362,0.0157,0.388,0.9208]],zehner:[[4.534,13.8797,9.9358,-0.0945,0.004,-0.2295,0.9687],[-4.4887,13.8761,9.9051,-0.0145,0.0065,0.3182,0.9479]],zwoelfer:[[4.5349,13.6586,9.8879,0.015,-0.002,-0.1069,0.9942],[-3.9687,13.0511,9.9535,-0.0248,0.0048,0.2846,0.9583]],vierzehner:[[4.7558,14.2993,9.8261,-0.1301,0.0029,-0.2408,0.9618],[-4.2689,13.7233,9.8569,0.0509,-0.0044,0.398,0.916]],sechzehn:[[4.6938,14.3938,9.8759,-0.033,0.0122,-0.1057,0.9938],[-4.4803,13.7379,9.976,-0.1095,-0.0103,0.2064,0.9723]],alt:[[4.6271,14.087,9.9003,0.0036,0.0017,-0.0941,0.9956],[-4.2782,13.192,9.9487,-0.0262,-0.0031,0.1884,0.9817]]};   // je Quelldatei: [Seite 0 (+x), Seite 1 (−x)] = [bx,by,bz, qx,qy,qz,qw]
+function lageTabelle(a){const K=kopfDaten(a),out={};for(const id of [...IDS,'alt']){const D=DATEN[id];out[id]=[0,1].map(k=>{const S=D.nah[k],l=lage(K,{aeste:S.aeste,rose:S.rose},k);return [...l.b.toArray(),...l.q.toArray()].map(v=>+v.toFixed(4))})}return out}
+// Beide Stangen eines Stücks im Kopf-Raum (cm) – dieselben Netze wie am lebenden Hirsch, nur ohne Haut. Sitz = Rose (Mitte, Achse) für den Schädel.
+function paar(T){const St=stueckAus(T),g=new THREE.Group(),sitz=[];
+  for(let k=0;k<2;k++){const s=St.seiten[k],L=LAGE_FEST[s.q][k],m=new THREE.Mesh(s.nah,s.mat),b=V3(L[0],L[1],L[2]),q=new THREE.Quaternion(L[3],L[4],L[5],L[6]);
+    m.position.copy(b);m.quaternion.copy(q);m.raycast=()=>{};m.frustumCulled=false;m.castShadow=true;g.add(m);sitz.push({c:b,n:V3(0,1,0).applyQuaternion(q),r:s.rose,mesh:m})}
+  g.userData={St,sitz};return g}
 if(typeof GWW!=='undefined')GWW.lizenz('Rothirsch-Geweih (verändert, aus 3D-Scans/Modellen auf Sketchfab): „Cervus canadensis #1, Crania“ (University of Wyoming Libraries, CC BY 4.0), „Deer skull“ (Giebel, CC BY-SA 4.0 – die Geweih-Dateien stehen deshalb ebenfalls unter CC BY-SA 4.0), „Day 235: Massive elk antler“ (emm, CC BY 4.0), „Realistic (Stag) Deer animal 3d model free“ (iRahulRajput, CC BY 4.0, KI-Modell)');
-const R={laden,get ready(){return READY},stueckAus,anbringen,entfernen,farbe,brett,freigeben,STUFEN,IDS};
+const R={laden,get ready(){return READY},stueckAus,anbringen,entfernen,farbe,paar,lageTabelle,freigeben,STUFEN,IDS,get LAGE_FEST(){return LAGE_FEST},kopfDaten};
 laden().then(()=>{if(typeof HT!=='undefined'&&HT.rwsFertig)HT.rwsFertig()});
 return R;
 })();
