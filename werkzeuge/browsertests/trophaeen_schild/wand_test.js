@@ -16,7 +16,7 @@ const ok=(c,t)=>{console.log((c?'OK   ':'FEHLT ')+t);if(!c)process.exitCode=1};
  const L=[E('a1','hirsch',200,{st:5,kg:.6,alt:0}),E('a2','rehbock',300,{st:5,seed:3240188032,jahre:5,staerke:.6,e:[6,0],en:6}),E('a3','damhirsch',250,{tier:4,seed:7,e:[8,8]}),E('a4','hirsch',150,{st:3,kg:.5,alt:0,seed:99})];
  ok(await setze(L)==='a3','Damhirsch (250) schlägt Rothirsch (200); Rehbock (300) hängt nicht');
  await W(2500);
- const n1=await pg.q('(()=>{let n=0;LODGE.int.traverse(o=>{if(o.isMesh&&o.geometry===HT.SCH)n++});return n})()');ok(n1===1,'genau ein Schädel an der Wand ('+n1+')');
+ const n1=await pg.q('(()=>{let n=0;LODGE.int.traverse(o=>{if(o.isMesh&&o.geometry===TBR.schaedel())n++});return n})()');ok(n1===1,'genau ein Schädel an der Wand ('+n1+')');
  for(const [k,p,t] of [['front','2.3,1.8,-.8','2.3,1.85,-3'],['schraeg','.2,1.9,-1.2','2.3,1.6,-3'],['seite','3.6,1.7,-1.4','2.3,1.7,-3']])speichern(await pg.q(LODGEBILD(p,t,60)),name+'_dam_'+k);
  L[0].p=400;ok(await setze(L)==='a1','Rothirsch mit 400 löst den Damhirsch ab');await W(2500);
  for(const [k,p,t] of [['front','2.3,1.8,-.8','2.3,1.85,-3'],['schraeg','.2,1.9,-1.2','2.3,1.6,-3'],['seite','3.6,1.7,-1.4','2.3,1.7,-3']])speichern(await pg.q(LODGEBILD(p,t,60)),name+'_rot_'+k);

@@ -6,7 +6,7 @@
 - Gearbeitet wird nur auf `feature/…`-Branches, nie direkt auf `entwicklung` oder `main` (Ablauf und Ausnahmen: Abschnitt „Ablauf jedes Auftrags“ unten). Neue Stände kommen erst in den Testordner (`werkzeuge/testordner.sh`), erst nach dem OK des Auftraggebers ins echte Spiel.
 - Den Rückweg-Commit (letzter `main`-Stand vor einem Release) immer im Bericht notieren. Bei einem gemeldeten Fehler: `git revert` zurück auf diesen Stand.
 - **Keine Abkürzungen im echten Spiel:** Test-Menü, +XP, Forschung freischalten, Testgeld, Start ohne Anmeldung gibt es nur im Testordner. Dafür liegen sie in `werkzeuge/testordner/` (`testhilfen.js`, `testladen.js`) und werden nur von `testordner.sh` eingebaut – nie in `js/` oder `shop.html` schreiben.
-- Spielstand: `js/save.js` mit `SAVE_V` (jetzt 11, Marken) und `SAVE_MIGR`. Neue Felder → `SAVE_V` erhöhen + Migration + `saveNormalize`. Alte Stände (v1–v11) müssen immer vollständig ankommen; ein unlesbarer Stand wird gesichert (`saveKaputt`), nie gelöscht. Prüfen mit `werkzeuge/browsertests/release/migration_test.js` und `werkzeuge/browsertests/jahreszeiten/migration_v11.js` (Nachfolger von `migration_v10.js` und `fahrzeuge/migration_v7.js`; v10 prüft nur noch bis v10 und läuft weiter).
+- Spielstand: `js/save.js` mit `SAVE_V` (jetzt 12, benannte Stücke) und `SAVE_MIGR`. Neue Felder → `SAVE_V` erhöhen + Migration + `saveNormalize`. Alte Stände (v1–v12) müssen immer vollständig ankommen; ein unlesbarer Stand wird gesichert (`saveKaputt`), nie gelöscht. Prüfen mit `werkzeuge/browsertests/release/migration_test.js` und `werkzeuge/browsertests/jahreszeiten/migration_v11.js` (Nachfolger von `migration_v10.js` und `fahrzeuge/migration_v7.js`; v10 prüft nur noch bis v10 und läuft weiter).
 - Spielmodi: `js/modi.js` (Freie Jagd / Story, XP, Forschungsbaum), `js/storytut.js` (Jagdschein). Neue Ladenartikel brauchen `buyBtnL(LOCK(…))` in `shop.html` und einen Knoten im Forschungsbaum, sonst sind sie im Story-Modus sofort kaufbar.
 - Vor neuen globalen Namen im Code suchen (Kollisionen gab es schon). Neue Oberflächen im Milchglas-Stil (dunkel, halbdurchsichtig, dünner Rand).
 - CSS: `display=''` fällt auf `display:none` aus dem Stylesheet zurück → immer `flex`/`grid`/`block` ausdrücklich setzen.
@@ -37,7 +37,7 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - zielfernrohr.js / shopobj.js / shop3d.js / optik.js / magazine.js – Optik- und Waffenmodelle, Laden-Fenster, Magazine – `ZF SHOPOBJ SHOP3D OPTIK MAGZ`
 
 **js/ – Spielstand, Konto, Modi**
-- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **11**), `SAVE_MIGR SAVE saveCollect saveNormalize`
+- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **12**), `SAVE_MIGR SAVE saveCollect saveNormalize`
 - konto.js – Anmeldung Mail + Passwort (Supabase Auth) – `KONTO kontoRpc kontoAuth`
 - login.js – Anmelde-Fenster, Spielercode + PIN, „Was ist neu“ – `TL_NEWS TL_VERSION tlShow`
 - modi.js – Freie Jagd / Story, XP, Forschungsbaum – `TLMODUS TLPROG`
@@ -54,7 +54,7 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - jahreslauf.js – Monat/Jahr, Umgebung je Jahreszeit – `JL`
 - jahreszeit_werte.js – gemeinsame Werte-Tabelle je Monat (Farben, Fell, Geweih) – `JZW`
 - jagdzeiten.js – Jagdzeiten je Art und Monat – `JZ`
-- marken.js – Marken im Fernglas (Knopf „Markieren“, Taste H), Namen, Liste „Meine Marken“ in den Einstellungen, Spielstand-Feld `marken` – `MARKE`
+- marken.js – Marken im Fernglas (Knopf „Markieren“, Taste H), Namen, Liste „Meine Marken“ in den Einstellungen, Spielstand-Feld `marken`; **nur im Testordner** (`window.TL_TESTORDNER`): Knopf „Benennen“ mit Vorschlag „Tierart + Nummer“, Spielstand-Feld `benannt` (benannte Stücke bleiben im Bestand, siehe `wildbestand.js`) – `MARKE`
 - range.js – Schießstand (Revier, Scheibe, Einschießen) – `RG isStand`
 - schiessstand.js – freies Üben am Schießstand, Fuchs-Scheibe – `RANGE_FREE rfEnter`
 - vehicle.js – Quad, Carry, Truck – `FZT FZ fzMake`
@@ -70,7 +70,7 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - gangarten.js – Gangarten gehend/laufend/flüchtend – `GANG gangArt`
 - gehen.js – Schritt-Bewegung aus dem Reh-Video – `GEHV`
 - geweihfell.js – Geweih und Fell nach Monat – `GWF`
-- wildbestand.js – fester Wildbestand (jedes Stück eigenes Tier), Sterne-Schätzung (`WB.sterne`) und Hege-Vererbung (Junge erben von Muttertier und überlebenden Männchen ab 2 Jahren) – `WB`
+- wildbestand.js – fester Wildbestand (jedes Stück eigenes Tier), Sterne-Schätzung (`WB.sterne`) und Hege-Vererbung (Junge erben von Muttertier und überlebenden Männchen ab 2 Jahren); Schutz benannter Stücke (`WB.setSchutz`: kein Sterben, nur Schuss oder Höchstalter der Art + `BENANNT_PLUS` = 4 Jahre; `WB.einfuegen` setzt ein benanntes Stück nach Neufüllen/Laden wieder ein) – `WB`
 - wildgruppen.js – Wild erscheint, zieht, Rudel – `WG`
 - wildlichtung.js – mehr Wild auf Lichtungen vor Kanzeln – `WLICHT`
 - hauptansicht.js – Auswertung: orangener Knopf „Haupt ansehen“ unten rechts vor „Zurück“ (Kamera fliegt an Kopf und Geweih) – `HAUPT`
@@ -81,7 +81,8 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - anatomie.js – Organe, Knochen, Geschossweg – `ANA`
 - nachsuche.js – Nachsuche mit Wundbett – `NSU`
 - wildkammer.js – Bergen, Wildkammer, Zerwirken; Aufbrechen ist Pflicht vor Ansehen/Aufnehmen/Verkaufen (`WK.mussAuf`, `wkPflicht`, Hinweis `wkHinweis`; Fuchs und schon aufgenommene Stücke ausgenommen); `WK.verdirbt` = was beim Schlafen verdirbt – `WK`
-- hirschtrophaeen.js – Hirsch-, Damhirsch- und Rehbock-Trophäen (Stufe, Auslage, CIC-Wertung, präparieren). Brett-Schädel ohne Löcher; Geweih wächst vom Rosenstock-Rand (`HT.ROSEN`) im Winkel des Schädels und wird sanft zur Wand hin gebogen (`bogen`). Lodge-Wand = **ein** Hirsch (Rot-/Damhirsch mit den meisten CIC-Punkten, sonst leer). Trophäen-Ansicht als eigene Funktion `HT.ansicht({liste,start,zurueck,text})` (nicht an die Wand gekoppelt, auch für ein späteres Trophäenhaus) – `HT`
+- hirschtrophaeen.js – Hirsch-, Damhirsch- und Rehbock-Trophäen (Stufe, Auslage, CIC-Wertung, präparieren). Brett-Schädel ohne Löcher; Geweih wächst vom Rosenstock-Rand (`HT.ROSEN`) im Winkel des Schädels; **das Geweih wird nie verbogen** (derselbe Körper wie am lebenden Tier). Aufbau auf dem Eichenschild in `trophaeenbrett.js`. Lodge-Wand = **ein** Hirsch (Rot-/Damhirsch mit den meisten CIC-Punkten, sonst leer). Trophäen-Ansicht als eigene Funktion `HT.ansicht({liste,start,zurueck,text})` (nicht an die Wand gekoppelt, auch für ein späteres Trophäenhaus) – `HT`
+- trophaeenbrett.js – Trophäe wie im Foto: Eichenschild (Schildform, Kante abgeschrägt), Schädel schräg auf dem Brett (Neigung 30°, `?neigung=`), Geweih unverbogen aus `RWS.paar`/`RSC.paar`/`DSS`, Rosen als Perlenring, nichts in der Wand – `TBR`
 - rotwildscan.js – Rothirsch-Scan-Geweihe je Stufe (schwach/mittel/stark, Kopf-Anpassung, Brett) – `RWS`; Dateien `models/trophaeen/rotwild_stufen/`
 - rehbockstufen.js – Rehbock-Regeln ohne 3D: Stufe, Erbanlage, Masse, CIC – `RBS`
 - rehbockscan.js – Rehbock-Scan-Gehörne (Spießer … alter Bock, Kopf-Anpassung, Brett, Einbau in `makeGLBAnimal`) – `RSC`; Dateien `models/trophaeen/rehbock_stufen/`
@@ -90,8 +91,8 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - damwild_trophaeen.js / damwild_schaufel.js / trophaeen.js – von `index.html`, `shop.html`, `lab.html`, `netz.html` **nicht geladen**, aber noch gebraucht von Prüfseiten in `test/` (`test/trophaeen.html`, `test/hirsch_scan.html` laden `trophaeen.js`; `test/damwild_stufen.html` lädt alle drei) – `DTRO DSCH TRO`. Nicht löschen, solange diese Seiten bleiben: `testordner.sh` kopiert `js/*.js` nach `test/js/`.
 - lab.js – nur für `lab.html` – `LAB_KINDS GAIT_UI`
 
-- Testordner-Werkzeuge (nur `werkzeuge/testordner/`, `testordner.sh` baut sie ein): `testhilfen.js` (Test-Menü, +XP), `trophaeenraum.js` (Trophäenraum, `TRR`), `hegetest.js` (Hege-Knopf: „Nächster Monat“, „Gebiet leeren“, „Herbeirufen“ für die echten Marken aus `marken.js`, `HEGE`). Nie in `js/`.
-- Trophäen-Prüfungen (Wand, Brett, Geweih-Winkel, Ansicht): `werkzeuge/browsertests/trophaeen_schild/` (`wand_test.js`, `ansicht.js`, `blatt.py`) und `werkzeuge/browsertests/wild_trophaeen/` (Abstandsprüfung zur Wand).
+- Testordner-Werkzeuge (nur `werkzeuge/testordner/`, `testordner.sh` baut sie ein): `testhilfen.js` (Test-Menü, +XP), `trophaeenraum.js` (Trophäenraum, `TRR`), `hegetest.js` (Hege-Knopf: „Nächster Monat“, „+ 1 Jahr“, „Bestand neu füllen“, „Gebiet leeren“, „Herbeirufen“ für die echten Marken aus `marken.js`, `HEGE`), Seiten `seiten/trophaee-1219.html/.js` (Prüfseite für alle Trophäen-Stufen, `TP`). Nie in `js/`.
+- Trophäen-Prüfungen (Wand, Brett, Geweih-Winkel, Ansicht): `werkzeuge/browsertests/trophaeen_schild/` (`wand_test.js`, `ansicht.js`, `blatt.py`) und `werkzeuge/browsertests/wild_trophaeen/` (Abstandsprüfung zur Wand), `werkzeuge/browsertests/geweih_trophaee/` (Bilder der Trophäe, Revier-gegen-Trophäe-Vergleich, Prüfseite `seite.js`).
 
 **Wo kommt Neues hin?**
 - Neue Tierart: eigene `js/<name>.js` (Muster `damwild_spiel.js`), Eintrag in `index.html` **nach** `animals.js` und `wildbestand.js`; Jagdzeit in `jagdzeiten.js`, Werte je Monat in `jahreszeit_werte.js`. Nie in `animals.js` hineinwuchern.
@@ -108,7 +109,7 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - Zwei Trophäen-Welten: `trophaeen.js` (`TRO`, Reh/Rothirsch/Keiler, alt) und `hirschtrophaeen.js` (`HT`, Scan). `index.html` lädt nur `hirschtrophaeen.js`; `damwild_scanschaufel.js` fragt `DTRO` nur ab, wenn es da ist. Im Spiel werden sie nicht gebraucht; nur `test/trophaeen.html`, `test/hirsch_scan.html` und `test/damwild_stufen.html` hängen daran (Prüfung 15.12.2026, siehe `berichte/aufraeumen-klein.md`). Erst diese Prüfseiten abschalten, dann können die Dateien ins Archiv.
 - Zwei Damhirsch-Geweihe: `damwild_schaufel.js` (`DSCH`, aus Formen im Code) und `damwild_scanschaufel.js` (`DSS`, Scan). Das Spiel nutzt nur den Scan; `DSCH`/`DTRO` hängen nur noch an `test/damwild_stufen.html`.
 - Zwei Schießstand-Dateien: `range.js` (Revier) und `schiessstand.js` (Üben); zwei Tutorials: `tutorial.js` und `storytut.js`; zwei Gehen-Dateien: `gangarten.js` und `gehen.js`.
-- Migrationstests liegen verstreut in `werkzeuge/browsertests/` (`release/`, `jahreszeiten/` mit `migration_v10.js` und `migration_v11.js`, `fahrzeuge/`, außerdem `bauen/`, `liste3/`, `kirrung3/`; Geweih-Prüfungen in `geweihe/`).
+- Migrationstests liegen verstreut in `werkzeuge/browsertests/` (`release/`, `jahreszeiten/` mit `migration_v10.js`, `migration_v11.js` und `migration_v12.js`, `fahrzeuge/`, außerdem `bauen/`, `liste3/`, `kirrung3/`; Geweih-Prüfungen in `geweihe/`).
 - Sehr große Dateien: `anatomie.js` (68 KB), `kirrung.js`, `bauen.js`, `island.js`, `storytut.js`, `modi.js`, `wildkammer.js` (alle 40–60 KB), `shop.html` (60 KB), `index.html` (42 KB, CSS + Skript in einer Datei). `player.js` (Spielzustand, Ton, Schuss) und `ui.js` (HUD, Schleife) sammeln vieles ohne klare Grenze.
 - `models/*.b64.txt` (je 4–5 MB, zusammen ca. 39 MB) halten das Spiel beim ersten Laden schwer; `test/` wiegt ca. 100 MB (`gang-evolution` 75 MB, `models` 17 MB), `.git` ca. 176 MB.
 - Alte Test-Kanäle, vermutlich entbehrlich (`test-damwild/` ist schon entfernt, siehe Archiv): `test/gehen_20.html`, `gehen_neu.html`, `gehen_ruhig.html`, `gehen_video.html`, `gang-evolution*`, `gang-stuecke*`, `damhirsch_scan*`, `hirsch_scan*`, `test/*.bin`, `lab.html` + `js/lab.js`, `werkzeuge/vendor/` (zweite Kopie von `lib/`).
