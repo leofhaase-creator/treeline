@@ -17,3 +17,12 @@ ZB.masse=g=>{g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matr
 ZB.kopfPunkt=(g,p)=>{g.updateMatrixWorld(true);return new THREE.Vector3(...p).applyMatrix4(g.userData.kopf.matrixWorld)};
 // Ansicht auf eine Stange: ZB.roseAns(g, seite 0|1, richtung [x,y,z] (Welt), abstand m)
 ZB.roseAns=(g,k,dir,abst,fov)=>{const c=ZB.kopfPunkt(g,g.userData.sitz[k].c.toArray()),d=new THREE.Vector3(...dir).normalize();return {p:c.clone().addScaledVector(d,abst).toArray(),t:c.toArray(),fov:fov||30}};
+// Eine Stange allein (ohne Schädel/Schild) in Stangen-Ansicht: ZB.stange(stufe 0..6|'alt', seed, kg, seite 0|1, ansicht 'vorn'|'seite', w, h) → Data-URL
+ZB.stange=(st,seed,kg,seite,ansicht,w,h,aw,alt)=>{const T=HT.make(st,seed,kg,!!alt,aw==null?.5:aw),pa=RWS.paar(T);const m=pa.children[seite];pa.children.forEach((c,i)=>{c.visible=i===seite});
+  const g=new THREE.Group();g.add(pa);g.scale.setScalar(.01);g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+  const R=Math.max(sz.x,sz.y,sz.z)*1.15,d=ansicht==='seite'?new THREE.Vector3(1,0,0):ansicht==='oben'?new THREE.Vector3(0,.001,1).normalize():new THREE.Vector3(0,0,1);
+  ZB.sc.add(g);const W=w||innerWidth,H=h||innerHeight,cam=new THREE.PerspectiveCamera(30,W/H,.02,60);cam.position.copy(c).addScaledVector(ansicht==='vorn'?new THREE.Vector3(0,0,1):d,R*1.55);cam.lookAt(c);
+  ZB.sc.children.forEach(o=>{if(o.geometry&&o.geometry.type==='BoxGeometry')o.visible=false});renderer.clear();renderer.render(ZB.sc,cam);const u=renderer.domElement.toDataURL('image/jpeg',.85);ZB.sc.remove(g);ZB.sc.children.forEach(o=>{if(o.geometry&&o.geometry.type==='BoxGeometry')o.visible=true});return u};
+// Blatt aus Bildern (Data-URLs) in einem Raster: ZB.blatt([urls], spalten, w, h) → Data-URL (JPG)
+ZB.blatt=async(urls,sp,w,h,q)=>{const c=document.createElement('canvas'),zl=Math.ceil(urls.length/sp);c.width=w*sp;c.height=h*zl;const x=c.getContext('2d');
+  for(let i=0;i<urls.length;i++){const im=new Image();await new Promise(r=>{im.onload=r;im.src=urls[i]});x.drawImage(im,(i%sp)*w,Math.floor(i/sp)*h,w,h)}return c.toDataURL('image/jpeg',q||.82)};
