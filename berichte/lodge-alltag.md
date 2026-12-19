@@ -60,7 +60,9 @@ Testbrowser (Chrome mit SwiftShader), Testordner als Gast, Bilder in `berichte/b
 3. Der alte Test `fluessig/a_schlafen.js` passt nicht mehr (Regler weg) – ersetzt durch `lodge_alltag/schlafen.js`. `fahrzeuge/migration_v7.js` meldet 11 Fehler, weil er noch `SAVE_V` 7 erwartet (war schon vorher so, `save.js` ist unverändert). `release/tutorial.js`/`spielmodi/s4.js` kannten den Schritt „knoepfe“ nicht (lief in Zeitüberschreitung) – in `s4.js` ergänzt.
 4. Im Jagdschein-Schritt „bettZu“ deckt die Blase (wie schon vorher) einen Teil des Fensters ab. Die Zeit-Knöpfe sind dort ohnehin ohne Wirkung.
 5. Nur im Testbrowser geprüft, nicht auf einem echten iPad.
-6. `CLAUDE.md` nennt oben noch „SAVE_V jetzt 7 / Stände v1–v7“ – im Code gilt 10 (war schon so, nicht angefasst).
+6. **Alte Tests, die noch den alten Ablauf erwarten** (Hinweis „Aufbrechen“ kommt jetzt zuerst, bevor die Auswertung aufgeht): `release/tutorial.js`, `spielmodi/full.js`, `spielmodi/s3.js`, `geweihe/t3_jagd.js` und `release/spiel.js` (rufen `harvest()` auf und warten gleich auf die Auswertung). `release/spiel.js` habe ich beim Schlafen auf `sleepGo("monat","morgen")` umgestellt, den Rest nicht. Der neue Jagdschein-Durchlauf liegt in `lodge_alltag/tutorial.js`.
+7. **Laptop-Maus:** Der Aufbrechen-Hinweis gibt die gesperrte Maus frei (sonst wäre der Knopf nicht klickbar). Zusätzlich gilt Enter = Aufbrechen, Esc = Später (Knöpfe zeigen die Tasten nur am Laptop).
+8. `CLAUDE.md` nennt oben noch „SAVE_V jetzt 7 / Stände v1–v7“ – im Code gilt 10 (war schon so, nicht angefasst).
 
 ## Vorschlag „Was ist neu“
 > **Lodge-Alltag**

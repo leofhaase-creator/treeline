@@ -92,6 +92,7 @@ function wkWahl(a){let w=$('wkWahl');
   for(const o of wkOptionen(a,f=>()=>{zu();f()})){const b=document.createElement('button');b.className='btn';
     b.style.cssText='position:static;transform:none;width:100%;height:auto;min-height:46px;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:16px;text-align:left;'+(o.cls==='prim'?'background:rgba(70,110,45,.75);':o.cls==='sell'?'background:rgba(150,110,30,.7);':'background:rgba(255,255,255,.1);')+(o.off?'opacity:.45;':'');
     b.innerHTML='<span>'+o.label+'</span>'+(o.sub?'<small style="opacity:.8;font-size:12px">'+o.sub+'</small>':'');if(!o.off&&o.fn)b.addEventListener('click',e=>{e.stopPropagation();o.fn()});w.appendChild(b)}
+  try{if(typeof pcUnlock==='function')pcUnlock(true)}catch(e){}
   const c=document.createElement('button');c.className='btn';c.textContent='Schließen';c.style.cssText='position:static;transform:none;width:100%;height:40px;border-radius:12px;background:rgba(255,255,255,.08);font-size:15px';
   c.addEventListener('click',e=>{e.stopPropagation();zu()});w.appendChild(c);w.style.display='flex'}
 // ---------- Aufbrechen: Organe als einfache Formen, nacheinander herausnehmen und neben das Stück legen ----------
@@ -144,7 +145,11 @@ function wkHinweis(a){let w=$('wkHinw');
   $('wkHinwT').textContent='Das Stück ('+n+') ist noch nicht aufgebrochen. Erst aufbrechen – dann kannst du es ansehen, aufnehmen oder verkaufen. Aufgebrochenes Wildbret hält länger frisch.';
   // Im Jagdschein-Tutorial steht die Hinweisblase rechts neben dem Knopf: das Fenster rückt nach links, damit nichts verdeckt wird
   const tut=typeof STUT!=='undefined'&&STUT.on;w.style.left=tut?'max(12px,3vw)':'50%';w.style.transform=tut?'translateY(-50%)':'translate(-50%,-50%)';
+  try{if(typeof pcUnlock==='function')pcUnlock(true)}catch(e){}       // Laptop: Maus freigeben, sonst trifft der Klick den Schuss statt den Knopf
+  const pc=document.body.classList.contains('pc');$('wkAufB').textContent=pc?'Enter · Aufbrechen':'Aufbrechen';$('wkHinwZu').textContent=pc?'Esc · Später':'Später';
   w.style.display='flex'}
+addEventListener('keydown',e=>{const w=$('wkHinw');if(!w||w.style.display!=='flex')return;
+  if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();$('wkAufB').click()}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();$('wkHinwZu').click()}},true);
 // nach dem Aufbrechen geht es dort weiter, wo der Spieler angefangen hat: Auswertung (wenn es Schüsse gibt) oder Auswahlfenster
 function wkWeiter(a){if(!a||a.removed)return;if(wkView(a))return;wkWahl(a)}
 // Prüfung: false = darf weiter; true = blockiert (Hinweis ist da)

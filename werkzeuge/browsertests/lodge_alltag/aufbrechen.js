@@ -27,7 +27,7 @@ let bad=0;const c=(n,f)=>{if(!f)bad++;console.log((f?'OK    ':'FEHLER ')+n)};
  // 1) Drücken ohne Aufbrechen → Hinweis, keine Auswertung
  await pg.q('harvest()');await W(700);
  const h1=await pg.q(`({hinw:getComputedStyle(document.getElementById('wkHinw')).display,rev:revOpen,geb:window._ta.harvested,auf:!!window._ta.aufgebrochen,btn:document.getElementById('wkAufB').textContent})`);console.log(JSON.stringify(h1));
- c('Hinweis erscheint (display flex) mit Knopf „Aufbrechen“',h1.hinw==='flex'&&h1.btn==='Aufbrechen');
+ c('Hinweis erscheint (display flex) mit Knopf „Aufbrechen“',h1.hinw==='flex'&&/Aufbrechen$/.test(h1.btn));
  c('Noch keine Auswertung, Stück nicht geborgen',!h1.rev&&!h1.geb&&!h1.auf);
  await pg.shot('2_hinweis'+T);
  // direkte Wege sind ebenfalls gesperrt: Aufnehmen, Verkaufen
@@ -39,6 +39,14 @@ let bad=0;const c=(n,f)=>{if(!f)bad++;console.log((f?'OK    ':'FEHLER ')+n)};
  c('Laptop: echte Taste E gibt ebenfalls den Hinweis',await pg.q("getComputedStyle(document.getElementById('wkHinw')).display==='flex'"));
  // „Später“ schließt
  await pg.q("document.getElementById('wkHinwZu').click()");await W(300);c('„Später“ schließt den Hinweis',await pg.q("getComputedStyle(document.getElementById('wkHinw')).display==='none'"));
+ // Laptop mit gesperrter Maus: der Hinweis gibt die Maus frei (sonst träfe ein Klick den Schuss statt den Knopf); Esc = Später
+ await pg.q("window.__ul=0;{const _u=pcUnlock;pcUnlock=function(){window.__ul++;return _u.apply(this,arguments)}}");
+ await pg.q("PC.on=true;PC.locked=true;harvest()");await W(400);
+ c('Laptop: Hinweis gibt die gesperrte Maus frei (pcUnlock)',await pg.q('window.__ul')>=1&&await pg.q("getComputedStyle(document.getElementById('wkHinw')).display==='flex'"));
+ c('Laptop: Knöpfe zeigen die Tasten („Enter · Aufbrechen“, „Esc · Später“)',await pg.q("document.body.classList.contains('pc')&&/^Enter/.test(document.getElementById('wkAufB').textContent)&&/^Esc/.test(document.getElementById('wkHinwZu').textContent)"));
+ await pg.keyboard.press('Escape');await W(300);
+ c('Laptop: Esc schließt den Hinweis (ohne Menü)',await pg.q("getComputedStyle(document.getElementById('wkHinw')).display==='none'&&!PC.menu&&!window._ta.aufgebrochen"));
+ await pg.q("PC.locked=false");
  // 2) Aufbrechen → danach Auswertung
  await pg.q('harvest()');await W(500);await pg.q("document.getElementById('wkAufB').click()");await W(600);
  const dur=await pg.q('({lauf:WK.aufbrLauf,auf:window._ta.aufgebrochen,hinw:getComputedStyle(document.getElementById("wkHinw")).display})');c('Aufbrechen läuft, Hinweis weg',dur.lauf&&dur.auf&&dur.hinw==='none');
