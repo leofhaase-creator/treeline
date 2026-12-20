@@ -9,11 +9,14 @@
 //   v6 = Release Kirrung 08.12.2026: + kirrung (Futter-Ware, Tragen, Quad-Ladung, Schale, Salz); wildkammer.items[].aufg; Einstellungen autoSch/lay/gfx/vol (fehlen sie, gilt der Standard)
 //   v8 = Bauen 12.12.2026: + bauen (Pläne, Holz auf der Palette, Holz auf Fahrzeugen, Holzstapel, Baustellen, fertige Objekte); kirrung.stellen (Inhalt gebauter Futterschalen/Salzlecken)
 //   v9 = Liste 3, 12.12.2026: Einstellungen knAus (ausgeblendete Knöpfe im Start-Layout), knHatte (Knöpfe, nach denen beim Kauf schon gefragt wurde), knTipp – fehlen sie, bleibt alles sichtbar wie bisher
+//   v10 = Jahreszeiten 12/2026: + monat (1–12), jahr (ab 1), wild (fester Wildbestand, wildbestand.js) – alte Stände starten im September, Jahr 1, mit neuem Startbestand
+//   v11 = Sterne & Marken 12/2026: + marken (Marken im Fernglas: {n: nächste Nummer, l: [[id, seed, nr, name, kk, t, m0, s0, erlegt, g], …]}, marken.js) – alte Stände starten ohne Marken
+//   v12 = Benannte Stücke 12/2026 (Testordner): + benannt ([[id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf, nr, name], …]: lebende benannte Stücke mit ganzer Bestandszeile, marken.js) – alte Stände starten ohne benannte Stücke
 //   v7 = Fahrzeuge 09.12.2026: Carry + Truck (ausruestung.vehicles 'carry'/'truck'); Ladung gehört einem Fahrzeug: wildkammer.items[].fz und kirrung.ql[].fz ('quad'|'carry'|'truck', alte Ladung = 'quad')
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=9;
+const SAVE_V=12;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
 // Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server, nur localhost) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
@@ -117,7 +120,23 @@ const SAVE_MIGR={
   // v8 (Bauen 12.12.2026): neues Feld bauen (leer = nichts gekauft, nichts gebaut). Alles andere bleibt, wie es ist.
   7:o=>{const n=Object.assign({},o,{v:8});if(!n.bauen||typeof n.bauen!=='object'||Array.isArray(n.bauen))n.bauen=null;return n},
   // v9 (Liste 3, 12.12.2026): nur neue Einstellungen (knAus/knHatte/knTipp). Alte Stände bekommen sie nicht: bei ihnen bleiben alle Knöpfe wie bisher sichtbar.
-  8:o=>Object.assign({},o,{v:9})
+  8:o=>Object.assign({},o,{v:9}),
+  // v10 (Jahreszeiten 12/2026): Monat und Jahr, fester Wildbestand. Alte Stände (auch der abgelegte Stand des anderen Spielmodus) beginnen im September, Jahr 1;
+  //   wild = null → beim Laden wird ein neuer Startbestand angelegt. Strecke, Trophäen und alles andere bleiben.
+  9:o=>{const n=Object.assign({},o,{v:10,monat:9,jahr:1,wild:null});
+    if(n.modusAblage&&typeof n.modusAblage==='object'&&!Array.isArray(n.modusAblage)){n.modusAblage=Object.assign({},n.modusAblage);
+      for(const k of Object.keys(n.modusAblage)){const x=n.modusAblage[k];if(x&&typeof x==='object'&&!Array.isArray(x)&&!('monat' in x))n.modusAblage[k]=Object.assign({},x,{monat:9,jahr:1,wild:null})}}
+    return n},
+  // v11 (Sterne & Marken 12/2026): neues Feld marken (null = keine Marken). Alles andere bleibt, wie es ist (auch der abgelegte Stand des anderen Spielmodus).
+  10:o=>{const n=Object.assign({},o,{v:11});if(!('marken' in n))n.marken=null;
+    if(n.modusAblage&&typeof n.modusAblage==='object'&&!Array.isArray(n.modusAblage)){n.modusAblage=Object.assign({},n.modusAblage);
+      for(const k of Object.keys(n.modusAblage)){const x=n.modusAblage[k];if(x&&typeof x==='object'&&!Array.isArray(x)&&!('marken' in x))n.modusAblage[k]=Object.assign({},x,{marken:null})}}
+    return n},
+  // v12 (Benannte Stücke 12/2026): neues Feld benannt (null = keine). Alles andere bleibt, wie es ist (auch der abgelegte Stand des anderen Spielmodus).
+  11:o=>{const n=Object.assign({},o,{v:12});if(!('benannt' in n))n.benannt=null;
+    if(n.modusAblage&&typeof n.modusAblage==='object'&&!Array.isArray(n.modusAblage)){n.modusAblage=Object.assign({},n.modusAblage);
+      for(const k of Object.keys(n.modusAblage)){const x=n.modusAblage[k];if(x&&typeof x==='object'&&!Array.isArray(x)&&!('benannt' in x))n.modusAblage[k]=Object.assign({},x,{benannt:null})}}
+    return n}
 };
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}
@@ -147,6 +166,23 @@ function saveKaputt(roh,grund){
   try{if(roh&&typeof roh==='object'&&isFinite(roh.t))s.t=+roh.t}catch(x){}
   return s;
 }
+// Marken (v11): kaputte Einträge weglassen, Namen auf 24 Zeichen, Zahlen begrenzen; nichts anderes wird verändert
+// Eintrag: [id, seed, nr, name, kk, t, m0, s0, erlegt, g] – kk = Wildart-Schlüssel beim Markieren, t = Monat (JL.abs), m0 = Alter in Monaten, s0 = Sterne (0 = keine), erlegt = 0 oder Monat des eigenen Schusses,
+//   g = null oder zuletzt gesehen [t, spieltag, ort, alter in Monaten, sterne, kk]
+function saveMarken(m){
+  if(!m||typeof m!=='object'||Array.isArray(m)||!Array.isArray(m.l))return null;
+  const z=(x,d)=>typeof x==='number'&&isFinite(x)?Math.floor(x):d,txt=(x,n)=>typeof x==='string'?x.slice(0,n):'',seen=new Set(),l=[];
+  for(const e of m.l){if(!Array.isArray(e)||e.length<9)continue;const id=z(e[0],-1),seed=z(e[1],0),nr=z(e[2],0);if(id<0||seed<1||nr<1||seen.has(id+':'+seed))continue;seen.add(id+':'+seed);
+    const g=Array.isArray(e[9])&&e[9].length>=5?[z(e[9][0],0),Math.max(0,z(e[9][1],0)),txt(e[9][2],60),Math.max(0,z(e[9][3],0)),Math.min(5,Math.max(0,z(e[9][4],0))),txt(e[9][5],20)]:null;
+    l.push([id,seed,nr,txt(e[3],24),txt(e[4],20),z(e[5],0),Math.max(0,z(e[6],0)),Math.min(5,Math.max(0,z(e[7],0))),Math.max(0,z(e[8],0)),g])}
+  return {n:Math.max(1,z(m.n,1),1+l.reduce((q,e)=>Math.max(q,e[2]),0)),l}}
+// Benannte Stücke (v12): Zeile = 8 Zahlen der Bestandszeile (wild.l) + Nummer der Marke + Name; kaputte Zeilen weglassen, keine doppelten ids
+function saveBenannt(b){
+  if(!Array.isArray(b))return null;
+  const z=(x,d)=>typeof x==='number'&&isFinite(x)?Math.floor(x):d,seen=new Set(),out=[];
+  for(const r of b){if(!Array.isArray(r)||r.length<10)continue;const id=z(r[0],-1),c=z(r[1],-1),seed=z(r[5],0),nr=z(r[8],0);if(id<1||c<0||c>9||seed<1||nr<1||seen.has(nr))continue;seen.add(nr);
+    out.push([id,c,z(r[2],0),Math.min(99,Math.max(1,z(r[3],50))),Math.max(0,z(r[4],0)),seed,Math.max(0,z(r[6],0)),z(r[7],-999),nr,typeof r[9]==='string'?r[9].slice(0,24):''])}
+  return out.length?out:null}
 // fehlende oder kaputte Felder auffüllen (z. B. Spielstand einer älteren Fassung)
 function saveNormalize(s){
   const num=(x,d)=>typeof x==='number'&&isFinite(x)?x:d;
@@ -173,6 +209,10 @@ function saveNormalize(s){
   if(s.einstellungen!=null&&(typeof s.einstellungen!=='object'||Array.isArray(s.einstellungen)))s.einstellungen=null;
   if(s.einstellungen){const e=s.einstellungen,liste=x=>Array.isArray(x)?x.filter(v=>typeof v==='string').slice(0,40):undefined;
     for(const k of ['knAus','knHatte'])if(k in e){const l=liste(e[k]);if(l)e[k]=l;else delete e[k]}if('knTipp' in e)e.knTipp=e.knTipp?1:0}
+  s.monat=Math.min(12,Math.max(1,Math.floor(num(s.monat,9))));s.jahr=Math.max(1,Math.floor(num(s.jahr,1)));
+  if(!s.wild||typeof s.wild!=='object'||Array.isArray(s.wild)||!Array.isArray(s.wild.l))s.wild=null;
+  s.marken=saveMarken(s.marken);
+  s.benannt=saveBenannt(s.benannt);
   if(s.sicherung!=null&&!Array.isArray(s.sicherung))s.sicherung=[s.sicherung];
   s.t=num(s.t,0);return s;
 }

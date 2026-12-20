@@ -3,6 +3,7 @@
 # Eigener Speicher (Präfix tltest:), kein Server, Start ohne Anmeldung, 100.000 $ Startgeld, Testgeld-Trick, Test-Menü + XP-Knopf.
 # Die Test-Hilfen liegen NICHT in js/ (also nie im echten Spiel), sondern in werkzeuge/testordner/ und kommen nur hier dazu:
 #   testhilfen.js → test/index.html (Gast-Start, Startgeld, Testgeld-Trick, Test-Menü, +XP)
+#   trophaeenraum.js, hegetest.js → test/index.html (Trophäenraum mit allen präparierten Trophäen; Hege-Test: Nächster Monat, Gebiet leeren, echte Marken herbeirufen)
 #   testladen.js  → test/shop.html  (Startgeld, Testgeld-Trick im Laden) – als Text ans Ende des Laden-Skripts, weil S/save/render dort gekapselt sind
 # Modelle, Bilder und three.js kommen aus dem Hauptordner (<base href="../">).
 set -e
@@ -10,7 +11,7 @@ cd "$(dirname "$0")/.."
 # Nur die Spiel-Kopie ersetzen – Prüfseiten anderer Aufträge (test/organe.html, test/trophaeen.html …) bleiben.
 rm -rf test/js test/index.html test/shop.html test/app && mkdir -p test/js
 cp js/*.js test/js/
-cp werkzeuge/testordner/testhilfen.js test/js/
+cp werkzeuge/testordner/testhilfen.js werkzeuge/testordner/trophaeenraum.js werkzeuge/testordner/hegetest.js test/js/
 rm -rf test/app && cp -r werkzeuge/testordner/app test/app
 SHIM='<base href="../"><script>window.TL_TESTORDNER=true;(function(){var P="tltest:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent="TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script>'
 for f in index.html shop.html; do
@@ -29,7 +30,8 @@ if f=='index.html':
     s=s.replace('content="Treeline">','content="Treeline TEST">',1)
 if f=='index.html':
     j=s.rindex('</body>')
-    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n'+s[j:]
+    # testhilfen.js zuerst; Trophäenraum und Hege-Test brauchen das fertige Spiel (HT, WB) und kommen danach
+    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+s[j:]
 else:
     ende='\n}\n</script>'   # Ende des gekapselten Laden-Skripts
     j=s.rindex(ende)
@@ -41,6 +43,10 @@ done
 rm -rf test/models && mkdir -p test/models/trophaeen
 [ -f models/gras2.bin ] && cp -r models/gras2.bin models/gras2 test/models/
 [ -f models/trophaeen/damhirsch_schaufeln.bin ] && cp models/trophaeen/damhirsch_schaufeln.bin test/models/trophaeen/
+# Rehbock-Stufen aus Scans (Prüfseite rehbock-scan-1215): je Stufe Form (TLR2) + Farb- und Normalentextur
+[ -d models/trophaeen/rehbock_stufen ] && cp -r models/trophaeen/rehbock_stufen test/models/trophaeen/
+# Rotwild-Geweihe aus Scans (Prüfseite rotwild-scan-1216): je Stufe Form (TLH1) + Farb- und Normalentextur
+[ -d models/trophaeen/rotwild_stufen ] && cp -r models/trophaeen/rotwild_stufen test/models/trophaeen/
 # Damhirsch-Scan: Scan-Hirsch, alte Schaufeln (für ?alt=1) und die Prüfseiten damhirsch_scan / damwild_stufen
 [ -d models/damwild_scan ] && cp -r models/damwild_scan test/models/
 for f in werkzeuge/testordner/seiten/*; do [ -f "$f" ] && cp "$f" test/; done

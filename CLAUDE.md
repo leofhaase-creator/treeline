@@ -1,14 +1,133 @@
-# Treeline – Regeln (Stand: Release 12/2026)
+# Treeline – Regeln (Stand: Release 20.12.2026)
 
 - Spiel „Treeline“: 3D-Jagdspiel im Browser (three.js r128 in `lib/`). Gespielt wird auf dem iPad im Querformat, Freunde spielen am Laptop.
 - Antworten auf Deutsch, ohne Gendern, in einfacher Sprache – der Auftraggeber programmiert nicht selbst.
 - GitHub Pages zeigt `main`. Der Hauptordner ist das **echte Spiel** (Anmeldung mit Mail, Spielstände auf Supabase), `test/` ist der **Testordner**.
-- Gearbeitet wird auf `entwicklung` (Hauptchat) bzw. auf `feature/…`-Branches. Neue Stände kommen erst in den Testordner (`werkzeuge/testordner.sh`, nur `test/` nach `main`), erst nach dem OK des Auftraggebers ins echte Spiel.
+- Gearbeitet wird nur auf `feature/…`-Branches, nie direkt auf `entwicklung` oder `main` (Ablauf und Ausnahmen: Abschnitt „Ablauf jedes Auftrags“ unten). Neue Stände kommen erst in den Testordner (`werkzeuge/testordner.sh`), erst nach dem OK des Auftraggebers ins echte Spiel.
 - Den Rückweg-Commit (letzter `main`-Stand vor einem Release) immer im Bericht notieren. Bei einem gemeldeten Fehler: `git revert` zurück auf diesen Stand.
 - **Keine Abkürzungen im echten Spiel:** Test-Menü, +XP, Forschung freischalten, Testgeld, Start ohne Anmeldung gibt es nur im Testordner. Dafür liegen sie in `werkzeuge/testordner/` (`testhilfen.js`, `testladen.js`) und werden nur von `testordner.sh` eingebaut – nie in `js/` oder `shop.html` schreiben.
-- Spielstand: `js/save.js` mit `SAVE_V` (jetzt 7) und `SAVE_MIGR`. Neue Felder → `SAVE_V` erhöhen + Migration + `saveNormalize`. Alte Stände (v1–v7) müssen immer vollständig ankommen; ein unlesbarer Stand wird gesichert (`saveKaputt`), nie gelöscht. Prüfen mit `werkzeuge/browsertests/release/migration_test.js` und `werkzeuge/browsertests/fahrzeuge/migration_v7.js`.
+- Spielstand: `js/save.js` mit `SAVE_V` (jetzt 12, benannte Stücke) und `SAVE_MIGR`. Neue Felder → `SAVE_V` erhöhen + Migration + `saveNormalize`. Alte Stände (v1–v12) müssen immer vollständig ankommen; ein unlesbarer Stand wird gesichert (`saveKaputt`), nie gelöscht. Prüfen mit `werkzeuge/browsertests/release/migration_test.js` und `werkzeuge/browsertests/jahreszeiten/migration_v12.js` (Nachfolger von `migration_v11.js`, `migration_v10.js` und `fahrzeuge/migration_v7.js`; v11 und v10 prüfen nur bis v11 bzw. v10 und laufen weiter; das Feld `benannt` prüft nur v12).
 - Spielmodi: `js/modi.js` (Freie Jagd / Story, XP, Forschungsbaum), `js/storytut.js` (Jagdschein). Neue Ladenartikel brauchen `buyBtnL(LOCK(…))` in `shop.html` und einen Knoten im Forschungsbaum, sonst sind sie im Story-Modus sofort kaufbar.
 - Vor neuen globalen Namen im Code suchen (Kollisionen gab es schon). Neue Oberflächen im Milchglas-Stil (dunkel, halbdurchsichtig, dünner Rand).
 - CSS: `display=''` fällt auf `display:none` aus dem Stylesheet zurück → immer `flex`/`grid`/`block` ausdrücklich setzen.
 - Prüfen im Testbrowser: `werkzeuge/prep_play.sh`, `python3 -m http.server` in `/tmp/play`, Ersatz-Server `werkzeuge/ersatz_server.py` (PostgreSQL mit `supabase/*.sql`), Playwright + Chrome mit `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. Der Testbrowser ist sehr langsam: auf Zustände warten, Klicks per `element.click()`, Zeitabläufe direkt über Funktionen prüfen. Jeden Schritt mit Bildern prüfen, bevor der Auftraggeber ihn bekommt. Beispiele: `werkzeuge/browsertests/release/`.
-- Am Ende jedes Auftrags: Bericht in `berichte/` (was gebaut, geänderte Dateien, neue Spielstand-Felder, neue globale Namen, Tests, offene Punkte, Vorschlag „Was ist neu“).
+- Am Ende jedes Auftrags: Bericht in `berichte/<name>.md`, auf dem Feature-Branch mit committet (was gebaut, geänderte Dateien, neue Spielstand-Felder, neue globale Namen, Tests, offene Punkte, Vorschlag „Was ist neu“).
+- **Landkarte pflegen:** Wer eine Datei anlegt, löscht, umbenennt oder ihre Aufgabe ändert, aktualisiert den Abschnitt „Landkarte“ (unten) im selben Commit.
+
+## Landkarte
+Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `index.html` (alles CSS + ein Skript-Block) lädt `lib/` und `js/` der Reihe nach per `<script>`; alle Dateien teilen sich die globalen Namen (Reihenfolge in `index.html` zählt). `test/js/` ist eine **erzeugte Kopie** von `js/` (`testordner.sh`) – nie von Hand ändern.
+
+**Seiten, Ordner:** `index.html` Spiel · `shop.html` Waffenladen/Forschung (eigenes Skript, lädt nur shopobj, zielfernrohr, shop3d, optik, magazine) · `lab.html` Gangart-Labor (nur `js/lab.js`) · `netz.html` Netz-Check · `datenschutz.html` · `manifest.webmanifest` + `img/` Homescreen-App · `lib/` three.js r128, GLTFLoader, SkeletonUtils · `models/` Modelle (`*.b64.txt` = ins Skript geladene GLB, `gun_*.json` Waffen, `shop/`, `trophaeen/`, `bauen/`, `kirrung/`, `damwild_scan/`, `gras2*`) · `supabase/` SQL · `werkzeuge/` Skripte und Browsertests · `berichte/` Berichte · `test/` Testordner und Prüfseiten.
+
+**js/ – Grundlagen und Spielschleife**
+- world.js – Grundwerkzeuge, Waffen-Daten – `$ R RI clamp G WEAPONS W()`
+- shopgame.js – Laden↔Spiel, Ausrüstung, Geld im Browser – `SH shopLoad shopSave SHOP_KEY ammoEff`
+- player.js – Spielzustand, Ton, Schuss, Kamera – `PL yaw dayT report initAudio`
+- ui.js – HUD, Munition, Kompass, Hauptschleife `loop()` – `renderHud msg loop AMMO_MM`
+- hud2.js – Ladebild, neue HUD-Anordnung, Karte, Reisen – `HUD2 TRAVEL travel`
+- steuerung.js – Einstellungen mit Reitern, Steuerung anpassen – `STEU`
+- desktop.js – Laptop: Tastatur und Maus – `PC pcLike pcOn`
+- schusswarm.js – wärmt Schweiß-Shader und -Texturen vor dem ersten Schuss auf (kein Ruckeln) – `SCHWARM`
+- aktionen.js – Knopf-Reihe (Einsteigen, Abladen …) – `REIHE reiheZeigen waehle`
+- stance.js – Liegend-Anschlag – `setProne proneAllowed`
+- lampe.js – Taschenlampe – `LAMP lampToggle`
+- thermal.js – Wärmebild, Nachtjagd, Uhr-Einstellung – `THERM thermSetup setClock`
+- zweitwaffe.js – zwei Waffen, Wechsel – `SWP swpToggle`
+- arms.js – Arme am Gewehr – `ARMS armsBuild`
+- zielfernrohr.js / shopobj.js / shop3d.js / optik.js / magazine.js – Optik- und Waffenmodelle, Laden-Fenster, Magazine – `ZF SHOPOBJ SHOP3D OPTIK MAGZ`
+
+**js/ – Spielstand, Konto, Modi**
+- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **12**), `SAVE_MIGR SAVE saveCollect saveNormalize`
+- konto.js – Anmeldung Mail + Passwort (Supabase Auth) – `KONTO kontoRpc kontoAuth`
+- login.js – Anmelde-Fenster, Spielercode + PIN, „Was ist neu“ – `TL_NEWS TL_VERSION tlShow`
+- modi.js – Freie Jagd / Story, XP, Forschungsbaum – `TLMODUS TLPROG`
+- storytut.js – Jagdschein-Tutorial (Story) – `STUT STUT_STEPS`
+- tutorial.js – Tutorial beim ersten Ansitz – `TUT TUT_STEPS`
+
+**js/ – Welt, Insel, Zeit**
+- island.js – Insel, Lodge (mit Trophäenwand und Schild „Trophäen ansehen“), Kanzeln, Wegpunkte, große Karte, Schlafen (1 Monat 100 $ mit Aufwachzeit / 1 Jahr 1000 $, Warnung vor verderbendem Wildbret) – `LODGE WP isleSetup openSleep sleepGo SLEEP_COST sleepZeiten`
+- islandforest.js – Bäume, Büsche, Gras auf der Insel (nur Sichtbares) – `ISF isfUpdate`
+- forest.js – Waldboden, Relief, Steine – `FOREST buildForestGround`
+- gras2.js – Gras-Büschel aus `models/gras2.bin` – `GRAS2`
+- hochsitzscan.js – Hochsitz aus Foto-Scan – `HSK HS hsPlace`
+- tageslauf.js – Uhr, Tag/Nacht auf der Insel – `TD tdNewDay`
+- jahreslauf.js – Monat/Jahr, Umgebung je Jahreszeit – `JL`
+- jahreszeit_werte.js – gemeinsame Werte-Tabelle je Monat (Farben, Fell, Geweih) – `JZW`
+- jagdzeiten.js – Jagdzeiten je Art und Monat – `JZ`
+- marken.js – Marken im Fernglas (Knopf „Markieren“, Taste H), Namen, Liste „Meine Marken“ in den Einstellungen, Spielstand-Feld `marken`; seit Release 20.12.2026 auch im echten Spiel (`BEN`): Knopf „Benennen“ mit Vorschlag „Tierart + Nummer“, Spielstand-Feld `benannt` (benannte Stücke bleiben im Bestand, siehe `wildbestand.js`) – `MARKE`
+- range.js – Schießstand (Revier, Scheibe, Einschießen) – `RG isStand`
+- schiessstand.js – freies Üben am Schießstand, Fuchs-Scheibe – `RANGE_FREE rfEnter`
+- vehicle.js – Quad, Carry, Truck – `FZT FZ fzMake`
+- bauen.js – Holz, Hochsitze bauen – `BAU`
+- kirrung.js – Futter, Kirrungen, Salzlecke – `KIRRUNG`
+
+**js/ – Wild und Jagd**
+- animals.js – Wild-Körper aus Formen, Tierliste, Update – `BODY KINDS GROUPS updateAnimals`
+- glbassets.js – GLB-Modelle Rot-/Schwarzwild, Pflanzen – `GLBA loadGLBAssets`
+- boar3d.js – Schwarzwild-Modelle mit Skelett – `BOARM`
+- damwild.js – Damwild aus Rotwild-Modell (Fell, Geweih ansetzen) – `DAM`
+- damwild_spiel.js – Damwild im Spiel (Arten, Rudel, Stufen) – `DAMSPIEL`
+- gangarten.js – Gangarten gehend/laufend/flüchtend – `GANG gangArt`
+- gehen.js – Schritt-Bewegung aus dem Reh-Video – `GEHV`
+- geweihfell.js – Geweih und Fell nach Monat – `GWF`
+- wildbestand.js – fester Wildbestand (jedes Stück eigenes Tier), Sterne-Schätzung (`WB.sterne`) und Hege-Vererbung (Junge erben von Muttertier und überlebenden Männchen ab 2 Jahren); Schutz benannter Stücke (`WB.setSchutz`: kein Sterben, nur Schuss oder Höchstalter der Art + `BENANNT_PLUS` = 4 Jahre; `WB.einfuegen` setzt ein benanntes Stück nach Neufüllen/Laden wieder ein) – `WB`
+- wildgruppen.js – Wild erscheint, zieht, Rudel – `WG`
+- wildlichtung.js – mehr Wild auf Lichtungen vor Kanzeln – `WLICHT`
+- hauptansicht.js – Auswertung: orangener Knopf „Haupt ansehen“ unten rechts vor „Zurück“ (Kamera fliegt an Kopf und Geweih) – `HAUPT`
+- muskeln_innen.js – Schussanalyse: Muskeln bleiben im Körper (Eckpunkte außerhalb der Trefferzonen werden zurückgesetzt), Knochen und Organe bleiben hinter der Haut (`MUSI.haut/innenHaut`); bei „Fell: an“ zeigt `anatomie.js` `review` nichts Inneres – `MUSI`
+- health.js – Gesundheit, Anschuss, Schweiß-Zeichen – `hpHit updateHealth ANSCHUSS`
+- blood.js – Blut: Flecken, Spritzer, Fährte – `BLOOD_FX addDecal`
+- review.js – Shot-Review (Treffer am durchsichtigen Stück) – `recordShot revScene`
+- anatomie.js – Organe, Knochen, Geschossweg – `ANA`
+- nachsuche.js – Nachsuche mit Wundbett – `NSU`
+- wildkammer.js – Bergen, Wildkammer, Zerwirken; Aufbrechen ist Pflicht vor Ansehen/Aufnehmen/Verkaufen (`WK.mussAuf`, `wkPflicht`, Hinweis `wkHinweis`; Fuchs und schon aufgenommene Stücke ausgenommen); `WK.verdirbt` = was beim Schlafen verdirbt – `WK`
+- hirschtrophaeen.js – Hirsch-, Damhirsch- und Rehbock-Trophäen (Stufe, Auslage, CIC-Wertung, präparieren). Brett-Schädel ohne Löcher; Schädel liegt flach, nur das Geweih steht im Winkel zur Wand (Aufbau in `trophaeenbrett.js`); **das Geweih wird nie verbogen** (derselbe Körper wie am lebenden Tier). Aufbau auf dem Eichenschild in `trophaeenbrett.js`. Lodge-Wand = **ein** Hirsch (Rot-/Damhirsch mit den meisten CIC-Punkten, sonst leer). Trophäen-Ansicht als eigene Funktion `HT.ansicht({liste,start,zurueck,text})` (nicht an die Wand gekoppelt, auch für ein späteres Trophäenhaus) – `HT`
+- trophaeenbrett.js – Trophäe wie im Foto: Eichenschild (Schildform, Kante abgeschrägt), Schädel flach auf dem Brett (Rückseite plan, wie im Scan), Geweih unverbogen aus `RWS.paar`/`RSC.paar`/`DSS` im Winkel zur Wand (30°, `?neigung=`; nur das Geweih wird gedreht und verschoben), jede Rose bekommt einen eigenen Rosenstock am Schädel (`rosenstock()`), Rosen als Perlenring, nichts in der Wand – `TBR`
+- rotwildscan.js – Rothirsch-Scan-Geweihe je Stufe (schwach/mittel/stark, Kopf-Anpassung, Brett) – `RWS`; Dateien `models/trophaeen/rotwild_stufen/`
+- rehbockstufen.js – Rehbock-Regeln ohne 3D: Stufe, Erbanlage, Masse, CIC – `RBS`
+- rehbockscan.js – Rehbock-Scan-Gehörne (Spießer … alter Bock, Kopf-Anpassung, Brett, Einbau in `makeGLBAnimal`) – `RSC`; Dateien `models/trophaeen/rehbock_stufen/`
+- geweihwuchs.js – Bast-Wachstum (Abwurf → Wachstum → Bast → Fegen → gefegt) für alle Geweihe, ohne Skalieren – `GWW`
+- damwild_scanschaufel.js – Damhirsch-Schaufeln aus Scan (`models/trophaeen/damhirsch_schaufeln.bin`) – `DSS`
+- damwild_trophaeen.js / damwild_schaufel.js / trophaeen.js – von `index.html`, `shop.html`, `lab.html`, `netz.html` **nicht geladen**, aber noch gebraucht von Prüfseiten in `test/` (`test/trophaeen.html`, `test/hirsch_scan.html` laden `trophaeen.js`; `test/damwild_stufen.html` lädt alle drei) – `DTRO DSCH TRO`. Nicht löschen, solange diese Seiten bleiben: `testordner.sh` kopiert `js/*.js` nach `test/js/`.
+- lab.js – nur für `lab.html` – `LAB_KINDS GAIT_UI`
+
+- Testordner-Werkzeuge (nur `werkzeuge/testordner/`, `testordner.sh` baut sie ein): `testhilfen.js` (Test-Menü, +XP), `trophaeenraum.js` (Trophäenraum, `TRR`), `hegetest.js` (Hege-Knopf: „Nächster Monat“, „+ 1 Jahr“, „Bestand neu füllen“, „Gebiet leeren“, „Herbeirufen“ für die echten Marken aus `marken.js`, `HEGE`), Seiten `seiten/trophaee-1219.html/.js` (Prüfseite für alle Trophäen-Stufen, `TP`). Nie in `js/`.
+- Trophäen-Prüfungen (Wand, Brett, Geweih-Winkel, Ansicht): `werkzeuge/browsertests/trophaeen_schild/` (`wand_test.js`, `ansicht.js`, `blatt.py`) und `werkzeuge/browsertests/wild_trophaeen/` (Abstandsprüfung zur Wand), `werkzeuge/browsertests/geweih_trophaee/` (Bilder der Trophäe, Revier-gegen-Trophäe-Vergleich, Prüfseite `seite.js`).
+
+**Wo kommt Neues hin?**
+- Neue Tierart: eigene `js/<name>.js` (Muster `damwild_spiel.js`), Eintrag in `index.html` **nach** `animals.js` und `wildbestand.js`; Jagdzeit in `jagdzeiten.js`, Werte je Monat in `jahreszeit_werte.js`. Nie in `animals.js` hineinwuchern.
+- Neues Spielsystem (wie Kirrung, Bauen): eigene `js/<name>.js`, ein Objekt als einziger globaler Name (z. B. `KIRRUNG`), Spielstand-Feld über `save.js`.
+- Spielstand: nur über `save.js` (`SAVE_V` + `SAVE_MIGR` + `saveNormalize`); nie eigene `localStorage`-Schlüssel anlegen.
+- Ladenartikel: `shop.html` (`buyBtnL(LOCK(…))`) + Knoten in `modi.js`; Modelle in `models/shop/`.
+- Oberfläche (Fenster, Knöpfe): CSS steckt in `index.html`/`shop.html`, Milchglas-Stil; Knopf-Gruppen über `aktionen.js`.
+- Texte „Was ist neu“: `login.js` (`TL_NEWS`, `TL_VERSION`).
+- Test-Hilfen, Prüfseiten, Browsertests: nur `werkzeuge/` bzw. `test/`, nie in `js/`. Neue Prüfseite → `werkzeuge/testordner/seiten/`.
+- Modelle: groß und selten gebraucht → `.glb`/`.bin` in `models/<thema>/` und per Fetch laden; `.b64.txt` nur, wenn das Modell sofort beim Start da sein muss.
+
+**Bekannte Baustellen (nur gelistet, nichts gelöscht)**
+- Doppelte Kleinstwerkzeuge in vielen Dateien: `clamp`, `rng`, `lerp`, `vnoise`/`fbm`, `gunzip` (`gras2.js` und `damwild_scanschaufel.js`), `hash`. Jede Datei hat ihre eigene Fassung (Kollisionsgefahr, siehe oben).
+- Zwei Trophäen-Welten: `trophaeen.js` (`TRO`, Reh/Rothirsch/Keiler, alt) und `hirschtrophaeen.js` (`HT`, Scan). `index.html` lädt nur `hirschtrophaeen.js`; `damwild_scanschaufel.js` fragt `DTRO` nur ab, wenn es da ist. Im Spiel werden sie nicht gebraucht; nur `test/trophaeen.html`, `test/hirsch_scan.html` und `test/damwild_stufen.html` hängen daran (Prüfung 15.12.2026, siehe `berichte/aufraeumen-klein.md`). Erst diese Prüfseiten abschalten, dann können die Dateien ins Archiv.
+- Zwei Damhirsch-Geweihe: `damwild_schaufel.js` (`DSCH`, aus Formen im Code) und `damwild_scanschaufel.js` (`DSS`, Scan). Das Spiel nutzt nur den Scan; `DSCH`/`DTRO` hängen nur noch an `test/damwild_stufen.html`.
+- Zwei Schießstand-Dateien: `range.js` (Revier) und `schiessstand.js` (Üben); zwei Tutorials: `tutorial.js` und `storytut.js`; zwei Gehen-Dateien: `gangarten.js` und `gehen.js`.
+- Migrationstests liegen verstreut in `werkzeuge/browsertests/` (`release/`, `jahreszeiten/` mit `migration_v10.js`, `migration_v11.js` und `migration_v12.js`, `fahrzeuge/`, außerdem `bauen/`, `liste3/`, `kirrung3/`; Geweih-Prüfungen in `geweihe/`).
+- Sehr große Dateien: `anatomie.js` (68 KB), `kirrung.js`, `bauen.js`, `island.js`, `storytut.js`, `modi.js`, `wildkammer.js` (alle 40–60 KB), `shop.html` (60 KB), `index.html` (42 KB, CSS + Skript in einer Datei). `player.js` (Spielzustand, Ton, Schuss) und `ui.js` (HUD, Schleife) sammeln vieles ohne klare Grenze.
+- `models/*.b64.txt` (je 4–5 MB, zusammen ca. 39 MB) halten das Spiel beim ersten Laden schwer; `test/` wiegt ca. 100 MB (`gang-evolution` 75 MB, `models` 17 MB), `.git` ca. 176 MB.
+- Alte Test-Kanäle, vermutlich entbehrlich (`test-damwild/` ist schon entfernt, siehe Archiv): `test/gehen_20.html`, `gehen_neu.html`, `gehen_ruhig.html`, `gehen_video.html`, `gang-evolution*`, `gang-stuecke*`, `damhirsch_scan*`, `hirsch_scan*`, `test/*.bin`, `lab.html` + `js/lab.js`, `werkzeuge/vendor/` (zweite Kopie von `lib/`).
+- Ohne `'use strict'` (ältere Teile): `animals.js`, `player.js`, `ui.js`, `lampe.js`, `schiessstand.js`, `tageslauf.js`, `zweitwaffe.js`.
+
+## Archiv
+Entfernte Dateien und Seiten stehen hier, damit sie zurückgeholt werden können. Tags lassen sich in diesem Repo nicht pushen (403), deshalb gibt es Archiv-Branches. **Regel:** Vor jedem Aufräumen einen Archiv-Branch `archiv/<datum>-<branch>` anlegen (z. B. `archiv/2026-12-15-main`) und pushen. Archiv-Branches nie löschen oder ändern. **Das Aufräumen erst starten, wenn `git ls-remote origin archiv/<name>` den Branch zeigt** (sonst liegen die Dateien nur in der lokalen Sitzung). Den Commit-Hash zusätzlich im Bericht als zweiten Rückweg notieren. Wiederherstellen: `git checkout archiv/<name> -- <pfad>`.
+
+**Aufräumen 15.12.2026 (klein)**
+- `test-damwild/` (alter Test-Kanal: Seiten `index.html`, `schaufeln.html`, eigene Kopie von `js/` und `daten/`) – von `main` entfernt (Pull Request #3, `feature/aufraeumen-main`) und von `entwicklung` entfernt (Pull Request `feature/regeln-review`). Archiv-Branch `archiv/2026-12-15-main` = Commit `9d8678f`. Zurückholen: `git checkout archiv/2026-12-15-main -- test-damwild`. Gesichert auch in `archiv/2026-12-15-entwicklung` = Commit `4a290e4` (`git checkout archiv/2026-12-15-entwicklung -- test-damwild`). Achtung: `4a290e4` ist der Stand von `entwicklung` vor Pull Request #2, nicht der letzte Stand davor; `test-damwild/` ist dort identisch.
+- Nicht entfernt: `js/trophaeen.js`, `js/damwild_trophaeen.js`, `js/damwild_schaufel.js` – sie werden von `test/trophaeen.html`, `test/hirsch_scan.html` und `test/damwild_stufen.html` geladen (siehe Baustellen).
+
+## Ablauf jedes Auftrags
+- **Aufträge (Neben-Chats, Claude Code):** Branch `feature/<name>`, am Ende ein Pull Request nach `entwicklung`. Nie selbst mergen, nie direkt in `entwicklung` oder `main` pushen.
+- **Hauptchat:** übernimmt Aufträge nur durch Mergen der Pull Requests, nicht durch eigene Commits auf `entwicklung`.
+- **Ausnahme Testordner:** `werkzeuge/testordner.sh` läuft nur nach dem Merge, aus einem frischen Checkout von `origin/entwicklung` (nie aus einem Feature-Branch). Es darf nur den Ordner `test/` (plus neue Modelldateien) nach `main` pushen. Wer: der Hauptchat, oder eine Claude-Code-Sitzung, wenn Leopold es ausdrücklich sagt. Das ist der einzige erlaubte direkte Push nach `main` (außer Archiv-Branches).
+- **Ausnahme Release:** Erst wenn Leopold sagt „Update fertig, ins echte Spiel“, kommt `entwicklung` per Pull Request nach `main`.
+- **Ausnahme Archiv-Branches:** Sie werden direkt gepusht (Abschnitt „Archiv“) und nie geändert oder gelöscht.
+- **Bericht und Pull Request:** Der Bericht `berichte/<name>.md` wird auf dem Feature-Branch mit committet. Die Beschreibung des Pull Requests ist die Kurzfassung davon (was gebaut, geänderte Dateien, wie getestet, offene Punkte, Risiken). Den Rückweg-Commit nur im Bericht und in der Kurzfassung gleich angeben.
+- **Prüfung:** Danach startet Leopold `/code-review`. Funde mit Schwere `important` werden auf demselben Branch behoben. `nit` und `pre_existing` werden nur aufgelistet; kleine Text-Fehler in der Doku werden direkt mit behoben.
+- Bilder in Berichten als JPG, möglichst unter 150 KB pro Bild.
