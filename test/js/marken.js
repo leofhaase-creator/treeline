@@ -10,7 +10,7 @@
 //   Das Spiel verrät NICHT, ob das Stück noch lebt (nur, ob du es selbst erlegt hast). Umbenennen, Marke löschen (mit Nachfrage).
 // Spielstand (ab SAVE_V 11, jetzt 12): marken = {n: nächste Nummer, l: [[id, seed, nr, name, kk, t, m0, s0, erlegt, g], …]} (siehe save.js, saveMarken).
 //   t = Monat (JL.abs) · m0 = Alter in Monaten beim Markieren · s0 = Sterne beim Markieren (0 = keine) · erlegt = 0 oder Monat des eigenen Schusses · g = null oder zuletzt gesehen [t, Spieltag, Ort, Alter in Monaten, Sterne, kk]
-// BENANNTE STÜCKE (nur im Testordner: BEN = window.TL_TESTORDNER, im echten Spiel bleibt alles wie oben): Der Knopf heißt „Benennen“, der Vorschlag ist Tierart + Nummer („Rothirsch 12“), ein eigener Name geht auch.
+// BENANNTE STÜCKE (seit Release 20.12.2026 überall: BEN = true): Der Knopf heißt „Benennen“, der Vorschlag ist Tierart + Nummer („Rothirsch 12“), ein eigener Name geht auch.
 //   Ein benanntes Stück verschwindet nie aus dem Bestand: nicht beim Monatswechsel, nicht beim Neubefüllen (WB.start), nicht beim Speichern und Laden, nicht wenn das Gebiet geleert wird.
 //   Weg ist es nur, wenn du es erlegst, oder wenn es an Altersschwäche stirbt – und das erst über dem Höchstalter der Art plus WB.BENANNT_PLUS (4) Jahre (Rotwild 22, Damwild 20, Rehwild 17, Schwarzwild 16, Fuchs 13).
 //   Spielstand (SAVE_V 12): benannt = [[id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf, nr, name], …] – die ganze Bestandszeile (wie wild.l) + Nummer und Name der Marke;
@@ -22,7 +22,7 @@ const M={n:1,l:[]};                       // l: Einträge als Arrays (wie im Spi
 const IX={id:0,seed:1,nr:2,name:3,kk:4,t:5,m0:6,s0:7,er:8,g:9};
 const key=(id,seed)=>id+':'+seed;
 const MAXNAME=24;
-const BEN=typeof window!=='undefined'&&!!window.TL_TESTORDNER;   // Benennen und Schutz nur im Testordner (später im echten Spiel: auf true setzen)
+const BEN=typeof window!=='undefined';   // Benennen und Schutz (seit Release 20.12.2026 auch im echten Spiel)
 const B=new Map();   // Marken-Nummer → Bestandszeile [id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf] eines lebenden benannten Stücks
 const jetzt=()=>typeof JL!=='undefined'?JL.abs():0;
 const sternText=n=>n>0?'★'.repeat(n)+'☆'.repeat(5-n):'';
