@@ -94,7 +94,7 @@ function buildReview(){
     m.scale.copy(s0).multiplyScalar(.25);m.position.copy(c0).lerp(mid,.5)};
   // Organe wie auf der Schusszeichen-Tafel
   const org=new THREE.Group();g.add(org);
-  if(r.ana&&typeof ANA!=='undefined'){ANA.review(g,r.ana,H,{mus:revMus,org:revOrg,bone:revBone})}
+  if(r.ana&&typeof ANA!=='undefined'){ANA.review(g,r.ana,H,{mus:revMus,org:revOrg,bone:revBone,fur:revFur})}
   else if(r.o3&&r.o3.length){
     for(const o of r.o3){const b=g.getObjectByName(o.b);if(!b)continue;const k=o.n,hit=r.onPath.includes(k);
       const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),revMat(null,ORG_COL[k],hit?1:.85));if(hit)m.material.emissive=new THREE.Color(ORG_COL[k]).multiplyScalar(.35);
@@ -130,7 +130,8 @@ function buildReview(){
   {const mb=$('revMus'),cl=$('revCuts'),has=!!(r.ana&&r.ana.musV&&typeof ANA!=='undefined');if(mb){mb.style.display=has?'':'none';mb.classList.toggle('on',revMus)}
     if(cl)cl.innerHTML=has?ANA.cutsHTML(r.ana.musV)+'<div class="cutNote">Stand nach diesem Schuss'+(r.kg?' · '+r.kg+' kg':'')+' · Werte = zerwirkt verkauft. Mit „Muskeln“ siehst du die Teilstücke am Stück.</div>':'<div class="cutNote">Für dieses Stück gibt es keine Teilstück-Liste.</div>'}$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;
   $('revPrev').disabled=revI<=0;$('revNext').disabled=revI>=RL().length-1;$('revXray').classList.toggle('on',revFur!=='an');$('revXray').textContent='Fell: '+revFur;
-  {const ob=$('revOrg'),bb=$('revBone'),has=!!(r.ana&&typeof ANA!=='undefined');if(ob){ob.style.display=has?'':'none';ob.classList.toggle('on',revOrg)}if(bb){bb.style.display=has?'':'none';bb.classList.toggle('on',revBone)}}
+  {const ob=$('revOrg'),bb=$('revBone'),has=!!(r.ana&&typeof ANA!=='undefined');if(ob){ob.style.display=has?'':'none';ob.classList.toggle('on',revOrg)}if(bb){bb.style.display=has?'':'none';bb.classList.toggle('on',revBone)}
+    for(const x of [ob,bb,$('revMus')])if(x){x.style.opacity=revFur==='an'?'.45':'';x.title=revFur==='an'?'Bei „Fell: an“ ist nichts Inneres zu sehen – Fell auf „halb“ oder „aus“ stellen':''}}
   revLabels();
 }
 function revView(k){const r=RL()[revI];if(!r||!revObj)return;
