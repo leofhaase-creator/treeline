@@ -4,6 +4,28 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  // Release 20.12.2026
+  {v:'2026-12-20',titel:'Trophäen, Lodge-Alltag, Sterne und Marken',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Trophäen hängen auf einem Eichenschild wie im Foto: der Schädel flach, das Geweih ungebogen. An der Lodge-Wand hängt dein stärkster Hirsch, das Schild „Trophäen ansehen“ zeigt alle in groß.',
+    'Stücke benennen: Im Fernglas „Benennen“ (Laptop: H) – Tierart und Nummer oder ein eigener Name. Benannte Tiere verschwinden nie aus dem Revier, nur durch deinen Schuss oder sehr hohes Alter.',
+    'Sterne im Fernglas zeigen das Potenzial von Hirschen und Rehböcken. Wer die schwachen erlegt und die starken schont, bekommt stärkeren Nachwuchs.',
+    'Lodge-Alltag: Haupt ansehen, Schlafen (1 Monat oder 1 Jahr), Aufbrechen ist Pflicht. Der Schuss ruckelt nicht mehr, Autofahren läuft ruhiger, der Fuchs läuft sauber.',
+    'Auswertung: Bei „Fell: an“ sind keine Knochen und Muskeln mehr zu sehen, Knochen und Organe bleiben im Körper.']},
+  // Wild & Trophäen 18.12.2026
+  {v:'2026-12-18',titel:'Wild & Trophäen',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Trophäen hängen sauber: Geweih steht gerade auf dem Brett, der Schädel sitzt mittig, das Brett liegt flach an der Wand. Auch der Damhirsch lässt sich jetzt präparieren und aufhängen.',
+    'Der Damhirsch bekommt CIC-Punkte und Medaille wie der Rothirsch (Spießer: keine Wertung). Die Auslage der Rothirsche streut jetzt deutlich – eng, normal, weit, sehr weit – und zählt in der CIC-Zeile „Krone · Auslage“.',
+    'Es gibt weniger alte Hirsche (die meisten sind 1 bis 4 Jahre alt) und etwa 40 % mehr Schwarzwild.',
+    'Auswertung: neuer Knopf „Haupt“ fliegt nah an Kopf und Geweih. In der Muskelansicht bleiben die Muskeln jetzt im Körper.']},
+  // Release Geweihe 16.12.2026 (enthält die Jahreszeiten)
+  {v:'2026-12-16',titel:'Neue Geweihe, Bast und Jahreszeiten',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Rehbock und Rothirsch tragen jetzt echt aussehende Geweihe nach 3D-Scans: vom Spießer bis zum Sechzehnender, jedes Stück ein bisschen anders – und der gleiche Bock bleibt von Jahr zu Jahr derselbe.',
+    'Bast: Rothirsch, Damhirsch und Rehbock werfen ab und schieben neu. Das Geweih wächst von unten nach oben, ist erst weich und samtig, dann fegen die Tiere den Bast ab. Im Bast und ohne Geweih gibt es keine Trophäe.',
+    'Alle Tiere haben jetzt feuchte Augen mit Glanzpunkt. Rehbock-Spießer und -Gabler werden nicht gewertet, präparieren kostet 300 $.',
+    'Jeder Spieltag ist ein Monat: Schnee im Winter, buntes Laub im Herbst, es gelten die Jagdzeiten von Schleswig-Holstein (Einstellungen → Jagdzeiten).']},
   // Fahrzeuge 09.12.2026: Carry Pick-up und Truck
   {v:'2026-12-09',titel:'Neue Fahrzeuge: Carry Pick-up und Truck',punkte:[
     'Dein Spielstand bleibt komplett erhalten.',
@@ -38,7 +60,7 @@ const TL_NEWS=[
     'Auf der großen Karte gibt es „Wegpunkt hierher“ – tippe auf die Lodge oder eine Kanzel. Am Laptop: G setzt einen Wegpunkt, Z ändert die Fleck-Entfernung.']},
   {v:'2026-12-06',titel:'Tag und Nacht, Taschenlampe, Schießstand, zwei Waffen',punkte:[
     'Der Tag läuft jetzt durch: Abend, Nacht, Morgendämmerung, Tag. Oben links siehst du, welcher Tag es ist. Das Wild verteilt sich je nach Tageszeit anders.',
-    'Schlafen: Am Bett stellst du die Aufwachzeit mit einem Regler ein – bis 24 Stunden später, immer 100 $.',
+    'Schlafen: Am Bett stellst du die Aufwachzeit mit einem Regler ein – bis 24 Stunden später, immer 50 $.',
     'Neu im Waffenschrank unter „Zubehör“: Taschenlampe für die Nachsuche. Schweiß leuchtet im Licht auf – aber das Wild sieht dich auch früher.',
     'Schießstand: Treffer sitzen genau wie auf der Jagd. Mit „Türme“ kannst du deine Waffe selbst einschießen und festlegen. Mit „Entdecken“ probierst du jede Waffe, jedes Glas und das Wärmebild kostenlos aus.',
     'Wärmebild-Test am Schießstand: ein Fuchs auf 25 bis 400 m, Tag oder Nacht.',

@@ -112,7 +112,7 @@ function gangKoerper(a,dt){
   // Nachtreten im Stand: nach Drehung (Kirrung, Umschauen) oder kleinem Versatz einmal umtreten statt die Füße mitzuschieben
   if(N.w<.05&&!(N.nach>0)){if(!N.anker)N.anker={x:g.position.x,z:g.position.z,r:g.rotation.y};
     else if(Math.abs(wrapA(g.rotation.y-N.anker.r))>.35||Math.hypot(g.position.x-N.anker.x,g.position.z-N.anker.z)>.18*a.s)N.nach=1}
-  const moving=(v>(N.wT?.05:.1)||N.nach>0)&&a.state!=='down';
+  const fx=G.src==='fox',moving=(v>(N.wT?(fx?.02:.05):(fx?.035:.1))||N.nach>0)&&a.state!=='down';   // Fuchs (12/2026): Beine laufen schon ab 0,035 m/s – kein Gleiten beim Anschleichen und Losgehen
   let f=v/Math.max(.05,Seff);
   if(moving){N.settle=0;f=Math.max(f,fmin);N.wT=1;N.anker=null;if(N.nach>0)N.nach-=f*dt}
   else{// Stehenbleiben: noch einen Zyklus mit kleinem Takt, damit jeder Lauf auf seinen Platz tritt

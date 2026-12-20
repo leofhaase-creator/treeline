@@ -41,7 +41,8 @@ KINDS.bache.why='führende Bache – Frischlinge vor Bache!';
   return _h.apply(this,arguments)}}
 // Fehlabschuss führendes Muttertier: keine Punkte mehr, sondern −150 XP (Story-Modus) und wie bisher −300 $; für dieses Stück gibt es beim Bergen keine XP
 {const _b=bagIt;bagIt=function(a){
-  const mut=a&&WG_MUTTER.includes(a.kk)&&!a.k.free(a),s0=score;let r=_b.apply(this,arguments);
+  // Jahreszeiten 12/2026: Abschuss in der Schonzeit (jagdzeiten.js) bekommt dieselbe Strafe
+  const mut=a&&(WG_MUTTER.includes(a.kk)||(typeof JZ!=='undefined'&&!!JZ.grund(a)))&&!a.k.free(a),s0=score;let r=_b.apply(this,arguments);
   if(mut&&a.rep){const lg=typeof legalOn!=='function'||legalOn(W(),a),pNeu=lg?0:-30;
     if(!a.rep.pend)score=s0+pNeu;a.rep.p=pNeu;a.tlmXp=1;
     let xp=0;try{if(typeof TLPROG!=='undefined'&&TLPROG.story()&&TLPROG.xpAbzug)xp=TLPROG.xpAbzug(WG.fehlXp,'Fehlabschuss')}catch(x){}

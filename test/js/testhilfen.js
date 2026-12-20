@@ -66,6 +66,7 @@ function TLMODUS_testRender(){
     '<div class="r"><button data-t="tutZ">◀ Schritt</button><button data-t="tutV">Schritt ▶</button></div>'+
     '<div class="r"><button data-t="tutNeu">Tutorial neu</button><button data-t="tutFertig">Tutorial fertig</button></div>'+
     '<div class="r"><button data-t="wahl">Moduswahl neu</button></div>'+
+    '<div class="r"><button data-t="atlas">Atlas (Jahreszeiten)</button></div>'+
     '<div class="r"><button data-t="reset" class="warn">Spielstand zurücksetzen</button></div>';
   document.body.appendChild(p);
   // +XP: Tippen = +500 XP, lange drücken = Zahl eingeben
@@ -93,6 +94,7 @@ function TLMODUS_testRender(){
     if(t==='tutZ'||t==='tutV'){if(nurStory()){if(!STUT.on){TLMODUS_toast('Tutorial läuft nicht – „Tutorial neu“');return}STUT_go(STUT.i+(t==='tutV'?1:-1),{setup:true})}}
     if(t==='tutNeu'&&nurStory()){p.style.display='none';P.st().tut={i:0,fertig:0};STUT.on=false;STUT_start();TLMODUS_toast('Tutorial beginnt neu')}
     if(t==='tutFertig'&&nurStory()){p.style.display='none';if(!STUT.on&&P.st().tut&&P.st().tut.fertig){TLMODUS_toast('Tutorial ist schon fertig');return}STUT_fertig();if(!P.st().tut.geborgen&&P.level()<2)tLevel(2);TLMODUS_toast('Tutorial übersprungen (nur Test)')}
+    if(t==='atlas'){window.open('test/atlas.html'+(typeof JL!=='undefined'?'?monat='+JL.monat:''),'_blank');return}
     if(t==='geld'){earn(10000);saveSoon('test');TLMODUS_toast('+10.000 $')}
     if(t==='wahl'){p.style.display='none';TLMODUS_wahl(m=>{if(m===TLMODUS.modus){paused=false;TLMODUS_toast('Modus bleibt: '+(m==='story'?'Story':'Freie Jagd'));return}TLMODUS_wechsel(m)},()=>{})}
     if(t==='reset'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich? Nochmal tippen';return}
@@ -104,3 +106,18 @@ function TLMODUS_testRender(){
       TLMODUS_toast('Spielstand gelöscht – lädt neu',true);setTimeout(()=>location.reload(),700)}
     TLMODUS_anzeige()});
 }catch(e){console.warn('Test-Menü:',e&&e.message)}})();
+
+// ---------- Jahreszeiten: Monat wählen (Einstellungen → Jagdzeiten, nur im Testordner) ----------
+// Monat-Knopf: springt direkt in den Monat (Umgebung, Geweih, Fell, Jagdzeiten; der Wildbestand altert dabei nicht).
+// „Nächster Monat“: wie Mitternacht (Bestand altert, Setzzeit, Verluste) – zum Testen von Alter und Geweih-Stufen.
+function jzTestRender(){const d=document.getElementById('jzTest');if(!d||typeof JL==='undefined')return;
+  d.innerHTML='<div style="margin:10px 0 4px;font-weight:700;color:#ffb38a">Test: Monat wählen</div><div class="row" style="display:flex;flex-wrap:wrap;gap:5px"></div>';
+  const row=d.lastChild;
+  JL.MON.forEach((n,i)=>{const b=document.createElement('button');b.className='sec';b.textContent=n.slice(0,3);b.style.cssText='min-height:40px;padding:0 10px'+(i+1===JL.monat?';background:#c8461f;border-color:#c8461f':'');
+    b.addEventListener('click',e=>{e.stopPropagation();JL.setzen(i+1,JL.jahr);if(typeof tdRedistribute==='function')tdRedistribute(0);if(typeof saveSoon==='function')saveSoon('test');JZ.render()});row.appendChild(b)});
+  const nx=document.createElement('button');nx.className='sec';nx.textContent='Nächster Monat (wie Mitternacht)';nx.style.cssText='min-height:40px;padding:0 12px';
+  nx.addEventListener('click',e=>{e.stopPropagation();tdNewDay();if(typeof tdRedistribute==='function')tdRedistribute(0);JZ.render()});row.appendChild(nx)
+  // Atlas: jedes Stück und jede Pflanze in jedem Monat ansehen und Werte einstellen (test/atlas.html)
+  const at=document.createElement('a');at.className='sec';at.textContent='Atlas (Jahreszeiten) öffnen';at.href='test/atlas.html?monat='+JL.monat;at.target='_blank';
+  at.style.cssText='display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;margin-top:6px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff6ea;text-decoration:none;font-weight:600';
+  at.addEventListener('click',e=>e.stopPropagation());d.appendChild(at)}

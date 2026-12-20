@@ -236,7 +236,7 @@ function buildReh(T,mount){
     parts.push(tube(ring(b,m.roseR,.2,12),()=>m.roseT,{closed:true,rs:7,step:.45,col,bump:(p,t,d)=>1+.9*perl*Math.max(0,noise3(p.x*3,p.y*3,p.z*3,ns+5)-.35)}));
   }
   if(m.typ==='drei'){const L=m.L[0]*.6,b=V3(0,.2,-1.2);parts.push(tube([b,V3(.3,L*.5,-1.8),V3(.1,L,-1)],t=>lerp(m.r0*.8,.25,t),{rs:9,col,bump:bump(.4,.8)}));parts.push(tube(ring(b,m.roseR*.8,.2,10),()=>m.roseT*.8,{closed:true,rs:6,step:.5,col}))}
-  return {geo:merge(parts),skull:mount==='brett'?skullDeer(m.bh,.6):null,size:Math.max(m.L[0],m.L[1])+(m.typ==='peruecke'?m.wig.h:0)};
+  return {geo:merge(parts),skull:mount==='brett'?skullDeer(m.bh,.6,m.roseR):null,size:Math.max(m.L[0],m.L[1])+(m.typ==='peruecke'?m.wig.h:0)};
 }
 function ring(c,r,y,n){const pts=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2;pts.push(V3(c.x+Math.cos(a)*r,c.y+y,c.z+Math.sin(a)*r))}return pts}
 
@@ -281,7 +281,7 @@ function buildHirsch(T,mount){
   return {geo:merge(parts),skull:mount==='brett'?skullLoft(m.bh,1,R):null,size:Math.max(m.L[0],m.L[1])};
 }
 // Oberschädel (abgekocht) für das Brett: Querschnitte von hinten bis zur Nase, Augenhöhlen/Nase dunkel, Rosenstöcke. k = Größe (Hirsch 1, Reh ~.45)
-function skullLoft(bh,k,R,kurz){
+function skullLoft(bh,k,R,kurz,rr){
   let prof=[[-7,.55,2.2],[-4,.8,3.3],[0,.9,3.8],[5,1,3.9],[9,1.08,3.4],[13,.86,2.6],[18,.66,2.1],[24,.52,1.8],[30,.42,1.5],[35,.33,1.2],[39,.22,.8]];
   if(kurz)prof=[[-7,.5,1.6],[-5,.78,3],[-2,.9,3.7],[2,.97,3.9],[6,1,3.6],[9,.96,2.8],[10.5,.8,1.4],[11,.5,.3]];
   const NS=prof.length,RS=20,pos=[],col=[],idx=[],W=bh*1.25;
@@ -294,9 +294,9 @@ function skullLoft(bh,k,R,kurz){
       c=mixc(c,DK,Math.max(sstep(1,.45,eye),sstep(1,.4,nose),sstep(1,.5,fis)*.8));col.push(c[0],c[1],c[2])}}
   for(let i=0;i<NS-1;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+1,c=a+RS+1,e=c+1;idx.push(a,b,c,b,e,c)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
-  const parts=[g];for(let s=-1;s<=1;s+=2)parts.push(tube([V3(s*bh*.86*k*0+s*bh*.85,-2.6*k,-.6*k),V3(s*bh*.95,-1.2*k,-.2*k),V3(s*bh,-.05,0)],t=>lerp(1.9,1.5,t)*k,{rs:14,cap:false,tipLen:.1,col:()=>mixc(B1,B2,.6)}));
+  const parts=[g];for(let s=-1;s<=1;s+=2)parts.push(tube([V3(s*bh*.86*k*0+s*bh*.85,-2.6*k,-.6*k),V3(s*bh*.95,-1.2*k,-.2*k),V3(s*bh,rr?.12:-.05,0)],t=>Math.max(lerp(1.9,1.5,t)*k,(rr||0)*.95*sstep(.35,1,t)),{rs:14,cap:false,tipLen:.1,col:t=>mixc(mixc(B1,B2,.6),hex(0x6a4c33),rr?sstep(.7,.95,t):0)}));
   return merge(parts)}
-function skullDeer(bh,k){return skullLoft(bh,k/1.55)}
+function skullDeer(bh,k,rr){return skullLoft(bh,k/1.55,undefined,undefined,rr)}
 // ----- Keilergewaff -----
 // Bogen in der Ebene (a,b) mit seitlicher Drift: p(θ) = Rc·(sin θ, 1 − cos θ, drift·θ/Θ·… )
 function tuskPts(Lt,Th,drift,n,f0,f1){const Rc=Lt/Th,pts=[];for(let k=0;k<=n;k++){const th=Th*lerp(f0,f1,k/n);pts.push(V3(Rc*Math.sin(th),Rc*(1-Math.cos(th)),drift*th))}return {pts,Rc}}

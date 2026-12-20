@@ -4,7 +4,8 @@
 // dayT bleibt als „Dunkelheit“ für den Rest des Codes erhalten: 0 = 19:30 (Sonnenuntergang), 1 = Nacht,
 // negativ = heller Tag (−2 = Mittag). Alle anderen Stellen lesen dayT nur, die Uhr läuft hier.
 const TD={min:19*60+30,tag:1,phase:'',inited:false};
-const TD_RATE=()=>clockRate()/MP.dur;                   // Spielminuten pro echter Sekunde (Insel: 120/900)
+const TD_TEMPO=3;                                       // Jahreszeiten 12/2026: ein Spieltag dauert ca. 1 Stunde echt (vorher ca. 3 Stunden)
+const TD_RATE=()=>clockRate()/MP.dur*TD_TEMPO;          // Spielminuten pro echter Sekunde (Insel: 120/900 × 3)
 // Dunkelheit über den Tag (Minute → dayT), dazwischen linear
 const TD_CURVE=[[0,1],[270,1],[330,.62],[390,0],[480,-1],[750,-2],[1020,-1],[1170,0],[1290,1],[1440,1]];
 function tdDark(m){m=((m%1440)+1440)%1440;for(let i=0;i<TD_CURVE.length-1;i++){const a=TD_CURVE[i],b=TD_CURVE[i+1];if(m<=b[0])return a[1]+(b[1]-a[1])*(m-a[0])/(b[0]-a[0])}return 1}
