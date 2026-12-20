@@ -17,8 +17,9 @@ function initAudio(){if(ac)return;try{
   for(let i=0;i<n;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.5}
   const src=ac.createBufferSource();src.buffer=b;src.loop=true;windGain=ac.createGain();windGain.gain.value=.04;src.connect(windGain);windGain.connect(master);src.start();
 }catch(e){ac=null}}
-function noise(dur,o){o=o||{};if(!ac)return;try{const n=Math.max(1,ac.sampleRate*dur|0),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0),pw=o.pow||6;
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,pw);
+const noiseBuf={};   // „Flüssig“ (12/2026): Rauschpuffer je (Dauer, Kurve) einmal bauen statt bei jedem Schuss 60 000 Werte mit Math.pow zu füllen
+function noise(dur,o){o=o||{};if(!ac)return;try{const n=Math.max(1,ac.sampleRate*dur|0),pw=o.pow||6,key=n+'|'+pw+'|'+ac.sampleRate;let b=noiseBuf[key];
+  if(!b){b=noiseBuf[key]=ac.createBuffer(1,n,ac.sampleRate);const d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,pw)}
   const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type=o.type||'lowpass';fl.frequency.value=o.f||1500;fl.Q.value=o.q||1;
   const gn=ac.createGain();gn.gain.value=o.g||1;s.connect(fl);fl.connect(gn);gn.connect(master);if(o.fx)gn.connect(echo);s.start(ac.currentTime+(o.at||0))}catch(e){}}
 function tone(f0,f1,dur,o){o=o||{};if(!ac)return;try{const os=ac.createOscillator(),gn=ac.createGain();os.type=o.type||'sine';const t0=ac.currentTime+(o.at||0);

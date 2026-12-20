@@ -60,8 +60,27 @@ function prepareRoe(){
   GLBA.roeAnt=g;GLBA.roeAntM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55});
   GLBA.roeSpots=[];for(let i=0;i<rd.spots.length;i+=3)GLBA.roeSpots.push(new THREE.Vector3(rd.spots[i],rd.spots[i+1],rd.spots[i+2]));
 }
+// ---------- Augen: feucht, glänzend, mit hellem Glanzpunkt (nur Material, keine neue Textur) ----------
+// Augenmitten (Modellraum, vor dem Skelett) und Augapfel-Radius je Modell: Rot-, Reh- und Damwild teilen das Hirschmodell (deer), dazu Schwarzwild (boar) und Fuchs (fox).
+// Im Auge: Rauheit klein (nass), die Fläche wölbt sich leicht (dome), ein heller Punkt sitzt oben links (Fensterlicht, immer zur Kamera hin gerechnet). Außerhalb ändert sich nichts.
+const EYE_GLOSS={deer:{c:[[106.9,94.98,7.47],[107.2,95.03,-7.4]],r:1.9,dome:.3},boar:{c:[[7.4,64.59,72.66],[-7.4,64.59,72.66]],r:1.4,dome:.3},fox:{c:[[-.025,.3105,.2753],[.025,.3111,.2754]],r:.0075,dome:1,tint:1}};
+function eyeGloss(m,src){const E=EYE_GLOSS[src];if(!E||m.userData.eyeG||window.TL_AUGEN_ALT)return;m.userData.eyeG=1;   // TL_AUGEN_ALT: nur Prüfseite (?augen=alt) für Vorher-Bilder
+  const prev=m.onBeforeCompile,pk=m.customProgramCacheKey,f3=v=>'vec3('+v.map(x=>x.toFixed(5)).join(',')+')',R=E.r.toFixed(5),R2=(E.r*1.35).toFixed(5);
+  m.onBeforeCompile=function(sh,rd){if(prev)prev.call(this,sh,rd);
+    sh.vertexShader='varying vec3 vEyeP,vEyeD0,vEyeD1;\n'+sh.vertexShader.replace('#include <begin_vertex>',['#include <begin_vertex>','vEyeP=position;',
+      '{vec3 d0=position-'+f3(E.c[0])+',d1=position-'+f3(E.c[1])+';vec3 t0=normalMatrix*(mat3(skinMatrix)*d0),t1=normalMatrix*(mat3(skinMatrix)*d1);',
+      'vEyeD0=t0*(length(d0)/max(length(t0),1e-9))/'+R+';vEyeD1=t1*(length(d1)/max(length(t1),1e-9))/'+R+';}'].join('\n'));
+    sh.fragmentShader='varying vec3 vEyeP,vEyeD0,vEyeD1;\n'+sh.fragmentShader
+      .replace('#include <roughnessmap_fragment>',['#include <roughnessmap_fragment>',
+        'float eyeW=0.;vec3 eyeD=vec3(0.);{float d0=distance(vEyeP,'+f3(E.c[0])+'),d1=distance(vEyeP,'+f3(E.c[1])+');eyeW=smoothstep('+R2+','+R+',min(d0,d1));eyeD=d0<d1?vEyeD0:vEyeD1;}',
+        'roughnessFactor=mix(roughnessFactor,.07,eyeW);',
+        E.tint?'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,.8,.42),eyeW*.85);':'diffuseColor.rgb*=1.-.2*eyeW;'].join('\n'))
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+eyeD*eyeW*'+E.dome.toFixed(2)+');')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.97,.92)*smoothstep(.13,.055,length(eyeD.xy-vec2(-.28,.1)))*eyeW*1.4;')};
+  m.customProgramCacheKey=()=>(pk?pk.call(m):'')+'|eye'+src;m.needsUpdate=true}
 function roeShaderG(m,V){
   const n=GLBA.roeSpots.length,U={uTint:{value:new THREE.Vector3(...V.tint)},uKitz:{value:V.spots?1:0},uSp:{value:GLBA.roeSpots}};
+  m.userData.roeU=U;   // Jahreszeiten: Fellfarbe/Flecken je Monat (geweihfell.js)
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader='attribute vec4 rcS;attribute vec4 rcW;varying vec4 vS;varying vec3 vRaw;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvS=rcS;vRaw=position;');
     sh.fragmentShader='varying vec4 vS;varying vec3 vRaw;uniform float uKitz;uniform vec3 uTint;uniform vec3 uSp['+n+'];\n'+sh.fragmentShader.replace('#include <map_fragment>',[
@@ -134,11 +153,12 @@ const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_v=new THREE.Vector3(
 function boneRotate(bone,axisW,ang){if(!bone||!ang)return;bone.parent.getWorldQuaternion(_q);_ax.copy(axisW).applyQuaternion(_q.invert()).normalize();_q2.setFromAxisAngle(_ax,ang);bone.quaternion.premultiply(_q2)}
 function glbKindOK(kk){return !!GLB_VAR[kk]&&GLBA.ready&&GLBA.useIn()&&!!GLBA[GLB_VAR[kk].src]}
 function stripeShaderG(m){
-  m.onBeforeCompile=sh=>{
+  const U={uStr:{value:1}};m.userData.stripeU=U;   // Jahreszeiten: Streifen verblassen nach ca. 4 Monaten (geweihfell.js)
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader='varying vec3 vB;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=position;');
-    sh.fragmentShader='varying vec3 vB;\n'+sh.fragmentShader.replace('#include <map_fragment>',['#include <map_fragment>',
+    sh.fragmentShader='varying vec3 vB;uniform float uStr;\n'+sh.fragmentShader.replace('#include <map_fragment>',['#include <map_fragment>',
      'float ang=atan(abs(vB.x),vB.y-50.);float st=smoothstep(.1,.85,sin(ang*8.5+sin(vB.z*.05)*.6));',
-     'st*=smoothstep(-66.,-52.,vB.z)*(1.-smoothstep(44.,58.,vB.z))*smoothstep(26.,40.,vB.y);',
+     'st*=smoothstep(-66.,-52.,vB.z)*(1.-smoothstep(44.,58.,vB.z))*smoothstep(26.,40.,vB.y)*uStr;',
      'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.45,1.32,1.12)+vec3(.035,.025,.01),st*.45);'].join('\n'))};
   m.customProgramCacheKey=()=>'stripesG';
 }
@@ -156,7 +176,7 @@ function makeGLBAnimal(kk){
   const root=THREE.SkeletonUtils.clone(G.scene);if(src==='deer'){root.scale.setScalar(.01);root.rotation.y=-Math.PI/2}g.add(root);
   const bones={},mats=[];
   root.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.frustumCulled=false;o.raycast=()=>{};
-    if(o.isSkinnedMesh){o.material=o.material.clone();if(V.roe&&GLBA.roeOK)roeShaderG(o.material,V);else o.material.color.setRGB(...V.tint);if(V.stripes)stripeShaderG(o.material);if(src==='fox')foxShaderG(o.material);mats.push(o.material)}
+    if(o.isSkinnedMesh){o.material=o.material.clone();if(V.roe&&GLBA.roeOK)roeShaderG(o.material,V);else o.material.color.setRGB(...V.tint);if(V.stripes)stripeShaderG(o.material);if(src==='fox')foxShaderG(o.material);eyeGloss(o.material,src);mats.push(o.material)}
     else if(src==='deer'){o.visible=V.antler===1}
     else if(src==='fox'){}
     else{o.visible=V.tusk>0;if(V.tusk>0&&V.tusk!==1)scaleInPlace(o,V.tusk)}}});
@@ -240,4 +260,10 @@ function glbPose(a,dt){
   boneRotate(G.head,_lat,hx+(nb.length<3?px*.2:0));boneRotate(G.head,_up,py*.4);
   if(N)gangBeine(a,dt);
 }
-function glbUpdateAll(dt){for(const a of animals)if(a.glb)glbPose(a,dt)}
+// Beim Autofahren („Flüssig“, 12/2026): Wild weiter als 90 m wird nur jedes 3. Bild neu gestellt (mit dem aufgelaufenen Zeitschritt) – aus dem Auto nicht zu sehen. Zu Fuß: jedes Bild wie vorher.
+let glbBild=0;
+function glbUpdateAll(dt){glbBild++;const fahr=typeof FZ!=='undefined'&&FZ.driving&&typeof cam!=='undefined';let i=0;
+  for(const a of animals){if(!a.glb)continue;i++;
+    if(fahr&&a.state!=='down'){const p=a.g.position,dx=p.x-cam.position.x,dz=p.z-cam.position.z;
+      if(dx*dx+dz*dz>8100){a.lsDt=(a.lsDt||0)+dt;if((glbBild+i)%3)continue;glbPose(a,a.lsDt);a.lsDt=0;continue}}
+    a.lsDt=0;glbPose(a,dt)}}
