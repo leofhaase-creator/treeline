@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const ARGS=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
 const pre=process.argv[2]||'rn',port=process.argv[3]||'8000',w=+process.argv[4]||1180,h=+process.argv[5]||820,touch=process.argv[6]==='touch';
-const OUT=process.env.BILDER||'/var/tmp/tlpg/bilder/';const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const OUT=process.env.BILDER||'/var/tmp/tlpg/bilder/';require('fs').mkdirSync(OUT,{recursive:true});const sl=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({args:ARGS}),ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,deviceScaleFactor:1}),pg=await ctx.newPage(),errs=[];
  pg.on('pageerror',e=>errs.push(String(e)));pg.on('console',m=>{if(m.type()==='error'&&!/WebGL|GPU stall|swiftshader/i.test(m.text()))errs.push(m.text())});
  await pg.goto('http://localhost:'+port+'/test/trophaee-1219.html',{waitUntil:'load'});

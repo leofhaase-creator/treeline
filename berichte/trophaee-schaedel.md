@@ -31,6 +31,11 @@ Bilder (JPG, alle unter 150 KB) in `berichte/trophaee_schaedel/`:
 - Nicht von mir (wie im Bericht vom 19.12.): `fahrzeuge/migration_v7.js` meldet bei fest eingebauten alten Versionsnummern „FEHLER“ (auch mit unverändertem `save.js`); `release/migration_test.js` braucht Test-Spielstände, die nicht im Repo liegen.
 - Zeit: ein Bau einer Trophäe dauert im (langsamen) Testbrowser etwa 40 ms.
 
+## Prüfung wie /code-review (Stufe hoch)
+- **Wichtig, behoben:** Die Rückseite des Schädels wurde mit den erzeugten Rosenstöcken zusammen gemessen; ein Rosenstock hinter der Rückseite hätte den ganzen Schädel vom Schild gehoben, und der Test hätte es nicht gemerkt. Jetzt zählt nur der Scan-Schädel für die Auflage, die Rosenstock-Eckpunkte werden auf die Rückseite begrenzt, und `abstand.js` prüft beides getrennt.
+- Kleinigkeiten behoben: Warnung in der Konsole, falls ein Rosenstock die Schädelfläche nicht erreicht (der Test wertet sie als Fehler); geteilte Texturen (Schädel, Eiche) werden beim Schließen des Trophäenraums nicht mehr freigegeben; `CLAUDE.md`-Zeile zu `hirschtrophaeen.js` berichtigt; Prüfwerkzeuge legen den Bilderordner selbst an.
+- Bewusst offen gelassen: kein Zwischenspeicher für die Schädel-Geometrie (ca. 40 ms je Trophäe im langsamen Testbrowser); der Geweihwinkel wird still auf 0–35° begrenzt.
+
 ## Offene Punkte
 - Der Rosenstock ist eine erzeugte, glatte Form in Knochenfarbe, kein Scan; der Scan-Schädel selbst bleibt rau (Löcher, Fetzen), besonders in Nahaufnahmen und von der Seite.
 - Der Geweihwinkel ist auf 0°–35° begrenzt (`TBR.NEIG_MAX`, auch bei `?neigung=`): bei 40° bleibt nur 0,4 cm zur Wand, ab 45° würde das Geweih in die Wand stoßen. Standard ist 30° wie bisher.

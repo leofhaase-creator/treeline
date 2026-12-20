@@ -36,14 +36,14 @@ function schaedelTextur(){if(S.tex)return S.tex;const im=HT.TEX.image,c=document
   const d=x.getImageData(0,0,1024,1024),D=d.data;
   for(let i=0;i<D.length;i+=4){const r=D[i],g=D[i+1],b=D[i+2],l=(r*.3+g*.59+b*.11),w=clamp((l-62)/40,0,1),k=clamp(.62+l/230,.62,1.08);
     const tr=138*k,tg=131*k,tb=118*k,m=w*.93;D[i]=clamp(r+(tr-r)*m,0,255);D[i+1]=clamp(g+(tg-g)*m,0,255);D[i+2]=clamp(b+(tb-b)*m,0,255)}
-  x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.flipY=false;t.encoding=THREE.LinearEncoding;t.anisotropy=4;return S.tex=t}
+  x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.flipY=false;t.encoding=THREE.LinearEncoding;t.anisotropy=4;t.geteilt=true;return S.tex=t}
 // Eichenholz (Maserung): senkrechte, leicht wellige Linien auf warmem Braun, gezeichnet im Spiel
 function holzTextur(){if(S.holz)return S.holz;const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
   x.fillStyle='#7c5a37';x.fillRect(0,0,512,512);let s=12345;const R=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
   for(let i=0;i<150;i++){const px=R()*512,w=.6+R()*2.4,a=.05+R()*.14,dark=R()<.7;x.strokeStyle=dark?'rgba(52,30,12,'+a+')':'rgba(170,130,78,'+a+')';x.lineWidth=w;x.beginPath();
     const ph=R()*6,am=1+R()*3;for(let y=0;y<=512;y+=16){const xx=px+Math.sin(y*.012+ph)*am+Math.sin(y*.05+ph*2)*.6;if(y===0)x.moveTo(xx,y);else x.lineTo(xx,y)}x.stroke()}
   for(let i=0;i<14;i++){const px=R()*512,py=R()*512,r=4+R()*10;x.save();x.translate(px,py);x.scale(.45,1.5);x.strokeStyle='rgba(84,50,20,.22)';x.lineWidth=1.3;for(let k=1;k<4;k++){x.beginPath();x.arc(0,0,r*k*.4,0,7);x.stroke()}x.restore()}
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.LinearEncoding;t.anisotropy=4;return S.holz=t}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.LinearEncoding;t.anisotropy=4;t.geteilt=true;return S.holz=t}
 
 // ---------- Schild: Wappenform, abgeschrägte Kante, flach (Rückseite z = 0) ----------
 function schild(W,H,Dk){const sh=new THREE.Shape(),w=W/2,h=H/2;
@@ -120,7 +120,7 @@ function eckLicht(sg){if(S.lum&&S.lum.n===sg.attributes.position.count)return S.
 function rosenstock(sg,ziel){
   const P=sg.attributes.position,U=sg.attributes.uv,I=sg.index.array,n=P.count,v=V3(0,0,0),d=V3(0,0,0),lum=eckLicht(sg),NU=40,J=RS_PROFIL.length;
   // 1) Was um die Rose herum höher steht als eine flache Kappe, wird entlang der Rosenachse auf die Kappe gedrückt (die Kappe liegt unter Stange und Rose)
-  const pos=Array.from(P.array),uv=Array.from(U.array),idx=Array.from(I);
+  const pos=Array.from(P.array),uv=Array.from(U.array),idx=Array.from(I);let z0=1e9;for(let i=0;i<n;i++)z0=Math.min(z0,pos[i*3+2]);   // z0 = Rückseite des Scan-Schädels
   for(let i=0;i<n;i++){v.set(pos[i*3],pos[i*3+1],pos[i*3+2]);let ch=false;
     for(const z of ziel){d.copy(v).sub(z.c);const h=d.dot(z.n)/z.rb,rho=Math.sqrt(Math.max(0,d.lengthSq()/(z.rb*z.rb)-h*h));
       if(rho<RS_CAP_R1){const cap=RS_CAP_K*sstep(RS_CAP_R0,RS_CAP_R1,rho);if(h>cap){v.addScaledVector(z.n,(cap-h)*z.rb);ch=true}}}
@@ -135,19 +135,21 @@ function rosenstock(sg,ziel){
     const nah=[];{const A=V3(0,0,0),B=V3(0,0,0),C=V3(0,0,0);for(let t=0;t<I.length;t+=3){A.set(pos[I[t]*3],pos[I[t]*3+1],pos[I[t]*3+2]);B.set(pos[I[t+1]*3],pos[I[t+1]*3+1],pos[I[t+1]*3+2]);C.set(pos[I[t+2]*3],pos[I[t+2]*3+1],pos[I[t+2]*3+2]);
       if(A.distanceTo(z.c)<4*z.rb||B.distanceTo(z.c)<4*z.rb||C.distanceTo(z.c)<4*z.rb)nah.push([A.clone(),B.clone(),C.clone()])}}
     const treffer=(o,dir,len)=>{ray.origin.copy(o);ray.direction.copy(dir);let best2=1e9;for(const [A,B,C] of nah)if(ray.intersectTriangle(A,B,C,false,hp)){const dd=hp.distanceTo(o);if(dd<best2&&dd<=len)best2=dd}return best2};
-    const L=[];for(let i=0;i<=NU;i++){const a=i/NU*Math.PI*2,jit=1+.025*Math.sin(a*5+z.c.x),lin=RS_PROFIL.map(([h,r])=>z.c.clone().addScaledVector(nn,h*z.rb).addScaledVector(e1,Math.cos(a)*r*z.rb*jit).addScaledVector(e2,Math.sin(a)*r*z.rb*jit));
+    let lose=false;const L=[];for(let i=0;i<=NU;i++){const a=i/NU*Math.PI*2,jit=1+.025*Math.sin(a*5+z.c.x),lin=RS_PROFIL.map(([h,r])=>z.c.clone().addScaledVector(nn,h*z.rb).addScaledVector(e1,Math.cos(a)*r*z.rb*jit).addScaledVector(e2,Math.sin(a)*r*z.rb*jit));
       // Linie endet an der Schädelfläche (+ kleiner Einlass); trifft sie den Schädel nicht, wird sie unten entlang der Achse bis zur Fläche verlängert
       let cut=false;for(let j=0;j<J-1&&!cut;j++){const dv=lin[j+1].clone().sub(lin[j]),len=dv.length();dv.normalize();const t=treffer(lin[j],dv,len);
         if(t<1e9){const e=lin[j].clone().addScaledVector(dv,t+.1*z.rb);for(let m=j+1;m<J;m++)lin[m].copy(e);cut=true}}
       if(!cut){const dn=nn.clone().negate(),t=treffer(lin[J-1],dn,1.6*z.rb);
         if(t<1e9)lin[J-1].addScaledVector(dn,t+.1*z.rb);
         else{let bd=1e9;const bp=V3(0,0,0);for(const [A,B,C] of nah){tri.set(A,B,C);tri.closestPointToPoint(lin[J-1],cp);const dd=cp.distanceTo(lin[J-1]);if(dd<bd){bd=dd;bp.copy(cp)}}   // Schädel seitlich: zur nächsten Stelle der Fläche
-          if(bd<1.6*z.rb){const r=bp.clone().sub(lin[J-1]).normalize();lin[J-1].copy(bp).addScaledVector(r,.1*z.rb)}}}
+          if(bd<1.6*z.rb){const r=bp.clone().sub(lin[J-1]).normalize();lin[J-1].copy(bp).addScaledVector(r,.1*z.rb)}else lose=true}}
       L.push(lin)}
+    if(lose)console.warn('Rosenstock: Schädelfläche nicht erreicht (Rose',z.c.toArray().map(x=>+x.toFixed(1)).join(','),')');
     for(let j=0;j<J;j++)for(let i=0;i<=NU;i++){const q=L[i][j],a=i/NU*Math.PI*2;pos.push(q.x,q.y,q.z);uv.push(bu+Math.cos(a)*RS_PROFIL[j][1]*.006,bv+Math.sin(a)*RS_PROFIL[j][1]*.006+RS_PROFIL[j][0]*.01)}
     for(let j=0;j<J-1;j++)for(let i=0;i<NU;i++){const a=base+j*(NU+1)+i,b=a+NU+1;idx.push(a,b,a+1,a+1,b,b+1)}
     const mitte=pos.length/3,q0=V3(0,0,0);for(let i=0;i<NU;i++)q0.add(L[i][J-1]);q0.multiplyScalar(1/NU);pos.push(q0.x,q0.y,q0.z);uv.push(bu,bv+RS_PROFIL[J-1][0]*.01);   // Boden zu
     const letzt=base+(J-1)*(NU+1);for(let i=0;i<NU;i++)idx.push(letzt+i,mitte,letzt+i+1)});
+  for(let i=2;i<pos.length;i+=3)if(pos[i]<z0)pos[i]=z0;   // nichts hinter die Rückseite des Schädels (sonst höbe es den ganzen Schädel vom Schild)
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();return g}
 
 // ---------- Trophäe bauen ----------
@@ -173,7 +175,7 @@ function bau(T,opt){opt=opt||{};const pa=paar(T);if(!pa)return null;
   kopf.add(pa);kopf.matrixAutoUpdate=false;kopf.matrix.copy(MA);
   // Schädel in Schild-Raum: Grenzen; tiefster Punkt auf die Schildfläche
   const v=V3(0,0,0),P=sg.attributes.position;let zmin=1e9,ymin=1e9,ymax=-1e9,xmax=0;
-  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(Hs);if(v.z<zmin)zmin=v.z;if(v.y<ymin)ymin=v.y;if(v.y>ymax)ymax=v.y;xmax=Math.max(xmax,Math.abs(v.x))}
+  for(let i=0;i<sg0.attributes.position.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(Hs);if(v.z<zmin)zmin=v.z;if(v.y<ymin)ymin=v.y;if(v.y>ymax)ymax=v.y;xmax=Math.max(xmax,Math.abs(v.x))}
   const Dk=2.2,W=Math.max(2*xmax*2.05,30),H=(ymax-ymin)*1.5+14,board=schild(W,H,Dk);
   // Schild: Rückseite z = 0, Mitte so, dass der Schädel mittig sitzt
   board.position.set(0,(ymin+ymax)/2+(ymax-ymin)*.02,0);
