@@ -1,4 +1,4 @@
-// Benannte Stücke 12/2026: dieselben künstlichen Stände v1–v11 wie migration_v12.js, jetzt bis zur aktuellen Version (v12).
+// Benannte Stücke 12/2026: dieselben künstlichen Stände v1–v11 wie migration_v11.js, jetzt bis zur aktuellen Version (v12).
 // Zusätzlich: benannt null bei allen alten Ständen (auch im abgelegten Stand), v12 mit benannten Stücken bleibt vollständig, kaputte Zeilen werden bereinigt, nichts wird gelöscht.
 // Aufruf: node werkzeuge/browsertests/jahreszeiten/migration_v12.js js/save.js
 const fs=require('fs'),vm=require('vm');const store={};

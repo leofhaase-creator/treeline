@@ -8,7 +8,7 @@
 //   Wird ein markiertes Stück erlegt, steht der Name in der Auswertung (Titel, Streckenbericht) und an der Trophäe; die Marke bleibt in der Liste.
 // Liste: Einstellungen (Zahnrad) → „Meine Marken“: Nummer, Name, Art, zuletzt gesehen (Spieltag, Monat, Jahr, grober Ort), Alter und Sterne damals und beim letzten Scannen.
 //   Das Spiel verrät NICHT, ob das Stück noch lebt (nur, ob du es selbst erlegt hast). Umbenennen, Marke löschen (mit Nachfrage).
-// Spielstand (SAVE_V 11): marken = {n: nächste Nummer, l: [[id, seed, nr, name, kk, t, m0, s0, erlegt, g], …]} (siehe save.js, saveMarken).
+// Spielstand (ab SAVE_V 11, jetzt 12): marken = {n: nächste Nummer, l: [[id, seed, nr, name, kk, t, m0, s0, erlegt, g], …]} (siehe save.js, saveMarken).
 //   t = Monat (JL.abs) · m0 = Alter in Monaten beim Markieren · s0 = Sterne beim Markieren (0 = keine) · erlegt = 0 oder Monat des eigenen Schusses · g = null oder zuletzt gesehen [t, Spieltag, Ort, Alter in Monaten, Sterne, kk]
 // BENANNTE STÜCKE (nur im Testordner: BEN = window.TL_TESTORDNER, im echten Spiel bleibt alles wie oben): Der Knopf heißt „Benennen“, der Vorschlag ist Tierart + Nummer („Rothirsch 12“), ein eigener Name geht auch.
 //   Ein benanntes Stück verschwindet nie aus dem Bestand: nicht beim Monatswechsel, nicht beim Neubefüllen (WB.start), nicht beim Speichern und Laden, nicht wenn das Gebiet geleert wird.
