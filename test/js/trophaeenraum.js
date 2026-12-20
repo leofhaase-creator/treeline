@@ -57,7 +57,7 @@ function schild(zeilen,w,h){const c=document.createElement('canvas');c.width=512
 
 // ---------- Raum bauen ----------
 const heisst=t=>t.kk==='rehbock'?'Rehbock':t.kk==='damhirsch'?'Damhirsch':'Rothirsch';
-function frei(){if(R.root){R.sc.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry!==HT.SCH)o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()});R.root=null}R.hits=[]}
+function frei(){if(R.root){R.sc.remove(R.root);R.root.traverse(o=>{if(o.isMesh&&o.geometry&&!HT.geteilt(o.geometry))o.geometry.dispose();if(o.material&&o.material.map)o.material.map.dispose()});R.root=null}R.hits=[]}
 function bauen(){
   const L=HT.sorted(),key=L.map(t=>t.id).join(',');if(R.root&&key===R.key)return;R.key=key;frei();R.n=L.length;
   if(!R.sc){const s=R.sc=new THREE.Scene();s.background=new THREE.Color(0x1d150e);s.add(new THREE.HemisphereLight(0xfff1dc,0x3a2a1c,.75));

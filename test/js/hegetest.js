@@ -30,18 +30,23 @@ const b=document.createElement('button');b.id='hgBtn';b.textContent='Hege';docum
 const p=document.createElement('div');p.id='hgPanel';
 p.innerHTML='<h3>Hege-Test (nur Testordner)</h3><div class="st" id="hgSt"></div>'+
   '<div class="r"><button data-h="monat">Nächster Monat</button><button data-h="leer">Gebiet leeren</button></div>'+
-  '<div class="st">Marken setzt du im Fernglas (Knopf „Markieren“, am Laptop Taste H). Hier kannst du ein markiertes Stück herbeirufen.</div>'+
+  '<div class="r"><button data-h="jahr">+ 1 Jahr</button><button data-h="neu">Bestand neu füllen</button></div>'+
+  '<div class="st">Stücke benennst du im Fernglas (Knopf „Benennen“, am Laptop Taste H). Benannte Stücke sind vor dem Sterben geschützt (nur Schuss oder sehr hohes Alter). Hier kannst du sie herbeirufen.</div>'+
   '<div id="hgListe"></div>';
 document.body.appendChild(p);
 ['pointerdown','touchstart','click','keydown','keyup'].forEach(ev=>{[b,p].forEach(e=>e.addEventListener(ev,x=>x.stopPropagation()))});
 b.addEventListener('click',()=>{const o=p.style.display!=='flex';p.style.display=o?'flex':'none';if(o)liste()});
 p.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const h=t.dataset.h;
-  if(h==='monat')naechsterMonat();else if(h==='leer')leeren();else if(h==='ruf')rufen(+t.dataset.id,+t.dataset.seed)});
+  if(h==='monat')naechsterMonat();else if(h==='jahr')jahr();else if(h==='neu')neuFuellen();else if(h==='leer')leeren();else if(h==='ruf')rufen(+t.dataset.id,+t.dataset.seed)});
 })();
 
 // ---------- Test-Knöpfe ----------
 function naechsterMonat(){if(typeof JL==='undefined')return;JL.weiter();msg('Nächster Monat: '+JL.MON[JL.monat-1]+(JL.monat===1?' · Jahr '+JL.jahr:'')+' · Bestand: '+WB.anzahl+' Stücke',3.2);liste()}
 function leeren(){let n=0;for(let i=animals.length-1;i>=0;i--){const a=animals[i];if(a.state==='down'||a.wounded)continue;scene.remove(a.g);a.removed=true;animals.splice(i,1);n++}msg('Gebiet leer ('+n+' Stücke weg) – das Wild kommt neu aus dem Bestand',3);liste()}
+// Ein Jahr vorspulen (12 Monatswechsel: Altern, Verluste, Setzen) – benannte Stücke bleiben, bis sie über dem Höchstalter + WB.BENANNT_PLUS Jahre sind
+function jahr(){if(typeof JL==='undefined')return;for(let i=0;i<12;i++)JL.weiter();msg('+ 1 Jahr: '+JL.MON[JL.monat-1]+' · Jahr '+JL.jahr+' · Bestand: '+WB.anzahl+' Stücke',3.2);liste()}
+// Neuer Bestand wie beim Start eines neuen Spiels (WB.start): alle Stücke werden neu gewürfelt – benannte Stücke legt marken.js danach wieder hinein
+function neuFuellen(){const x=WB.anzahl;WB.start();leeren();msg('Bestand neu gefüllt ('+x+' → '+WB.anzahl+' Stücke) – benannte Stücke bleiben',3.4);liste()}
 // Markiertes Stück herbeirufen: wie eine Gruppe aus dem Bestand, nur mit diesem einen Stück (geht nur, wenn es lebt und nicht schon da ist)
 function rufen(id,seed){const x=WB.stueck(id);if(!x||x.seed!==seed){msg('Dieses Stück gibt es nicht mehr (erlegt oder gestorben)',3);return}
   if(WB.imSpiel().has(x.id)){msg('Das Stück ist schon im Gebiet',2.4);return}
@@ -53,7 +58,7 @@ function liste(){const st=$('hgSt'),L=$('hgListe');if(!st||!L)return;
   const M=typeof MARKE!=='undefined'?MARKE.alle():[],t=jetzt();
   st.textContent=(typeof JL!=='undefined'?JL.MON[JL.monat-1]+' · Jahr '+JL.jahr+' · ':'')+'Bestand '+WB.anzahl+' Stücke · '+M.length+' Marken';
   L.innerHTML=M.length?M.map(mk=>{const x=WB.stueck(mk.id),ok=x&&x.seed===mk.seed;
-    let z;if(!ok)z='nicht mehr im Bestand (erlegt, gestorben oder neuer Spielstand)';else{z=NAME(WB.kk(x,t))+' · '+alt(WB.alterM(x,t))+(WB.sterne(x,t)?' · '+MARKE.sterneText(WB.sterne(x,t)):'')+(WB.imSpiel().has(x.id)?' · im Gebiet':'')}
+    let z;if(!ok)z='nicht mehr im Bestand (erlegt, gestorben oder neuer Spielstand)';else{z=(typeof MARKE!=='undefined'&&MARKE.geschuetzt&&MARKE.geschuetzt(x)?'GESCHÜTZT bis '+WB.grenzeJahre(x)+' Jahre · ':'')+NAME(WB.kk(x,t))+' · '+alt(WB.alterM(x,t))+(WB.sterne(x,t)?' · '+MARKE.sterneText(WB.sterne(x,t)):'')+(WB.imSpiel().has(x.id)?' · im Gebiet':'')}
     return '<div class="m"><span><b style="color:#f2d058">Nr. '+mk.nr+'</b> '+esc(mk.name)+'<br><small style="opacity:.8">'+esc(z)+'</small></span>'+(ok?'<button data-h="ruf" data-id="'+mk.id+'" data-seed="'+mk.seed+'">Herbeirufen</button>':'')+'</div>'}).join(''):'<div class="st">Noch keine Marken.</div>'}
 
 return {rufen,liste,leeren,naechsterMonat};
