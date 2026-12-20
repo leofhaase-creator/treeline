@@ -4,6 +4,14 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  // Release 20.12.2026
+  {v:'2026-12-20',titel:'Trophäen, Lodge-Alltag, Sterne und Marken',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Trophäen hängen auf einem Eichenschild wie im Foto: der Schädel flach, das Geweih ungebogen. An der Lodge-Wand hängt dein stärkster Hirsch, das Schild „Trophäen ansehen“ zeigt alle in groß.',
+    'Stücke benennen: Im Fernglas „Benennen“ (Laptop: H) – Tierart und Nummer oder ein eigener Name. Benannte Tiere verschwinden nie aus dem Revier, nur durch deinen Schuss oder sehr hohes Alter.',
+    'Sterne im Fernglas zeigen das Potenzial von Hirschen und Rehböcken. Wer die schwachen erlegt und die starken schont, bekommt stärkeren Nachwuchs.',
+    'Lodge-Alltag: Haupt ansehen, Schlafen (1 Monat oder 1 Jahr), Aufbrechen ist Pflicht. Der Schuss ruckelt nicht mehr, Autofahren läuft ruhiger, der Fuchs läuft sauber.',
+    'Auswertung: Bei „Fell: an“ sind keine Knochen und Muskeln mehr zu sehen, Knochen und Organe bleiben im Körper.']},
   // Wild & Trophäen 18.12.2026
   {v:'2026-12-18',titel:'Wild & Trophäen',punkte:[
     'Dein Spielstand bleibt komplett erhalten.',
