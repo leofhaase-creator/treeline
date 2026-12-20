@@ -107,6 +107,7 @@ function buildReview(){
   let spL=L*1.25,spV=.9;
   if(hull.length)try{for(let n=0;n<16;n++){let ok=true;for(let i=0;i<=8;i++){const q=P(.45,spV);q.z+=(i/8-.5)*spL;if(!inside(g.localToWorld(q),.6)){ok=false;break}}if(ok)break;spL*=.92;spV-=.015}}catch(e){spL=L*.9;spV=.85}
   if(!r.ana){const sp=new THREE.Mesh(new THREE.CylinderGeometry(H*.03,H*.03,spL,10),revMat(null,0xeeeadf,1));sp.rotation.x=Math.PI/2;sp.position.copy(P(.45,spV));org.add(sp)}
+  if(revFur==='an')org.visible=false;   // Fell deckend: nichts Inneres (auch nicht bei älteren Schüssen ohne Anatomie)
   // Schusskanal
   const A=r.path.inL,B=r.path.outL,d=B.clone().sub(A),len=d.length(),dn=d.clone().normalize();
   const tube=(p,q,rad,col,op)=>{const v=q.clone().sub(p),l=v.length();const c=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,l,10),new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op,depthTest:op>=1}));
@@ -125,7 +126,7 @@ function buildReview(){
   const names=r.onPath.map(o=>ZONE_NAME[o]||o).join(' → ');
   if(!r.ana)$('revInfo').textContent=(r.miss?'Vorbei: '+r.miss.cm+' cm an der Körpermitte vorbei, '+r.miss.txt:'Schusskanal: '+names)+'\n'+r.result;
   $('revIn').textContent=r.miss?'Kugel':'Einschuss';$('revOut').textContent=r.ana&&!r.ana.durch?'Geschoss steckt':'Ausschuss';$('revOut').style.visibility=r.miss?'hidden':'visible';
-  {const lg=$('revLeg');if(lg){if(!lg.dataset.alt)lg.dataset.alt=lg.innerHTML;lg.innerHTML=r.ana&&typeof ANA!=='undefined'?(revMus&&r.ana.musV?ANA.musLegendHTML():ANA.legendHTML(r.ana.src||'')):lg.dataset.alt}}
+  {const lg=$('revLeg');if(lg){if(!lg.dataset.alt)lg.dataset.alt=lg.innerHTML;lg.innerHTML=revFur==='an'?'<div style="opacity:.75">Fell ist „an“ – Organe, Knochen und Muskeln sind verdeckt. Stell das Fell auf „halb“ oder „aus“.</div>':r.ana&&typeof ANA!=='undefined'?(revMus&&r.ana.musV?ANA.musLegendHTML():ANA.legendHTML(r.ana.src||'')):lg.dataset.alt}}
   // Schicht „Muskeln“ und Reiter „Wildbret“: Liste Teilstück · verwertbar · Wertverlust
   {const mb=$('revMus'),cl=$('revCuts'),has=!!(r.ana&&r.ana.musV&&typeof ANA!=='undefined');if(mb){mb.style.display=has?'':'none';mb.classList.toggle('on',revMus)}
     if(cl)cl.innerHTML=has?ANA.cutsHTML(r.ana.musV)+'<div class="cutNote">Stand nach diesem Schuss'+(r.kg?' · '+r.kg+' kg':'')+' · Werte = zerwirkt verkauft. Mit „Muskeln“ siehst du die Teilstücke am Stück.</div>':'<div class="cutNote">Für dieses Stück gibt es keine Teilstück-Liste.</div>'}$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;

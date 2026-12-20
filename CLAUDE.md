@@ -1,4 +1,4 @@
-# Treeline – Regeln (Stand: Release 12/2026)
+# Treeline – Regeln (Stand: Release 20.12.2026)
 
 - Spiel „Treeline“: 3D-Jagdspiel im Browser (three.js r128 in `lib/`). Gespielt wird auf dem iPad im Querformat, Freunde spielen am Laptop.
 - Antworten auf Deutsch, ohne Gendern, in einfacher Sprache – der Auftraggeber programmiert nicht selbst.
@@ -54,7 +54,7 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - jahreslauf.js – Monat/Jahr, Umgebung je Jahreszeit – `JL`
 - jahreszeit_werte.js – gemeinsame Werte-Tabelle je Monat (Farben, Fell, Geweih) – `JZW`
 - jagdzeiten.js – Jagdzeiten je Art und Monat – `JZ`
-- marken.js – Marken im Fernglas (Knopf „Markieren“, Taste H), Namen, Liste „Meine Marken“ in den Einstellungen, Spielstand-Feld `marken`; **nur im Testordner** (`window.TL_TESTORDNER`): Knopf „Benennen“ mit Vorschlag „Tierart + Nummer“, Spielstand-Feld `benannt` (benannte Stücke bleiben im Bestand, siehe `wildbestand.js`) – `MARKE`
+- marken.js – Marken im Fernglas (Knopf „Markieren“, Taste H), Namen, Liste „Meine Marken“ in den Einstellungen, Spielstand-Feld `marken`; seit Release 20.12.2026 auch im echten Spiel (`BEN`): Knopf „Benennen“ mit Vorschlag „Tierart + Nummer“, Spielstand-Feld `benannt` (benannte Stücke bleiben im Bestand, siehe `wildbestand.js`) – `MARKE`
 - range.js – Schießstand (Revier, Scheibe, Einschießen) – `RG isStand`
 - schiessstand.js – freies Üben am Schießstand, Fuchs-Scheibe – `RANGE_FREE rfEnter`
 - vehicle.js – Quad, Carry, Truck – `FZT FZ fzMake`
@@ -74,7 +74,7 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - wildgruppen.js – Wild erscheint, zieht, Rudel – `WG`
 - wildlichtung.js – mehr Wild auf Lichtungen vor Kanzeln – `WLICHT`
 - hauptansicht.js – Auswertung: orangener Knopf „Haupt ansehen“ unten rechts vor „Zurück“ (Kamera fliegt an Kopf und Geweih) – `HAUPT`
-- muskeln_innen.js – Schussanalyse: Muskeln bleiben im Körper (Eckpunkte außerhalb der Trefferzonen werden zurückgesetzt) – `MUSI`
+- muskeln_innen.js – Schussanalyse: Muskeln bleiben im Körper (Eckpunkte außerhalb der Trefferzonen werden zurückgesetzt), Knochen und Organe bleiben hinter der Haut (`MUSI.haut/innenHaut`); bei „Fell: an“ zeigt `anatomie.js` `review` nichts Inneres – `MUSI`
 - health.js – Gesundheit, Anschuss, Schweiß-Zeichen – `hpHit updateHealth ANSCHUSS`
 - blood.js – Blut: Flecken, Spritzer, Fährte – `BLOOD_FX addDecal`
 - review.js – Shot-Review (Treffer am durchsichtigen Stück) – `recordShot revScene`
