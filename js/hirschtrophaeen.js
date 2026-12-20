@@ -198,7 +198,7 @@ function haengen(g,x,yc,platzB,platzH,wz,kmax,tiefMax){g.scale.setScalar(1);g.po
   k=Math.min(kmax||.0085,platzB/(b.max.x-b.min.x),platzH/(b.max.y-b.min.y),tiefMax?tiefMax/Math.max(.01,b.max.z):1e9),cx=(b.min.x+b.max.x)/2,cy=(b.min.y+b.max.y)/2;
   return {k,tief:wandFit(g,k,x-cx*k,yc-cy*k,wz)}}
 // ---------- Präparierte Trophäe: Schädel auf Eichenschild + Geweih (Anzeige-Raum cm, Wand = Ebene z = 0) ----------
-// Gebaut in js/trophaeenbrett.js (TBR): das Geweih ist dasselbe Netz wie am lebenden Stück und wird nie gebogen; der Schädel steht schräg auf dem Schild (?neigung=).
+// Gebaut in js/trophaeenbrett.js (TBR): das Geweih ist dasselbe Netz wie am lebenden Stück und wird nie gebogen; der Schädel liegt flach auf dem Schild, nur das Geweih steht im Winkel zur Wand (?neigung=).
 function trophyGroup(T){
   if(typeof TBR!=='undefined'){try{const g=TBR.bau(T);if(g)return g}catch(e){console.warn('Trophäe:',e)}}
   // Notlösung (Scan-Geweih nicht geladen): altes Geweih aus HT.geo flach auf dem Brett-Schädel, ungebogen

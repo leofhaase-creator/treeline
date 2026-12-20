@@ -1,7 +1,7 @@
 'use strict';
 // ===================== Treeline – Prüfseite „Trophäe auf Eichenschild“ (nur Testordner, 19.12.2026) =====================
 // Zeigt jede Trophäe so, wie sie im Spiel (Lodge-Wand, Trophäenansicht, Trophäenraum) gebaut wird: TBR.bau(T) aus js/trophaeenbrett.js.
-// Das Geweih ist dasselbe Netz wie am lebenden Stück (nie gebogen, gestaucht oder verformt); der Schädel steht schräg auf dem Eichenschild.
+// Das Geweih ist dasselbe Netz wie am lebenden Stück (nie gebogen, gestaucht oder verformt); der Schädel liegt flach auf dem Eichenschild, nur das Geweih steht im Winkel zur Wand (Neigung).
 // „Alle Stücke“ = jede Stufe in schwach/mittel/stark (Damhirsch: drei Varianten), antippen = Einzelansicht (drehen, zoomen).
 // „Kopf“ zeigt dieselben Stangen am Schädel in der Kopf-Lage (ohne Schild), wie am lebenden Stück.
 // Adresse: test/trophaee-1219.html?neigung=30 · ?art=dam|reh|rot · ?alle=1 · ?st=4&kg=.5&seed=777
@@ -49,8 +49,8 @@ function entsorgen(g){if(!g)return;g.traverse(o=>{if(o.isMesh&&o.geometry&&!HT.g
 let akt=null,G=null,KOPF=false,ans='schraeg';   // akt = {art,z,sp,nr,T}
 function bauen(){if(G){scene.remove(G);entsorgen(G);G=null}if(!akt)return;
   akt.T=daten(akt.art,akt.z,akt.sp,akt.nr);if(!akt.T)return;
-  G=TBR.bau(akt.T);if(!G)return;
-  if(KOPF){G.userData.kopf.matrix.identity();G.userData.kopf.updateMatrixWorld(true);G.userData.brett.visible=false;wand.visible=false}else wand.visible=true;
+  G=TBR.bau(akt.T,KOPF?{kopf:true}:null);if(!G)return;
+  if(KOPF){G.userData.brett.visible=false;wand.visible=false}else wand.visible=true;
   scene.add(G);G.updateMatrixWorld(true);ansicht(ans,true);hinweis()}
 function masse(){return HT.masse(G)}
 function ansicht(a,ohneRueck){ans=a;const m=masse(),c=V3((m.min.x+m.max.x)/2,(m.min.y+m.max.y)/2,(m.min.z+m.max.z)/2),r=Math.max(m.max.x-m.min.x,m.max.y-m.min.y,(m.max.z-m.min.z)*1.1)/2;
@@ -62,7 +62,7 @@ function ansicht(a,ohneRueck){ans=a;const m=masse(),c=V3((m.min.x+m.max.x)/2,(m.
   else{cv.yaw=.75;cv.pitch=.18;cv.dist=d}
   if(!ohneRueck)for(const b of document.querySelectorAll('#ansichten button'))b.classList.toggle('on',b.dataset.a===a);
   dirty=true}
-function hinweis(){const T=akt&&akt.T;$g('hinweis').textContent=T?(ART[akt.art]+' · '+(T.name||'')+(T.pts!=null?' · '+(Math.round(T.pts*10)/10)+' CIC':'')+' · Neigung '+Math.round(TBR.neigung)+'°'+(KOPF?' · Kopf':'')):''}
+function hinweis(){const T=akt&&akt.T;$g('hinweis').textContent=T?(ART[akt.art]+' · '+(T.name||'')+(T.pts!=null?' · '+(Math.round(T.pts*10)/10)+' CIC':'')+' · Geweihwinkel '+Math.round(TBR.neigung)+'°'+(KOPF?' · Kopf':'')):''}
 function einzel(a,z,sp,nr){akt={art:a,z,sp,nr};$g('alle').style.display='none';bauen()}
 
 // ---------- Übersicht ----------
@@ -83,7 +83,7 @@ function uebersicht(){const my=++GEN,gt=$g('gitter');gt.innerHTML='';
   let i=0;const schritt=()=>{if(my!==GEN||i>=jobs.length)return;const j=jobs[i++];
     try{const T=daten(art,j.z,j.sp,j.nr);if(T){vorschauBild(T,j.cv);j.t.textContent=(T.name||'')+(T.pts!=null?' · '+(Math.round(T.pts*10)/10)+' CIC':'')}else j.t.textContent='nicht geladen'}catch(e){j.t.textContent='Fehler';console.warn(e)}
     setTimeout(schritt,8)};schritt();
-  $g('hinweis').textContent=ART[art]+' – alle Stücke · Neigung '+Math.round(TBR.neigung)+'° · antippen für Einzelansicht'}
+  $g('hinweis').textContent=ART[art]+' – alle Stücke · Geweihwinkel '+Math.round(TBR.neigung)+'° · antippen für Einzelansicht'}
 
 // ---------- Eingabe ----------
 const pts=new Map();let pinch=0;
@@ -95,7 +95,7 @@ const ende=e=>{pts.delete(e.pointerId);pinch=0};renderer.domElement.addEventList
 renderer.domElement.addEventListener('wheel',e=>{cv.dist=clamp(cv.dist*(1+e.deltaY*.001),6,1500);dirty=true;e.preventDefault()},{passive:false});
 addEventListener('resize',groesse);
 
-function neigungSetzen(w){TBR.neigung=clamp(w,0,70);$g('nW').textContent=Math.round(TBR.neigung)+'°';if($g('alle').style.display==='block')uebersicht();else bauen()}
+function neigungSetzen(w){TBR.neigung=clamp(w,0,TBR.NEIG_MAX);$g('nW').textContent=Math.round(TBR.neigung)+'°';if($g('alle').style.display==='block')uebersicht();else bauen()}
 $g('nM').onclick=()=>neigungSetzen(TBR.neigung-5);$g('nP').onclick=()=>neigungSetzen(TBR.neigung+5);
 $g('bAlle').onclick=()=>uebersicht();
 $g('bVar').onclick=()=>{SEEDV=(Math.imul(SEEDV,1664525)+1013904223)>>>0;if($g('alle').style.display==='block')uebersicht();else if(akt){akt.nr=(akt.nr||0)+100;bauen()}};
