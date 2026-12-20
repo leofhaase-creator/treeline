@@ -94,7 +94,7 @@ function buildReview(){
     m.scale.copy(s0).multiplyScalar(.25);m.position.copy(c0).lerp(mid,.5)};
   // Organe wie auf der Schusszeichen-Tafel
   const org=new THREE.Group();g.add(org);
-  if(r.ana&&typeof ANA!=='undefined'){ANA.review(g,r.ana,H,{mus:revMus,org:revOrg,bone:revBone})}
+  if(r.ana&&typeof ANA!=='undefined'){ANA.review(g,r.ana,H,{mus:revMus,org:revOrg,bone:revBone,fur:revFur})}
   else if(r.o3&&r.o3.length){
     for(const o of r.o3){const b=g.getObjectByName(o.b);if(!b)continue;const k=o.n,hit=r.onPath.includes(k);
       const m=new THREE.Mesh(new THREE.SphereGeometry(1,28,18),revMat(null,ORG_COL[k],hit?1:.85));if(hit)m.material.emissive=new THREE.Color(ORG_COL[k]).multiplyScalar(.35);
@@ -107,6 +107,7 @@ function buildReview(){
   let spL=L*1.25,spV=.9;
   if(hull.length)try{for(let n=0;n<16;n++){let ok=true;for(let i=0;i<=8;i++){const q=P(.45,spV);q.z+=(i/8-.5)*spL;if(!inside(g.localToWorld(q),.6)){ok=false;break}}if(ok)break;spL*=.92;spV-=.015}}catch(e){spL=L*.9;spV=.85}
   if(!r.ana){const sp=new THREE.Mesh(new THREE.CylinderGeometry(H*.03,H*.03,spL,10),revMat(null,0xeeeadf,1));sp.rotation.x=Math.PI/2;sp.position.copy(P(.45,spV));org.add(sp)}
+  if(revFur==='an')org.visible=false;   // Fell deckend: nichts Inneres (auch nicht bei älteren Schüssen ohne Anatomie)
   // Schusskanal
   const A=r.path.inL,B=r.path.outL,d=B.clone().sub(A),len=d.length(),dn=d.clone().normalize();
   const tube=(p,q,rad,col,op)=>{const v=q.clone().sub(p),l=v.length();const c=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,l,10),new THREE.MeshBasicMaterial({color:col,transparent:op<1,opacity:op,depthTest:op>=1}));
@@ -125,12 +126,13 @@ function buildReview(){
   const names=r.onPath.map(o=>ZONE_NAME[o]||o).join(' → ');
   if(!r.ana)$('revInfo').textContent=(r.miss?'Vorbei: '+r.miss.cm+' cm an der Körpermitte vorbei, '+r.miss.txt:'Schusskanal: '+names)+'\n'+r.result;
   $('revIn').textContent=r.miss?'Kugel':'Einschuss';$('revOut').textContent=r.ana&&!r.ana.durch?'Geschoss steckt':'Ausschuss';$('revOut').style.visibility=r.miss?'hidden':'visible';
-  {const lg=$('revLeg');if(lg){if(!lg.dataset.alt)lg.dataset.alt=lg.innerHTML;lg.innerHTML=r.ana&&typeof ANA!=='undefined'?(revMus&&r.ana.musV?ANA.musLegendHTML():ANA.legendHTML(r.ana.src||'')):lg.dataset.alt}}
+  {const lg=$('revLeg');if(lg){if(!lg.dataset.alt)lg.dataset.alt=lg.innerHTML;lg.innerHTML=revFur==='an'?'<div style="opacity:.75">Fell ist „an“ – Organe, Knochen und Muskeln sind verdeckt. Stell das Fell auf „halb“ oder „aus“.</div>':r.ana&&typeof ANA!=='undefined'?(revMus&&r.ana.musV?ANA.musLegendHTML():ANA.legendHTML(r.ana.src||'')):lg.dataset.alt}}
   // Schicht „Muskeln“ und Reiter „Wildbret“: Liste Teilstück · verwertbar · Wertverlust
   {const mb=$('revMus'),cl=$('revCuts'),has=!!(r.ana&&r.ana.musV&&typeof ANA!=='undefined');if(mb){mb.style.display=has?'':'none';mb.classList.toggle('on',revMus)}
     if(cl)cl.innerHTML=has?ANA.cutsHTML(r.ana.musV)+'<div class="cutNote">Stand nach diesem Schuss'+(r.kg?' · '+r.kg+' kg':'')+' · Werte = zerwirkt verkauft. Mit „Muskeln“ siehst du die Teilstücke am Stück.</div>':'<div class="cutNote">Für dieses Stück gibt es keine Teilstück-Liste.</div>'}$('revVIn').textContent=r.miss?'Seite':'Einschuss';$('revVOut').disabled=!!r.miss;
   $('revPrev').disabled=revI<=0;$('revNext').disabled=revI>=RL().length-1;$('revXray').classList.toggle('on',revFur!=='an');$('revXray').textContent='Fell: '+revFur;
-  {const ob=$('revOrg'),bb=$('revBone'),has=!!(r.ana&&typeof ANA!=='undefined');if(ob){ob.style.display=has?'':'none';ob.classList.toggle('on',revOrg)}if(bb){bb.style.display=has?'':'none';bb.classList.toggle('on',revBone)}}
+  {const ob=$('revOrg'),bb=$('revBone'),has=!!(r.ana&&typeof ANA!=='undefined');if(ob){ob.style.display=has?'':'none';ob.classList.toggle('on',revOrg)}if(bb){bb.style.display=has?'':'none';bb.classList.toggle('on',revBone)}
+    for(const x of [ob,bb,$('revMus')])if(x){x.style.opacity=revFur==='an'?'.45':'';x.title=revFur==='an'?'Bei „Fell: an“ ist nichts Inneres zu sehen – Fell auf „halb“ oder „aus“ stellen':''}}
   revLabels();
 }
 function revView(k){const r=RL()[revI];if(!r||!revObj)return;
