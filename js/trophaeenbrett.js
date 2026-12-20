@@ -14,7 +14,8 @@ const DAM_BH=3.3133,DAM_TILT=.18;                    // Damhirsch am lebenden Ko
 const EINSTECK=1.8;                                  // die Rose sitzt so tief (cm) im oberen Rand des Rosenstocks
 const BRETT_Z=-9.75;                                 // im Scan: alles unterhalb dieser Höhe (z, cm) ist das alte Brett
 const S={neigung:null,skull:null,tex:null,holz:null,lum:null};
-function neigung(){if(S.neigung!=null)return S.neigung;try{const q=new URLSearchParams(location.search).get('neigung');if(q!=null&&isFinite(+q))return clamp(+q,0,80)}catch(e){}return NEIG_STD}
+const NEIG_MAX=35;                                   // darüber stößt das Geweih an die Wand (Prüfung: 40° → 0,4 cm, 45° → in der Wand)
+function neigung(){if(S.neigung!=null)return clamp(S.neigung,0,NEIG_MAX);try{const q=new URLSearchParams(location.search).get('neigung');if(q!=null&&isFinite(+q))return clamp(+q,0,NEIG_MAX)}catch(e){}return NEIG_STD}
 
 // ---------- Schädel aus dem Scan: Brett abtrennen, größtes zusammenhängendes Stück behalten ----------
 function schaedel(){if(S.skull)return S.skull;const g0=HT.SCH,P=g0.attributes.position,I=g0.index.array,n=P.count;
@@ -105,37 +106,48 @@ function einpassen(sitz){const rim=HT.ROSEN,A=[V3(...rim.c[0]),V3(...rim.c[1])],
 
 // ---------- Rosenstöcke: nur der Übergang am Schädel wird angepasst, nie das Geweih ----------
 // Der Schädel liegt flach (so wie im Scan) auf dem Schild, das Geweih steht im Winkel (neigung) zur Wand. Die Rosenstöcke des Scans zeigen aber gerade nach oben und passen darum nicht zu den
-// gekippten Rosen. Darum bekommt jede Rose einen eigenen, kurzen Rosenstock (Knochen, nach unten breiter werdend, in den Schädel eingelassen), der genau in Richtung der Rosenachse steht;
-// der Scan-Schädel selbst wird dabei nicht verformt: Dreiecke, die vom neuen Rosenstock verdeckt würden oder die um die Rose herum nach oben herausstehen, entfallen.
+// gekippten Rosen. Darum bekommt jede Rose einen eigenen, kurzen Rosenstock (Knochen, unter der Rose wulstig verbreitert, nach unten bis auf die Schädelfläche geführt), der genau in Richtung
+// der Rosenachse steht. Am Scan-Schädel wird nur eingegriffen, wo er in Stange oder Rose hineinragen würde: dort wird er flach unter die Rose gedrückt (keine Dreiecke entfernt, keine Löcher).
 // ziel[k] = {c: Fuß der Stange (Mitte der Rose unten), n: Rosenachse, rb: Radius} im Scan-Raum des Schädels.
 const RS_PROFIL=[[.30,.80],[0,.92],[-.2,1.1],[-.4,1.28],[-.6,1.38],[-.8,1.3],[-.95,1.0],[-1.05,.5]];    // (Höhe, Radius) in Vielfachen von rb; Höhe 0 = Fuß der Stange, nach unten in den Schädel
-const RS_CUT_R=1.5,RS_CUT_H=0,RS_STAB_R=1.1,RS_STAB_H=.12;                       // Dreiecke weg, die höher als RS_CUT_H·rb liegen und näher als RS_CUT_R·rb an der Achse (stehen sonst durch die Rose)
+const sstep=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
+const RS_CAP_K=3,RS_CAP_R0=1.15,RS_CAP_R1=2.2;          // Kappe um die Rose (Vielfache von rb): bis RS_CAP_R0 auf Höhe des Stangenfußes, bis RS_CAP_R1 sanft ansteigend auf RS_CAP_K
 // Helligkeit der Schädeltextur an jedem Eckpunkt (einmal gelesen, für die Farbe der Rosenstöcke)
 function eckLicht(sg){if(S.lum&&S.lum.n===sg.attributes.position.count)return S.lum.a;
   const D=schaedelTextur().image.getContext('2d').getImageData(0,0,1024,1024).data,U=sg.attributes.uv,n=sg.attributes.position.count,a=new Float32Array(n);
   for(let i=0;i<n;i++){const x=clamp(Math.floor(U.getX(i)*1024),0,1023),y=clamp(Math.floor(U.getY(i)*1024),0,1023),o=(y*1024+x)*4;a[i]=D[o]*.3+D[o+1]*.59+D[o+2]*.11}
   S.lum={n,a};return a}
 function rosenstock(sg,ziel){
-  const P=sg.attributes.position,U=sg.attributes.uv,I=sg.index.array,n=P.count,v=V3(0,0,0),d=V3(0,0,0),lum=eckLicht(sg);
-  // 1) Dreiecke entfernen, die im Weg stehen
-  const keep=[];for(let t=0;t<I.length;t+=3){let weg=false;
-    for(let k=0;k<ziel.length&&!weg;k++){const z=ziel[k];let dentro=0;
-      for(let j=0;j<3;j++){v.fromBufferAttribute(P,I[t+j]);d.copy(v).sub(z.c);const h=d.dot(z.n),rho=Math.sqrt(Math.max(0,d.lengthSq()-h*h));
-        if(h>RS_CUT_H*z.rb&&rho<RS_CUT_R*z.rb)dentro++;
-        if(h>RS_STAB_H*z.rb&&rho<RS_STAB_R*z.rb)weg=true}   // alles, was in die Stange (oberhalb der Rose) hineinragt
-      if(dentro===3)weg=true}
-    if(!weg)keep.push(I[t],I[t+1],I[t+2])}
-  const pos=Array.from(P.array),uv=Array.from(U.array),idx=keep;
-  // 2) Rosenstöcke (Drehkörper um die Rosenachse)
-  const NU=40;
+  const P=sg.attributes.position,U=sg.attributes.uv,I=sg.index.array,n=P.count,v=V3(0,0,0),d=V3(0,0,0),lum=eckLicht(sg),NU=40,J=RS_PROFIL.length;
+  // 1) Was um die Rose herum höher steht als eine flache Kappe, wird entlang der Rosenachse auf die Kappe gedrückt (die Kappe liegt unter Stange und Rose)
+  const pos=Array.from(P.array),uv=Array.from(U.array),idx=Array.from(I);
+  for(let i=0;i<n;i++){v.set(pos[i*3],pos[i*3+1],pos[i*3+2]);let ch=false;
+    for(const z of ziel){d.copy(v).sub(z.c);const h=d.dot(z.n)/z.rb,rho=Math.sqrt(Math.max(0,d.lengthSq()/(z.rb*z.rb)-h*h));
+      if(rho<RS_CAP_R1){const cap=RS_CAP_K*sstep(RS_CAP_R0,RS_CAP_R1,rho);if(h>cap){v.addScaledVector(z.n,(cap-h)*z.rb);ch=true}}}
+    if(ch){pos[i*3]=v.x;pos[i*3+1]=v.y;pos[i*3+2]=v.z}}
+  // 2) Rosenstöcke (Drehkörper um die Rosenachse), je Winkel eine Linie von oben bis auf die Schädelfläche
+  const ray=new THREE.Ray(),hp=V3(0,0,0),tri=new THREE.Triangle(),cp=V3(0,0,0);
   ziel.forEach(z=>{const nn=z.n.clone().normalize(),e1=Math.abs(nn.x)<.9?V3(1,0,0):V3(0,1,0);e1.addScaledVector(nn,-e1.dot(nn)).normalize();const e2=new THREE.Vector3().crossVectors(nn,e1);
     // Farbe: hellste Stelle der Schädeltextur in der Nähe (saubere Knochenfarbe)
-    let best=-1,bu=.5,bv=.5;for(let i=0;i<n;i++){v.fromBufferAttribute(P,i);if(v.distanceTo(z.c)<3*z.rb&&lum[i]>best){best=lum[i];bu=U.getX(i);bv=U.getY(i)}}
+    let best=-1,bu=.5,bv=.5;for(let i=0;i<n;i++){v.set(pos[i*3],pos[i*3+1],pos[i*3+2]);if(v.distanceTo(z.c)<3*z.rb&&lum[i]>best){best=lum[i];bu=U.getX(i);bv=U.getY(i)}}
     const base=pos.length/3;
-    RS_PROFIL.forEach(([h,r])=>{for(let i=0;i<=NU;i++){const a=i/NU*Math.PI*2,rr=r*z.rb*(1+.025*Math.sin(a*5+z.c.x)),q=z.c.clone().addScaledVector(nn,h*z.rb).addScaledVector(e1,Math.cos(a)*rr).addScaledVector(e2,Math.sin(a)*rr);pos.push(q.x,q.y,q.z);uv.push(bu+Math.cos(a)*r*.006,bv+Math.sin(a)*r*.006+h*.01)}});
-    for(let j=0;j<RS_PROFIL.length-1;j++)for(let i=0;i<NU;i++){const a=base+j*(NU+1)+i,b=a+NU+1;idx.push(a,b,a+1,a+1,b,b+1)}
-    const hu=RS_PROFIL[RS_PROFIL.length-1][0],mitte=pos.length/3,q0=z.c.clone().addScaledVector(nn,hu*z.rb);pos.push(q0.x,q0.y,q0.z);uv.push(bu,bv+hu*.01);   // Boden zu
-    const letzt=base+(RS_PROFIL.length-1)*(NU+1);for(let i=0;i<NU;i++)idx.push(letzt+i,mitte,letzt+i+1)});
+    // Dreiecke des Schädels in der Nähe der Rose (für die Schnitte der Linien mit der Schädelfläche)
+    const nah=[];{const A=V3(0,0,0),B=V3(0,0,0),C=V3(0,0,0);for(let t=0;t<I.length;t+=3){A.set(pos[I[t]*3],pos[I[t]*3+1],pos[I[t]*3+2]);B.set(pos[I[t+1]*3],pos[I[t+1]*3+1],pos[I[t+1]*3+2]);C.set(pos[I[t+2]*3],pos[I[t+2]*3+1],pos[I[t+2]*3+2]);
+      if(A.distanceTo(z.c)<4*z.rb||B.distanceTo(z.c)<4*z.rb||C.distanceTo(z.c)<4*z.rb)nah.push([A.clone(),B.clone(),C.clone()])}}
+    const treffer=(o,dir,len)=>{ray.origin.copy(o);ray.direction.copy(dir);let best2=1e9;for(const [A,B,C] of nah)if(ray.intersectTriangle(A,B,C,false,hp)){const dd=hp.distanceTo(o);if(dd<best2&&dd<=len)best2=dd}return best2};
+    const L=[];for(let i=0;i<=NU;i++){const a=i/NU*Math.PI*2,jit=1+.025*Math.sin(a*5+z.c.x),lin=RS_PROFIL.map(([h,r])=>z.c.clone().addScaledVector(nn,h*z.rb).addScaledVector(e1,Math.cos(a)*r*z.rb*jit).addScaledVector(e2,Math.sin(a)*r*z.rb*jit));
+      // Linie endet an der Schädelfläche (+ kleiner Einlass); trifft sie den Schädel nicht, wird sie unten entlang der Achse bis zur Fläche verlängert
+      let cut=false;for(let j=0;j<J-1&&!cut;j++){const dv=lin[j+1].clone().sub(lin[j]),len=dv.length();dv.normalize();const t=treffer(lin[j],dv,len);
+        if(t<1e9){const e=lin[j].clone().addScaledVector(dv,t+.1*z.rb);for(let m=j+1;m<J;m++)lin[m].copy(e);cut=true}}
+      if(!cut){const dn=nn.clone().negate(),t=treffer(lin[J-1],dn,1.6*z.rb);
+        if(t<1e9)lin[J-1].addScaledVector(dn,t+.1*z.rb);
+        else{let bd=1e9;const bp=V3(0,0,0);for(const [A,B,C] of nah){tri.set(A,B,C);tri.closestPointToPoint(lin[J-1],cp);const dd=cp.distanceTo(lin[J-1]);if(dd<bd){bd=dd;bp.copy(cp)}}   // Schädel seitlich: zur nächsten Stelle der Fläche
+          if(bd<1.6*z.rb){const r=bp.clone().sub(lin[J-1]).normalize();lin[J-1].copy(bp).addScaledVector(r,.1*z.rb)}}}
+      L.push(lin)}
+    for(let j=0;j<J;j++)for(let i=0;i<=NU;i++){const q=L[i][j],a=i/NU*Math.PI*2;pos.push(q.x,q.y,q.z);uv.push(bu+Math.cos(a)*RS_PROFIL[j][1]*.006,bv+Math.sin(a)*RS_PROFIL[j][1]*.006+RS_PROFIL[j][0]*.01)}
+    for(let j=0;j<J-1;j++)for(let i=0;i<NU;i++){const a=base+j*(NU+1)+i,b=a+NU+1;idx.push(a,b,a+1,a+1,b,b+1)}
+    const mitte=pos.length/3,q0=V3(0,0,0);for(let i=0;i<NU;i++)q0.add(L[i][J-1]);q0.multiplyScalar(1/NU);pos.push(q0.x,q0.y,q0.z);uv.push(bu,bv+RS_PROFIL[J-1][0]*.01);   // Boden zu
+    const letzt=base+(J-1)*(NU+1);for(let i=0;i<NU;i++)idx.push(letzt+i,mitte,letzt+i+1)});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();return g}
 
 // ---------- Trophäe bauen ----------
@@ -143,7 +155,7 @@ function rosenstock(sg,ziel){
 // Schädel: flach, Rückseite plan auf dem Schild (so wie auf dem Scan). Geweih: starr um die x-Achse um `neigung` gekippt (Drehpunkt = Mitte der beiden Rosensitze) und mit den Rosen auf die Rosenstöcke gesetzt.
 // opt.kopf = true: nur die Kopf-Lage wie am lebenden Stück (Prüfseite „Kopf“), ohne Kippung und ohne Anpassung der Rosenstöcke.
 function bau(T,opt){opt=opt||{};const pa=paar(T);if(!pa)return null;
-  const kopfLage=!!opt.kopf,neig=kopfLage?0:(opt.neigung!=null?opt.neigung:neigung())*Math.PI/180,g=new THREE.Group(),kopf=new THREE.Group();
+  const kopfLage=!!opt.kopf,neig=kopfLage?0:clamp(opt.neigung!=null?opt.neigung:neigung(),0,NEIG_MAX)*Math.PI/180,g=new THREE.Group(),kopf=new THREE.Group();
   pa.updateMatrixWorld(true);const sz=pa.userData.sitz;sz.forEach((q,k)=>{if(q.mesh){Object.assign(q,fuss(q.mesh));pa.add(rose(q,T.seed||1,k))}else q.rb=q.r||3});
   const sg0=schaedel(),fit=einpassen(sz);
   // Kopf-Raum → Schild-Raum: x bleibt, oben (y) wird „zum Betrachter“ (+z), vorn (z) wird „nach unten“ (−y)
@@ -170,5 +182,5 @@ function bau(T,opt){opt=opt||{};const pa=paar(T);if(!pa)return null;
   g.userData={brett:board,kopf,neigung:neig,fit:fit.s,fitM:fit.M,sitz:pa.userData.sitz,paar:pa,schaedel:sk,schild:{W,H,D:Dk}};
   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false}});return g}
 
-return {bau,schaedel,schaedelTextur,paar,einpassen,get neigung(){return neigung()},set neigung(v){S.neigung=v==null?null:+v},NEIG_STD,DAM_BH,DAM_TILT,EINSTECK};
+return {bau,schaedel,schaedelTextur,paar,einpassen,RS_PROFIL,get neigung(){return neigung()},set neigung(v){S.neigung=v==null?null:+v},NEIG_STD,NEIG_MAX,DAM_BH,DAM_TILT,EINSTECK};
 })();

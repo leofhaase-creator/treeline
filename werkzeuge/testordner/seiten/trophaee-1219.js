@@ -95,7 +95,7 @@ const ende=e=>{pts.delete(e.pointerId);pinch=0};renderer.domElement.addEventList
 renderer.domElement.addEventListener('wheel',e=>{cv.dist=clamp(cv.dist*(1+e.deltaY*.001),6,1500);dirty=true;e.preventDefault()},{passive:false});
 addEventListener('resize',groesse);
 
-function neigungSetzen(w){TBR.neigung=clamp(w,0,70);$g('nW').textContent=Math.round(TBR.neigung)+'°';if($g('alle').style.display==='block')uebersicht();else bauen()}
+function neigungSetzen(w){TBR.neigung=clamp(w,0,TBR.NEIG_MAX);$g('nW').textContent=Math.round(TBR.neigung)+'°';if($g('alle').style.display==='block')uebersicht();else bauen()}
 $g('nM').onclick=()=>neigungSetzen(TBR.neigung-5);$g('nP').onclick=()=>neigungSetzen(TBR.neigung+5);
 $g('bAlle').onclick=()=>uebersicht();
 $g('bVar').onclick=()=>{SEEDV=(Math.imul(SEEDV,1664525)+1013904223)>>>0;if($g('alle').style.display==='block')uebersicht();else if(akt){akt.nr=(akt.nr||0)+100;bauen()}};

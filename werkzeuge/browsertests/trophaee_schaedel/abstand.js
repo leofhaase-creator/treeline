@@ -3,7 +3,8 @@
 //  2) Schädel flach: Rückseite des Schädels plan auf dem Schild (kein Eckpunkt unter dem Schild; die Drehung des Schädels ist die Einheit)
 //  3) Geweih unverformt: Drehung des Geweihs = Rx(−Winkel)·HB (Spalten (1,0,0), (0,sin,cos), (0,−cos,sin)); Maßstab 1; Rosenabstand R−L gleich dem Wert am lebenden Stück (paar-Daten)
 //  4) Rose sitzt: nichts vom Scan-Schädel steht in die Stange hinein (Eckpunkte mit Höhe > 0,12 rb über dem Rosenfuß und Abstand < 1,1 rb von der Achse)
-//  5) Konsolenfehler
+//  5) Keine Lücke: am Scan-Schädel werden keine Dreiecke entfernt (nur flach unter die Rose gedrückt), und die untere Ringkante jedes Rosenstocks liegt höchstens 0,3 rb von der Schädelfläche entfernt (nicht frei in der Luft)
+//  6) Konsolenfehler
 // Aufruf: node abstand.js [port=8000] [breite] [höhe]
 const {chromium}=require('playwright');
 const ARGS=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
@@ -22,8 +23,14 @@ const port=process.argv[2]||'8000',w=+process.argv[3]||1180,h=+process.argv[4]||
    const skE=sk.matrixWorld.elements,schadFlach=Math.abs(skE[1])+Math.abs(skE[2])+Math.abs(skE[4])+Math.abs(skE[6])+Math.abs(skE[8])+Math.abs(skE[9])<1e-6&&Math.abs(skE[0]-skE[5])<1e-6&&Math.abs(skE[5]-skE[10])<1e-6;
    let drin=0;u.sitz.forEach(q=>{const cc=q.c.clone().applyMatrix4(u.kopf.matrixWorld),nn=q.n.clone().transformDirection(u.kopf.matrixWorld).normalize(),rb=q.rb*ms;
     for(let t=0;t<I.length;t+=3){if(I[t]>=n0)continue;for(let j=0;j<3;j++){v.fromBufferAttribute(P,I[t+j]).applyMatrix4(sk.matrixWorld);const d=v.clone().sub(cc),hh=d.dot(nn),rho=Math.sqrt(Math.max(0,d.lengthSq()-hh*hh));if(hh>.12*rb&&rho<1.1*rb){drin++;break}}}});
-   const ok=zAnt>=0&&Math.abs(zSk-2.2)<1e-3&&rotOK&&Math.abs(ms-1)<1e-6&&schadFlach&&drin===0;
-   res.push({a,z,sp,zAnt:+zAnt.toFixed(2),zSk:+zSk.toFixed(2),ok});if(!ok)schlecht.push({a,z,sp,zAnt,zSk,rotOK,ms,schadFlach,drin})}
+   // Rosenstock trifft den Knochen: die untere Ringkante des Rosenstocks (letzter Profilpunkt) liegt höchstens 0,3 rb von der Schädelfläche entfernt (nicht frei in der Luft)
+   let luecken=0,schlimmste=0;{const PR=TBR.RS_PROFIL,NUr=40,proSitz=PR.length*(NUr+1)+1,ring=PR.length-1,tri=new THREE.Triangle(),cp=new THREE.Vector3(),pa=new THREE.Vector3(),pb=new THREE.Vector3(),pc=new THREE.Vector3();
+    u.sitz.forEach((q,k)=>{const rb=q.rb*ms;let worst=0;for(let i=0;i<NUr;i+=2){const idx=n0+k*proSitz+ring*(NUr+1)+i;v.fromBufferAttribute(P,idx);let dm=1e9;
+      for(let t=0;t<I.length;t+=3){if(I[t]>=n0||I[t+1]>=n0||I[t+2]>=n0)continue;pa.fromBufferAttribute(P,I[t]);pb.fromBufferAttribute(P,I[t+1]);pc.fromBufferAttribute(P,I[t+2]);tri.set(pa,pb,pc);tri.closestPointToPoint(v,cp);const dd=cp.distanceTo(v);if(dd<dm)dm=dd}
+      worst=Math.max(worst,dm/rb)}
+     if(worst>.3){luecken++;schlimmste=Math.max(schlimmste,worst)}})}
+   const ok=luecken===0&&zAnt>=0&&Math.abs(zSk-2.2)<1e-3&&rotOK&&Math.abs(ms-1)<1e-6&&schadFlach&&drin===0;
+   res.push({a,z,sp,zAnt:+zAnt.toFixed(2),zSk:+zSk.toFixed(2),ok});if(!ok)schlecht.push({a,z,sp,zAnt,zSk,rotOK,ms,schadFlach,drin,luecken,schlimmste:+schlimmste.toFixed(2)})}
   return {n,schlecht,minAnt:Math.min(...res.map(x=>x.zAnt)),minSk:Math.min(...res.map(x=>x.zSk))}});
  console.log('Stücke geprüft:',r.n,'· kleinster Abstand Geweih zur Wand:',r.minAnt.toFixed(2),'cm · Schädel:',r.minSk.toFixed(2),'cm (liegt auf dem 2,2 cm dicken Schild)');
  console.log(r.schlecht.length?'FEHLER in '+JSON.stringify(r.schlecht.slice(0,5)):'OK   alle Prüfpunkte erfüllt (Abstand ≥ 0, Schädel flach, Geweih nur starr gedreht, nichts steckt in der Stange)');
