@@ -1,0 +1,2 @@
+// Gründe für rote Bauplätze: alle Flächen gekauft, 6000 Zufallsstellen, je Grund gezählt; dazu Acker und Moor gezielt
+return await S.pg.evaluate(()=>{for(const f of REVIER.FL)REVIER.besitz.add(f.id);const o={},Z=REVIER.zufall(5);let ac=0,acG={},mo=0,moG={};for(let i=0;i<6000;i++){const x=-700+Z()*1500,z=-520+Z()*1200;const g=BAU.gueltig('schlachthaus',x,z,Z()*6)||'FREI';o[g]=(o[g]||0)+1;if(REVIER.ackerAn(x,z)){ac++;acG[g]=(acG[g]||0)+1}if(REVIER.imMoor(x,z)){mo++;moG[g]=(moG[g]||0)+1}}return JSON.stringify({o,ac,acG,mo,moG})})

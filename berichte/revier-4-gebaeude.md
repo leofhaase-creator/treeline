@@ -1,7 +1,7 @@
 # Revier 4: Gebäude einbauen und Nachbesserungen
 Branch `feature/revier-4-gebaeude`. Alles gilt nur im Testordner unter `test/?revier=1`. Insel und echtes Spiel bleiben, wie sie sind.
 
-**Rückweg:** `entwicklung` = `ad040b5`, `main` = `b875e91f8a299eda8385ce8bbe4c2a524b3263a7`.
+**Rückweg:** `entwicklung` = `2e3eef0`, `main` = `83c01d5` (Stand mit der Prüfseite Wild-Haltung, vor Revier 4).
 
 ## 1. Was gebaut ist
 **Nachbesserungen**
@@ -53,7 +53,7 @@ Rechenzeit je Bild (alles zusammen, ohne Zeichnen, Truck mit Vollgas): Mitte 1�
 - **Hütte:** alle fünf Gegenstände erreichbar und benutzbar. 120 Zufallswege: nie durch die Wand; 8- bis 10-mal nur an einer Wand gestoppt. Geweih gegen das Holz gerechnet: 0 Berührungen. Ort nach Schießstand und Schlafen richtig.
 - **Neuer Spieler ohne Fahrzeug:** Ricke erlegt, Wildhändler 224 $, stimmt.
 - **Metzger:** 18 Abgaben (3 Fahrzeuge × Rehbock, Keiler, Hirsch × guter und schlechter Treffer) und eine getragene, alle auf den Dollar 75 %.
-- **Bauen:** Carry 5, Truck 7, Quad 12 Fahrten. Erstes Haus genau 5.000 $, jedes weitere 4.000 $. Viertes Haus abgelehnt, falsche Plätze mit Grund. Der Grund „Auf dem Acker nicht erlaubt“ wurde dabei nicht gesehen: An der geprüften Ackerstelle kam zuerst „Bäume im Weg“.
+- **Bauen:** Carry 5, Truck 7, Quad 12 Fahrten. Erstes Haus genau 5.000 $, jedes weitere 4.000 $. Viertes Haus abgelehnt, falsche Plätze mit Grund. An 6.000 Zufallsstellen kamen alle Gründe vor (Acker, Moor, Weg, Straße, Wasser, Grundstück, Bäume, zu steil, kein Fahrzeug kommt ans Tor, andere Bauten).
 - **Neuladen:** leere Baustelle, halb fertig, fertig mit Wild am Haken, beladene Fahrzeuge, Material auf dem Hof: Daten vorher und nachher gleich.
 - **Alter Stand:** Rehbock 419 $, Keiler 1.714 $ und Hirschteile 1.101 $ ausgezahlt, Fenster und Geld genau einmal. Holz, Ladung, Futter, Flächen, Hochsitz und Wild vollständig.
 - **Hochsitz** (12 Holz) und **Kirrung** gehen. Laden: Quad 4, Carry 10, Truck 16.
