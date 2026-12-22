@@ -27,7 +27,7 @@ async function zeige(n){name=n;$('lade').style.display='block';$('lade').textCon
   catch(e){$('lade').textContent='Fehler beim Laden: '+e.message;console.error(e)}}
 const fort=()=>{A.fortschritt(+$('b0').value/100,+$('b1').value/100,+$('b2').value/100);R.shadowMap.needsUpdate=true;neu=true};for(const i of ['b0','b1','b2'])$(i).oninput=()=>name==='eigenes'&&A&&fort();
 const START={huette:[-3.5,8.6,2.7],schuppen:[0,3.6,Math.PI],schlachthaus:[2.6,9,Math.PI],eigenes:[-.6,6.5,Math.PI],handel:[0,12.5,Math.PI]};
-function gehen(an){rein=an;$('kRein').textContent=an?'Von außen':'Hineingehen';$('info').style.display=an?'none':'block';if(an){const s=A.daten.start||START[name]||[0,8,Math.PI];Object.assign(geh,{x:s[0],z:s[1],y:0,a:s[2],n:0})}cam.fov=an?66:50;cam.updateProjectionMatrix();neu=true}
+function gehen(an){rein=an;$('kRein').textContent=an?'Von außen':'Hineingehen';$('info').style.display=an?'none':'block';$('bau').style.display=name==='eigenes'&&!ferne&&!an?'block':'none';if(an){const s=A.daten.start||START[name]||[0,8,Math.PI];Object.assign(geh,{x:s[0],z:s[1],y:0,a:s[2],n:0})}cam.fov=an?66:50;cam.updateProjectionMatrix();neu=true}
 $('kRein').onclick=()=>gehen(!rein);$('kTag').onclick=()=>{abend=abend?0:1;licht()};$('kFern').onclick=()=>{ferne=!ferne;$('kFern').classList.toggle('an',ferne);zeige(name)};
 const ziel={};function tor(n,f){ziel[n]=f}$('kTor').onclick=()=>{const f=A.tore.some(n=>(n in ziel?ziel[n]:A.torStand(n))<.5)?1:0;for(const n of A.tore)tor(n,f)};
 for(const n of GEBAEUDE.liste)knopf(GEBAEUDE[n].titel,()=>{for(const k in ziel)delete ziel[k];zeige(n)},n);knopf('Material',()=>zeige('material'),'material');
