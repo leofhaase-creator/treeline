@@ -94,3 +94,6 @@ Geändert: `werkzeuge/testordner.sh`, `werkzeuge/testordner/revier/` (neu: `revi
 
 ## Vorschlag „Was ist neu“
 „Dein Revier wächst: fünf Flächen mit Moor und Rotwild-Wald, neue Felder mit echten Feldfrüchten. Fahr nicht durchs Korn – der Bauer rechnet bei der Ernte ab!“
+
+## Eigene Prüfung des Codes
+Selbst durchgelesen, kein zweiter Prüfer. Behoben: Spuren konnten verloren gehen, wenn im Ladebild gespeichert wurde. Beim alten Stand blieben Wegpunkte und Fahrzeuge an Stellen der alten Karte, und der Hinweis wurde von einer anderen Meldung verdeckt. Damhirsche konnten ein Bild über 16 ms halten. Offen gelassen (klein): Springt das Test-Menü mehr als 24 Monate auf einmal, gibt es dafür keine Abrechnung.
