@@ -1,7 +1,7 @@
 'use strict';
 // ===================== Revier (Test) 3/6: Feldfrüchte und Wildpflanzen – NUR im Testordner bei test/?revier=1 =====================
 // Eigene Modelle aus Formen im Code: Mais, Weizen, Raps, Zuckerrüben, Stoppeln (je 3 Varianten, Wuchsstufe je Monat), dazu Klatschmohn, Distel, Brennnessel,
-// Schafgarbe, Schilf, Wollgras, Binse und Moor-Birke. Vier Stufen je Feld, damit es flüssig bleibt:
+// Schafgarbe, Wollgras, Binse und Moor-Birke. Vier Stufen je Feld, damit es flüssig bleibt:
 //   nah A (volle Pflanzen) → nah B (dieselben Pflanzen, weniger Dreiecke) → Karten (Bild aus dem echten Modell) → Bestandsdecke (ein Netz für alle Felder, mit Reihen und Fahrgassen).
 // Platt gefahrene Stellen: Fenster-Bild „uFl“ (256 × 256 Zellen je 0,5 m um den Spieler) → jede Pflanze legt sich im Grafikprogramm in Fahrtrichtung um.
 REVIER.FRUCHT=(()=>{
@@ -24,6 +24,7 @@ function bau(){const P=[],N=[],C=[],W=[];let fx=0,fz=0;
       for(let i=0;i<seg;i++){const A=R[i],B=R[i+1],s0=dun(A[3],.86),s1=B[3];tri(A[0],A[1],B[1],s0,rip,rip);tri(A[0],B[1],B[0],s0,rip,s1);tri(A[1],A[2],B[2],rip,s0,s1);tri(A[1],B[2],B[1],rip,s1,rip)}},
     geo(aoH){const n=P.length/3;if(aoH)for(let i=0;i<n;i++){const k=.5+.5*Math.min(1,P[i*3+1]/aoH*1.25);C[i*3]*=k;C[i*3+1]*=k;C[i*3+2]*=k}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('fuss',new THREE.Float32BufferAttribute(W,2));g.computeBoundingSphere();return g}};
   return o}
+F.bau=bau;
 // ---------- Wuchshöhe je Monat (Index 1–12), 0 = nichts auf dem Feld ----------
 const HOCH={mais:[0,0,0,0,0,.24,.85,1.95,2.4,2.36,0,0,0],weizen:[0,.1,.11,.17,.34,.66,.9,.86,0,0,.07,.09,.1],raps:[0,.15,.16,.3,.92,1.3,1.36,1.26,0,.12,.17,.17,.16],rueben:[0,0,0,0,.06,.15,.34,.46,.52,.54,.5,0,0]};
 const STOPPEL={mais:[10,11,12],weizen:[8,9],raps:[8],rueben:[11]};
@@ -135,8 +136,6 @@ F.pflanzenBauen=function(){
       for(let k=0;k<6;k++){const p=am(.66+k*.06),a=k*2.4,l=.17-k*.02,e=[p[0]+Math.cos(a)*l*.7,p[1]+l*.9,p[2]+Math.sin(a)*l*.7];b.stab(p,e,.004,.0035,GR,GR,3);b.stab(e,[e[0],e[1]+.022,e[2]],.012,.015,rgb(0x5f7d4c),rgb(0x748f5a),6);for(let j=0;j<9;j++){const w=j*.7;b.halm([e[0],e[1]+.02,e[2]],[e[0]+Math.cos(w)*.021,e[1]+.047,e[2]+Math.sin(w)*.021],.004,rgb(0x8e3f8e),rgb(0xb667b0),w)}}return .9},2);
   pflanze('brennnessel',(b,r)=>{for(let i=0;i<7;i++){const x=(r()-.5)*.6,z=(r()-.5)*.6,h=.6+r()*.5,nx=(r()-.5)*.16,nz=(r()-.5)*.16;b.stab([x,0,z],[x+nx,h,z+nz],.004,.002,rgb(0x6c7a44),GR,3);for(let k=0;k<7;k++){const t=.2+k*.12,a=(k%2)*1.57+i;for(const s of [0,3.14])b.blatt(x+nx*t,h*t,z+nz*t,a+s,.12-k*.009,.055-k*.004,.012,.05,mix(GD,GR,r()),2,{falz:.3})}}return .8},2);
   pflanze('schafgarbe',(b,r)=>{for(let i=0;i<6;i++){const x=(r()-.5)*.4,z=(r()-.5)*.4,h=.38+r()*.3,e=[x+(r()-.5)*.08,h,z+(r()-.5)*.08],W=rgb(r()<.75?0xecebdd:0xe6d0d4);b.stab([x,0,z],e,.003,.002,GR,rgb(0x7f9460),3);for(let k=0;k<4;k++)b.blatt(x,.03+k*.06,z,r()*6.3,.12,.02,.05,.04,GR,2);for(let k=0;k<9;k++){const a=k*2.4,s=.012+k*.0052,cx=e[0]+Math.cos(a)*s,cz=e[2]+Math.sin(a)*s,y=e[1]+.02-k*.0012;b.halm([e[0],e[1]-.03,e[2]],[cx,y,cz],.0012,GR,GR,a);b.quad([cx-.01,y,cz-.01],[cx+.01,y,cz-.01],[cx+.01,y+.002,cz+.01],[cx-.01,y+.002,cz+.01],W)}}return .4},2);
-  pflanze('schilf',(b,r)=>{for(let i=0;i<13;i++){const x=(r()-.5)*.9,z=(r()-.5)*.9,h=1.5+r()*.85,w=r()*6.3,le=.12+r()*.2,c=mix(rgb(0x6f8a45),rgb(0x9a9a5a),r()),e=[x+Math.cos(w)*le,h,z+Math.sin(w)*le];b.halm([x,0,z],[x+Math.cos(w)*le*.35,h*.55,z+Math.sin(w)*le*.35],.006,dun(c,.7),c,w+1);b.halm([x+Math.cos(w)*le*.35,h*.55,z+Math.sin(w)*le*.35],e,.0045,c,c,w+1);
-      for(let k=0;k<5;k++){const t=.25+k*.14;b.blatt(x+Math.cos(w)*le*t*t,h*t,z+Math.sin(w)*le*t*t,w+k*2.7,.42-k*.03,.026,.16,.2,c,3,{falz:.3})}if(i<8){const br=rgb(0x7a5a46),f=rgb(0xa58a6e);for(let k=0;k<6;k++){const a=w+(k-2.5)*.35,l=.13+r()*.09;b.halm([e[0],e[1]-.05+k*.016,e[2]],[e[0]+Math.cos(a)*l*.7,e[1]+l*.75-.03,e[2]+Math.sin(a)*l*.7],.014,br,f,a+1.57)}}}return 1.8},3);
   pflanze('wollgras',(b,r)=>{for(let i=0;i<26;i++){const x=(r()-.5)*.5,z=(r()-.5)*.5,w=r()*6.3,h=.2+r()*.25;b.halm([x,0,z],[x+Math.cos(w)*h*.4,h,z+Math.sin(w)*h*.4],.0035,rgb(0x6d7c40),rgb(0xa39a58),w+1.57)}
       for(let i=0;i<9;i++){const x=(r()-.5)*.45,z=(r()-.5)*.45,w=r()*6.3,h=.36+r()*.2,e=[x+Math.cos(w)*.07,h,z+Math.sin(w)*.07],W=rgb(0xf4f2ea);b.halm([x,0,z],e,.0022,rgb(0x74803f),rgb(0x8f9355),w);for(let k=0;k<6;k++){const a=k*1.05;b.tri([e[0],e[1]+.012,e[2]],[e[0]+Math.cos(a)*.021,e[1]-.012-(k%2)*.012,e[2]+Math.sin(a)*.021],[e[0]+Math.cos(a+1.05)*.021,e[1]-.014,e[2]+Math.sin(a+1.05)*.021],W,dun(W,.9),W)}}return .3},2);
   pflanze('binse',(b,r)=>{for(let i=0;i<34;i++){const x=(r()-.5)*.35,z=(r()-.5)*.35,w=r()*6.3,h=.45+r()*.4,l=h*.35*r(),c=mix(rgb(0x4d6b30),rgb(0x8a8a4a),r());b.halm([x,0,z],[x+Math.cos(w)*l,h,z+Math.sin(w)*l],.0045,dun(c,.7),c,r()*6.3)}return .6},2);
