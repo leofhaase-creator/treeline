@@ -14,6 +14,8 @@ rm -rf test/js test/index.html test/shop.html test/app && mkdir -p test/js
 cp js/*.js test/js/
 cp werkzeuge/testordner/testhilfen.js werkzeuge/testordner/trophaeenraum.js werkzeuge/testordner/hegetest.js test/js/
 cp werkzeuge/testordner/revier/*.js test/js/
+# Gebäude-Modelle fürs Revier: nur Lader, Daten und Texturen (ohne bau/ und pruefung/)
+mkdir -p test/js/gebaeude && cp -r werkzeuge/testordner/revier/gebaeude/gebaeude.js werkzeuge/testordner/revier/gebaeude/daten werkzeuge/testordner/revier/gebaeude/texturen test/js/gebaeude/
 rm -rf test/app && cp -r werkzeuge/testordner/app test/app
 SHIM='<base href="../"><script>window.TL_TESTORDNER=true;window.TL_REVIER=/[?&]revier=1(&|$)/.test(location.search);try{if(!window.TL_REVIER&&window.parent!==window&&window.parent.TL_REVIER)window.TL_REVIER=true}catch(e){}window.TL_PRAEFIX=window.TL_REVIER?"tlrevier:":"tltest:";(function(){var P=window.TL_PRAEFIX,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent=window.TL_REVIER?"TEST · REVIER":"TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script>'
 for f in index.html shop.html; do
@@ -35,10 +37,10 @@ if f=='index.html':
     rev=lambda *n:'<script>if(window.TL_REVIER)document.write('+'+'.join("'<script src=\"test/js/"+k+".js\"><\\/script>'" for k in n)+')</script>\n'
     w='<script src="test/js/world.js"></script>'
     assert s.count(w)==1
-    s=s.replace(w,w+'\n'+rev('revier_preise','revier_daten','revier_modelle','revier_frucht','revier_welt'),1)
+    s=s.replace(w,w+'\n'+rev('revier_preise','revier_daten','revier_modelle','revier_frucht','revier_schilf','revier_welt'),1)
     j=s.rindex('</body>')
     # testhilfen.js zuerst; Trophäenraum und Hege-Test brauchen das fertige Spiel (HT, WB) und kommen danach
-    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+rev('revier_flur','revier_spiel','revier_moor','revier_karte')+'<script src="test/js/revier_knopf.js"></script>\n'+s[j:]
+    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+rev('revier_flur','revier_spiel','revier_moor','revier_karte','gebaeude/gebaeude','revier_haus','revier_handel')+'<script src="test/js/revier_knopf.js"></script>\n'+s[j:]
 else:
     ende='\n}\n</script>'   # Ende des gekapselten Laden-Skripts
     j=s.rindex(ende)

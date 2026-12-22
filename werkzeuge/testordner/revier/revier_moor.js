@@ -3,7 +3,7 @@
 // Spielstand: optionales Feld revier.m = {fahrzeug:[x,z,Richtung,Einsinken 0–1,fest 0/1], bauer:[fahrzeug,Sekunden bis er da ist]} (fehlt = kein Fahrzeug steckt im Moor). Gekaufte Winden: ausruestung.extras „winde_quad“, „winde_carry“, „winde_truck“ (Verkauf: testladen.js).
 REVIER.MOOR=(()=>{
 // ---------- Werte (hier ändern) ----------
-const SINK={quad:.0128,carry:.0215,truck:.0275};   // Einsinken je Sekunde bei ruhiger Fahrt (1 = festgefahren)
+const SINK={quad:.0128,carry:.0327,truck:.0188};   // Einsinken je Sekunde bei ruhiger Fahrt (1 = festgefahren). Schmale Reifen: der Carry sinkt am schnellsten, dann der Truck, das Quad kommt am weitesten
 const STEHT=.93,GEPARKT=.27;                       // Faktor beim Stehenbleiben mit laufendem Motor und für abgestellte Fahrzeuge
 const TIEFE={quad:.2,carry:.23,truck:.32};          // so tief steckt das Fahrzeug, wenn es fest ist (m)
 const TEMPO={quad:3.9,carry:3.35,truck:2.8};        // Höchsttempo neben dem Weg (m/s): 14, 12 und 10 km/h
@@ -52,7 +52,7 @@ function spritzTakt(dt){let an=false;KL.L.forEach((e,i)=>{if(e.t>0){an=true;e.t-
 const imWeichen=f=>R0.weich(f.x,f.z),last=f=>{try{return fzLoadKg(f)/f.t.kg}catch(e){return 0}};
 let hinT=-9;const sag=(t,d,immer)=>{if(!immer&&time-hinT<2)return;hinT=time;msg(t,d||4)};
 function sinken(f,dt,k){const vor=f.sink||0;if(f.fest)return;f.sink=Math.min(1,vor+SINK[f.id]*(1+1.2*Math.min(1.5,last(f)))*k*dt);const s=f.sink;
-  if(FZ.driving===f){if(vor<.02&&s>=.02&&!D.erst){D.erst=true;sag('Weicher Boden – nur langsam, nicht stehen bleiben',4)}for(const g of [.35,.6,.82])if(vor<g&&s>=g)sag(g<.5?'Der Boden gibt nach! Zurück auf den Weg':g<.8?'Der Boden gibt nach! Das Fahrzeug sinkt ein – sofort umkehren':'Der Boden gibt nach! Gleich steckst du fest',4,true)}
+  if(FZ.driving===f){if(vor<.02&&s>=.02&&!D.erst){D.erst=true;sag(f.id==='carry'?'Weicher Boden – der Carry sinkt hier schnell ein, zurück auf den Weg':'Weicher Boden – nur langsam, nicht stehen bleiben',4)}for(const g of [.35,.6,.82])if(vor<g&&s>=g)sag(g<.5?'Der Boden gibt nach! Zurück auf den Weg':g<.8?'Der Boden gibt nach! Das Fahrzeug sinkt ein – sofort umkehren':'Der Boden gibt nach! Gleich steckst du fest',4,true)}
   if(s>=1){f.fest=true;f.v=0;if(FZ.driving===f)sag('Festgefahren! '+(hatWinde(f.id)?'Aussteigen und die Seilwinde nehmen – oder den Bauern rufen':'Der Bauer kann dein Fahrzeug herausziehen'),7,true);else sag((f.t.der||'Dein Fahrzeug')+' ist im Moor eingesunken',5,true);saveSoon('moor')}}
 {const _p=vehPose;vehPose=function(snap,f){f=f||fzCur();const r=_p.call(this,0,f);if(isIsle()&&f.sink>0){const s=f.sink*f.sink*(3-2*f.sink);r.ty-=TIEFE[f.id]*s;r.tp+=.045*s;r.tr+=.05*s*(f.schief||(f.schief=Math.random()<.5?-1:1))}if(snap){f.pitch=r.tp;f.roll=r.tr;f.y=r.ty;if(f.g)vehApply(f)}return r}}
 {const _v=vehStep;vehStep=function(dt){const f=FZ.driving;if(!isIsle()||!f||!B.fertig)return _v.apply(this,arguments);
@@ -144,7 +144,7 @@ function takt(dt){if(!B.fertig)return;if(erst){erst=false;D.pfosten=pfostenPlan(
   if(grp.parent!==world)world.add(grp);
   if((langT+=dt)>.4){langT=0;if(D.warte)einsetzen();{const b=R0.BY.moor.b,c=cam.position,nah=Math.hypot(Math.max(b.x0-c.x,0,c.x-b.x1),Math.max(b.z0-c.z,0,c.z-b.z1))<140;for(const m of PF)m.visible=nah}for(const g of DAMM)g.visible=Math.hypot(g.userData.x-cam.position.x,g.userData.z-cam.position.z)<120;windenZeigen();
     for(const f of FZ.list)if(f.ready&&f.owned&&FZ.driving!==f&&!f.fest&&imWeichen(f)&&!(D.W&&D.W.f===f&&D.W.phase==='zieht')){sinken(f,.4,GEPARKT);vehPose(1,f)}}
-  spritzTakt(dt);bauerTakt(dt);const w=D.W;
+  R0.SCHILF.fahren(FZ.driving);spritzTakt(dt);bauerTakt(dt);const w=D.W;
   if(w){if(!w.f.owned||LODGE.in)abbrechen();else if(w.phase==='zieht')ziehen(dt)}
   if(D.W){const f=w.f,a=vorn(f);if(w.phase==='seil'){const d=Math.hypot(PL.x-a.x,PL.z-a.z);if(FZ.driving||PL.onFoot===false)abbrechen('Seil aufgerollt');else{if(d>SEIL){PL.x=a.x+(PL.x-a.x)/d*SEIL;PL.z=a.z+(PL.z-a.z)/d*SEIL;cam.position.x=PL.x;cam.position.z=PL.z;sag('Das Seil ist zu Ende (40 m)',3)}const c=Math.cos(yaw),s=Math.sin(yaw),b=new THREE.Vector3(PL.x-s*.55+c*.22,heightAt(PL.x,PL.z)+1.02,PL.z-c*.55-s*.22);seilLegen(a,b,Math.min(.9,.15+d*.03));SL.z.material.opacity=.55+.35*Math.sin(time*4)}}
     else{const b=knoten(w.ziel),r=(w.ziel[4]?.155:w.ziel[2])+.02;seilLegen(a,b,w.phase==='zieht'?.01:.35);SL.r.position.copy(b);SL.r.rotation.set(Math.PI/2,0,0);SL.r.scale.set(r,r,r*3);SL.r.visible=true;if(w.phase==='zieht'&&w.f!==FZ.driving&&VAU&&VAU.g){vehAudio(-1)}}}

@@ -86,7 +86,7 @@ function gueltig(typ,x,z,yaw,ohne){const e=M[typ],T=TYP[typ];if(!e||!e.ready)ret
   {const p=palW();if(Math.hypot(p.x-x,p.z-z)<e.r+2.2)return 'Holz-Palette im Weg'}
   for(const o of B.obj){if(o===ohne)continue;const f=M[o.typ];if(Math.hypot(o.x-x,o.z-z)<e.r+(f&&f.ready?f.r:1.5)+.4)return 'Überlappt '+TYP[o.typ].name}
   for(const s of B.stapel)if(Math.hypot(s.x-x,s.z-z)<e.r+1.2)return 'Holzstapel im Weg';
-  if(hmax-hmin>(T.art==='hochsitz'?1.3:.6))return 'Zu steil';
+  if(hmax-hmin>(T.steil||(T.art==='hochsitz'?1.3:.6)))return 'Zu steil';
   if(typeof vehTree==='function')for(const p of P.slice(0,5))if(vehTree(p.x,p.z,.25))return 'Bäume im Weg';
   if(typeof vehTree==='function'&&vehTree(x,z,Math.min(e.hx,e.hz)*.9))return 'Bäume im Weg';
   return ''}
@@ -205,7 +205,7 @@ function planBauen(){const P=B.plan;if(!P)return;const L=planLage();const w=guel
 function bar(){let b=$('bauBar');if(!b)return;const P=B.plan;if(!P){b.style.display='none';return}const T=TYP[P.typ],pc=typeof PC!=='undefined'&&PC.on;
   const st=P.why?'<span class="bad">Ungültig: '+P.why+'</span>':'<span class="ok">Platz frei</span>';
   const key=P.typ+'|'+P.why+'|'+pc;if(b.dataset.k!==key){b.dataset.k=key;
-    b.innerHTML='<div class="t"><b>'+T.name+'</b> · '+T.holz+' Holz · '+st+'</div>'+(pc?'<div class="sub">Gehen/umsehen verschiebt · Q/E drehen · Mausrad näher/weiter · Enter bauen · Esc abbrechen</div>':'')+
+    b.innerHTML='<div class="t"><b>'+T.name+'</b> · '+(T.mat||T.holz+' Holz')+' · '+st+'</div>'+(pc?'<div class="sub">Gehen/umsehen verschiebt · Q/E drehen · Mausrad näher/weiter · Enter bauen · Esc abbrechen</div>':'')+
       '<div class="r"><button data-a="l">⟲ Drehen</button><button data-a="r">Drehen ⟳</button><button data-a="n">Näher</button><button data-a="w">Weiter</button><button data-a="x">Abbrechen</button><button data-a="ok" class="ok"'+(P.why?' disabled':'')+'>Bauen</button></div>'}
   b.style.display='block'}
 function planDreh(d){if(B.plan)B.plan.rot+=d*Math.PI/12}
@@ -258,7 +258,7 @@ function panel(w){B.ov=w;document.body.classList.add('wkov');try{if(typeof pcUnl
 function zu(){B.ov=null;const o=$('bauOv');if(o)o.style.display='none';if(!(typeof WK!=='undefined'&&WK.ov)&&!(typeof KIRRUNG!=='undefined'&&KIRRUNG.ov))document.body.classList.remove('wkov')}
 function render(){const o=$('bauOv');if(!o||!B.ov)return;let h='';
   if(B.ov==='wahl'){h+='<div class="row"><h2>Planen</h2><button class="x" data-a="zu">✕ Schließen</button></div><div class="sub">Bauplan wählen – das Objekt erscheint blau vor dir. Verschieben, drehen, dann „Bauen“.</div>';
-    for(const t of REIHE){if(!B.plaene.includes(t))continue;const T=TYP[t];h+='<div class="it"><div class="t"><b>'+T.name+'</b><div class="sub">'+T.kurz+' · '+T.holz+' Holz</div></div><button class="buy" data-a="plan" data-k="'+t+'">Planen</button></div>'}
+    for(const t of REIHE){if(!B.plaene.includes(t))continue;const T=TYP[t];h+='<div class="it"><div class="t"><b>'+T.name+'</b><div class="sub">'+T.kurz+' · '+(T.mat||T.holz+' Holz')+'</div></div><button class="buy" data-a="plan" data-k="'+t+'">Planen</button></div>'}
     const bs=B.obj.filter(x=>!x.fertig);if(bs.length){h+='<div class="sub" style="margin-top:8px"><b>Baustellen</b></div>';for(const x of bs){const T=TYP[x.typ],pl=Math.round(Math.hypot(x.x-PL.x,x.z-PL.z));h+='<div class="it"><div class="t">'+T.name+' · Holz '+x.holz+'/'+T.holz+'</div><span class="sub">'+pl+' m</span></div>'}}
     h+='<div class="sub" style="margin-top:6px">Holz und weitere Pläne gibt es am Schuppen („Bestellen“). Holz auf der Palette: '+B.holz+'.</div>'}
   else if(B.ov==='site'){const x=B.ovObj;if(!x||!B.obj.includes(x)){zu();return}const T=TYP[x.typ],pr=Math.round(x.holz/T.holz*100);
@@ -344,6 +344,6 @@ function apply(d){B.plaene=[];B.holz=0;B.lad={};B.stapel=[];B.obj=[];B.sitz=null
 // Liste 3: unfertige Baustelle neben einem Fahrzeug (für „Ladung ablegen?“ beim Aussteigen)
 function baustelleBei(f){let best=null,bd=1e9;for(const o of B.obj){if(o.fertig)continue;const e=M[o.typ],d=fzDist(f,o.x,o.z);if(d<=(e&&e.ready?e.r:2)+9&&d<bd){bd=d;best=o}}return best}
 const ladung=id=>B.lad[id]||0;
-Object.assign(B,{baustelleBei,ladung,verbauenAlles,TYP,LAD,holzAuf,gueltig,planStart,planEnde,planBauen,planDreh,planDist,planLage,kaufHolz,kaufPlan,aufladen,verbauen,abladen,aufbaumen,abbaumen,oeffnen,panel,zu,collect,apply,sync,M,S,laden,palW,sitzObj,objW});
+Object.assign(B,{REIHE,PAL,render,baustelleBei,ladung,verbauenAlles,TYP,LAD,holzAuf,gueltig,planStart,planEnde,planBauen,planDreh,planDist,planLage,kaufHolz,kaufPlan,aufladen,verbauen,abladen,aufbaumen,abbaumen,oeffnen,panel,zu,collect,apply,sync,M,S,laden,palW,sitzObj,objW});
 return B;
 })();

@@ -58,7 +58,7 @@ function platz(g){if(g.a==='r'&&brunft()&&Math.hypot(g.hx-WW.x,g.hz-WW.z)<330&&r
   const tag=phase()==='tag',a=g.a,mais=B.maisHoch&&B.maisHoch(),hg=gebiet(g.hx,g.hz);let best=null,bw=-1e9;
   for(let n=0;n<26;n++){const an=rnd()*6.28,d=20+rnd()*(a==='f'?230:190),x=g.hx+Math.cos(an)*d,z=g.hz+Math.sin(an)*d;if(gesperrt(x,z,a==='f'||a==='h'?5:14)||!landOK(x,z))continue;const f=R0.waldAn(x,z),b=R0.belag(x,z),F=R0.ackerAn(x,z),ar=F?F.art:null;if(R0.wegAbst(x,z)<3)continue;let w=rnd()*.5;const gb=gebiet(x,z);if(gb!==hg)w-=a==='r'?(gb==='stadt'?9:.9):.75;if(hg==='stadt'&&tag&&f<.55&&b!==BC.HECKE)w-=1.2;if(hg==='stadt'&&!tag&&(b===BC.GARTEN||R0.lotAn(x,z,45)))w+=a==='f'?.6:.25;
     if(F&&!B.fruchtStand(F,JL.monat).voll)w-=tag?.9:.55;   // abgeerntet: keine Deckung mehr
-    if(tag){w+=f>.6?1.2:F&&F.art==='mais'&&mais?(a==='s'?2.2:.9):b===BC.HECKE?.7:0;if(tag&&a==='r'&&R0.dickung(x,z)>.6)w+=.5;
+    if(tag){w+=f>.6?1.2:F&&F.art==='mais'&&mais?(a==='s'?2.2:.9):b===BC.HECKE?.7:0;if(tag&&a==='r'&&R0.dickung(x,z)>.6)w+=.5;if(R0.SCHILF.an(x,z))w+=a==='s'?1.9:a==='h'?.5:0;   // Schilf ist die beste Deckung im Moor
     }else{w+=f<.45?1:0;if(b>=BC.WIESE&&b<80)w+=a==='s'?.3:.7;if(ar==='mais')w+=a==='s'?.9:mais?.1:.3;else if(ar)w+=a==='f'?.4:.45;if(a==='r'&&R0.wieseR(x,z)<.9)w+=.6;if(ISLE.kanz.some(k=>isleClEll(k.cl,x,z)<.9))w+=.5}
     w-=d/600;if(w>bw){bw=w;best=[x,z]}}return best||[g.hx,g.hz]}
 function neueGruppe(ids,x,z,hx,hz){const s=WB.stueck(ids[0]);return {ids,a:s?s.a:'h',x,z,hx,hz,zx:x,zz:z,t:rnd()*90,da:false,l:null}}
@@ -190,23 +190,7 @@ function zielEigen(a){const p=a.g.position;for(let n=0;n<30;n++){const an=rnd()*
 {const _e=exitFor;exitFor=function(a,flee){let v=_e.apply(this,arguments);if(!isIsle()||!v)return v;if(a.wounded&&!R0.eigen(v.x,v.z)){for(let n=0;n<10;n++){v=_e.apply(this,arguments);if(R0.eigen(v.x,v.z))return v}return new THREE.Vector3(...zielEigen(a))}return v}}
 {const _l=landOK;landOK=function(x,z){if(isIsle()&&(!R0.drin(x,z)||R0.belag(x,z)===BC.WASSER||R0.lotAn(x,z,1.5)||R0.strasseAn(x,z,.5)||lodgeFootW(x,z,3)))return false;return _l.apply(this,arguments)}}
 
-// ---------- Hütte statt Lodge-Haus; Innenraum wie auf der Insel ----------
-// Der Raum (Wände, Türen, einfacher Schrank, einfaches Bett) entsteht sofort, danach kommt jedes Möbelstück einzeln in einem eigenen Bild dazu:
-// zuerst Schrank und Bett, dann der Rest. Fehlt ein Modell, bleibt der einfache Ersatz stehen – hinein kann man immer.
-isleLoadAssets=async function(){if(LODGE.loading||LODGE.ready)return;LODGE.loading=true;LODGE.t0=performance.now();const bild=()=>new Promise(r=>setTimeout(r,30));
-  try{LODGE.ext=R0.M.jagdhuette();LODGE.ext.name='jagdhuette';isleG.add(LODGE.ext);placeLodge();await bild();buildInterior({});const G=LODGE.int,A=LODGE.A={};G.name='huetteInnen';
-    const ersatz={},holz=new THREE.MeshStandardMaterial({color:0x5a3e26,roughness:.8}),stoff=new THREE.MeshStandardMaterial({color:0x7a2f26,roughness:1}),K=(k,w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;G.add(b);(ersatz[k]=ersatz[k]||[]).push(b)};
-    ersatz.schrank=G.children.filter(o=>o.isMesh&&o.material.color&&o.material.color.getHex()===0x2e3236);
-    K('bett',1.9,.32,1.7,6.15,.2,-2.1,holz);K('bett',1.8,.2,1.6,6.15,.46,-2.08,stoff);for(const x of [-2.6,2.6])K('retro',1.1,2.18,.06,x,1.09,3.22,holz);
-    LODGE.ready=true;LODGE.bereitMs=Math.round(performance.now()-LODGE.t0);LODGE.stuecke=0;
-    const da=o=>{G.add(o);LODGE.stuecke++},put=(pk,n,s,x,y,z,ry)=>()=>{const p=piece(A[pk],n,1);if(!p)return;if(Array.isArray(s))p.scale.set(s[0],s[1],s[2]);else p.scale.setScalar(s);p.position.set(x,y,z);p.rotation.y=ry;da(p)},H=Math.PI/2,TS=[1.1/1.37,2.18/3.34,.63];
-    const L=[['schrank','waffenschrank.b64.txt',[-1.4,-.62].map(x=>()=>{const s=A.schrank.clone(true);s.position.set(x-.14,0,-2.8);da(s)})],
-      ['bett','bett.b64.txt',[()=>{const b=A.bett.clone(true);b.scale.setScalar(.8);b.position.set(6.15,0,-3.1+1.04*.8);da(b)}]],
-      ['retro','retro_moebel.b64.txt',[put('retro','Cube002',TS,-2.6,0,3.2,Math.PI),put('retro','Cube002',TS,2.6,0,3.2,Math.PI),put('retro','Cube001',.63,6.9,0,.58,Math.PI),put('retro','Cube006',.45,-.25,.41,2.85,Math.PI),put('retro','Cylinder001',.45,0,2.38,3.06,Math.PI)]],
-      ['wohn','wohnzimmer.b64.txt',[put('wohn','SM_Sifonyer',.75,3.88,0,1.55,-H),put('wohn','SM_Koltuk_1',.62,-3.58,0,.75,H),put('wohn','SM_Koltuk_2',.62,-2.35,0,-1.25,0),put('wohn','Cube544',1.0,-3.8,0,-.62,0),put('wohn','SM_Tv_Unitesi',.6,0,0,2.85,Math.PI)]]];
-    for(const [k,f,T] of L){try{A[k]=(await parseGLB(f)).scene;cleanMats(A[k]);await bild();for(const t of T){t();await bild()}for(const e of ersatz[k]||[])G.remove(e)}catch(e){console.warn('Hütten-Modell fehlt',f,e)}}
-    LODGE.loadMs=Math.round(performance.now()-LODGE.t0)}catch(e){LODGE.failed=!LODGE.ready;console.warn('Hütte nicht geladen',e)}LODGE.loading=false};
-
+// Hütte, Schuppen und alle anderen Gebäude: revier_haus.js
 {const _u=updateReview;updateReview=function(){const r=_u.apply(this,arguments),e=$('revSub');if(e&&e.textContent.startsWith('Insel Treeline'))e.textContent=e.textContent.replace('Insel Treeline','Revier (Test)');return r}}
 // Überall „Jagdhütte“ statt „Lodge“: Meldungen direkt, alle anderen Texte der Seite beim Einsetzen
 const huette=t=>t.replace(/\bLodge\b/g,'Jagdhütte');
@@ -290,7 +274,7 @@ function feldFarbe(n){const f=R0.NR[n],mo=JL.monat;if(f.art==='wiese')return [15
 const KB=()=>R0.KARTENBILD,LEER=document.createElement('canvas');LEER.width=LEER.height=1;
 mapBaseImg=function(){MAPV.img=LEER;MAPV.imgS=1};
 // Linien auf kleiner Karte, großer Karte und Reviertafel – überall gleich, unterscheidbar auch ohne Farbe:
-// Weg = dünn, hell sandfarben · Landstraße = etwas breiter, hellgrau · eigene Grenze = breit, orange, durchgezogen, dunkle Kontur · kaufbar = gelb, lange Striche · noch nicht kaufbar = grau, kurze Striche · zwischen eigenen Flächen nur ein feiner Strich
+// Weg = dünn, hell sandfarben · Landstraße = etwas breiter, hellgrau · eigene Grenze = fein, kräftig orange, durchgezogen, hauchdünne dunkle Kontur · kaufbar = gelb, lange Striche · noch nicht kaufbar = grau, kurze Striche · zwischen eigenen Flächen nur ein feiner Strich
 const zugP=(x,P,l)=>{l.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath()};
 const LF={weg:'#f3e3bb',str:'#d9dbdc',mein:'#ff7f1e',kauf:'#ffe23d',grau:'#c3c7cb',kontur:'rgba(16,12,6,.82)'};
 const KL=Object.values(R0.KANTEN).map(k=>({l:k.l,f:R0.FL.filter(f=>f.k.some(q=>q.replace('-','')===k.id))}));
@@ -298,7 +282,7 @@ function linien(x,P,k,sicht){const S1=sicht||(()=>true),zug=l=>{x.beginPath();l.
   for(const w of R0.WEGE)if(S1(w.l)){zug(w.l);if(w.pfad)st(LF.weg,1.2,[1.2,2.8]);else{st('rgba(40,30,14,.5)',2.3);st(LF.weg,1.25)}}
   if(S1(R0.STR.l)){zug(R0.STR.l);st('rgba(24,26,28,.65)',4.6);st(LF.str,3)}
   const art=e=>{const n=e.f.filter(f=>R0.besitz.has(f.id)).length;return n===2?3:n?2:e.f.some(kaufbar)?1:0};
-  for(const a of [3,0,1,2])for(const e of KL)if(art(e)===a&&S1(e.l)){zug(e.l);if(a===3)st('rgba(255,214,160,.75)',1);else if(a===2){x.lineCap='round';st(LF.kontur,6.6);st(LF.mein,4);x.lineCap='butt'}else{st('rgba(16,12,6,.6)',a?4.2:3.6,a?[10,6]:[4,5]);st(a?LF.kauf:LF.grau,a?2.6:2,a?[10,6]:[4,5])}}
+  for(const a of [3,0,1,2])for(const e of KL)if(art(e)===a&&S1(e.l)){zug(e.l);if(a===3)st('rgba(255,214,160,.75)',1);else if(a===2){x.lineCap='round';st(LF.kontur,2.5);st(LF.mein,1.5);x.lineCap='butt'}else{const d=a?[10,6]:[4,5];st('rgba(16,12,6,.7)',a?2.2:2,d);st(a?LF.kauf:LF.grau,a?1.3:1.2,d)}}
   x.restore()}
 function wechselMalen(x,P,k){x.save();x.fillStyle='#2b1a0c';x.strokeStyle='rgba(255,240,210,.7)';x.lineWidth=.6*k;for(const w of R0.WECHSEL){let s=0;for(let i=1;i<w.l.length;i++){s+=Math.hypot(w.l[i][0]-w.l[i-1][0],w.l[i][1]-w.l[i-1][1]);if(s<7)continue;s=0;const [a,b]=P(w.l[i][0],w.l[i][1]);x.beginPath();x.arc(a,b,1.7*k,0,6.3);x.fill();x.stroke()}}x.restore()}
 function flaechen(x,P,W2,H2,z){x.save();
@@ -355,8 +339,8 @@ if(typeof pcEscape==='function'){const _e=pcEscape;pcEscape=function(){const o=$
 .rvF .t{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px}.rvF.auf{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.4)}.rvF.mein i{padding-right:12px}.rvF b{font-size:21px;font-weight:600}.rvF i{font-style:normal;font-size:18px;font-weight:600;color:#ffc27a}.rvF.mein i{color:#c8e0a0}.rvF .s{font-size:16px;line-height:1.25;opacity:.92;margin:3px 6px 6px 0}.rvF .w{margin-top:5px}.rvF .w b{font-size:inherit;font-weight:700;color:#f0d9a4}
 .rvF button{flex:none;min-width:168px;padding:0 12px;min-height:46px;border-radius:11px;background:rgba(200,120,40,.78);border:1px solid rgba(255,214,150,.6);color:#fff6ea;font:700 18px 'Barlow Condensed',sans-serif;cursor:pointer}.rvF button.aus{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);opacity:.75}
 @media(max-height:480px){#rvBox{padding:8px 12px;gap:6px}#rvKopf b{font-size:20px}#rvZu{width:36px;height:36px}.rvF{padding:3px 3px 3px 10px}.rvF .t{min-height:44px}.rvF b{font-size:18px}.rvF .s{font-size:14px;margin-top:0}.rvF button{min-height:44px;min-width:142px;font-size:16px}#rvL{gap:5px}#rvCv{width:min(40%,calc(94vh - 70px))}}`;document.head.appendChild(css);
- const LB={mein:['#ff7f1e',4,'',6.6],kauf:['#ffe23d',2.6,'10 6',4.2],grau:['#c3c7cb',2,'4 5',3.6],weg:['#f3e3bb',1.25,'',2.3],str:['#d9dbdc',3,'',4.6],wechsel:['#2b1a0c',3.4,'.1 7',5]},LEG=(k,t)=>{const [c,w,d,v]=LB[k],ln=(f,b)=>'<path d="M3 7H39" stroke="'+f+'" stroke-width="'+b+'"'+(d?' stroke-dasharray="'+d+'"':'')+(k==='wechsel'?' stroke-linecap="round"':'')+'/>';return '<span><svg width="42" height="14" viewBox="0 0 42 14">'+ln(k==='wechsel'?'#ffe9c4':'#100c06',v)+ln(c,w)+'</svg>'+t+'</span>'};
- const l=$('mapLeg');if(l){const p=l.innerHTML.replace('Lodge','Hütte')+LEG('mein','deine Grenze')+LEG('kauf','zu kaufen')+LEG('grau','noch nicht zu kaufen')+LEG('weg','Weg')+LEG('str','Landstraße')+LEG('wechsel','Wechsel der Sauen (nah)')+'<span><i class="lg" style="background:#5c3418"></i>Reifenspur im Feld</span>';l.innerHTML='<button id="mapLegB">Legende</button><div id="mapLegL">'+p+'</div>';$('mapLegB').addEventListener('click',()=>l.classList.toggle('auf'))}}
+ const LB={mein:['#ff7f1e',1.5,'',2.5],kauf:['#ffe23d',1.3,'10 6',2.2],grau:['#c3c7cb',1.2,'4 5',2],weg:['#f3e3bb',1.25,'',2.3],str:['#d9dbdc',3,'',4.6],wechsel:['#2b1a0c',3.4,'.1 7',5]},LEG=(k,t)=>{const [c,w,d,v]=LB[k],ln=(f,b)=>'<path d="M3 7H39" stroke="'+f+'" stroke-width="'+b+'"'+(d?' stroke-dasharray="'+d+'"':'')+(k==='wechsel'?' stroke-linecap="round"':'')+'/>';return '<span><svg width="42" height="14" viewBox="0 0 42 14">'+ln(k==='wechsel'?'#ffe9c4':'#100c06',v)+ln(c,w)+'</svg>'+t+'</span>'};
+ const l=$('mapLeg');if(l){const p=l.innerHTML.replace('Lodge','Hütte')+LEG('mein','deine Grenze')+LEG('kauf','zu kaufen')+LEG('grau','noch nicht zu kaufen')+LEG('weg','Weg')+LEG('str','Landstraße')+LEG('wechsel','Wechsel der Sauen (nah)')+'<span><i class="lg" style="background:#a59a55"></i>Schilf</span><span><i class="lg" style="background:#5c3418"></i>Reifenspur im Feld</span>';l.innerHTML='<button id="mapLegB">Legende</button><div id="mapLegL">'+p+'</div>';$('mapLegB').addEventListener('click',()=>l.classList.toggle('auf'))}}
 S.an=true;laden(SAVE&&SAVE.base&&SAVE.base.revier);
 {const w=setInterval(()=>{if(B.tafel&&KB()&&KB().bereit){clearInterval(w);tafelMalen()}},300)}
 Object.assign(S,{linien,wechselMalen,zugPlanen,zugTakt,ZUWACHS,brunftD,feldFarbe,tafelMalen,tafelNeu,flaechen,altWeg,fremdJetzt:fremd,HEIM,heim,anteil,gebiet,zaehlen,umziehen,laden,abgleich,takt,lageLesen,platz,erscheinen,schussPruefen,kaufen,kaufbar,tafelAuf,tafelZu,zu,gruppenPacken,get bau(){return bau}});return S;
