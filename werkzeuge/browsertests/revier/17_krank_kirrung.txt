@@ -1,6 +1,8 @@
 // Krankes Wild an der Grenze findet ein Wundbett; Futter lockt passende Arten
 const q=e=>S.pg.q(e),o=[];
 await q("REVIER.besitz.delete('feld');REVIER.besitz.delete('stadt');REVIER.WELTB.grenzen();PL.onFoot=true;PL.x=150;PL.z=60;1");
+o.push('auf den Jäger zu '+await q("(()=>{let r=0,k=0;cam.position.set(150,30,60);for(let i=0;i<60;i++){const v=nsuBettPlatz({g:{position:new THREE.Vector3(188,0,60)}},1),dx=v.x-188,dz=v.z-60,d=Math.hypot(dx,dz);if(-dx/d>.8)r++;if(d<30)k++}return r+' / zu nah '+k+' von 60'})()"));
+o.push('Weg über die Ecke '+await q("(()=>{const b=REVIER.besitz;b.add('feld');b.add('stadt');let r=0;for(let i=0;i<80;i++){const v=nsuBettPlatz({g:{position:new THREE.Vector3(180,0,-190)}},1);for(let k=0;k<=400;k++)if(!REVIER.eigen(180+(v.x-180)*k/400,-190+(v.z+190)*k/400)){r++;break}}b.delete('feld');b.delete('stadt');return r+' von 80'})()"));
 o.push('Bett-Plätze draußen '+await q("(()=>{let r=0;for(const [x,z] of [[195,60],[190,-190],[-195,0],[0,195],[180,120]])for(let i=0;i<40;i++){const v=nsuBettPlatz({g:{position:new THREE.Vector3(x,0,z)}},i%2);if(!v||!REVIER.eigen(v.x,v.z))r++}return r+' von 200'})()"));
 await q("__spawn('h',190,62)");await W(3000);
 await q("(()=>{const a=animals.find(a=>a.wbI);window.__a=a;a.wounded=true;a.leader=null;a.hp=a.hp||100;a.hpFloor=55;a.anschuss={x:a.g.position.x,z:a.g.position.z};a.state='flee';a.nsZiel=null;cam.position.set(150,heightAt(150,60)+1.6,60)})()");
@@ -8,5 +10,5 @@ await q("window.__sp=[];(()=>{const a=__a;for(let i=0;i<900&&!a.nsLiegt;i++){upd
 o.push('krank '+await q("JSON.stringify([__a.kk,__a.state,!!__a.nsLiegt,__a.g.position.x|0,__a.g.position.z|0,REVIER.eigen(__a.g.position.x,__a.g.position.z)])"));
 await q("PL.onFoot=false;ISLE.cur=0;isleSetup();1");await W(1200);
 const zug=async(n,art,m)=>o.push(n+' '+await q(`(()=>{const S=REVIER.SPIEL,k=KIRRUNG,c={};k.trog=${art?`[{art:'${art}',menge:${m},bis:1e9}]`:'[]'};for(let i=0;i<80;i++){for(const a of animals)scene.remove(a.g);animals.length=0;for(const g of S.g){g.eil=g.ruf=0;g.da=false;g.bau=false;g.ph=null;g.x=g.hx;g.z=g.hz}S.leer=1e3;S.takt(1);S.leer=1e3;S.takt(.01);const g=S.g.find(g=>g.ruf);const kk=g?g.a:'-';c[kk]=(c[kk]||0)+1}k.trog=[];return JSON.stringify([!!isleSeatZone(),k.amSitz(),c])})()`));
-await zug('ohne Futter');await zug('Mais','mais',4);await zug('Trester','trester',4);await zug('Reste','reste',4);
+await zug('ohne Futter');await zug('Mais','mais',4);await zug('Trester','trester',4);await zug('Reste','reste',4);await zug('Reste klein','reste',.2);o.push('Merker '+await q("(()=>{const S=REVIER.SPIEL;for(const g of S.g){g.futter=true;g.t=0}S.takt(1);return S.g.filter(g=>g.futter).length})()"));
 return o.concat(JSON.stringify(S.pg.errs))
