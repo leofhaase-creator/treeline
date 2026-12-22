@@ -78,6 +78,7 @@ function inWK(x,z,m){if(typeof WK_FOOT==='undefined'||!ISLE.lodge)return false;c
   for(const r of WK_FOOT.rects)if(lx>r[0]-m&&lx<r[1]+m&&lz>r[2]-m&&lz<r[3]+m)return true;return false}
 function gueltig(typ,x,z,yaw,ohne){const e=M[typ],T=TYP[typ];if(!e||!e.ready)return 'lädt …';const P=proben(typ,x,z,yaw);let hmin=1e9,hmax=-1e9;
   for(const p of P){const h=heightAt(p.x,p.z);hmin=Math.min(hmin,h);hmax=Math.max(hmax,h);if(h<1.0)return 'Wasser'}
+  if(typeof window!=='undefined'&&window.REVIER_BAU){const g=window.REVIER_BAU(typ,x,z,P);if(g)return g}   // Anschluss Testordner-Revier (Feld, Straße, fremde Fläche); im echten Spiel gibt es REVIER_BAU nicht
   const L=ISLE.lodge;if(Math.hypot(x-L.x,z-L.z)<26)return 'Hof und Wege an der Lodge';
   for(const p of P){if(typeof lodgeFootW==='function'&&lodgeFootW(p.x,p.z,1.2))return 'Lodge';if(inWK(p.x,p.z,1))return 'Schlachthaus'}
   for(const k of ISLE.kanz)if(Math.hypot(k.x-x,k.z-z)<e.r+5)return 'Kanzel im Weg';
