@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><base href="../"><script>window.TL_TESTORDNER=true;(function(){var P="tltest:",S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent="TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script><meta charset="utf-8">
+<html lang="de"><head><base href="../"><script>window.TL_TESTORDNER=true;window.TL_REVIER=/[?&]revier=1(&|$)/.test(location.search);try{if(!window.TL_REVIER&&window.parent!==window&&window.parent.TL_REVIER)window.TL_REVIER=true}catch(e){}window.TL_PRAEFIX=window.TL_REVIER?"tlrevier:":"tltest:";(function(){var P=window.TL_PRAEFIX,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent=window.TL_REVIER?"TEST · REVIER":"TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TEST – Treeline</title>
 <link rel="icon" type="image/png" href="img/icon.png">
@@ -399,6 +399,8 @@ body.optic #harvest,body.optic #act{display:none!important}
 <script src="lib/GLTFLoader.js"></script>
 <script src="lib/SkeletonUtils.js"></script>
 <script src="test/js/world.js"></script>
+<script>if(window.TL_REVIER)document.write('<script src="test/js/revier_daten.js"><\/script>'+'<script src="test/js/revier_modelle.js"><\/script>'+'<script src="test/js/revier_welt.js"><\/script>')</script>
+
 <script src="test/js/shopgame.js"></script>
 <script src="test/js/animals.js"></script>
 <script src="test/js/boar3d.js"></script>
@@ -465,4 +467,6 @@ body.optic #harvest,body.optic #act{display:none!important}
 <script src="test/js/testhilfen.js"></script>
 <script src="test/js/trophaeenraum.js"></script>
 <script src="test/js/hegetest.js"></script>
+<script>if(window.TL_REVIER)document.write('<script src="test/js/revier_spiel.js"><\/script>')</script>
+<script src="test/js/revier_knopf.js"></script>
 </body></html>
