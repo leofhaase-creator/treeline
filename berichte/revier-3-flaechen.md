@@ -98,7 +98,7 @@ Stand aus der alten Fassung (Feldflur, Moor, 43.210 $, 333 $ Schuld, 76 m² Reif
 | Hütte | 244 → 245 | 1,15 → 1,15 Mio. |
 | Moor | 212 → 212 | 2,02 → 2,02 Mio. |
 
-Rechenzeit je Bild (ohne Zeichnen, alt | neu): Mitte 1,9–2,2 | 1,4–1,9 ms, 99 % unter 9,6 | 9,9 ms, größter Einzelwert 15,5 | **17,6 ms**. Der eine Wert über 16 ms ist ein Bild, in dem ein Damhirsch neu erscheint. Das kostete auch vorher schon rund 14 ms. Beide Fassungen liefen beim Messen nebeneinander.
+Rechenzeit je Bild (ohne Zeichnen, einzeln gemessen, Truck mit Höchsttempo): Mitte 1,9–2,6 ms (alt 1,9–2,8), 99 % unter 5,3 ms (alt 7,5), größter Wert aus zwei Läufen 11 ms (alt, ein Lauf: 9,2). In einem ersten Lauf mit mehreren Browsern zugleich gab es einmal 17,6 ms (alte Fassung dabei: 15,5 ms), als ein Damhirsch erschien. Einzeln gemessen kam das nicht mehr vor.
 
 Insel startet wie vorher, `REVIER` ist dort nicht geladen. Keine Konsolenfehler auf iPad, Handy, PC und Insel.
 
