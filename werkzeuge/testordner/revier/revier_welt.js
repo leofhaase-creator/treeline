@@ -149,7 +149,8 @@ function festBauen(){const rnd=R0.zufall(501),put=(n,x,z,s,r)=>{const k=Math.flo
     for(let i=0;i<5;i++){const x=l.x0+3+rnd()*(l.x1-l.x0-6),z=l.hz+l.sg*(9+rnd()*9);put(BUESCHE[Math.floor(rnd()*5)],x,z,.9+rnd()*.6)}put(BAEUME[Math.floor(rnd()*BAEUME.length)],l.x0+5+rnd()*(l.x1-l.x0-10),l.hz+l.sg*(12+rnd()*5),1.05+rnd()*.4);
     for(let i=0;i<4;i++)put(BUESCHE[Math.floor(rnd()*5)],l.hx+(rnd()-.5)*12,l.hz-l.sg*6.2,.45+rnd()*.25)}}
 // ---- Bäume und Büsche einer Kachel ----
-function* baumGen(T){const rnd=R0.kZufall(T.i,T.j,1),x0=WE.x0+T.i*K,z0=WE.z0+T.j*K,by={},gr=[],LB=[],innen=T.i>=0&&T.j>=0&&T.i<WE.n&&T.j<WE.n,st=innen?7.7:11;const add=(n,x,z,s,r)=>{(by[n]=by[n]||[]).push([x,z,s,r])};
+// Plan (nur Plätze, ohne Modelle) – denselben Plan zeichnet auch die Karte (revier_karte.js)
+function* baumPlan(T){const rnd=R0.kZufall(T.i,T.j,1),x0=WE.x0+T.i*K,z0=WE.z0+T.j*K,by={},gr=[],LB=[],innen=T.i>=0&&T.j>=0&&T.i<WE.n&&T.j<WE.n,st=innen?7.7:11;const add=(n,x,z,s,r)=>{(by[n]=by[n]||[]).push([x,z,s,r])};
   const birke=(x,z,s)=>{add('Birke-'+(1+Math.floor(rnd()*2)),x,z,s,rnd()*6.28);if(innen)gr.push([x,z,.13*s,s*2])};
   const baum=(x,z,sk)=>{const t=!sk&&rnd()<.02&&TYP.Teebaum_M_LOD2,n=t?(rnd()<.55?'Teebaum_M_LOD2':'Teebaum_Y_LOD2'):BAEUME[Math.floor(rnd()*BAEUME.length)],s=t?.95+rnd()*.35:(sk||2+rnd()*.9),r=rnd()*6.28;add(n,x,z,s,r);if(innen)gr.push([x,z,t?.18:.22*s,t?.6*s:s*.9])};
   const busch=(x,z)=>{const s=1.1+rnd();add(rnd()<.14?'Hedge-01':BUESCHE[Math.floor(rnd()*5)],x,z,s,rnd()*6.28);if(innen)gr.push([x,z,.75*s,-1])};
@@ -163,6 +164,9 @@ function* baumGen(T){const rnd=R0.kZufall(T.i,T.j,1),x0=WE.x0+T.i*K,z0=WE.z0+T.j
       else if(f>.55){const rand=f<.64;if(a<(rand?.5:.86))baum(px,pz,rand?1.35+rnd()*1.1:0);if(b<(rand?.75:.42)){const bx=px+(c-.5)*5,bz=pz+(rnd()-.5)*5;if(nb(bx,bz))busch(bx,bz)}}
       else if(f>.43){if(a<.5)busch(px,pz);else if(a<.56)baum(px,pz,.8+rnd()*.7)}else if(a<.01&&!R0.feldAn(px,pz))rnd()<.4?busch(px,pz):baum(px,pz)}yield}
   for(const [n,x,z,s,r] of FEST.get(T.k)||[]){add(n,x,z,s,r);if(innen)gr.push(/^Tree/.test(n)?[x,z,.22*s,s*.9]:[x,z,.75*s,-1])}
+  return {by,gr,rnd,innen}}
+B.baumPlan=baumPlan;B.FEST=FEST;
+function* baumGen(T){const {by,gr,rnd,innen}=yield* baumPlan(T);
   T.baum=yield* saetze(by,rnd);
   // Fernbilder: x, y, z, Größe, Bildnummer
   let nb=0;for(const s of T.baum)if(s.t.baum)nb+=s.n;const F=new Float32Array(nb*5);let o=0;for(const s of T.baum)if(s.t.baum)for(let i=0;i<s.n;i++){const q=i*16,A=s.A;F[o++]=A[q+12];F[o++]=A[q+13];F[o++]=A[q+14];F[o++]=A[q+5];F[o++]=s.t.bild}T.fern=F;

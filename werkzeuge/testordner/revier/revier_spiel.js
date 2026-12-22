@@ -241,39 +241,22 @@ function kaufen(id,danach){const f=R0.BY[id];if(!f||R0.besitz.has(id))return;con
 // ---------- Karte ----------
 const KF={mais:{5:[126,140,78],6:[104,142,60],7:[92,132,50],8:[98,132,52],9:[132,138,66]},weizen:{1:[128,150,86],2:[128,150,86],3:[118,154,74],4:[112,156,66],5:[116,160,68],6:[168,170,88],7:[222,190,100],10:[158,144,98],11:[136,150,90],12:[128,150,86]},raps:{4:[168,184,72],5:[236,214,62],6:[128,160,76],7:[186,164,92],9:[134,148,88]},rueben:{4:[150,128,88],5:[120,134,76],10:[96,140,62]}},KST=[212,184,122],KER=[158,126,88],KSO={raps:[112,150,72],rueben:[74,134,58]};
 function feldFarbe(n){const f=R0.NR[n],mo=JL.monat;if(f.art==='wiese')return [150,184,92];const e=B.fruchtStand(f,mo);if(e.st)return f.art==='rueben'?KER:KST;if(!e.h)return KER;return KF[f.art][mo]||KSO[f.art]||[110,150,66]}
-// Grundbild: Höhe, Wald, Felder, Wege, Häuser (für große Karte und Tafel)
-// entsteht nebenbei zeilenweise (höchstens 2 ms je Bild), damit die Karte beim ersten Öffnen nicht hakt; große Karte und Tafel nutzen dasselbe Bild
-const GB={n:620,x0:-1500,z0:-1450,s:3100,j:0,c:null,fertig:false};
-function grundbild(ms){if(GB.fertig)return;const t0=performance.now(),N=GB.n,st=GB.s/N;if(!GB.c){GB.c=document.createElement('canvas');GB.c.width=GB.c.height=N;GB.x=GB.c.getContext('2d')}
-  while(GB.j<N&&performance.now()-t0<ms){const img=GB.x.createImageData(N,1),Z=GB.z0+(GB.j+.5)*st;for(let i=0;i<N;i++){const X=GB.x0+(i+.5)*st,h=R0.hoeheAn(X,Z),f=R0.waldAn(X,Z),k=i*4,l=.94+.5*Math.max(-.25,Math.min(.25,(R0.hoeheAn(X+6,Z+6)-h)*-.12));let c=f>.64?[62,92,48]:f>.55?[82,112,58]:[156,178,104];const dr=R0.drin(X,Z);if(f<=.55){const n=R0.nachbarFeld(X,Z);if(n)c=[n[0]*255*.9+30,n[1]*255*.9+36,n[2]*255*.9+30];else if(dr&&R0.imMoor(X,Z)){const m=fbm(X/14,Z/14,2);c=[122+m*34,118+m*30,70+m*18]}}if(!dr)c=c.map(v=>v*.62)
-      img.data[k]=c[0]*l;img.data[k+1]=c[1]*l;img.data[k+2]=c[2]*l;img.data[k+3]=255}GB.x.putImageData(img,0,GB.j++)}
-  if(GB.j>=N)GB.fertig=true}
-(function f(){if(B.fertig)grundbild(started?2:25);if(!GB.fertig)requestAnimationFrame(f)})();
-function plan(x,P,z){// Vektoren: Felder, Hecken, Wege, Straße, Häuser · P: Welt → Bild, z: Bildpunkte je Meter
-  const zug=l=>{x.beginPath();l.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)})};x.lineJoin=x.lineCap='round';
-  // Felder in ihrer echten, ausgefransten Form (aus dem 1-m-Raster), darüber die Reifenspuren
-  for(const f of R0.FELDER.concat(R0.WIESEN)){const w=Math.ceil(f.b.x1-f.b.x0)+12,h=Math.ceil(f.b.z1-f.b.z0)+12,X0=Math.floor(f.b.x0)-6,Z0=Math.floor(f.b.z0)-6,k=JL.monat;if(!f.kb||f.kbM!==k){const c=f.kb||document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),im=q.createImageData(w,h),F=feldFarbe(f.nr);for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(R0.belag(X0+i+.5,Z0+j+.5)===f.nr){const o=(j*w+i)*4,g=f.art!=='wiese'&&R0.gasseAn(f,X0+i+.5,Z0+j+.5)?.84:1,l=(.96+.08*vnoise(i/9,j/9))*g;im.data[o]=F[0]*l;im.data[o+1]=F[1]*l;im.data[o+2]=F[2]*l;im.data[o+3]=f.art==='wiese'?150:255}q.putImageData(im,0,0);f.kb=c;f.kbM=k}
-    const [a,b]=P(X0,Z0);x.drawImage(f.kb,a,b,w*z,h*z)}
-  FLUR.zeichnen(x,P,z);
-  x.fillStyle='#26364a';for(const k of R0.KOLKE){zug(k.p);x.closePath();x.fill()}
-  for(const p of R0.PLAETZE){const c=Math.cos(p.dreh),s=Math.sin(p.dreh);zug([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[p.x+u*p.w/2*c-v*p.d/2*s,p.z+u*p.w/2*s+v*p.d/2*c]));x.closePath();x.fillStyle='rgba(176,196,128,.9)';x.fill();x.setLineDash([4,3]);x.strokeStyle='#7a5a34';x.lineWidth=1.4;x.stroke();x.setLineDash([])}
-  x.strokeStyle='#3f6433';x.lineWidth=Math.max(1.2,z*3);for(const h of R0.HECKEN){zug(h.l);x.stroke()}
-  for(const w of R0.WEGE){x.strokeStyle='#dcc79e';x.lineWidth=Math.max(1.3,z*w.b*2);if(w.pfad)x.setLineDash([6,4]);zug(w.l);x.stroke();x.setLineDash([])}
-  x.strokeStyle='#4c4d50';x.lineWidth=Math.max(3,z*7.4);zug(R0.STR.l);x.stroke();x.strokeStyle='#c9c9c4';x.lineWidth=Math.max(1.6,z*5.4);zug(R0.STR.l);x.stroke();
-  for(const h of B.haeuser){const [a,b]=P(h.x-h.w/2,h.z-h.d/2);x.fillStyle=h.g?'#a59a8c':'#a4503a';x.fillRect(a,b,Math.max(2,h.w*z),Math.max(2,h.d*z))}}
-mapBaseImg=function(){grundbild(1e9);MAPV.img=GB.c;MAPV.imgS=GB.s};
+// Das Luftbild selbst zeichnet revier_karte.js (REVIER.KARTENBILD) in Kacheln
+const KB=()=>R0.KARTENBILD,LEER=document.createElement('canvas');LEER.width=LEER.height=1;
+mapBaseImg=function(){MAPV.img=LEER;MAPV.imgS=1};
 // Flächen: eigene hell mit Rand, kaufbare mit Preis, alles andere grau
 const zugP=(x,P,l)=>{l.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath()};
 function flaechen(x,P,W2,H2,z){x.save();x.lineJoin='round';
-  for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f);x.beginPath();zugP(x,P,f.poly);x.fillStyle=mein?'rgba(255,244,200,.2)':kb?'rgba(60,46,20,.2)':'rgba(50,50,52,.32)';x.fill();x.lineWidth=mein?3.2:2.4;x.strokeStyle=mein?'#ffe9a8':kb?'#ffb35c':'#c4c4c4';x.setLineDash(mein?[]:[8,5]);x.stroke();x.setLineDash([])}
-  x.beginPath();zugP(x,P,R0.KARTE);x.lineWidth=2;x.strokeStyle='rgba(20,24,16,.75)';x.setLineDash([2,5]);x.stroke();x.restore()}
+  for(const f of R0.FL)if(!R0.besitz.has(f.id)){x.beginPath();zugP(x,P,f.poly);x.fillStyle=kaufbar(f)?'rgba(30,24,12,.1)':'rgba(34,36,40,.24)';x.fill()}
+  for(const art of [0,1,2])for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f);if((mein?2:kb?1:0)!==art)continue;x.beginPath();zugP(x,P,f.poly);x.setLineDash([]);x.lineWidth=mein?6:5;x.strokeStyle='rgba(14,16,10,.55)';x.stroke();x.lineWidth=mein?3.2:2.4;x.strokeStyle=mein?'#ffe9a8':kb?'#ffb35c':'#d6d8da';x.setLineDash(mein?[]:[9,6]);x.stroke();x.setLineDash([])}
+  x.beginPath();zugP(x,P,R0.KARTE);x.lineWidth=2;x.strokeStyle='rgba(12,14,10,.8)';x.setLineDash([2,5]);x.stroke();x.restore()}
 function beschriften(x,P,z,k){x.textAlign='center';for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f),[px,py]=P(f.mx,mein?f.mz-(f.id==='wald'?95:20):f.mz),fs=Math.round(clamp(z*44,14,30)*(k||1));x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.75)';const T=(t,y,s,c)=>{x.font='700 '+s+'px "Barlow Condensed",sans-serif';x.strokeText(t,px,y);x.fillStyle=c;x.fillText(t,px,y)};
     T(f.name,py,fs,mein?'#fff4d0':'#ffffff');if(!mein){T(fmtD(f.preis),py+fs*1.02,Math.round(fs*.95),kb?'#ffc27a':'#d2d2d2');if(!kb)T('erst '+f.nb.map(n=>R0.BY[n].name).join('/'),py+fs*1.75,Math.round(fs*.6),'#e6e6e6')}}
   const [ox,oy]=P(446,-560),fs=Math.round(clamp(z*34,12,24)*(k||1));x.font='600 '+fs+'px "Barlow Condensed",sans-serif';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(R0.ORT.name,ox,oy);x.fillStyle='#f4efe2';x.fillText(R0.ORT.name,ox,oy)}
 {const _r=mapRender;mapRender=function(){if(!isIsle())return _r.apply(this,arguments);const cv=$('mapCv'),x=cv.getContext('2d'),ft=x.fillText,st=x.strokeText,di=x.drawImage,um=t=>t==='Lodge'?'Jagdhütte':t;
   // gleiche Karte wie auf der Insel; gleich nach dem Grundbild kommen Felder, Wege und Flächen darunter
-  x.fillText=function(t,...a){return ft.call(this,um(t),...a)};x.strokeText=function(t,...a){return st.call(this,um(t),...a)};
-  x.drawImage=function(im){if(im===MAPV.img){const [gx,gy]=mapW2S(GB.x0,GB.z0);di.call(this,im,gx,gy,GB.s*MAPV.z,GB.s*MAPV.z);const {w,h}=mapSize();plan(x,mapW2S,MAPV.z);flaechen(x,mapW2S,w,h,MAPV.z);beschriften(x,mapW2S,MAPV.z);return}return di.apply(this,arguments)};
+  x.fillText=function(t,...a){if(t==='N')return;return ft.call(this,um(t),...a)};x.strokeText=function(t,...a){return st.call(this,um(t),...a)};
+  x.drawImage=function(im){if(im===MAPV.img){const {w,h}=mapSize();KB().zeichnen(x,mapW2S,MAPV.z,w,h,'karte',di);KB().plan(x,mapW2S,MAPV.z);flaechen(x,mapW2S,w,h,MAPV.z);beschriften(x,mapW2S,MAPV.z);return}return di.apply(this,arguments)};
   try{_r.apply(this,arguments)}finally{delete x.fillText;delete x.strokeText;delete x.drawImage}
   for(const p of MAPV.pins)if(p.t==='lodge')p.name='Jagdhütte';
   for(const f of R0.FL)if(!R0.besitz.has(f.id)){const X=f.mx,Z=f.mz,[px,py]=mapW2S(X,Z);MAPV.pins.push({t:'fl',f,px,py,name:f.name,sub:fmtD(f.preis),x:X,z:Z})}
@@ -286,10 +269,11 @@ function kaufLeiste(){let b=$('rvKaufB');if(!b){b=document.createElement('button
 // beim Öffnen: alle Flächen mit Preisen im Blick
 {const _t=toggleMap;toggleMap=function(){const o=$('mapOv'),vor=o&&o.style.display==='flex',r=_t.apply(this,arguments);if(isIsle()&&!vor&&o&&o.style.display==='flex'){const {w,h}=mapSize();MAPV.cx=-15;MAPV.cz=70;MAPV.z=Math.min(w/1750,h/1420);mapClampZ();mapRender()}return r}}
 // ---------- Reviertafel (Fenster) ----------
-function bild(cv,W1,H1){const x=cv.getContext('2d');grundbild(1e9);
-  const z=Math.min(W1/1860,H1/1760),ox=W1/2+15*z,oz=H1/2-48*z,P=(X,Z)=>[ox+X*z,oz+Z*z];x.clearRect(0,0,W1,H1);x.fillStyle='#6f7d55';x.fillRect(0,0,W1,H1);const [a,b]=P(GB.x0,GB.z0);x.imageSmoothingEnabled=true;x.drawImage(GB.c,a,b,GB.s*z,GB.s*z);plan(x,P,z);flaechen(x,P,W1,H1,z);beschriften(x,P,z,1.15);
+function bild(cv,W1,H1){const x=cv.getContext('2d');
+  const z=Math.min(W1/1860,H1/1760),ox=W1/2+15*z,oz=H1/2-48*z,P=(X,Z)=>[ox+X*z,oz+Z*z];x.clearRect(0,0,W1,H1);x.fillStyle='#6f7d55';x.fillRect(0,0,W1,H1);KB().zeichnen(x,P,z,W1,H1,'tafel');KB().plan(x,P,z);flaechen(x,P,W1,H1,z);beschriften(x,P,z,1.15);
   const [hx,hy]=P(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,hx,hy,1.3);const [kx,ky]=P(ISLE.kanz[0].x,ISLE.kanz[0].z);drawKanzIcon(x,kx,ky,1.2,1);return P}
-function tafelMalen(){if(!B.tafel||!GB.fertig)return;const {c,t}=B.tafel.userData;bild(c,c.width,c.height);const x=c.getContext('2d');x.fillStyle='rgba(40,30,18,.85)';x.fillRect(0,0,c.width,46);x.fillStyle='#f3e6c8';x.font='700 32px "Barlow Condensed",sans-serif';x.textAlign='center';x.fillText('REVIERTAFEL',c.width/2,34);t.needsUpdate=true}
+function tafelMalen(){if(!B.tafel||!KB()||!KB().bereit)return;const {c,t}=B.tafel.userData;bild(c,c.width,c.height);const x=c.getContext('2d');x.globalCompositeOperation='screen';x.fillStyle='rgb(64,62,52)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';   // die Tafel hängt im Schatten des Dachs
+  x.fillStyle='rgba(40,30,18,.85)';x.fillRect(0,0,c.width,46);x.fillStyle='#f3e6c8';x.font='700 32px "Barlow Condensed",sans-serif';x.textAlign='center';x.fillText('REVIERTAFEL',c.width/2,34);t.needsUpdate=true}
 let warPause=false;
 function tafelAuf(){let o=$('rvOv');if(!o){o=document.createElement('div');o.id='rvOv';o.innerHTML='<div id="rvBox"><div id="rvKopf"><b>Reviertafel</b><span id="rvGeld"></span><button id="rvZu" aria-label="Schließen">✕</button></div><div id="rvInh"><canvas id="rvCv" width="900" height="900"></canvas><div id="rvL"></div></div></div>';document.body.appendChild(o);
     $('rvZu').addEventListener('click',tafelZu);o.addEventListener('click',e=>{if(e.target===o)tafelZu();const b=e.target.closest('button[data-f]');if(b)kaufen(b.dataset.f,()=>{if($('rvOv').style.display==='flex')tafelNeu();if($('mapOv').style.display==='flex')mapRender()})});for(const ev of ['pointerdown','mousedown','touchstart','wheel'])o.addEventListener(ev,e=>e.stopPropagation(),{passive:true})}
@@ -300,10 +284,10 @@ function tafelNeu(){$('rvGeld').textContent='Konto '+fmtD(SH.money);const c=$('r
 if(typeof pcEscape==='function'){const _e=pcEscape;pcEscape=function(){const o=$('rvOv');if(o&&o.style.display==='flex'){if(!STEU.frageOffen())tafelZu();return}return _e.apply(this,arguments)}}
 {const _u=updateInteract;updateInteract=function(){const r=_u.apply(this,arguments);if(!actTarget&&frei()&&PL.onFoot&&!LODGE.in&&optKind!=='scope'&&optKind!=='glass'&&!FZ.driving&&B.tafelPos&&Math.hypot(PL.x-B.tafelPos.x,PL.z-B.tafelPos.z)<3.4){actTarget={k:'rv_tafel',label:'Reviertafel ansehen'};const b=$('act');b.textContent=actTarget.label;b.style.display='grid'}return r}}
 {const _d=doAct;doAct=function(){if(actTarget&&actTarget.k==='rv_tafel'){tafelAuf();return}return _d.apply(this,arguments)}}
-// ---------- Minikarte: Felder und fremdes Land ----------
-{const _m=mmDrawBase;mmDrawBase=function(c,Rm){if(!isIsle())return _m.apply(this,arguments);const N=66,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),img=x.createImageData(N,N),F={};for(const n in R0.NR)F[n]=feldFarbe(+n).map(v=>v*.72);F[BC.WEG]=[190,170,130];F[BC.STR]=[150,150,150];F[BC.GARTEN]=[150,110,96];F[BC.HECKE]=[52,84,42];F[BC.WASSER]=[34,46,62];F[BC.PLATZ]=[140,150,96];
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=c.x+(i/N-.5)*2*Rm,Z=c.z+(j/N-.5)*2*Rm,k=(j*N+i)*4,q=F[R0.belag(X,Z)]||(R0.waldAn(X,Z)>.55?[44,66,36]:[92,118,58]),ei=R0.eigen(X,Z),g=ei?1:.6,l=ei?0:R0.drin(X,Z)?30:4;img.data[k]=q[0]*g+l;img.data[k+1]=q[1]*g+l;img.data[k+2]=q[2]*g+l;img.data[k+3]=255}x.putImageData(img,0,0);return cv}}
 {const css=document.createElement('style');css.textContent=`
+#mapLeg{left:12px!important;top:auto!important;bottom:52px;flex-direction:column;align-items:flex-start;gap:8px!important;padding:0!important;background:none!important;border:0!important}
+#mapLegL{display:none;order:-1;flex-direction:column;gap:7px;padding:10px 14px;border-radius:12px;background:rgba(12,14,12,.72);border:1px solid rgba(255,255,255,.2);font-size:15px}#mapLeg.auf #mapLegL{display:flex}
+#mapLegB{min-height:40px;padding:0 16px;border-radius:12px;background:rgba(12,14,12,.6);border:1px solid rgba(255,255,255,.28);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
 #rvKaufB{position:absolute;right:12px;bottom:12px;min-height:46px;padding:0 20px;border-radius:12px;background:rgba(200,120,40,.78);border:1px solid rgba(255,214,150,.65);color:#fff6ea;font:700 19px 'Barlow Condensed',sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
 #rvOv{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(8,10,8,.55);color:#fff6ea;font-family:'Barlow Condensed',sans-serif}
 #knFrage{z-index:90!important}
@@ -314,8 +298,8 @@ if(typeof pcEscape==='function'){const _e=pcEscape;pcEscape=function(){const o=$
 .rvF .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rvF b{font-size:21px;font-weight:600}.rvF i{font-style:normal;font-size:18px;font-weight:600;color:#ffc27a}.rvF.mein i{color:#c8e0a0}.rvF .s{font-size:16px;line-height:1.25;opacity:.85;margin:3px 0 0}
 .rvF button{display:block;width:100%;margin-top:9px;min-height:46px;border-radius:11px;background:rgba(200,120,40,.78);border:1px solid rgba(255,214,150,.6);color:#fff6ea;font:700 18px 'Barlow Condensed',sans-serif;cursor:pointer}.rvF button.aus{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);opacity:.75}
 @media(max-height:480px){#rvBox{padding:8px 12px;gap:6px}#rvKopf b{font-size:20px}#rvZu{width:36px;height:36px}.rvF{padding:6px 10px}.rvF b{font-size:18px}.rvF .s{font-size:14px}.rvF button{min-height:38px;margin-top:6px;font-size:16px}#rvL{gap:6px}#rvCv{width:min(40%,calc(94vh - 70px))}}`;document.head.appendChild(css);
- const l=$('mapLeg');if(l)l.innerHTML=l.innerHTML.replace('Lodge','Hütte')+'<span><i class="lg" style="background:#ffe9a8"></i>dein Revier</span><span><i class="lg" style="background:#ffb35c"></i>zu kaufen</span><span><i class="lg" style="background:#5c3418"></i>Reifenspur im Feld</span>'}
+ const l=$('mapLeg');if(l){const p=l.innerHTML.replace('Lodge','Hütte')+'<span><i class="lg" style="background:#ffe9a8"></i>dein Revier</span><span><i class="lg" style="background:#ffb35c"></i>zu kaufen</span><span><i class="lg" style="background:#5c3418"></i>Reifenspur im Feld</span>';l.innerHTML='<button id="mapLegB">Legende</button><div id="mapLegL">'+p+'</div>';$('mapLegB').addEventListener('click',()=>l.classList.toggle('auf'))}}
 S.an=true;laden(SAVE&&SAVE.base&&SAVE.base.revier);
-{const w=setInterval(()=>{if(B.tafel&&GB.fertig){clearInterval(w);tafelMalen()}},300)}
-Object.assign(S,{altWeg,fremdJetzt:fremd,HEIM,heim,laden,abgleich,takt,lageLesen,platz,erscheinen,schussPruefen,kaufen,kaufbar,tafelAuf,tafelZu,zu,gruppenPacken,get bau(){return bau}});return S;
+{const w=setInterval(()=>{if(B.tafel&&KB()&&KB().bereit){clearInterval(w);tafelMalen()}},300)}
+Object.assign(S,{feldFarbe,tafelMalen,tafelNeu,flaechen,altWeg,fremdJetzt:fremd,HEIM,heim,laden,abgleich,takt,lageLesen,platz,erscheinen,schussPruefen,kaufen,kaufbar,tafelAuf,tafelZu,zu,gruppenPacken,get bau(){return bau}});return S;
 })();
