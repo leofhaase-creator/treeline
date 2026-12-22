@@ -116,7 +116,7 @@ function rechneLage(a,nummer,boden,opt){opt=opt||{};const H=geruest(a);if(!H)ret
   const hb=kl(L.hals+j(7)+rg.hals,...M.hals)*GR,kb=kl(L.haupt+j(7)+rg.haupt,...M.haupt)*GR;
   hals(H,{hals:hb,haupt:kb,hl:0,kl:0,tau:0});basis(H);
   // Rumpf auflegen: Neigung des Bodens, dann Höhe und Längsneigung, bis Schulter und Keule aufliegen
-  const p0=opt.ort||a.g.position,ry=opt.ry!=null?opt.ry:a.haltung&&a.haltung.ry!=null?a.haltung.ry:a.g.rotation.y,len=.55*s*(H.src==='fox'?.4:1),c=Math.cos(ry),sn=Math.sin(ry);
+  const p0=opt.ort||(a.haltung&&a.haltung.art==='liegen'&&a.haltung.ort)||a.g.position,ry=opt.ry!=null?opt.ry:a.haltung&&a.haltung.ry!=null?a.haltung.ry:a.g.rotation.y,len=.55*s*(H.src==='fox'?.4:1),c=Math.cos(ry),sn=Math.sin(ry);
   const hz=(h(p0.x+sn*len,p0.z+c*len)-h(p0.x-sn*len,p0.z-c*len))/(2*len),hx=(h(p0.x+c*len,p0.z-sn*len)-h(p0.x-c*len,p0.z+sn*len))/(2*len);
   const vz=V(0,hz,1).normalize(),vx=V(1,hx,0),vy=vz.clone().cross(vx).normalize();vx.crossVectors(vy,vz).normalize();
   const QE=dreh(Y,ry).multiply(Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(vx,vy,vz)));   // Ebene des Hangs mit Blickrichtung
@@ -164,7 +164,7 @@ function liegen(a,nummer,boden,opt){wach(a);weg(a);const r=rechneLage(a,nummer,b
 // ---------- Umfallen: Läufe knicken ein, dann der Rumpf, zuletzt das Haupt ----------
 const bild=H=>new Map(H.L.map(b=>[b,b.quaternion.clone()]));
 const setzen=(H,m)=>{for(const [b,q] of m)b.quaternion.copy(q)};
-function fallen(a,nummer,von,opt){opt=opt||{};wach(a);weg(a);
+function fallen(a,nummer,von,opt){opt=opt||{};if(!a.glb||!a.glb.root)return null;wach(a);weg(a);
   const vor=[];a.glb.root.traverse(o=>{if(o.isBone)vor.push([o,o.quaternion.clone(),o.position.clone()])});   // Haltung im Augenblick des Schusses
   const p0=a.g.position.clone(),q0=a.g.quaternion.clone(),ry=new THREE.Euler().setFromQuaternion(q0,'YXZ').y,neuR=!a._halt,H=geruest(a);if(!H)return null;const h=bodenFn(opt.boden),s=a.g.scale.x,K=H.B;
   const flucht=von==='flucht',v=opt.v!=null?opt.v:flucht?Math.max(3,a.v||6):0,z=zufall('f'+nummer),dauer=opt.dauer||(flucht?.78:.95)+z()*.16,weit=Math.min(2.4,v*.24);
@@ -208,15 +208,17 @@ function fallen(a,nummer,von,opt){opt=opt||{};wach(a);weg(a);
 const UMW=THREE.Object3D.prototype.updateMatrixWorld;
 function ruhe(a){const g=a.g;wach(a);if(g.parent)g.parent.updateWorldMatrix(true,false);g.updateMatrixWorld(true);const sk=[];g.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton){o.skeleton.update();sk.push(o)}});
   for(const m of sk){m.updateMatrixWorld=function(f){UMW.call(this,f)};if(m.skeleton.update!==leer){m.skeleton.update=leer}}
-  const letzte=g.matrixWorld.clone(),neu=new THREE.Matrix4();let kinder=g.children.length;
+  const letzte=g.matrixWorld.clone(),neu=new THREE.Matrix4();const kopf=a._halt&&a._halt.B.kopf,zahl=()=>g.children.length+(kopf?kopf.children.length*1e3:0);let kinder=zahl();   // Geweihe kommen im Spiel oft erst später dazu
   g.updateMatrixWorld=function(f){if(this.matrixAutoUpdate)this.updateMatrix();if(this.parent)neu.multiplyMatrices(this.parent.matrixWorld,this.matrix);else neu.copy(this.matrix);
-    if(kinder===this.children.length&&neu.equals(letzte)&&!a._haltNeu)return;letzte.copy(neu);kinder=this.children.length;a._haltNeu=false;UMW.call(this,true)};
+    if(kinder===zahl()&&neu.equals(letzte)&&!a._haltNeu)return;letzte.copy(neu);kinder=zahl();a._haltNeu=false;UMW.call(this,true)};
   a._ruht=sk}
 const leer=function(){};
 function wach(a){if(!a._ruht)return;delete a.g.updateMatrixWorld;for(const m of a._ruht){delete m.updateMatrixWorld;delete m.skeleton.update}a._ruht=null}
 
+// Geweih erst nach dem Hinlegen dazugekommen: neu auflegen, damit es das Haupt stützt
+function geweihNeu(a,boden){const T=a.haltung;if(T&&T.art==='liegen')return liegen(a,T.nummer,boden,{lage:T.lage,ort:T.ort,ry:T.ry,geweihNeu:true});if(a._halt)geweihPunkte(a._halt);return T||null}
 const aktiv=new Map();
-function tick(dt){for(const [a,f] of aktiv)if(f(dt)===false)aktiv.delete(a);return aktiv.size}
-return {liegen,fallen,LAGEN,HAENGEN,REGLER0,lageVon,keim,zufall,tick,ruhe,wach,aktiv,
+function tick(dt){for(const [a,f] of aktiv)if(f(dt)===false&&aktiv.get(a)===f)aktiv.delete(a);return aktiv.size}
+return {liegen,fallen,geweihNeu,LAGEN,HAENGEN,REGLER0,lageVon,keim,zufall,tick,ruhe,wach,aktiv,
   _:{V,Q,GR,kl,X,Y,Z,weich,dreh,geruest,grund,basis,ast,ort,lauf,hals,ruecken,stelle,richt,winkelVon,weg,merken,rechneLage,bodenFn,MODELL,geweihPunkte}};
 })();

@@ -77,7 +77,8 @@ Laden nach `glbassets.js` und `anatomie.js`, in dieser Reihenfolge: `haltung.js`
 | `HALTUNG.anstossen(tier, kraft)` | pendelt kurz |
 | `HALTUNG.zustand(tier, 'decke' / 'auf' / 'ohne')` | Aussehen |
 | `HALTUNG.nachLook(tier)` | nach `wkLook` aufrufen (siehe unten) |
-| `HALTUNG.masse(art)` | Platzbedarf in Metern |
+| `HALTUNG.masse(art)` | Platzbedarf in Metern. Überläufer, Damschmaltier, Damkalb und Schmalwild nehmen die Werte der nächstgrößeren Art |
+| `HALTUNG.geweihNeu(tier, boden)` | wenn das Geweih erst nach dem Hinlegen geladen wurde: legt das Haupt neu auf |
 
 **Zum Speichern** reichen `tier.haltung.nummer`, `.ort` und `.ry`. Achtung: `tier.g.position` ist nach dem Hinlegen ein anderer Punkt als `ort`.
 **Ruhe:** Liegt oder hängt ein Stück, wird sein Skelett nicht mehr gerechnet. Wird es als Ganzes bewegt (Fahrzeug), geht es richtig mit. Wer danach selbst Knochen dreht, ruft vorher `HALTUNG.wach(tier)`.
@@ -111,7 +112,7 @@ Sie folgen der neuen Haltung **nicht**: Jedes Teil hängt starr an einem Knochen
 1. **Umfallen:** `knockDown` (`animals.js:320`, dazu `health.js:34`, `player.js:404`, `storytut.js:178`) ruft `HALTUNG.fallen`. Die Schleife ab `animals.js:386` überspringt Stücke mit `a.haltung`.
 2. **Skelett:** `glbUpdateAll`/`glbPose` (`glbassets.js:265`) müssen Stücke mit `a.haltung` überspringen, sonst setzen sie die Knochen in jedem Bild zurück.
 3. **Schleife:** `HALTUNG.tick(dt)` einmal in `loop()` (`ui.js`).
-4. **Abgelegtes Wild:** `wkSpawnField` (`wildkammer.js:210`) ruft `HALTUNG.liegen` mit gespeichertem Ort.
+4. **Abgelegtes Wild:** `wkSpawnField` (`wildkammer.js:210`) ruft `HALTUNG.liegen` mit gespeichertem Ort. Rothirsch-Geweihe kommen im Spiel etwas später dazu (`htAttach`), danach `HALTUNG.geweihNeu` aufrufen.
 5. **Haken:** `wkHooksBuild` (`wildkammer.js:358`): `haengen`, dann `wkLook`, dann `nachLook`. Die Rechnung mit `wkBox` entfällt.
 6. **Quad, Carry, Truck:** `wkQuadLook` (`:220`) und `wkFzLook` (`:236`) nehmen jetzt `wkModel(it,'quer')`. Dort `liegen(tier, nummer, Höhe der Ladefläche, {lage:'strecke'})`. Auf dem Gepäckträger des Quads ragen Läufe und Haupt über; dafür wäre eine eigene Haltung besser.
 7. **Tragen:** Beim Tragen wird bisher kein Modell gezeigt, dort ist nichts zu ändern.
@@ -123,6 +124,7 @@ Sie folgen der neuen Haltung **nicht**: Jedes Teil hängt starr an einem Knochen
 - **Ruhe:** Die Seite zeichnet nichts, solange sich nichts ändert.
 - **Bedienung:** 1180×820 und 844×390, Finger, zwei Finger und Maus; Knöpfe mindestens 44 Punkte, nichts überlappt, keine Konsolenfehler.
 - **Bilder:** zwei Runden. Runde 1 brachte unter anderem: Läufe im Boden, geknickte Fuchspfoten, Wedel nach oben. Runde 2: fehlender Bauchschnitt bei Reh- und Damwild, Lunte beim Umfallen im Boden, Falte am Halsansatz.
+- **Eigene Durchsicht des Codes:** 9 Fehler gefunden und behoben (z. B. Stück wanderte bei erneutem Hinlegen, spät geladenes Geweih, verdorbenes Wildbret sah frisch aus). Dafür gibt es jetzt eigene Prüfungen.
 - **Nicht geprüft:** echtes iPad und echtes Handy, Safari, Einbau im Spiel. `wkLook` wurde mit einer Abschrift geprüft, nicht mit der laufenden Wildkammer.
 
 ## Entscheidungen und offene Punkte

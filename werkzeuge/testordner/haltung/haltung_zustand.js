@@ -76,9 +76,10 @@ function fleischMat(a,k,dunkel){const m=new THREE.MeshStandardMaterial({color:TO
        if(vDk>.02){float r=vDk-1.;diffuseColor.rgb=mix(vec3(.34,.07,.06),vec3(.80,.72,.60),smoothstep(.72,.80,r))*(.8+.4*fas);if(vDk<.98)diffuseColor.rgb=vec3(.34,.07,.06);}}`)};
   m.customProgramCacheKey=()=>'fleisch';return m}
 // wkLook setzt eigene, glatte Materialien. Danach einmal aufrufen: Fleischfarbe zurück, zerschossene Stellen (dunkler als normal) bleiben dunkel.
+const FAUL=new THREE.Color(0x5a5040);   // Farbton für verdorbenes Wildbret wie in wkLook
 function nachLook(a){for(const m of [...a.musParts||[],...a.anaParts||[]]){if(!m.isSkinnedMesh||!m.material)continue;
-    if(m.userData.mus){const soll=ANA.cutColor(m.userData.cut),l=c=>c.r+c.g+c.b,d=m.material.color?Math.max(0,Math.min(1,1-l(m.material.color)/l(soll))):0;m.material=fleischMat(a,m.userData.cut,d>.06?Math.min(1,d*1.25):0)}
-    else if(!m.material.skinning){m.material.skinning=true;m.material.needsUpdate=true}}knochen(a);HALTUNG.ruhe(a)}
+    if(m.userData.mus){const soll=ANA.cutColor(m.userData.cut),l=c=>c.r+c.g+c.b,c0=m.material.color,fa=soll.clone().lerp(FAUL,.6),faul=c0&&Math.hypot(c0.r-fa.r,c0.g-fa.g,c0.b-fa.b)<.02,d=c0&&!faul?Math.max(0,Math.min(1,1-l(m.material.color)/l(soll))):0;m.material=fleischMat(a,m.userData.cut,d>.06?Math.min(1,d*1.25):0);if(faul)m.material.color.lerp(FAUL,.75)}
+    else if(!m.material.skinning){m.material.skinning=true;m.material.needsUpdate=true}}knochen(a);if(!HALTUNG.aktiv.has(a)){a._haltNeu=true;HALTUNG.ruhe(a)}}
 
 // ---------- Aufgebrochen: Schnitt vom Becken bis zum Brustbein, Bauchdecke fällt ein ----------
 // Nur im Material des einzelnen Stücks (Kopie), die Modelldatei bleibt. Maße im Rohraum des Hautnetzes, je Modell aus den Knochen bestimmt.

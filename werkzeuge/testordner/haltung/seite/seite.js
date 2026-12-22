@@ -20,7 +20,8 @@ const boden=(x,z)=>x*Math.tan(Z.grad*GR);
 // ---------- Schlachthaus: Gebäude-Modell nur laden; fehlt es, einfache Rohrbahn ----------
 const BAHN={y:2.92,z:1.6,boden:.12},eisen=new THREE.MeshStandardMaterial({color:0x9aa0a2,roughness:.35,metalness:.55}),zusatz=new THREE.Group();S.add(zusatz);
 const stange=(a,b,r)=>{const d=b.clone().sub(a),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),eisen);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.castShadow=true;return m};
-async function bauLaden(){if(bauDa)return;try{await GEBAEUDE.laden('schlachthaus');bauDa=GEBAEUDE.schlachthaus.bauen({schatten:false,licht:.55});S.add(bauDa)}catch(e){console.warn('Gebäude fehlt, einfache Rohrbahn',e.message);bauDa=new THREE.Group();const f=new THREE.Mesh(new THREE.PlaneGeometry(12,8),new THREE.MeshStandardMaterial({color:0xa89184,roughness:.6}));f.rotation.x=-Math.PI/2;f.position.set(4,.12,0);f.receiveShadow=true;bauDa.add(f,stange(V(1.6,2.92,1.6),V(7.6,2.92,1.6),.022));S.add(bauDa)}}
+let baut=null;const bauLaden=()=>baut||(baut=bauLaden1());
+async function bauLaden1(){try{await GEBAEUDE.laden('schlachthaus');bauDa=GEBAEUDE.schlachthaus.bauen({schatten:false,licht:.55});S.add(bauDa)}catch(e){console.warn('Gebäude fehlt, einfache Rohrbahn',e.message);bauDa=new THREE.Group();const f=new THREE.Mesh(new THREE.PlaneGeometry(12,8),new THREE.MeshStandardMaterial({color:0xa89184,roughness:.6}));f.rotation.x=-Math.PI/2;f.position.set(4,.12,0);f.receiveShadow=true;bauDa.add(f,stange(V(1.6,2.92,1.6),V(7.6,2.92,1.6),.022));S.add(bauDa)}}
 // Haken: normal die 4 Haken des Gebäudes (1,1 m Abstand, 2,45 m über dem Boden). Reicht das nicht (Rothirsch), direkt unter der Rohrbahn mit mehr Abstand.
 function hakenPlan(art,vier){const m=HALTUNG.masse(art).haken,st=(GEBAEUDE.schlachthaus.stellen)||{},h0=st.haken1?[1,2,3,4].map(i=>{const p=st['haken'+i];return Array.isArray(p)?V(p[0],p[1],p[2]):V(p.x,p.y,p.z)}):[4.2,5.3,6.4,7.4].map(x=>V(x,2.57,1.6));
   const passt=h0[0].y-BAHN.boden>=m.hoehe&&m.abstand<=1.0;
@@ -83,7 +84,7 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{Z.teil=b.da
 // ---------- Schleife: gezeichnet wird nur, wenn sich etwas ändert ----------
 let last=0;function lauf(t){requestAnimationFrame(lauf);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!fertig)return;
   if(warte&&(warte.t-=dt)<=0){const w=warte;warte=null;if(tiere[0]===w.b)HALTUNG.fallen(w.b,w.n,w.von,{boden,v:w.v,lage:lageNr(),regler:Z.regler})}
-  if(HALTUNG.tick(dt)||HALTUNG.aktiv.size)neu=true;if(!neu)return;neu=false;SEITE.bilder++;blick();renderer.setClearColor(0x2a2b2a);renderer.clear();renderer.render(S,K)}
+  if(HALTUNG.aktiv.size){neu=true;HALTUNG.tick(dt)}if(!neu)return;neu=false;SEITE.bilder++;blick();renderer.setClearColor(0x2a2b2a);renderer.clear();renderer.render(S,K)}
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);neu=true});
 (async()=>{try{MP=MAPS.mittel;heightAt=()=>0;GLBA.useIn=()=>true;wieseBauen();await loadGLBAssets(null,{noPlants:1});HT.load();for(let i=0;i<300&&!(HT.ready&&RWS.ready&&RSC.ready&&DSS.ready);i++)await new Promise(r=>setTimeout(r,100));
     renderer.shadowMap.enabled=true;renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight);renderer.setSize(innerWidth,innerHeight);fertig=true;$q('#lade').style.display='none';kamera();leiste();zeigen();requestAnimationFrame(lauf);SEITE.bereit=true}
