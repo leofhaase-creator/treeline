@@ -228,7 +228,7 @@ function* feldGen(mo){// neue Wuchsstufe: erst alles bauen, dann auf einmal taus
     if(a==='mais'&&S0.st)c=[.92,.87,.8];if(a==='raps'&&S0.st)c=[.86,.8,.7];if(a==='rueben'&&S0.st){t=0;c=[.95,.98,.82]}if(t===0&&h)c={mais:[.68,.68,.56],weizen:mo===7?[.8,.8,.56]:[.62,.72,.44],raps:mo===7?[.76,.76,.56]:[.6,.7,.42],rueben:[.55,.6,.45]}[a];
     FT[k].set(c[0],c[1],c[2],t);const d=DECK[a][mo];FD[k].set(d&&h>=.3?h:0,...(d||[.4,.5,.2]));FE[k].set({mais:.75,weizen:.6,raps:.75,rueben:.45}[a],a==='raps'&&(mo===5||mo===4)?1:0,0,0);FRU.nah.push({f,a,h,st:S0.st,voll:S0.voll})}
   WX=1e9;B.neu=true}
-B.maisHoch=()=>FRU.mo>=7&&FRU.mo<=9;
+B.maisHoch=()=>{const m=typeof JL!=="undefined"?JL.monat:FRU.mo;return m>=7&&m<=9};   // Monat direkt: FRU.mo zieht beim Monatswechsel erst einen Schritt später nach
 B.frucht=(x,z)=>{const f=R0.ackerAn(x,z);if(!f)return 0;const e=FRU.nah[f.nr-1];return !e||e.st||R0.gasseAn(f,x,z)||R0.FLUR&&R0.FLUR.platt(x,z)?0:e.h};
 // ---- Fenster-Bild um den Spieler: Wuchs (A) und platte Stellen (B, Richtung RG) je 0,25 m ----
 let WX=1e9,WZ=1e9;const FA8=FR.flArr;

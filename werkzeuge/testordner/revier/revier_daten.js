@@ -55,11 +55,11 @@ const KANTEN={
 const umriss=L=>{const o=[];for(const s of L){const r=s[0]==='-',l=KANTEN[r?s.slice(1):s].l,q=r?l.slice().reverse():l;for(let i=0;i<q.length-1;i++)o.push(q[i])}return o};
 // ---------- Die fünf Flächen ----------
 const FL=[
-  {id:'wald',name:'Waldstück',preis:0,k:['wn','wf','ws','wr'],text:'Mischwald mit kleiner Lichtung, Kanzel und Jagdhütte.',wild:'Rehwild, Fuchs, einzelne Sauen'},
-  {id:'feld',name:'Feldflur',preis:25000,k:['fs','fn','fo','fu','fm','fw','-wf'],text:'Mais, Weizen, Raps, Rüben und Wiesen mit Hecken und Feldwegen.',wild:'Rehwild, Sauen, Damwild'},
-  {id:'stadt',name:'Stadtrand',preis:60000,k:['sw','sn','so','-fs'],text:'Wiesen und Feldgehölze am Ortsrand von Hollerbrück.',wild:'viel Rehwild und Fuchs, abends mehr'},
-  {id:'moor',name:'Moor',preis:90000,k:['mn','mw','mu','mo','fm'],text:'Birken, Schilf und dunkle Wasserlöcher. Weicher Boden, Fahrzeuge nur auf dem Damm.',wild:'starke Sauen, Rehwild, Fuchs'},
-  {id:'rotwild',name:'Rotwild-Wald',preis:150000,k:['rn','rw','ru','wr'],text:'Hoher Altwald mit Dickungen und einer Waldwiese als Brunftplatz.',wild:'Rothirsche und Kahlwild, zur Brunft im September und Oktober viel auf der Wiese'}];
+  {id:'wald',name:'Waldstück',preis:0,k:['wn','wf','ws','wr'],text:'Mischwald mit kleiner Lichtung, Kanzel und Jagdhütte.',viel:'Rehwild',wenig:'Sauen',bes:'ruhig, kurze Schüsse, einige Füchse'},
+  {id:'feld',name:'Feldflur',preis:25000,k:['fs','fn','fo','fu','fm','fw','-wf'],text:'Mais, Weizen, Raps, Rüben und Wiesen mit Hecken und Feldwegen.',viel:'Damwild, Rehwild',wenig:'Fuchs',bes:'Sauen im Sommer im hohen Mais, nach der Ernte sind sie weg'},
+  {id:'stadt',name:'Stadtrand',preis:60000,k:['sw','sn','so','-fs'],text:'Wiesen und Feldgehölze am Ortsrand von Hollerbrück.',viel:'Rehwild, Fuchs',wenig:'Sauen, kein Rotwild',bes:'tags kaum Wild zu sehen, ab der Dämmerung viel'},
+  {id:'moor',name:'Moor',preis:90000,k:['mn','mw','mu','mo','fm'],text:'Birken, Schilf und dunkle Wasserlöcher. Feste Wege – daneben sinken Fahrzeuge ein.',viel:'Sauen',wenig:'Rehwild',bes:'die stärksten Keiler'},
+  {id:'rotwild',name:'Rotwild-Wald',preis:150000,k:['rn','rw','ru','wr'],text:'Hoher Altwald mit Dickungen und einer Waldwiese als Brunftplatz.',viel:'Rotwild',wenig:'Rehwild, etwas Damwild',bes:'sehr scheu; Brunft im September und Oktober auf der Waldwiese'}];
 FL.forEach((f,i)=>{f.nr=i+1;f.poly=umriss(f.k);f.ha=inhalt(f.poly)/1e4;const b=f.b={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};let sx=0,sz=0;for(const [x,z] of f.poly){b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z);sx+=x;sz+=z}f.mx=sx/f.poly.length;f.mz=sz/f.poly.length;
   const mein=f.k.map(k=>k.replace('-',''));f.nb=FL.filter(g=>g!==f&&g.k.some(k=>mein.includes(k.replace('-','')))).map(g=>g.id)});
 const BY=Object.fromEntries(FL.map(f=>[f.id,f]));
