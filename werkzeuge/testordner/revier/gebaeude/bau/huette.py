@@ -159,8 +159,7 @@ def bau():
     # Schornstein über dem Kachelofen
     ox,oz=1.75,-.35;schornstein(b,ox,yd(ox)-.05,yd(0)+.95,oz,.56,.56)
     for s in (-1,1): b.balk((ox-.30,yd(ox-.30)+.09,oz+s*.30),(ox+.32,yd(ox+.32)+.09,oz+s*.30),.05,.06,'#77787a',mat='glatt',met=.4,rauh=.5)
-    # Giebelschmuck, Schild, Laterne
-    with b.lage(0,TR+1.12,T+.165): geweih(b,1.12)
+    # Schild, Laterne (die Hirsch-Trophäe am Giebel hängt das Spiel auf: revier_haus.js)
     with b.lage(2.05,TR+.62,T+.17,0): b.brettform('holz',[(-.56,-.13,0),(-.6,.02,0),(-.55,.16,0),(-.2,.19,0),(.3,.17,0),(.58,.18,0),(.62,.0,0),(.57,-.15,0),(.1,-.18,0)],.035,(0,0,1),b.ton('#c9996a'));bild(b,'jagdhuette',(-.5,-.135,.004),(1.0,0,0),(0,.29,0),(0,0,1))
     laterne(b,0,F+2.33,T+.36)
     # Veranda: Bank, Tischchen, Stiefel, Holz

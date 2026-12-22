@@ -92,7 +92,8 @@ ISL=1200;
 // Plätze für Teil 2 (neue Gebäude): eben, ohne Bäume und Feld, mit Zufahrt. w × d in Metern, dreh = Drehung in Bogenmaß
 const PLAETZE=[
   {id:'lodge',name:'Lodge-Grundstück',x:-34,z:-432,w:60,d:50,dreh:.05},
-  {id:'schlachthaus',name:'Schlachthaus-Grundstück',x:594,z:-463,w:35,d:30,dreh:.12},
+  {id:'schlachthaus',name:'Schlachthaus-Grundstück',x:594,z:-463,w:35,d:30,dreh:-.16,eben:1},
+  {id:'handel',name:'Baustoffhandel',x:604.5,z:-508.5,w:27,d:21,dreh:-.18,eben:1},
   {id:'bauplatz',name:'Bauplatz an der Hütte',x:-85,z:98,w:15,d:12,dreh:-.08}];
 const platzAn=(x,z,m)=>{m=m||0;for(const p of PLAETZE){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)+Math.abs(dz)>90)continue;const c=Math.cos(p.dreh),s=Math.sin(p.dreh);if(Math.abs(dx*c+dz*s)<p.w/2+m&&Math.abs(-dx*s+dz*c)<p.d/2+m)return p}return null};
 // ---------- Wege und Straße (Mittellinien). b = halbe Breite. Alle Wege hängen zusammen, keiner führt durch ein Feld. ----------
@@ -109,7 +110,8 @@ const WEGE=[
   {b:1.3,p:[[-430,24],[-450,86],[-505,118],[-566,112],[-604,60],[-596,-78]]},                                                       // Schleife im Rotwild-Wald (zur Waldwiese)
   // Moorwege (Revier 2b): Westen – Südosten und Norden – Süden, kreuzen sich mit dem alten Damm in der Mitte des Moors. Immer am Ende der Liste, damit alle anderen Wege ihre Form behalten.
   {b:1.5,p:[[-221,476],[-150,472],[-92,488],[-22,512],[48,546],[108,562],[166,576],[204,612],[246,642],[306,654],[372,652],[440,664],[520,674],[604,688]],moor:1},
-  {b:1.45,p:[[164,830],[178,784],[192,736],[198,690],[194,640],[176,592],[180,540],[166,494],[140,452],[122,410],[116,372],[86,350],[36,343],[-44,341],[-126,345],[-176,352],[-206,361]],moor:1}];
+  {b:1.45,p:[[164,830],[178,784],[192,736],[198,690],[194,640],[176,592],[180,540],[166,494],[140,452],[122,410],[116,372],[86,350],[36,343],[-44,341],[-126,345],[-176,352],[-206,361]],moor:1},
+  {b:2.4,p:[[604.6,-488.9],[606.2,-499.5]],zu:'handel'}];   // neue Wege immer ans Ende: die Nummer bestimmt den Verlauf der anderen
 const STR={b:3.1,p:STR_P};
 WEGE.forEach((w,i)=>{w.l=natur(w.p,4,w.zu?.2:1,60+i);w.s=i+1});STR.l=glatt(STR.p,6);
 const strZ=x=>{const l=STR.l;if(x<=l[0][0])return l[0][1];let a=0,b=l.length-1;while(b-a>1){const m=(a+b)>>1;if(l[m][0]<x)a=m;else b=m}const t=Math.min(1,(x-l[a][0])/(l[b][0]-l[a][0]));return l[a][1]+(l[b][1]-l[a][1])*t};
@@ -238,6 +240,7 @@ function hoehe(x,z){let h=roh(x,z);
       for(const k of KOLKE){if(Math.abs(x-k.x)>k.r+9||Math.abs(z-k.z)>k.r+9)continue;const r=rg(RG.kolk,x,z,9),i=inPoly(k.p,x,z);if(i)h=Math.min(h,MW-.15-1.3*smooth(0,6,r));else if(r<9)h+=(MW+.18-h)*(1-smooth(1,9,r))}}}}
   for(const e of EBEN){const q=Math.hypot((x-e.x)/e.rx,(z-e.z)/e.rz);if(q<1.6)h+=(e.h-h)*e.w*(1-smooth(.8,1.6,q))}
   const ds=Math.abs(z-strZ(x));if(ds<95){const ort=smooth(300,330,x)*(1-smooth(618,650,x)),r=6+38*ort,w=1-smooth(r,r+44,ds);h+=(strH(x)-h)*w}
+  for(const p of PLAETZE)if(p.eben&&Math.abs(x-p.x)<40&&Math.abs(z-p.z)<40){const c=Math.cos(p.dreh),s=Math.sin(p.dreh),dx=x-p.x,dz=z-p.z,q=Math.hypot(Math.max(0,Math.abs(dx*c+dz*s)-p.w/2),Math.max(0,Math.abs(-dx*s+dz*c)-p.d/2));h+=(strH(p.x)-h)*(1-smooth(4,13,q))*smooth(4,8,ds)}   // Höfe von Metzger und Baustoffhandel sind eben
   const dr=rg(RG.rand,x,z,64);if(dr<9&&ds>9)h-=1.5*(1-smooth(.5,6,dr));    // Graben am Kartenrand
   return h}
 // ---------- Walddichte (> 0,55 = Wald, wie auf der Insel) ----------

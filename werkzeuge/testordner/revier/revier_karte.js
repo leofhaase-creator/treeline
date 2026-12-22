@@ -106,7 +106,7 @@ function* kachel(l,ti,tj){const P=STUFEN[l],s=1/P,TS=N*s,x0=U0+ti*TS,z0=U0+tj*TS
       if(P>=4){x.strokeStyle='rgba(20,12,8,.16)';x.lineWidth=.06;for(let y=-e+.5;y<e;y+=.5){x.beginPath();x.moveTo(-a,y);x.lineTo(a,y);x.stroke()}}
       x.strokeStyle=rgb(1.34);x.lineWidth=Math.max(.14,.6/P);x.beginPath();x.moveTo(-f,0);x.lineTo(f,0);x.stroke();if(P>=2){x.fillStyle='#6e5a4e';x.fillRect(f*.4-.35,-.9,.7,.7);x.fillStyle='rgba(12,16,18,.4)';x.fillRect(f*.4+.35,-.5,.5,.6)}x.restore()},hex=v=>[v>>16&255,v>>8&255,v&255];
   for(const h of B.haeuser)if(nah(h.x,h.z,14)){const lo=h.l,c=lo&&M.FARBEN[(lo.nr*5+2)%M.FARBEN.length];if(lo&&!h.g){if(P>=2){x.fillStyle='rgba(196,188,170,.75)';x.fillRect(X(h.x-h.w*.3),Z(h.z+(lo.sg>0?h.d/2:-h.d/2-3)),h.w*.6*P,3*P)}dach(h.x,h.z,h.w,h.d,h.h||7,hex(c?c.dach:0xa3523a),lo.form===1||lo.form===2)}else dach(h.x,h.z,h.w,h.d,2.8,[128,130,130],false)}
-  const LO=ISLE.lodge;if(LO&&nah(LO.x,LO.z,40)){dach(LO.x-2.75,LO.z-.5,9.4,7.4,4.6,[112,82,58],false);try{const q=WK_FOOT.rects[0];dach(LO.x+(q[0]+q[1])/2,LO.z+(q[2]+q[3])/2,q[1]-q[0],q[3]-q[2],4.2,[126,118,106],false)}catch(e){}}
+  if(R0.HAUS)for(const q of R0.HAUS.daecher())if(nah(q.x,q.z,26))dach(q.x,q.z,q.w,q.d,q.h,q.far,false,q.rot);
   yield;
   // Bäume und Büsche: erst alle Schatten, dann die Kronen
   const K=R0.K,WE=R0.WELT,i0=Math.floor((x0-12-WE.x0)/K),i1=Math.floor((x1+12-WE.x0)/K),j0=Math.floor((z0-12-WE.z0)/K),j1=Math.floor((z1+12-WE.z0)/K),LI=[];
