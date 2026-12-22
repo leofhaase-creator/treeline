@@ -119,6 +119,8 @@ isleLoadAssets=async function(){if(LODGE.loading||LODGE.ready)return;LODGE.loadi
 
 {const _u=updateReview;updateReview=function(){const r=_u.apply(this,arguments),e=$('revSub');if(e&&e.textContent.startsWith('Insel Treeline'))e.textContent=e.textContent.replace('Insel Treeline','Revier (Test)');return r}}
 {const _m=msg;msg=function(t,d){return _m(isIsle()&&typeof t==='string'?t.replace(/\bLodge\b/g,'Jagdhütte'):t,d)}}
+// Das Revier hat nur eine Kanzel: der Standardplatz der Insel (Kanzel 2) gilt hier nicht
+{const _s=isleSetup;isleSetup=function(){if(isIsle()&&!ISLE.kanz[ISLE.cur])ISLE.cur=0;return _s.apply(this,arguments)}}
 // ---------- Grenzen: zu Fuß und mit dem Fahrzeug ----------
 const HAUS_ZU='Privatgrundstück – hier jagst und gehst du nicht';
 let hinwT=-9;function hinweis(t,d){if(time-hinwT<2.2)return;hinwT=time;msg(t,d||3)}

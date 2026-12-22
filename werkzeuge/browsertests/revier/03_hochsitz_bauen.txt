@@ -1,0 +1,11 @@
+const q=e=>S.pg.q(e),o=[];
+await q("REVIER.besitz.add('feld');REVIER.WELTB.grenzen();if(!BAU.plaene.includes('hs_spitzdach'))BAU.plaene.push('hs_spitzdach');REVIER.SPIEL.tafelZu()");
+await q("PL.x=300;PL.z=-20;yaw=0;pitch=0;PL.onFoot=true");await W(4000);
+await q("BAU.planStart('hs_spitzdach')");await S.pg.until("BAU.plan&&BAU.plan.why&&!/lädt/.test(BAU.plan.why)",30).catch(e=>o.push('x1'));await W(800);o.push(await q("BAU.plan.why"));
+await q("PL.x=300;PL.z=130");await W(4000);o.push(await q("BAU.plan.why"));await S.bild('h1');
+await q("PL.x=206;PL.z=-52;yaw=Math.PI*1.0;pitch=-.02");await W(3000);
+o.push(await q("(()=>{for(let i=0;i<24&&BAU.gueltig('hs_spitzdach',BAU.planLage().x,BAU.planLage().z,BAU.planLage().yaw);i++){PL.z+=2}BAU.plan.rot=-Math.PI*1.5;return BAU.gueltig('hs_spitzdach',BAU.planLage().x,BAU.planLage().z,BAU.planLage().yaw)||'ERLAUBT '+JSON.stringify(BAU.planLage())})()"));await W(700);await S.bild('h2');
+await q("BAU.planBauen();(()=>{const b=BAU.obj[BAU.obj.length-1];if(b){b.holz=BAU.TYP[b.typ].holz;b.fertig=true;BAU.sync()}})()");await W(1500);o.push(await q("JSON.stringify(BAU.obj)"));
+await q("BAU.obj.length&&BAU.aufbaumen(BAU.obj[BAU.obj.length-1])");await S.pg.until("BAU.sitz",20).catch(e=>o.push('x2'));await W(3000);await S.bild('h3');
+o.push(await q("JSON.stringify([BAU.sitz,cam.position,isleSeatZone()])"));
+return o.concat(JSON.stringify(S.pg.errs))

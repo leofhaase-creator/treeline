@@ -1,0 +1,15 @@
+const q=e=>S.pg.q(e),o=[];
+
+await q("REVIER.besitz.delete('feld');REVIER.besitz.delete('stadt');SH.money=115000;REVIER.SPIEL.kaufen('feld');document.querySelector('#knFrage button.ok').click()");await W(1200);await q("REVIER.besitz.delete('stadt');REVIER.SPIEL.kaufen('stadt');document.querySelector('#knFrage button.ok').click()");await W(1500);
+// Tier benennen (Taste/Knopf des Spiels), dann weit weg
+await q("REVIER.SPIEL.abgleich();PL.x=330;PL.z=-260;__spawn('h',330,-220)");await W(3000);
+o.push(await q("(()=>{const a=animals.find(a=>a.wbI&&a.wbI.id===__g.ids[0]);a.known=true;const m=MARKE._M,x=a.wbI,t=JL.abs();m.l.push([x.id,x.seed,m.n++,'Testreh',WB.kk(x,t),t,WB.alterM(x,t),0,0,null]);MARKE.ladenBenannt([WB.zeileVon(x).concat([m.n-1,'Testreh'])]);window.__id=x.id;return JSON.stringify([x.id,a.kk,MARKE.geschuetzt(x)])})()"));
+await q("PL.x=-150;PL.z=150");await W(3500);
+o.push('weit weg: '+await q("JSON.stringify([animals.some(a=>a.wbI&&a.wbI.id===__id),!!WB.stueck(__id),REVIER.SPIEL.g.filter(g=>g.ids.includes(__id)).map(g=>[g.x|0,g.z|0,g.da])])"));
+const vor=await q("JSON.stringify([WB.anzahl,SH.money,[...REVIER.besitz],REVIER.SPIEL.g.length,BAU.obj.length,__id])");o.push(vor);
+await q("saveNow('test')");await W(1500);
+o.push(await q("JSON.stringify(Object.keys(localStorage).map(k=>[k.slice(0,40),localStorage[k].length]))"));
+await q("location.reload()");await W(3000);await S.pg.until("typeof started!=='undefined'&&started&&SAVE.gateDone&&typeof REVIER!=='undefined'&&REVIER.WELTB.erst",70).catch(e=>o.push('neu?'));await W(1500);
+const id=JSON.parse(vor)[5];
+o.push('neu: '+await q(`JSON.stringify([WB.anzahl,SH.money,[...REVIER.besitz],REVIER.SPIEL.g.length,BAU.obj.length,!!WB.stueck(${id}),MARKE.geschuetztIds(),REVIER.SPIEL.g.filter(g=>g.ids.includes(${id})).map(g=>[g.x|0,g.z|0])])`));
+return o.concat(JSON.stringify(S.pg.errs))

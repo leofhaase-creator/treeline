@@ -1,0 +1,7 @@
+const q=e=>S.pg.q(e),o=[];
+await q("REVIER.besitz.add('feld');REVIER.WELTB.grenzen()");await q("toggleMap(true)");await W(900);await S.bild('k1');await q("toggleMap(false)");
+await q("for(const t in BAU.TYP)BAU.laden(t)");await S.pg.until("Object.keys(BAU.TYP).every(t=>BAU.M[t]&&BAU.M[t].ready)",40).catch(e=>o.push('laden x'));
+o.push(await q(`JSON.stringify([['Mais',300,-30],['Stoppel',300,130],['Weizen',520,-110],['Raps',500,30],['Wiese',330,-150],['Feldrand',206,-40],['Weg',210,30],['Fremd',420,-300],['Wald',-120,-60]].map(([n,x,z])=>{let b='';for(let r=0;r<12;r++){for(const yw of [0,1.57,3.14]){const a=n==='Wald'||n==='Wiese'||n==='Feldrand'?r*2:0;b=BAU.gueltig('hs_spitzdach',x,z+a,yw);if(!b)break}if(!b)break}return [n,b||'ERLAUBT']}))`));
+// Rechenzeit & Schuss
+o.push(await q(`JSON.stringify([[300,-20,0,-1],[300,-20,-1,0],[520,-300,0,-1],[520,-300,0,1]].map(([x,z,dx,dz])=>{const o=new THREE.Vector3(x,heightAt(x,z)+1.7,z),r=[];for(const p of [.03,0,-.01,-.05])r.push(REVIER.SPIEL.schussPruefen(o,new THREE.Vector3(dx,p,dz).normalize(),W()));return r}))`));
+return o.concat(JSON.stringify(S.pg.errs))

@@ -1,0 +1,2 @@
+// Testhelfer: Wild setzen und zielen
+await S.pg.q("window.__spawn=(a,x,z)=>{for(const b of animals)scene.remove(b.g);animals.length=0;REVIER.SPIEL.abgleich();const g=REVIER.SPIEL.g.find(g=>g.a===a&&g.ids.length&&WB.kk(WB.stueck(g.ids[0]),JL.abs())!=='kitz');g.ids.length=1;REVIER.SPIEL.lageLesen();g.x=g.zx=x;g.z=g.zz=z;g.t=999;REVIER.SPIEL.erscheinen(g,x,z);window.__g=g}");return await S.pg.q("ISLE.cur=null;isleSetup();ISLE.cur")
