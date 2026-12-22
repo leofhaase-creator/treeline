@@ -1,8 +1,8 @@
 #!/bin/bash
 # Baut den Testordner test/ aus dem aktuellen Spiel (Seite: …/treeline/test/).
-# Eigener Speicher (Präfix tltest:), kein Server, Start ohne Anmeldung, 100.000 $ Startgeld, Testgeld-Trick, Test-Menü + XP-Knopf.
+# Eigener Speicher (Präfix tltest:), kein Server, Start ohne Anmeldung, 100.000 $ Startgeld, Testgeld-Trick, ein Knopf „Test“.
 # Die Test-Hilfen liegen NICHT in js/ (also nie im echten Spiel), sondern in werkzeuge/testordner/ und kommen nur hier dazu:
-#   testhilfen.js → test/index.html (Gast-Start, Startgeld, Testgeld-Trick, Test-Menü, +XP)
+#   testhilfen.js → test/index.html (Gast-Start, Startgeld, Testgeld-Trick, Knopf „Test“)
 #   trophaeenraum.js, hegetest.js → test/index.html (Trophäenraum mit allen präparierten Trophäen; Hege-Test: Nächster Monat, Gebiet leeren, echte Marken herbeirufen)
 #   testladen.js  → test/shop.html  (Startgeld, Testgeld-Trick im Laden) – als Text ans Ende des Laden-Skripts, weil S/save/render dort gekapselt sind
 #   revier/       → test/index.html (Spielart „Revier (Test)“: nur bei test/?revier=1, eigener Speicher tlrevier:; revier_knopf.js zeigt den Knopf dorthin)
