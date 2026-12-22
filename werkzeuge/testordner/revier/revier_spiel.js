@@ -2,7 +2,7 @@
 // ===================== Revier (Test) 6/6: Spielregeln – NUR im Testordner bei test/?revier=1 =====================
 // Kaufen (Reviertafel, große Karte) · Grenzen · Hütte · fester Wildbestand, der auch weit weg weiterlebt · Schuss- und Bauregeln · Speicher.
 // Wird nach allen Spiel-Skripten geladen und hängt sich wie diese an vorhandene Funktionen ({const _f=fn;fn=function(){…}}).
-// Spielstand: ein eigenes Feld „revier“ im Speicher tlrevier: → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js)}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
+// Spielstand: ein eigenes Feld „revier“ im Speicher tlrevier: → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js), m:Fahrzeuge im Moor (revier_moor.js, darf fehlen)}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
 REVIER.SPIEL=(()=>{
 const R0=REVIER,B=R0.WELTB,BC=R0.BC,FLUR=R0.FLUR,$=id=>document.getElementById(id),S={g:[],stat:{}};
 const frei=()=>started&&!ended&&!paused&&isIsle();
@@ -12,13 +12,13 @@ TRAVEL[0]=['insel','Zurück zur Hütte','Revier (Test)'];scene.fog.near=140;scen
 // Immer Freie Jagd (keine Moduswahl): der Story-Modus hängt an der Insel
 {const _w=TLMODUS_wahl;TLMODUS_wahl=function(fertig){TLMODUS.wahlOffen=false;fertig('frei')}}
 // ---------- Speicher ----------
-{const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.revier={v:2,b:[...R0.besitz],g:gruppenPacken(),f:FLUR.packen()}}catch(e){console.warn('Revier speichern',e)}return s}}
+{const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.revier={v:2,b:[...R0.besitz],g:gruppenPacken(),f:FLUR.packen(),m:R0.MOOR?R0.MOOR.packen():undefined}}catch(e){console.warn('Revier speichern',e)}return s}}
 // Alter Stand (v:1, Karte aus Version 1): gekaufte Flächen, Wild, Hochsitze, Holzstapel und Futter lagen auf der alten Karte → neu beginnen. Geld, Waffen, Trophäen, Baupläne und was an der Hütte liegt bleiben.
 const anHuette=o=>o&&Math.hypot(o.x-ISLE.lodge.x,o.z-ISLE.lodge.z)<45;
 function altWeg(b){if(!b||!b.revier||b.revier.v===2)return false;b.revier=null;b.wild=null;if(!anHuette(b.quad))b.quad=null;b.wegpunkte={n:1,list:[]};if(b.bauen&&typeof b.bauen==='object')b.bauen=Object.assign({},b.bauen,{obj:[],stapel:(Array.isArray(b.bauen.stapel)?b.bauen.stapel:[]).filter(anHuette)});if(b.kirrung&&typeof b.kirrung==='object')b.kirrung=Object.assign({},b.kirrung,{stellen:[],trog:[],salz:false,ware:(Array.isArray(b.kirrung.ware)?b.kirrung.ware:[]).filter(anHuette)});return true}
 function laden(o){if(o&&o.v!==2)o=null;R0.besitz.clear();R0.besitz.add('wald');if(o&&Array.isArray(o.b))for(const id of o.b)if(R0.BY[id])R0.besitz.add(id);S.g=[];const da=new Set();if(!o)WB.start();   // neues Revier: Bestand mit den Mengen von oben
   if(o&&Array.isArray(o.g))for(const r of o.g){if(!Array.isArray(r)||r.length<5||!r.slice(0,4).every(Number.isFinite))continue;const ids=r.slice(4).filter(i=>WB.stueck(i)&&!da.has(i));ids.forEach(i=>da.add(i));if(ids.length)S.g.push(neueGruppe(ids,r[0],r[1],r[2],r[3]))}
-  FLUR.laden(o&&o.f);abgleich();if(B.fertig)B.grenzen();tafelMalen()}
+  FLUR.laden(o&&o.f);if(R0.MOOR)R0.MOOR.laden(o&&o.m);abgleich();if(B.fertig)B.grenzen();tafelMalen()}
 {const _a=saveApply;saveApply=function(s){let neu=false;try{neu=altWeg(SAVE.base);if(s&&s!==SAVE.base)neu=altWeg(s)||neu}catch(e){console.warn('Alter Revier-Stand',e)}FLUR.laedt=true;let r;try{r=_a.apply(this,arguments)}finally{FLUR.laedt=false}try{laden(SAVE.base&&SAVE.base.revier)}catch(e){console.error('Revier laden',e)}
   if(neu){let ab=0;const w=setInterval(()=>{if(!frei()||!SAVE.gateDone||!B.erst)return;if(!ab){ab=performance.now();saveSoon('revier')}if(performance.now()-ab<6000)return;clearInterval(w);msg('Neue Karte – dein Revier beginnt neu',7)},500)}return r}}
 {const _b=saveBegin;saveBegin=function(save){const r=_b.apply(this,arguments);if(!save)laden(null);return r}}
@@ -188,7 +188,7 @@ function zu(x,z,r){if(!R0.drin(x,z))return 'Hier endet die Karte';if(R0.belag(x,
 {const _u=updatePirsch;updatePirsch=function(dt){const x0=PL.x,z0=PL.z,r=_u.apply(this,arguments);if(!isIsle()||LODGE.in||(PL.x===x0&&PL.z===z0))return r;
   if(R0.weich(PL.x,PL.z)&&!LODGE.in){PL.x=x0+(PL.x-x0)*.6;PL.z=z0+(PL.z-z0)*.6;cam.position.x=PL.x;cam.position.z=PL.z;cam.position.y-=(heightAt(PL.x,PL.z)>0?.05:0);if(!S.moorHin){S.moorHin=true;hinweis('Weicher Moorboden – hier kommst du nur langsam voran',3.4)}}
   const w=zu(PL.x,PL.z);if(w&&!zu(x0,z0)){const x1=PL.x,z1=PL.z;if(!zu(x1,z0))PL.z=z0;else if(!zu(x0,z1))PL.x=x0;else{PL.x=x0;PL.z=z0}cam.position.x=PL.x;cam.position.z=PL.z;cam.position.y=heightAt(PL.x,PL.z)+(PL.crouch?1.05:1.68);if(w!==' ')hinweis(w,3.4)}return r}}
-{const _v=vehBlocked;vehBlocked=function(x,z){const r=_v.apply(this,arguments);if(r||!isIsle())return r;const w=zu(x,z,.4);if(w)return w===' '?'Hindernis':w===HAUS_ZU?'Privatgrundstück':w[0]==='M'?'Moorloch':w;return R0.weich(x,z)&&R0.wegAbst(x,z)>3.4?'Weicher Moorboden – fahr auf dem Damm':null}}
+{const _v=vehBlocked;vehBlocked=function(x,z){const r=_v.apply(this,arguments);if(r||!isIsle())return r;const w=zu(x,z,.4);if(w)return w===' '?'Hindernis':w===HAUS_ZU?'Privatgrundstück':w[0]==='M'?'Moorloch':w;return null}}
 
 // ---------- Fremdes Land: Waffe eingesteckt ----------
 const fremd=()=>started&&!ended&&isIsle()&&!LODGE.in&&PL.onFoot&&!(typeof RANGE_FREE!=='undefined'&&RANGE_FREE.on)&&!R0.eigen(PL.x,PL.z);
