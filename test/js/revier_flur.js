@@ -45,8 +45,10 @@ function packen(){let k=1,o;for(;;){o={};let s=0;for(const nr in F.felder){const
 function entpacken(o){for(const id in o||{}){const f=R0.FELDER.find(q=>q.id===id),d=o[id];if(!f||!Array.isArray(d)||typeof d[2]!=='string')continue;const k=d[0]|0||1,e=feldR(f.nr),w=Math.ceil(e.w/k),N=w*Math.ceil(e.h/k);let p=0,an=0,v=0,sh=0;for(const c of d[2]){const q=B64.indexOf(c);if(q<0)break;v|=(q&31)<<sh;if(q&32){sh+=5;continue}if(an)for(let i=0;i<v&&p+i<N;i++){const x=(p+i)%w,z=Math.floor((p+i)/w);for(let b=0;b<k;b++)for(let a=0;a<k;a++)if(x*k+a<e.w&&z*k+b<e.h&&(k===1||F.zelleGilt(e,x*k+a,z*k+b)))e.a[(z*k+b)*e.w+x*k+a]=255}p+=v;an^=1;v=0;sh=0}
     let n=0;for(let i=0;i<e.a.length;i++)if(e.a[i])n++;e.n=k===1?n:Math.max(d[1]|0,0)||n}}
 F.zelleGilt=(e,i,j)=>B.MASKE.id[R0.oBE((e.x0+i+.5)*ZELLE,(e.z0+j+.5)*ZELLE)]===e.nr;
-F.packen=()=>({f:packen(),s:Math.round(F.schuld),a:F.abr.slice(-40),o:F.offen.slice(-24),h:F.hinweis?1:0});
-F.laden=function(d){alleWeg();F.schuld=0;F.abr=[];F.offen=[];F.hinweis=false;if(d&&typeof d==='object'){F.schuld=Math.max(0,+d.s||0);F.abr=Array.isArray(d.a)?d.a:[];F.offen=Array.isArray(d.o)?d.o:[];F.hinweis=!!d.h;const los=()=>{entpacken(d.f);allesMalen()};if(B.MASKE.id)los();else F.warten=los}alt=JL.abs();vor=null};
+// Solange die gespeicherten Spuren noch auf das Bodenbild warten, werden sie unverändert weitergereicht (sonst gingen sie beim Speichern im Ladebild verloren)
+F.packen=()=>({f:F.warten?F.roh:packen(),s:Math.round(F.schuld),a:F.abr.slice(-40),o:F.offen.slice(-24),h:F.hinweis?1:0});
+const gueltig=a=>Array.isArray(a)&&R0.FELDER.some(f=>f.id===a[1])&&[a[0],a[2],a[3],a[4]].every(Number.isFinite);
+F.laden=function(d){alleWeg();F.warten=null;F.schuld=0;F.abr=[];F.offen=[];F.hinweis=false;if(d&&typeof d==='object'){F.schuld=Math.max(0,+d.s||0);F.abr=Array.isArray(d.a)?d.a.filter(gueltig):[];F.offen=Array.isArray(d.o)?d.o.filter(gueltig):[];F.hinweis=!!d.h;const los=()=>{entpacken(d.f);allesMalen()};if(B.MASKE.id)los();else{F.roh=d.f||{};F.warten=los}}alt=JL.abs();vor=null};
 // nach dem Aufbau der Welt nachholen (beim Laden steht das Bodenbild evtl. noch nicht)
 F.bereit=()=>{if(F.warten&&B.MASKE.id){const w=F.warten;F.warten=null;w()}};
 function allesMalen(){const A=B.MASKE.a;if(!A)return;for(const nr in F.felder){const e=F.felder[nr];for(let j=0;j<e.h;j++)for(let i=0;i<e.w;i++)if(e.a[j*e.w+i])boden(e.x0+i,e.z0+j)}schmutz=null;if(B.MASKE.t)B.MASKE.t.needsUpdate=true;B.fensterNeu()}

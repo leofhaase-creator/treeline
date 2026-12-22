@@ -1,10 +1,10 @@
 // Alter Spielstand v:1 (Karte aus Version 1) startet sauber neu
 const q=e=>S.pg.q(e),o=[];
 await q("saveNow('test')");await W(800);
-o.push(await q(`(()=>{const k=Object.keys(localStorage).filter(k=>/^tlrevier:/.test(k)&&localStorage[k].includes('"revier"'));for(const n of k){const o=JSON.parse(localStorage[n]),z=o.data||o.s||o.state||o;const f=x=>{for(const i in x){if(i==='revier'&&x[i]&&x[i].v===2){x.revier={v:1,b:['wald','feld'],g:[[10,20,10,20,1,2]]};if(x.bauen)x.bauen.obj=[['hs_spitzdach',50,50,0]];x.__alt=1}else if(x[i]&&typeof x[i]==='object')f(x[i])}};f(o);localStorage[n]=JSON.stringify(o)}window.__k=k;return JSON.stringify([k,k.map(n=>localStorage[n].includes('"v":1,"b"'))])})()`));
+o.push(await q(`(()=>{const k=Object.keys(localStorage).filter(k=>/^tlrevier:/.test(k)&&localStorage[k].includes('"revier"'));for(const n of k){const o=JSON.parse(localStorage[n]),z=o.data||o.s||o.state||o;const f=x=>{for(const i in x){if(i==='revier'&&x[i]&&x[i].v===2){x.revier={v:1,b:['wald','feld'],g:[[10,20,10,20,1,2]]};x.bauen=Object.assign({v:1,plaene:[],holz:3,lad:{},next:9},x.bauen,{obj:[{id:1,typ:'hs_spitzdach',x:50,z:50,yaw:0,holz:9,fertig:true}],stapel:[{id:2,x:-40,z:104,n:4,ry:0},{id:3,x:90,z:-20,n:4,ry:0}]});x.wegpunkte={n:2,list:[{id:1,n:1,x:9,z:9}]};x.geld=77777;x.__alt=1}else if(x[i]&&typeof x[i]==='object')f(x[i])}};f(o);localStorage[n]=JSON.stringify(o)}window.__k=k;return JSON.stringify([k,k.map(n=>localStorage[n].includes('"v":1,"b"'))])})()`));
 // beim Verlassen nicht wieder überschreiben
 await q("saveNow=()=>{};saveSoon=()=>{};const si=Storage.prototype.setItem;Storage.prototype.setItem=function(){};1");
 await q("location.reload()");await W(2500);await S.pg.until("typeof started!=='undefined'&&started&&SAVE.gateDone&&typeof REVIER!=='undefined'&&REVIER.WELTB.erst",60).catch(e=>o.push('neu?'));
-let t='';for(let i=0;i<16;i++){t+=await q("document.getElementById('msg').textContent")+'|';await W(300)}
-o.push([...new Set(t.split('|'))].join(' | '),await q("JSON.stringify([[...REVIER.besitz],SH.money,WB.anzahl,REVIER.SPIEL.g.length,BAU.obj.length,SAVE.base&&SAVE.base.revier])"));
+let t='';for(let i=0;i<60&&!/Neue Karte/.test(t);i++){t+=await q("document.getElementById('msg').textContent")+'|';await W(300)}
+o.push([...new Set(t.split('|'))].join(' | '),await q("JSON.stringify([[...REVIER.besitz],SH.money,WB.anzahl,REVIER.SPIEL.g.length,BAU.obj.length,BAU.stapel.length,WP.length,SAVE.base&&SAVE.base.revier])"));
 return JSON.stringify(o.concat(S.pg.errs),null,1)

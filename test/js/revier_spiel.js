@@ -2,7 +2,7 @@
 // ===================== Revier (Test) 6/6: Spielregeln – NUR im Testordner bei test/?revier=1 =====================
 // Kaufen (Reviertafel, große Karte) · Grenzen · Hütte · fester Wildbestand, der auch weit weg weiterlebt · Schuss- und Bauregeln · Speicher.
 // Wird nach allen Spiel-Skripten geladen und hängt sich wie diese an vorhandene Funktionen ({const _f=fn;fn=function(){…}}).
-// Spielstand: ein eigenes Feld „revier“ im Speicher tlrevier: → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js), n:gesehene Hinweise}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
+// Spielstand: ein eigenes Feld „revier“ im Speicher tlrevier: → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js)}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
 REVIER.SPIEL=(()=>{
 const R0=REVIER,B=R0.WELTB,BC=R0.BC,FLUR=R0.FLUR,$=id=>document.getElementById(id),S={g:[],stat:{}};
 const frei=()=>started&&!ended&&!paused&&isIsle();
@@ -13,16 +13,15 @@ TRAVEL[0]=['insel','Zurück zur Hütte','Revier (Test)'];scene.fog.near=140;scen
 {const _w=TLMODUS_wahl;TLMODUS_wahl=function(fertig){TLMODUS.wahlOffen=false;fertig('frei')}}
 // ---------- Speicher ----------
 {const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.revier={v:2,b:[...R0.besitz],g:gruppenPacken(),f:FLUR.packen()}}catch(e){console.warn('Revier speichern',e)}return s}}
-// Alter Stand (v:1, Karte aus Version 1): gekaufte Flächen, Wild, Hochsitze, Holzstapel und Futter lagen auf der alten Karte → neu beginnen. Geld, Waffen, Trophäen, Baupläne und Namen bleiben.
-let altHinweis=false;
-function altWeg(b){if(!b||!b.revier||b.revier.v===2)return false;b.revier=null;b.wild=null;if(b.bauen&&typeof b.bauen==='object')b.bauen=Object.assign({},b.bauen,{obj:[],stapel:[]});if(b.kirrung&&typeof b.kirrung==='object')b.kirrung=Object.assign({},b.kirrung,{stellen:[],trog:[],salz:false,carry:null});return true}
+// Alter Stand (v:1, Karte aus Version 1): gekaufte Flächen, Wild, Hochsitze, Holzstapel und Futter lagen auf der alten Karte → neu beginnen. Geld, Waffen, Trophäen, Baupläne und was an der Hütte liegt bleiben.
+const anHuette=o=>o&&Math.hypot(o.x-ISLE.lodge.x,o.z-ISLE.lodge.z)<45;
+function altWeg(b){if(!b||!b.revier||b.revier.v===2)return false;b.revier=null;b.wild=null;if(!anHuette(b.quad))b.quad=null;b.wegpunkte={n:1,list:[]};if(b.bauen&&typeof b.bauen==='object')b.bauen=Object.assign({},b.bauen,{obj:[],stapel:(Array.isArray(b.bauen.stapel)?b.bauen.stapel:[]).filter(anHuette)});if(b.kirrung&&typeof b.kirrung==='object')b.kirrung=Object.assign({},b.kirrung,{stellen:[],trog:[],salz:false,ware:(Array.isArray(b.kirrung.ware)?b.kirrung.ware:[]).filter(anHuette)});return true}
 function laden(o){if(o&&o.v!==2)o=null;R0.besitz.clear();R0.besitz.add('wald');if(o&&Array.isArray(o.b))for(const id of o.b)if(R0.BY[id])R0.besitz.add(id);S.g=[];const da=new Set();if(!o)WB.start();   // neues Revier: Bestand mit den Mengen von oben
   if(o&&Array.isArray(o.g))for(const r of o.g){if(!Array.isArray(r)||r.length<5||!r.slice(0,4).every(Number.isFinite))continue;const ids=r.slice(4).filter(i=>WB.stueck(i)&&!da.has(i));ids.forEach(i=>da.add(i));if(ids.length)S.g.push(neueGruppe(ids,r[0],r[1],r[2],r[3]))}
   FLUR.laden(o&&o.f);abgleich();if(B.fertig)B.grenzen();tafelMalen()}
 {const _a=saveApply;saveApply=function(s){let neu=false;try{neu=altWeg(SAVE.base);if(s&&s!==SAVE.base)neu=altWeg(s)||neu}catch(e){console.warn('Alter Revier-Stand',e)}FLUR.laedt=true;let r;try{r=_a.apply(this,arguments)}finally{FLUR.laedt=false}try{laden(SAVE.base&&SAVE.base.revier)}catch(e){console.error('Revier laden',e)}
-  if(neu){altHinweis=true;const w=setInterval(()=>{if(!frei())return;clearInterval(w);msg('Neue Karte – dein Revier beginnt neu',6);saveSoon('revier')},700)}return r}}
+  if(neu){let ab=0;const w=setInterval(()=>{if(!frei()||!SAVE.gateDone||!B.erst)return;if(!ab){ab=performance.now();saveSoon('revier')}if(performance.now()-ab<6000)return;clearInterval(w);msg('Neue Karte – dein Revier beginnt neu',7)},500)}return r}}
 {const _b=saveBegin;saveBegin=function(save){const r=_b.apply(this,arguments);if(!save)laden(null);return r}}
-
 // ---------- Wildbestand: Arten und Mengen für dieses Revier ----------
 // Rotwild lebt im Rotwild-Wald, zur Brunft (September/Oktober) zieht viel davon auf die Waldwiese
 Object.assign(WB.ART.r,{start:38,K:56});Object.assign(WB.ART.d,{start:26,K:40});Object.assign(WB.ART.h,{start:88,K:125});Object.assign(WB.ART.s,{start:58,K:88});Object.assign(WB.ART.f,{start:18,K:28});
@@ -104,7 +103,9 @@ const art=g=>{const t=JL.abs(),M=g.ids.map(i=>WB.stueck(i)).filter(Boolean),da=W
 // Erscheinen: eine Gruppe wird Stück für Stück gebaut (ein Stück je Bild), damit kein Bild lange rechnet
 let bau=null;
 function erscheinen(g,x,z){const L=art(g);if(!L.length)return false;bau={g,L,x,z,k:0,A:[]};g.bau=true;return true}
-function bauSchritt(){const b=bau;if(b.k<b.L.length){const x=b.L[b.k++],t=JL.abs(),kk=WB.kk(x,t);WB.S.q={[kk]:[x]};let a=null;try{a=makeAnimal(kk)}finally{WB.S.q=null}if(a)b.A.push(a);return}
+// Geweih-Zustand (Bast, Fegen) wird je Stange in einem eigenen Bild gerechnet: beim Damhirsch im Sommer kostet er mehr als das ganze übrige Stück
+function bauSchritt(){const b=bau;if(b.N&&b.N.length){try{b.N.shift()()}catch(e){console.warn('Geweih',e)}return}
+  if(b.k<b.L.length){const x=b.L[b.k++],t=JL.abs(),kk=WB.kk(x,t),G=typeof GWW!=='undefined'?GWW:null,z=G&&G.zeigen;if(G){b.N=b.N||[];G.zeigen=(T,...r)=>{for(const q of T)b.N.push(()=>z([q],...r))}}WB.S.q={[kk]:[x]};let a=null;try{a=makeAnimal(kk)}finally{WB.S.q=null;if(G)G.zeigen=z}if(a)b.A.push(a);return}
   // alle fertig: über das normale spawnGroup einsetzen (makeAnimal gibt die fertigen Stücke zurück)
   bau=null;b.g.bau=false;for(const a of b.A)a.rvG=b.g;if(!isIsle()||!b.A.length)return;const vor=b.A.slice(),_mk=makeAnimal;makeAnimal=function(kk){const i=vor.findIndex(a=>a.kk===kk);return i>=0?vor.splice(i,1)[0]:_mk.apply(this,arguments)};
   const list=b.A.map(a=>a.kk);wunsch=[b.x,b.z];let L=null;try{L=spawnGroup(list)}catch(e){console.warn('Revier Wild',e)}finally{wunsch=null;makeAnimal=_mk}
