@@ -71,7 +71,7 @@ P.g2=nebenStr(-790,RAIN);P.h2=[-462,722];
 const umriss=L=>{const o=[];for(const s of L){const r=s[0]==='-',l=KANTEN[r?s.slice(1):s].l,q=r?l.slice().reverse():l;for(let i=0;i<q.length-1;i++)o.push(q[i])}return o};
 // ---------- Die sieben Flächen (Preise: revier_preise.js) · mitte = Platz der Beschriftung auf der Karte ----------
 const FL=[
-  {id:'wald',name:'Waldstück',k:['wn','wf','ws','wr'],text:'Mischwald mit kleiner Lichtung, Kanzel und Jagdhütte.',viel:'Rehwild',wenig:'Sauen',bes:'ruhig, kurze Schüsse, einige Füchse'},
+  {id:'wald',name:'Waldstück',mitte:[-62,-92],k:['wn','wf','ws','wr'],text:'Mischwald mit kleiner Lichtung, Kanzel und Jagdhütte.',viel:'Rehwild',wenig:'Sauen',bes:'ruhig, kurze Schüsse, einige Füchse'},
   {id:'feld',name:'Feldflur',k:['fs','fn','fo','fu','fm','fw','-wf'],text:'Mais, Weizen, Raps, Rüben und Wiesen mit Hecken und Feldwegen.',viel:'Damwild, Rehwild',wenig:'Fuchs',bes:'Sauen im Sommer im hohen Mais, nach der Ernte sind sie weg'},
   {id:'stadt',name:'Stadtrand',k:['sw','swn','sn','so','-fs'],text:'Wiesen und Feldgehölze am Ortsrand von Hollerbrück.',viel:'Rehwild, Fuchs',wenig:'Sauen, kein Rotwild',bes:'tags kaum Wild zu sehen, ab der Dämmerung viel'},
   {id:'moor',name:'Moor',k:['mn','mw','mu','mo','fm'],text:'Birken, Schilf und dunkle Wasserlöcher. Feste Wege – daneben sinken Fahrzeuge ein.',viel:'Sauen',wenig:'Rehwild',bes:'die stärksten Keiler'},

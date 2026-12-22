@@ -1,4 +1,5 @@
 // Bilder: kleine Karte, große Karte, Reviertafel mit einigen gekauften Flächen (VOR = Namensvorsatz)
+await S.pg.q("if(!window.__rs){window.__rs=1;let n=0;const r=renderer.render;renderer.render=function(){if(!window.__echt&&n++%15)return;return r.apply(renderer,arguments)}}");
 const V=typeof VOR==='undefined'?'neu':VOR,K=typeof KAUF==='undefined'?['feld']:KAUF;
 await S.pg.q(`REVIER.besitz.clear();['wald',...${JSON.stringify(K)}].forEach(i=>REVIER.besitz.add(i));REVIER.WELTB.grenzen();SH.money=100000;shopSave();ISLE.cur=null;isleSetup();const p0=${JSON.stringify(typeof ORT==='undefined'?[176,-195]:ORT)};PL.x=p0[0];PL.z=p0[1];PL.onFoot=true;cam.position.x=PL.x;cam.position.z=PL.z;1`);
 await S.pg.until('REVIER.KARTENBILD.fertig()&&REVIER.KARTENBILD.bereit',50).catch(()=>0);
