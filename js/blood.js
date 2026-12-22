@@ -98,7 +98,7 @@ function bloodTrail(a,step){
   for(let i=0;i<n;i++)bloodDrop(x+R(-.3,.3),z+R(-.3,.3),R(.26,.5)*(b.zone==='leg'?.8:1),b.zone,(b.zone==='vital'||b.zone==='liver')&&Math.random()<.15?RI(14,15):null);
 }
 // Wo das Stück verendet: kleine Lache
-function bloodPool(a){if(!a.bleed)return;const p=a.g.position;bloodDrop(p.x+R(-.3,.3),p.z+R(-.3,.3),R(1,1.5),a.bleed.zone,RI(14,15));for(let i=0;i<RI(2,4);i++)bloodDrop(p.x+R(-1,1),p.z+R(-1,1),R(.2,.45),a.bleed.zone)}
+function bloodPool(a){if(!a.bleed)return;const p=a.haltung&&a.haltung.ort||a.g.position;bloodDrop(p.x+R(-.3,.3),p.z+R(-.3,.3),R(1,1.5),a.bleed.zone,RI(14,15));for(let i=0;i<RI(2,4);i++)bloodDrop(p.x+R(-1,1),p.z+R(-1,1),R(.2,.45),a.bleed.zone)}
 const _sp=new THREE.Object3D();
 // Leuchten je nach Licht: am Tag schwach, in Dämmerung und Nacht stärker (damit man nachsuchen kann)
 // Skill „Spuren lesen“ (Forschungsbaum → Können, nur Story-Modus): Stufe 0–3. Je Stufe stärkeres Leuchten, Tropfen werden mit der Entfernung größer

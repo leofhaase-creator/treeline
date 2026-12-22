@@ -1,0 +1,11 @@
+// Nach 15_schuss: Aufbrechen, Ansehen, Haupt ansehen, Aufnehmen, Ablegen, (Insel) Haken im Schlachthaus
+const q=e=>S.pg.q(e),o=[];
+await S.pg.until("__a.haltung&&__a.haltung.art==='liegen'",30).catch(()=>o.push('liegt nicht'));
+await q("(()=>{const p=__a.haltung.ort;__setz(p.x,p.z+2.2,0);pitch=-.6;wkAufbrechen(__a)})()");await W(6000);await S.bild('d1');
+o.push(await q("JSON.stringify([__a.aufgebrochen,__a.haltZustand])"));
+await q("(()=>{const r=reviews[reviews.length-1];openReview(r)})()");await W(2500);await S.bild('d2');
+o.push(await q("(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/Haupt ansehen/.test(b.textContent));if(b){b.click();return 'Haupt-Knopf da'}return 'kein Haupt-Knopf'})()"));await W(2500);await S.bild('d3');
+await q("(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(Zurück|Weiter|Schließen)/.test(b.textContent.trim()));b&&b.click()})()");await W(800);
+o.push(await q("(()=>{const it=wkTake(__a);WK.carry=it;wkHud();return JSON.stringify([it.kk,it.aufg,+it.ry.toFixed(2),animals.includes(__a)])})()"));
+if(await q("typeof REVIER==='undefined'")){await q("wkToHook(__stueck('hirsch'),0);wkToHook(__stueck('keiler',{skinned:true}),1);wkEnter()");await W(5000);await q("yaw=.5;pitch=-.05;1");await W(1500);await S.bild('d4');o.push(await q("JSON.stringify(WK.models.map(x=>x&&[x.it.kk,x.m.haltung&&x.m.haltung.art,+x.bb.min.y.toFixed(2),+x.bb.max.y.toFixed(2)]))"))}
+return o.concat(S.pg.fehler())

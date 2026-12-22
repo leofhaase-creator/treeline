@@ -160,7 +160,9 @@ let akt=null;const LEER={hooks:WK.hooks,lager:WK.lager},arbeitet=()=>!!(WK.job||
 function aktivieren(sofort){if(altWild||!sofort&&(arbeitet()||WK.ov))return akt;let h=nahHaus(60,q=>q.f)||(akt&&S.haus.includes(akt)?akt:null)||S.haus.find(q=>q.f)||null;if(arbeitet()&&akt&&S.haus.includes(akt))h=akt;akt=h;WK.hooks=h?h.hooks:LEER.hooks;WK.lager=h?h.lager:LEER.lager;WK.models=h&&h.models||[];return h}
 const ziel=()=>S.haus.filter(h=>h.f&&h.hooks.includes(null)).sort((a,b)=>Math.hypot(PL.x-a.x,PL.z-a.z)-Math.hypot(PL.x-b.x,PL.z-b.z))[0]||null;
 function hakenBauen(h){if(!h.e||!h.e.A||!h.f)return;if(!h.hg){h.hg=new THREE.Group();h.hg.name='rv_haken';h.e.G.add(h.hg)}while(h.hg.children.length)h.hg.remove(h.hg.children[0]);h.models=[];
-  h.hooks.forEach((it,i)=>{if(!it)return;const m=wkModel(it,'haken');if(!m)return;h.hg.add(m.g);wkLook(m,it);h.e.G.updateMatrixWorld(true);let bb=wkBox(m.g);const hoch=bb.max.y-bb.min.y;if(hoch>1.72){m.g.scale.multiplyScalar(1.72/hoch);m.g.updateMatrixWorld(true);bb=wkBox(m.g)}   // sehr lange Stücke etwas kleiner, damit sie nicht auf dem Boden liegen
+  h.hooks.forEach((it,i)=>{if(!it)return;const m=wkModel(it,'haken');if(!m)return;h.hg.add(m.g);h.e.G.updateMatrixWorld(true);
+    if(typeof HALTUNG!=='undefined'&&HALTUNG.anHaken)try{if(HALTUNG.anHaken(m,it,{x:HK[i],y:HKY,z:HKZ,ry:0},.02,.95)){m.g.updateMatrixWorld(true);h.models[i]={m,it,bb:wkBox(m.g)};return}}catch(e){console.warn('Haltung Haken',e)}
+    wkLook(m,it);h.e.G.updateMatrixWorld(true);let bb=wkBox(m.g);const hoch=bb.max.y-bb.min.y;if(hoch>1.72){m.g.scale.multiplyScalar(1.72/hoch);m.g.updateMatrixWorld(true);bb=wkBox(m.g)}   // sehr lange Stücke etwas kleiner, damit sie nicht auf dem Boden liegen
     m.g.position.set(HK[i]-(bb.min.x+bb.max.x)/2,HKY-.05-bb.max.y,HKZ-(bb.min.z+bb.max.z)/2);m.g.updateMatrixWorld(true);h.models[i]={m,it,bb:wkBox(m.g)}});if(h===akt)WK.models=h.models}
 wkHooksBuild=function(){if(akt)hakenBauen(akt)};
 // Das Fenster öffnet dort, wo man steht: zum Haken drehen, das Stück links im Bild
