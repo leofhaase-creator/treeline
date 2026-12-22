@@ -102,7 +102,7 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
   - `revier_moor.js` (7/8) – Moor: Pfosten zum Festmachen (überall einer in 35 m), Knüppeldamm, Einsinken und Festfahren, tiefe Spuren, Seilwinde (Modell und Bedienung), „Bauer rufen“; Werte als Konstanten oben; Spielstand `revier.m` (darf fehlen), Winden in `ausruestung.extras` (`winde_quad` …), Verkauf in `testladen.js` (`REVIER.MOOR`).
   - `revier_karte.js` (8/8) – Karte des Reviers: Luftbild aus den Weltdaten in Kacheln (5 Zoomstufen, über viele Bilder verteilt), kleine Karte, Ort des Spielers (Fahrzeug, Schlachthaus), Grenzen beim Verschieben (`REVIER.KARTENBILD`).
   - `revier_knopf.js` – Knopf „Revier (Test)“ / „Zurück zur Insel“.
-  - Anschluss in `js/`: nur eine Zeile in `bauen.js` `gueltig()` (`window.REVIER_BAU`). Prüfungen: `werkzeuge/browsertests/revier2/` (Version 2, siehe `LIESMICH.md` dort), `werkzeuge/browsertests/revier/` (Testbrowser und Version 1; Stellen der alten Karte passen nicht mehr).
+  - Anschluss in `js/`: nur eine Zeile in `bauen.js` `gueltig()` (`window.REVIER_BAU`). Prüfungen: `werkzeuge/browsertests/revier2b/` (Hütte, Karte, Moor, Testknopf, Wildbestand), `werkzeuge/browsertests/revier2/` (Version 2, siehe `LIESMICH.md` dort), `werkzeuge/browsertests/revier/` (Testbrowser und Version 1; Stellen der alten Karte passen nicht mehr).
 - Trophäen-Prüfungen (Wand, Brett, Geweih-Winkel, Ansicht): `werkzeuge/browsertests/trophaeen_schild/` (`wand_test.js`, `ansicht.js`, `blatt.py`) und `werkzeuge/browsertests/wild_trophaeen/` (Abstandsprüfung zur Wand), `werkzeuge/browsertests/geweih_trophaee/` (Bilder der Trophäe, Revier-gegen-Trophäe-Vergleich, Prüfseite `seite.js`).
 
 **Wo kommt Neues hin?**

@@ -252,7 +252,7 @@ function kaufen(id,danach){const f=R0.BY[id];if(!f||R0.besitz.has(id))return;con
 // Rotwild im Rotwild-Wald ist sehr scheu: es bemerkt dich deutlich früher
 const SCHEU=1.7;
 {const _s=senseUpdate;senseUpdate=function(){if(!isIsle())return _s.apply(this,arguments);const R=[];for(const a of animals)if(a.rvG&&a.rvG.a==='r'&&lebt(a))R.push([a,a.aware||0]);
-  const w=_s.apply(this,arguments);for(const [a,v] of R)if(a.aware>v&&a.aware<1)a.aware=Math.min(1.2,v+(a.aware-v)*SCHEU);return w}}
+  const w=_s.apply(this,arguments);for(const [a,v] of R)if(a.aware>v&&a.aware<1)a.aware=Math.min(1.2,v+(a.aware-v)*SCHEU);return imLand()?w:0}}   // auf fremdem Land auch keine Warnzeile „Wild äugt zu dir“
 // ---------- Karte ----------
 const KF={mais:{5:[126,140,78],6:[104,142,60],7:[92,132,50],8:[98,132,52],9:[132,138,66]},weizen:{1:[128,150,86],2:[128,150,86],3:[118,154,74],4:[112,156,66],5:[116,160,68],6:[168,170,88],7:[222,190,100],10:[158,144,98],11:[136,150,90],12:[128,150,86]},raps:{4:[168,184,72],5:[236,214,62],6:[128,160,76],7:[186,164,92],9:[134,148,88]},rueben:{4:[150,128,88],5:[120,134,76],10:[96,140,62]}},KST=[212,184,122],KER=[158,126,88],KSO={raps:[112,150,72],rueben:[74,134,58]};
 function feldFarbe(n){const f=R0.NR[n],mo=JL.monat;if(f.art==='wiese')return [150,184,92];const e=B.fruchtStand(f,mo);if(e.st)return f.art==='rueben'?KER:KST;if(!e.h)return KER;return KF[f.art][mo]||KSO[f.art]||[110,150,66]}
