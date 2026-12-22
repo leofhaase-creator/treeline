@@ -121,7 +121,7 @@ function loesen(g){if(!g)return;if(g.parent)g.parent.remove(g);g.traverse(o=>{if
 const GIEBEL={st:6,seed:271828,kg:.97};                                      // starker Sechzehnender, immer derselbe; zählt nicht zu den Trophäen des Spielers
 let giebel=null,wand=null,wandKey=null;H.GIEBEL=GIEBEL;
 function schmuck(){if(!huette.schmuck){huette.schmuck=new THREE.Group();huette.schmuck.name='huetteSchmuck';huette.G.add(huette.schmuck)}return huette.schmuck}
-function giebelBauen(){if(giebel||!HT.ready)return;const F=HT.make(GIEBEL.st,GIEBEL.seed,GIEBEL.kg,false,HT.auslage(GIEBEL.seed)),g=HT.trophyGroup(F);if(!g)return;HT.haengen(g,0,4.5,2.2,1.9,3.67,.0135,1.2);giebel=new THREE.Group();giebel.add(g);schmuck().add(giebel);giebel.updateMatrixWorld(true)}
+function giebelBauen(){if(giebel||!HT.ready)return;const F=HT.make(GIEBEL.st,GIEBEL.seed,GIEBEL.kg,false,HT.auslage(GIEBEL.seed)),g=HT.trophyGroup(F);if(!g)return;HT.haengen(g,0,4.5,2.2,1.9,3.67,.0135,1.2);giebel=new THREE.Group();giebel.userData.rvGiebel=true;giebel.add(g);schmuck().add(giebel);giebel.updateMatrixWorld(true)}
 // Wand: Mitte der stärkste Hirsch, daneben die nächsten beiden; über der linken Wand bis zu drei Rehböcke
 const PLATZ=[[-1.9,2.5,1.9,1.75,0],[-3.5,2.55,1.25,1.4,0],[-.3,2.55,1.25,1.4,0]],PLATZL=[[-.6,3.05,.95,.8],[-1.7,3.05,.95,.8],[.5,3.05,.95,.8]];
 function wandBauen(){if(!HT.ready)return;const p=t=>t.p==null?-1:t.p,A=HT.list(),S=A.filter(t=>t.kk!=='rehbock').sort((a,b)=>p(b)-p(a)||b.t-a.t).slice(0,3),K=A.filter(t=>t.kk==='rehbock').sort((a,b)=>p(b)-p(a)||b.t-a.t).slice(0,3),key=S.concat(K).map(t=>t.id).join('|');if(key===wandKey)return;

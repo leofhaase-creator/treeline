@@ -1,0 +1,2 @@
+// Schilf: Halme auf Wegen, Dämmen, Wechseln? Deckung im Moor; Wege als Raster geprüft
+return await S.pg.evaluate(()=>{const R0=REVIER,S0=R0.SCHILF,k=Object.keys(S0),o={k};const f=S0.dichte||S0.an||S0.wert;if(!f)return JSON.stringify(k.map(q=>[q,typeof S0[q],String(S0[q]).slice(0,90)]));let weg=0,wn=0,m=0,mn=0;for(let x=50;x<430;x+=1)for(let z=390;z<720;z+=1){const c=R0.belag(x,z),d=f(x,z);if(c===R0.BC.WEG||c===R0.BC.DAMM){wn++;if(d>.05)weg++}if(R0.flaeche(x,z)==='moor'){mn++;if(d>.3)m++}}o.weg=[weg,wn];o.anteil=+(m/mn).toFixed(2);return JSON.stringify(o)})
