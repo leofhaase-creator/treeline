@@ -26,7 +26,8 @@ function eintragen(L){for(const e of L){const k=Math.floor(e[0]/8)+','+Math.floo
 function pfostenGeo(){const b=M.kasten();b.roll('holz',.135,.165,1.9,0,-.05,0,0xb89a78,9);b.roll('holz',.085,.135,.1,.005,.95,0,0xd8bf98,9,.08);b.roll('matt',.147,.15,.05,0,.62,0,0x6a5742,9);b.box('holz',.05,1.2,.035,.135,.1,.03,0x927654,.3,0,.03);return b.geos()}
 const dm=new THREE.Object3D();
 // eigenes Material: three.js r128 verträgt dasselbe Material nicht mit und ohne Farbe je Stück
-function pfostenBauen(){const geo=pfostenGeo();for(const k in geo){const im=new THREE.InstancedMesh(geo[k],M.MAT[k].clone(),D.pfosten.length);D.pfosten.forEach((p,i)=>{const e=p[4],y=heightAt(p[0],p[1]);dm.position.set(p[0],y+e.h-.95,p[1]);dm.rotation.set(e.dx,e.ry,e.dz,'YXZ');dm.scale.set(e.d,1,e.d);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);im.setColorAt(i,new THREE.Color().setScalar(e.alt?.78:1))});im.receiveShadow=true;im.frustumCulled=false;grp.add(im)}}
+const PF=[];   // Pfosten: werden nur in der Nähe des Moors gezeichnet
+function pfostenBauen(){const geo=pfostenGeo();for(const k in geo){const im=new THREE.InstancedMesh(geo[k],M.MAT[k].clone(),D.pfosten.length);D.pfosten.forEach((p,i)=>{const e=p[4],y=heightAt(p[0],p[1]);dm.position.set(p[0],y+e.h-.95,p[1]);dm.rotation.set(e.dx,e.ry,e.dz,'YXZ');dm.scale.set(e.d,1,e.d);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);im.setColorAt(i,new THREE.Color().setScalar(e.alt?.78:1))});im.receiveShadow=true;im.frustumCulled=false;PF.push(im);grp.add(im)}}
 // Knüppeldamm: Stücke aus quer liegenden Rundhölzern, nur in der Nähe sichtbar
 const DAMM=[];
 function dammBauen(){const rn=R0.zufall(815),geo=new THREE.CylinderGeometry(.085,.1,1,7,1);geo.rotateZ(Math.PI/2);const mat=M.MAT.holz.clone();mat.vertexColors=false;
@@ -58,7 +59,7 @@ function sinken(f,dt,k){const vor=f.sink||0;if(f.fest)return;f.sink=Math.min(1,v
   if(D.W&&D.W.phase==='zieht'&&D.W.f===f){PL.x=f.x;PL.z=f.z;PL.moving=false;PL.speed=0;PL.noise=2;vehAudio(.5);return {gear:'N'}}
   if(f.fest){const x=f.x,z=f.z,h=f.h,y=yaw;f.v=0;const r=_v.apply(this,arguments);f.x=x;f.z=z;f.h=h;yaw=y;f.v=0;PL.x=x;PL.z=z;PL.moving=false;PL.speed=0;if(gas||rueck){f.spin+=(gas?11:-7)*dt;if(Math.random()<dt*22)spritzen(f,1);if(time-(D.fT||-9)>5){D.fT=time;sag('Die Räder drehen durch – das Fahrzeug steckt fest',3)}}vehPose(1,f);r.gear=gas?'D':rueck?'R':'N';return r}
   if(imWeichen(f)){const v0=TEMPO[f.id]*(1-.6*(f.sink||0));if(Math.abs(f.v)>v0)f.v-=Math.sign(f.v)*Math.min(Math.abs(f.v)-v0,(3+Math.abs(f.v)*2.2)*dt);f.gasT=gas||rueck?(f.gasT||0)+dt:Math.max(0,(f.gasT||0)-dt*2);
-    const voll=f.gasT>2.6,steht=Math.abs(f.v)<.35;const vv=f.v,r=_v.apply(this,arguments);if(Math.abs(f.v)>v0&&Math.abs(vv)<=v0+.05)f.v=Math.sign(f.v)*v0;sinken(f,dt,(steht?1.7:1)*(voll?1.9:1));spur(f);
+    f.stT=Math.abs(f.v)<.35?(f.stT||0)+dt:0;const voll=f.gasT>2.6,steht=f.stT>1.2;const vv=f.v,r=_v.apply(this,arguments);if(Math.abs(f.v)>v0&&Math.abs(vv)<=v0+.05)f.v=Math.sign(f.v)*v0;sinken(f,dt,(steht?1.7:1)*(voll?1.9:1));spur(f);
     if((voll||f.sink>.3)&&(gas||rueck)){f.spin+=(gas?1:-1)*(3+9*f.sink)*dt;if(Math.random()<dt*(4+16*f.sink))spritzen(f,1)}return r}
   SP.letzte[f.id]=null;f.gasT=0;if(f.sink>0){f.sink=Math.max(0,f.sink-dt*(.05+.12*Math.min(3,Math.abs(f.v))))}return _v.apply(this,arguments)}}
 {const _a=fzParkAll;fzParkAll=function(){const L=isIsle()?FZ.list.filter(f=>f.fest).map(f=>[f,f.x,f.z,f.h]):[],r=_a.apply(this,arguments);for(const [f,x,z,h] of L){f.x=x;f.z=z;f.h=h;if(f.ready)vehPose(1,f)}return r}}
@@ -127,7 +128,7 @@ function warnung(){const f=FZ.driving,an=frei()&&f&&(f.sink||0)>.3&&!(D.W&&D.W.p
 let erst=true,langT=0;
 function takt(dt){if(!B.fertig)return;if(erst){erst=false;D.pfosten=pfostenPlan();eintragen(D.pfosten);pfostenBauen();dammBauen();spurBauen();spritzBauen();seilBauen()}
   if(grp.parent!==world)world.add(grp);
-  if((langT+=dt)>.4){langT=0;if(D.warte)einsetzen();for(const g of DAMM)g.visible=Math.hypot(g.userData.x-cam.position.x,g.userData.z-cam.position.z)<120;windenZeigen();
+  if((langT+=dt)>.4){langT=0;if(D.warte)einsetzen();{const b=R0.BY.moor.b,c=cam.position,nah=Math.hypot(Math.max(b.x0-c.x,0,c.x-b.x1),Math.max(b.z0-c.z,0,c.z-b.z1))<140;for(const m of PF)m.visible=nah}for(const g of DAMM)g.visible=Math.hypot(g.userData.x-cam.position.x,g.userData.z-cam.position.z)<120;windenZeigen();
     for(const f of FZ.list)if(f.ready&&f.owned&&FZ.driving!==f&&!f.fest&&imWeichen(f)&&!(D.W&&D.W.f===f&&D.W.phase==='zieht')){sinken(f,.4,.5);vehPose(1,f)}}
   spritzTakt(dt);const w=D.W;
   if(w){if(!w.f.owned||LODGE.in)abbrechen();else if(w.phase==='zieht')ziehen(dt)}

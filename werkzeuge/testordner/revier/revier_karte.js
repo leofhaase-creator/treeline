@@ -65,7 +65,7 @@ function* kachel(l,ti,tj){const P=STUFEN[l],s=1/P,TS=N*s,x0=U0+ti*TS,z0=U0+tj*TS
       if(nr===4){const m=F.moor,q=Math.max(0,Math.min(1,(nb-.36)*3.2)),e=Math.max(0,Math.min(1,(na-.46)*4));r=m[0][0]+(m[1][0]-m[0][0])*q;g=m[0][1]+(m[1][1]-m[0][1])*q;b=m[0][2]+(m[1][2]-m[0][2])*q;const bu=Math.max(0,Math.min(.8,e*.62+(korn>.24?.3:0)));r+=(m[2][0]-r)*bu;g+=(m[2][1]-g)*bu;b+=(m[2][2]-b)*bu;hell*=1+korn*.12}
       if(wa>.4){const q=Math.min(nr===4?.42:1,(wa-.4)*(nr===4?2.4:7));r+=(F.wald[0]-r)*q;g+=(F.wald[1]-g)*q;b+=(F.wald[2]-b)*q}
       let aussen=nr===9,schnee=F.schnee*.8;
-      if(aussen){const q=R0.nachbarFeld(X,Z);if(q){r=q[0]*200+20;g=q[1]*205+22;b=q[2]*165+8;const sw=Math.sin((X*.31+Z*.95)*(q[0]*3+.8));if(P>=1)hell*=1+sw*.03}}
+      if(aussen){r=F.wald[0];g=F.wald[1];b=F.wald[2]}   // rundherum steht auf der Karte nur dunkler Wald
       if(innen){const ob=bj*W+bi,fu=bx-bi,fv=bz-bj,a0=A[ob],a1=A[ob+1],a2=A[ob+W],a3=A[ob+W+1],q0=(1-fu)*(1-fv),q1=fu*(1-fv),q2=(1-fu)*fv,q3=fu*fv;
         if(a0||a1||a2||a3){// Feld oder Wiese: weiche Kante aus der Feldmaske
           let fn=0,wn=0,ww=0,an=0,aw=0;for(let k=0;k<4;k++){const a=k===0?a0:k===1?a1:k===2?a2:a3,q=k===0?q0:k===1?q1:k===2?q2:q3;if(!a)continue;if(a<BC.WIESE)fn=fn||a;else if(a<80){wn=a;ww+=q}else if(a!==BC.WEG&&a!==BC.STR&&a!==BC.WASSER){if(q>aw){aw=q;an=a}}}
