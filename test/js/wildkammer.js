@@ -32,7 +32,7 @@ function wkItemVal(it){let s=0;for(const r of wkRows(it))if((it.cuts[r.k]||'dran
 // ---------- Stück anlegen (beim Bergen) ----------
 function wkMakeItem(a){
   return {id:'s'+Date.now().toString(36)+(WK.next++),kk:a.kk,name:a.k.name,age:a.ageLabel,kg:a.kg,s:+a.s.toFixed(3),musLoss:a.musLoss?JSON.parse(JSON.stringify(a.musLoss)):{},balgLoss:a.balgLoss||0,
-    erlegt:a.wkErlegt!=null?a.wkErlegt:wkNow(),kuehl:null,abzug:0,skinned:false,cuts:{},ort:'feld',haken:-1,aufg:!!a.aufgebrochen,x:a.g.position.x,z:a.g.position.z,ry:a.g.rotation.y}}
+    erlegt:a.wkErlegt!=null?a.wkErlegt:wkNow(),kuehl:null,abzug:0,skinned:false,cuts:{},ort:'feld',haken:-1,aufg:!!a.aufgebrochen,x:a.g.position.x,z:a.g.position.z,ry:a.haltung?a.haltung.ry:a.g.rotation.y}}
 // Erlegt-Zeit merken
 {const _b=bagIt;bagIt=function(a){if(a&&a.wkErlegt==null)a.wkErlegt=wkNow();let r=_b.apply(this,arguments);
   if(typeof r==='string'&&isIsle()&&a&&a.musVal&&a.musVal.grp==='fuchs'&&/beim Bergen/.test(r))r=r.replace(/ und [^·]*? beim Bergen/,' beim Bergen · Fuchs: Geld nur abgezogen im Schlachthaus (bis ca. '+fmtD(Math.round(a.musVal.got/10)*10)+')');
@@ -111,7 +111,7 @@ function wkAufbrechen(a,dann){if(!a||a.aufgebrochen||WK.aufbrLauf)return;if(a.kk
   WK.aufbrLauf=true;WK.aufbrA=a;a.aufgebrochen=true;if(a.wkItem)a.wkItem.aufg=true;
   // Mitte des liegenden Körpers (Pose mit Skelett), Organe auf die Seite zum Jäger hin
   let p=a.g.position.clone();try{const bb=wkBox(a.g);if(isFinite(bb.min.x)){bb.getCenter(p)}}catch(e){}
-  const ry=a.g.rotation.y,f={x:Math.sin(ry),z:Math.cos(ry)},l={x:Math.cos(ry),z:-Math.sin(ry)},sz=clamp(Math.cbrt((a.kg||20)/20),.7,1.9),sau=!!(a.k&&a.k.body==='sau');
+  const ry=a.haltung?a.haltung.ry:a.g.rotation.y,f={x:Math.sin(ry),z:Math.cos(ry)},l={x:Math.cos(ry),z:-Math.sin(ry)},sz=clamp(Math.cbrt((a.kg||20)/20),.7,1.9),sau=!!(a.k&&a.k.body==='sau');
   const G=new THREE.Group();G.position.set(p.x,0,p.z);(typeof isleG!=='undefined'?isleG:scene).add(G);WK.aufbr.push(G);
   while(WK.aufbr.length>4){const o=WK.aufbr.shift();if(o.parent)o.parent.remove(o)}
   // wenig Schweiß: eine kleine Lache unter dem Aufbruch
@@ -517,7 +517,7 @@ WK.verdirbt=function(tun){
 // ---------- Spielstand ----------
 function wkCollect(){const pick=it=>({id:it.id,kk:it.kk,name:it.name,age:it.age,kg:it.kg,s:it.s,musLoss:it.musLoss,balgLoss:it.balgLoss,erlegt:it.erlegt,kuehl:it.kuehl,abzug:it.abzug,skinned:it.skinned,cuts:it.cuts,ort:it.ort,haken:it.haken,qpos:it.qpos||null,fz:it.ort==='quad'?(it.fz||'quad'):undefined,aufg:!!it.aufg,x:+(+it.x||0).toFixed(2),z:+(+it.z||0).toFixed(2),ry:+(+it.ry||0).toFixed(3)});
   const items=[];for(const it of WK.hooks)if(it)items.push(pick(it));for(const it of WK.ql)items.push(pick(it));if(WK.carry)items.push(pick(WK.carry));
-  for(const a of animals)if(a.wkDropped&&a.wkItem){const it=a.wkItem;it.x=a.g.position.x;it.z=a.g.position.z;items.push(pick(it))}
+  for(const a of animals)if(a.wkDropped&&a.wkItem){const it=a.wkItem,o=a.haltung&&a.haltung.ort||a.g.position;it.x=o.x;it.z=o.z;items.push(pick(it))}
   return {v:1,items,lager:WK.lager.map(x=>({k:x.k,n:x.n,von:x.von,kg:+x.kg.toFixed(3),wert:+x.wert.toFixed(2)})),abfallKg:+WK.abfallKg.toFixed(2)}}
 {const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.wildkammer=WK.restored||!WK.save?wkCollect():WK.save}catch(e){}return s}}
 {const _a=saveApply;saveApply=function(s){const r=_a.apply(this,arguments);try{WK.save=(SAVE.base&&SAVE.base.wildkammer)||null;WK.restored=false;wkTryRestore()}catch(e){console.warn('Wildkammer laden',e)}return r}}

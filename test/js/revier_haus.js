@@ -36,6 +36,8 @@ function takt(){if(!isIsle())klasse();if(!isIsle()||typeof isleG==='undefined'||
     if(lichtNeu){if(e.A)e.A.licht(a).schatten(sch);if(e.fernA)e.fernA.licht(a).schatten(sch)}
     if(e.nah&&!nah&&d>300){e.A.weg();e.nah=e.A=null}}}
 H.takt=takt;
+// Kein Schneefall unter den Dächern: Höhenkarte aus der einfachen Fassung (schneefrei.js)
+if(typeof SCHNEEFREI!=='undefined')SCHNEEFREI.quellen.push(()=>{const L=[];for(const e of H.liste)if(e.da&&(!e.fort||e.fort().every(q=>q>=1))){const k='haus_'+e.typ;let m=e.fern||e.nah;if(!SCHNEEFREI.karten.has(k)&&!e.fern){m=GEBAEUDE[e.typ].fern({schatten:false,licht:0});e.G.add(m);e.G.updateMatrixWorld(true);m.visible=false;e.fern=m;e.fernA=m.userData.gebaeude}L.push({key:k,G:e.G,modell:m})}return L});
 (function schleife(){try{if(started)takt()}catch(e){if(!H.fehler){H.fehler=e;console.error('Revier-Gebäude',e)}}requestAnimationFrame(schleife)})();
 // ---------- Laufen: Wände, Böden, Stufen ----------
 const RADIUS=.22;let boden=0;                                                 // boden: Höhe der Füße über dem Gelände (geglättet)

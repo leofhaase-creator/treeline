@@ -164,7 +164,7 @@ function fallTick(dt){
 // ---------- Takt ----------
 function tick(dt){saison();if((scanT-=dt)<=0){scanT=1.2;try{scan()}catch(e){}}try{fallTick(dt)}catch(e){}}
 kurve();
-return {MON,S,SONNE,U,SAETZE,satz,kindOf,pflanzenMat,famName,abs,name,setzen,weiter,saison,tick,scan,patch,schneitHeute,get monat(){return S.monat},get jahr(){return S.jahr},onMonat(f){S.hooks.push(f)}};
+return {MON,S,SONNE,U,SAETZE,satz,kindOf,pflanzenMat,famName,abs,name,setzen,weiter,saison,tick,scan,patch,schneitHeute,fall:fallBau,get monat(){return S.monat},get jahr(){return S.jahr},onMonat(f){S.hooks.push(f)}};
 })();
 const JL_U=JL.U;
 function jlName(m,j){return JL.name(m,j)}
