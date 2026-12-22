@@ -125,7 +125,7 @@ let tT=0;
 // Gärten und Häuser meidet das Wild; krankes Wild bleibt im eigenen Revier, damit die Nachsuche möglich ist
 function eigenPunkt(x,z){let b=null,bd=1e9;for(const f of R0.FL)if(R0.besitz.has(f.id)){const qx=clamp(x,f.x0+6,f.x1-6),qz=clamp(z,f.z0+6,f.z1-6),d=Math.hypot(qx-x,qz-z);if(d<bd){bd=d;b=[qx,qz]}}return b}
 function wildGrenzen(){for(const a of animals){if(a.removed)continue;const p=a.g.position,krank=a.wounded||a.state==='deathrun'||(a.state==='down'&&a.fall<1);
-  if(krank&&!R0.eigen(p.x,p.z)&&a.rvIn){const q=eigenPunkt(p.x,p.z);p.x+=(q[0]-p.x)*.5;p.z+=(q[1]-p.z)*.5;p.y=heightAt(p.x,p.z);if(a.state!=='down'){a.target=new THREE.Vector3(...zielEigen(a));a.nsZiel=null}}else if(R0.eigen(p.x,p.z))a.rvIn=true;
+  if(krank&&!R0.eigen(p.x,p.z)&&a.rvIn){const q=eigenPunkt(p.x,p.z);p.x+=(q[0]-p.x)*.5;p.z+=(q[1]-p.z)*.5;p.y=heightAt(p.x,p.z);if(a.state!=='down'){a.target=new THREE.Vector3(...zielEigen(a));if(a.nsZiel)a.nsZiel=a.target.clone()}}else if(R0.eigen(p.x,p.z))a.rvIn=true;
   if(a.state==='down')continue;const l=p.z<-420&&R0.lotAn(p.x,p.z,1.2);if(l){const zv=l.sg>0?l.z1+1.4:l.z0-1.4,dl=p.x-l.x0+1.2,dr=l.x1+1.2-p.x,dz=Math.abs(zv-p.z);if(dz<6||l.sg>0&&dz<Math.min(dl,dr))p.z+=(zv-p.z)*.4;else p.x+=dl<dr?-dl*.4:dr*.4;p.y=heightAt(p.x,p.z);if(a.target&&R0.lotAn(a.target.x,a.target.z,2)&&!a.leader)a.target=exitFor(a,a.state==='flee')}}}
 const wegEigen=(p,x,z)=>{const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/2.5)||1;for(let i=1;i<=n;i++)if(!R0.eigen(p.x+(x-p.x)*i/n,p.z+(z-p.z)*i/n))return false;return true};
 // Wundbett nur im eigenen Revier und auf einem Weg dorthin, der nicht über die Grenze führt (sonst rennt das Stück an der Grenze auf der Stelle)

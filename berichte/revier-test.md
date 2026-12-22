@@ -40,7 +40,7 @@ Neue globale Namen: `REVIER`, `REVIER_BAU`, `TL_REVIER`, `TL_PRAEFIX` (alle nur 
 - **Kugelfang:** Boden gilt nur bei Einschlag ab ca. 3° als sicher (vom Hochsitz oder gegen einen Hang). Bei flachem Schuss werden 160 m dahinter mitgeprüft. Hinter einer Kuppe darf man also schießen, über flache Wiese in Richtung Gärten nicht. Bei der Straße heißt der Hinweis „Straße hinter dem Wild“.
 - Nur Freie Jagd, kein Story-Modus. Startgeld wie im Testordner (100.000 $).
 - Kein Rotwild (kommt mit dem Rotwild-Wald in Version 2).
-- Vor dem Sitz stehen höchstens 7 Stücke zugleich (tags 3; eine größere Gruppe kann ausnahmsweise durchziehen), danach zieht eine Gruppe weiter. Sichtbar insgesamt höchstens 24 wie auf der Insel.
+- Vor dem Sitz sollen etwa 7 Stücke zugleich stehen (tags 3, mit passendem Futter bis 9; eine ganze Rotte kann kurz darüber liegen, im Test einmal 10), danach zieht eine Gruppe weiter. Sichtbar insgesamt höchstens 24 wie auf der Insel.
 
 ## Messwerte (Testbrowser ohne Grafikkarte)
 Gemessen ist die Rechenzeit der Spiellogik, nicht das Zeichnen. Für genug Messpunkte wurde beim Laufen nur jedes 12. Bild gezeichnet.
@@ -50,7 +50,7 @@ Gemessen ist die Rechenzeit der Spiellogik, nicht das Zeichnen. Für genug Messp
 | Damhirsch erscheint | 186 ms | 13 ms beim ersten, danach 3–8 ms |
 | Grenze Wald → Feld, Kacheln | 10,8 ms | 4,1 ms |
 | Grenze Wald → Feld, Wild | – | 10,1 ms |
-| Grenze Feld → Stadt, Kacheln / Wild | – | 2,4 ms / 5,8 ms |
+| Grenze Feld → Stadt, Kacheln / Wild | – | 2,4 ms / 9,5 ms |
 | Kauf, größter Einzelschritt | – | 1,1 ms |
 | Große Karte zum ersten Mal öffnen | 1.209 ms | 8 ms |
 
@@ -62,6 +62,14 @@ Gemessen ist die Rechenzeit der Spiellogik, nicht das Zeichnen. Für genug Messp
 | Revier (Wald, Feld, Stadt) | höchstens 265 | höchstens 2,21 Mio. |
 
 Speicher nach elfmal Hin- und Herlaufen: Geometrien pendeln bei 341–349, Texturen bei 118–125 (vorher stetig wachsend von 113 auf 134).
+
+## Eigene Prüfung (wie /code-review)
+Drei Runden, alle Funde waren „important“ und sind behoben:
+1. Sechs Funde: Bäume ohne Stamm nach dem Schießstand, Felder im falschen Monat nach „1 Jahr schlafen“, große Rotten erschienen nie mehr, krankes Wild rannte an der Grenze auf der Stelle, „Herbeirufen“ ging im Revier nicht, Futter an der Kirrung lockte nichts Passendes an.
+2. Sieben Folgefunde in diesen Korrekturen (Randfälle bei Futter, Rotten teilen, Wundbett, Herbeirufen bei vollem Gebiet).
+3. Ein Folgefund: tödlich krankes Wild konnte an der Grenze stehen bleiben.
+
+Nachgeprüft: Stämme nach dem Schießstand wieder da; nach 12 Monatswechseln Felder im richtigen Monat; nach 3 weiteren Jahren größte Gruppe 9 Stücke, kein Stück ohne Gruppe; 200 Wundbetten nahe der Grenze alle im eigenen Revier; Mais zieht mehr Sauen, Schlachtreste mehr Füchse.
 
 ## Prüfungen
 | | Ergebnis |
