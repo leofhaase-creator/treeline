@@ -2,7 +2,7 @@
 // ===================== Revier (Test) 6/6: Spielregeln – NUR im Testordner bei test/?revier=1 =====================
 // Kaufen (Reviertafel, große Karte) · Grenzen · Hütte · fester Wildbestand, der auch weit weg weiterlebt · Schuss- und Bauregeln · Speicher.
 // Wird nach allen Spiel-Skripten geladen und hängt sich wie diese an vorhandene Funktionen ({const _f=fn;fn=function(){…}}).
-// Spielstand: ein eigenes Feld „revier“ im Speicher tlrevier: → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js)}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
+// Spielstand: ein eigenes Feld „revier“ im Speicher tlrevier: → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js), m:Fahrzeuge im Moor (revier_moor.js, darf fehlen)}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
 REVIER.SPIEL=(()=>{
 const R0=REVIER,B=R0.WELTB,BC=R0.BC,FLUR=R0.FLUR,$=id=>document.getElementById(id),S={g:[],stat:{}};
 const frei=()=>started&&!ended&&!paused&&isIsle();
@@ -12,37 +12,48 @@ TRAVEL[0]=['insel','Zurück zur Hütte','Revier (Test)'];scene.fog.near=140;scen
 // Immer Freie Jagd (keine Moduswahl): der Story-Modus hängt an der Insel
 {const _w=TLMODUS_wahl;TLMODUS_wahl=function(fertig){TLMODUS.wahlOffen=false;fertig('frei')}}
 // ---------- Speicher ----------
-{const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.revier={v:2,b:[...R0.besitz],g:gruppenPacken(),f:FLUR.packen()}}catch(e){console.warn('Revier speichern',e)}return s}}
+{const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.revier={v:2,b:[...R0.besitz],g:gruppenPacken(),f:FLUR.packen(),m:R0.MOOR?R0.MOOR.packen():undefined}}catch(e){console.warn('Revier speichern',e)}return s}}
 // Alter Stand (v:1, Karte aus Version 1): gekaufte Flächen, Wild, Hochsitze, Holzstapel und Futter lagen auf der alten Karte → neu beginnen. Geld, Waffen, Trophäen, Baupläne und was an der Hütte liegt bleiben.
 const anHuette=o=>o&&Math.hypot(o.x-ISLE.lodge.x,o.z-ISLE.lodge.z)<45;
 function altWeg(b){if(!b||!b.revier||b.revier.v===2)return false;b.revier=null;b.wild=null;if(!anHuette(b.quad))b.quad=null;b.wegpunkte={n:1,list:[]};if(b.bauen&&typeof b.bauen==='object')b.bauen=Object.assign({},b.bauen,{obj:[],stapel:(Array.isArray(b.bauen.stapel)?b.bauen.stapel:[]).filter(anHuette)});if(b.kirrung&&typeof b.kirrung==='object')b.kirrung=Object.assign({},b.kirrung,{stellen:[],trog:[],salz:false,ware:(Array.isArray(b.kirrung.ware)?b.kirrung.ware:[]).filter(anHuette)});return true}
-function laden(o){if(o&&o.v!==2)o=null;R0.besitz.clear();R0.besitz.add('wald');if(o&&Array.isArray(o.b))for(const id of o.b)if(R0.BY[id])R0.besitz.add(id);S.g=[];const da=new Set();if(!o)WB.start();   // neues Revier: Bestand mit den Mengen von oben
+function laden(o){if(o&&o.v!==2)o=null;R0.besitz.clear();R0.besitz.add('wald');if(o&&Array.isArray(o.b))for(const id of o.b)if(R0.BY[id])R0.besitz.add(id);S.g=[];S.umT=S.moorT=null;const da=new Set();if(!o)WB.start();   // neues Revier: Bestand mit den Mengen von oben
   if(o&&Array.isArray(o.g))for(const r of o.g){if(!Array.isArray(r)||r.length<5||!r.slice(0,4).every(Number.isFinite))continue;const ids=r.slice(4).filter(i=>WB.stueck(i)&&!da.has(i));ids.forEach(i=>da.add(i));if(ids.length)S.g.push(neueGruppe(ids,r[0],r[1],r[2],r[3]))}
-  FLUR.laden(o&&o.f);abgleich();if(B.fertig)B.grenzen();tafelMalen()}
+  FLUR.laden(o&&o.f);if(R0.MOOR)R0.MOOR.laden(o&&o.m);abgleich();if(B.fertig)B.grenzen();tafelMalen()}
 {const _a=saveApply;saveApply=function(s){let neu=false;try{neu=altWeg(SAVE.base);if(s&&s!==SAVE.base)neu=altWeg(s)||neu}catch(e){console.warn('Alter Revier-Stand',e)}FLUR.laedt=true;let r;try{r=_a.apply(this,arguments)}finally{FLUR.laedt=false}try{laden(SAVE.base&&SAVE.base.revier)}catch(e){console.error('Revier laden',e)}
   if(neu){let ab=0;const w=setInterval(()=>{if(!frei()||!SAVE.gateDone||!B.erst)return;if(!ab){ab=performance.now();saveSoon('revier')}if(performance.now()-ab<6000)return;clearInterval(w);msg('Neue Karte – dein Revier beginnt neu',7)},500)}return r}}
 {const _b=saveBegin;saveBegin=function(save){const r=_b.apply(this,arguments);if(!save)laden(null);return r}}
 // ---------- Wildbestand: Arten und Mengen für dieses Revier ----------
 // Rotwild lebt im Rotwild-Wald, zur Brunft (September/Oktober) zieht viel davon auf die Waldwiese
 Object.assign(WB.ART.r,{start:38,K:56});Object.assign(WB.ART.d,{start:26,K:40});Object.assign(WB.ART.h,{start:88,K:125});Object.assign(WB.ART.s,{start:58,K:88});Object.assign(WB.ART.f,{start:18,K:28});
-// Wo die Arten zu Hause sind: [x, z, Streuung, Gewicht]
-const HEIM={h:[[20,-60,140,3],[-90,60,90,1.5],[330,-60,120,2.4],[520,120,110,2],[420,-330,110,3.5],[540,-330,80,2],[260,-330,70,1.6],[330,270,90,1.4],[100,560,190,2.2],[380,660,90,1],[-420,140,160,1],[-380,390,110,1],[-60,-360,90,1.2],[640,440,90,1],[-640,-440,90,.8]],
-  s:[[-60,-90,100,1.8],[70,60,90,1.3],[320,-40,90,1.6],[60,480,120,2.8],[240,620,130,3],[380,560,90,2],[-20,640,90,1.6],[-380,-120,150,1.4],[-560,170,120,1],[-300,440,90,.8]],
-  d:[[330,-140,80,2],[520,140,90,2.4],[560,-100,70,1.6],[560,260,80,1.4],[620,430,90,1]],
-  f:[[60,-20,120,2],[420,-380,110,3.5],[540,-420,80,2],[330,60,100,1.4],[200,560,160,1.6],[-500,-60,180,1.2]],
-  r:[[-512,52,130,3.4],[-360,-120,120,2.4],[-640,-140,110,2],[-660,150,90,1.6],[-420,170,90,1.6],[-560,-240,80,1.2]]};
+// Wie viele Stücke von 100 je Art in welchem Gebiet zu Hause sind ('' = fremdes Land ringsum). Im Sommer stehen Sauen im hohen Mais der Feldflur.
+const HEIM={h:{stadt:36,feld:23,wald:20,rotwild:4,moor:2,'':15},s:{moor:78,wald:7,feld:5,rotwild:5,'':5},d:{feld:78,rotwild:22},f:{stadt:44,wald:24,feld:11,moor:11,'':10},r:{rotwild:100}};
+const MAISSAUEN=16;                                                        // Sauen von 100, die Juli bis September zusätzlich in der Feldflur stehen (dann weniger im Moor)
+const anteil=a=>{const h=Object.assign({},HEIM[a]||HEIM.h);if(a==='s'&&B.maisHoch&&B.maisHoch()){h.feld+=MAISSAUEN;h.moor-=MAISSAUEN}return h};
 const brunft=()=>JL.monat===9||JL.monat===10,WW=R0.WALDWIESE;
 const rnd=Math.random,ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
 const gesperrt=(x,z,m)=>!!R0.lotAn(x,z,m==null?3:m)||!R0.drin(x,z)||R0.belag(x,z)===BC.WASSER||R0.strasseAn(x,z,1)||Math.hypot(x-ISLE.lodge.x-5,z-ISLE.lodge.z)<34;
 const phase=()=>typeof TD!=='undefined'?tdPhaseOf(TD.min):'abend';
-function heim(a){const L=HEIM[a]||HEIM.h;let s=0;for(const h of L)s+=h[3];let r=rnd()*s,H=L[0];for(const h of L)if((r-=h[3])<=0){H=h;break}
-  for(let n=0;n<40;n++){const an=rnd()*6.28,d=Math.sqrt(rnd())*H[2],x=H[0]+Math.cos(an)*d,z=H[1]+Math.sin(an)*d;if(!gesperrt(x,z,14)&&Math.hypot(x-ISLE.lodge.x,z-ISLE.lodge.z)>75)return [x,z]}return [H[0],H[1]]}
+const gebiet=(x,z)=>{const f=R0.flaeche(x,z);return f?f.id:''};
+// Stücke je Gebiet zählen (nach der Heimat ihrer Gruppe)
+function zaehlen(a){const n={wald:0,feld:0,stadt:0,moor:0,rotwild:0,'':0};for(const g of S.g)if(!a||g.a===a)n[gebiet(g.hx,g.hz)]+=g.ids.length;return n}
+// Platz für eine neue Heimat: das Gebiet, dem nach der Tabelle am meisten fehlt
+function heimIn(id){const f=R0.BY[id],K=R0.KARTE,b=f?f.b:{x0:Math.min(...K.map(q=>q[0])),x1:Math.max(...K.map(q=>q[0])),z0:Math.min(...K.map(q=>q[1])),z1:Math.max(...K.map(q=>q[1]))};let w=null;
+  for(let n=0;n<160;n++){const x=b.x0+rnd()*(b.x1-b.x0),z=b.z0+rnd()*(b.z1-b.z0);if(gebiet(x,z)!==id||gesperrt(x,z,10)||Math.hypot(x-ISLE.lodge.x,z-ISLE.lodge.z)<75)continue;w=[x,z];if(!f||[[32,0],[-32,0],[0,32],[0,-32]].every(([p,q])=>gebiet(x+p,z+q)===id))break}
+  return w||[f?f.mx:0,f?f.mz:0]}
+function fehlt(a,n){n=n||zaehlen(a);const h=anteil(a);let s=0,N=0,b=null,bd=-1e9;for(const k in h)s+=h[k];for(const k in n)N+=n[k];for(const k in h){const d=h[k]/s*(N+1)-n[k]+rnd()*.5;if(d>bd){bd=d;b=k}}return b}
+function heim(a){return heimIn(fehlt(a))}
+const benannt=g=>g.ids.some(i=>{try{return !!(WB.S.schutz&&WB.S.schutz(WB.stueck(i)))}catch(e){return false}});
+// Gruppen umziehen lassen, wenn ein Gebiet deutlich zu viel hat (alte Stände, neue Jahreszeit). Es verschwindet kein Stück; Gruppen mit benannten Stücken bleiben, wo sie sind.
+function umziehen(){for(const a of WB.ARTEN){const h=anteil(a);let s=0;for(const k in h)s+=h[k];for(let n=0;n<60;n++){const z=zaehlen(a);let N=0;for(const k in z)N+=z[k];let von=null,md=0;for(const k in z){const d=z[k]-(h[k]||0)/s*N,tol=h[k]?1.5:0;if(d>tol&&d>md){md=d;von=k}}if(von==null)break;const nach=fehlt(a,z),luecke=(h[nach]||0)/s*N-z[nach];if(nach===von)break;   // nur umziehen, wenn die Verteilung dadurch besser wird (sonst Hin und Her)
+    const st=g=>{const x=WB.stueck(g.ids[0]);return a==='s'&&x&&WB.kk(x,JL.abs())==='keiler'?x.s||0:0},L=S.g.filter(g=>g.a===a&&!g.fest&&gebiet(g.hx,g.hz)===von&&g.ids.length<md+luecke&&!benannt(g)).sort((p,q)=>st(p)-st(q)||p.ids.length-q.ids.length);
+    const g=L[0];if(!g)break;const [x,y]=heimIn(nach);g.hx=x;g.hz=y;if(g.da)g.t=0;else{const q=platz(g);g.x=g.zx=q[0];g.z=g.zz=q[1]}}}}
 // Guter Platz zur Tageszeit: tags Einstand (Wald, Gehölz, hoher Mais), sonst Äsung
 function platz(g){if(g.a==='r'&&brunft()&&Math.hypot(g.hx-WW.x,g.hz-WW.z)<330&&rnd()<(phase()==='tag'?.3:.82))for(let n=0;n<30;n++){const x=WW.x+(rnd()-.5)*2*WW.rx,z=WW.z+(rnd()-.5)*2*WW.rz;if(R0.wieseR(x,z)<.9&&landOK(x,z)&&R0.waldAn(x,z)<.5)return [x,z]}
-  const tag=phase()==='tag',a=g.a,mais=B.maisHoch&&B.maisHoch();let best=null,bw=-1e9;
-  for(let n=0;n<26;n++){const an=rnd()*6.28,d=20+rnd()*(a==='f'?230:190),x=g.hx+Math.cos(an)*d,z=g.hz+Math.sin(an)*d;if(gesperrt(x,z,a==='f'||a==='h'?5:14)||!landOK(x,z))continue;const f=R0.waldAn(x,z),b=R0.belag(x,z),F=R0.ackerAn(x,z),ar=F?F.art:null;if(R0.wegAbst(x,z)<3)continue;let w=rnd()*.5;if(a==='r'&&R0.flaecheNr(x,z)!==5)w-=.9;
-    if(tag)w+=f>.6?1.2:F&&F.art==='mais'&&mais?(a==='s'?1.6:.9):b===BC.HECKE?.7:0;if(tag&&a==='r'&&R0.dickung(x,z)>.6)w+=.5;
-    else{w+=f<.45?1:0;if(b>=BC.WIESE&&b<80)w+=a==='s'?.3:.7;if(ar==='mais')w+=a==='s'?.9:mais?.1:.3;else if(ar)w+=a==='f'?.4:.45;if(a==='r'&&R0.wieseR(x,z)<.9)w+=.6;if(ISLE.kanz.some(k=>isleClEll(k.cl,x,z)<.9))w+=.5}
+  const tag=phase()==='tag',a=g.a,mais=B.maisHoch&&B.maisHoch(),hg=gebiet(g.hx,g.hz);let best=null,bw=-1e9;
+  for(let n=0;n<26;n++){const an=rnd()*6.28,d=20+rnd()*(a==='f'?230:190),x=g.hx+Math.cos(an)*d,z=g.hz+Math.sin(an)*d;if(gesperrt(x,z,a==='f'||a==='h'?5:14)||!landOK(x,z))continue;const f=R0.waldAn(x,z),b=R0.belag(x,z),F=R0.ackerAn(x,z),ar=F?F.art:null;if(R0.wegAbst(x,z)<3)continue;let w=rnd()*.5;const gb=gebiet(x,z);if(gb!==hg)w-=a==='r'?(gb==='stadt'?9:.9):.75;if(hg==='stadt'&&tag&&f<.55&&b!==BC.HECKE)w-=1.2;if(hg==='stadt'&&!tag&&(b===BC.GARTEN||R0.lotAn(x,z,45)))w+=a==='f'?.6:.25;
+    if(F&&!B.fruchtStand(F,JL.monat).voll)w-=tag?.9:.55;   // abgeerntet: keine Deckung mehr
+    if(tag){w+=f>.6?1.2:F&&F.art==='mais'&&mais?(a==='s'?2.2:.9):b===BC.HECKE?.7:0;if(tag&&a==='r'&&R0.dickung(x,z)>.6)w+=.5;
+    }else{w+=f<.45?1:0;if(b>=BC.WIESE&&b<80)w+=a==='s'?.3:.7;if(ar==='mais')w+=a==='s'?.9:mais?.1:.3;else if(ar)w+=a==='f'?.4:.45;if(a==='r'&&R0.wieseR(x,z)<.9)w+=.6;if(ISLE.kanz.some(k=>isleClEll(k.cl,x,z)<.9))w+=.5}
     w-=d/600;if(w>bw){bw=w;best=[x,z]}}return best||[g.hx,g.hz]}
 function neueGruppe(ids,x,z,hx,hz){const s=WB.stueck(ids[0]);return {ids,a:s?s.a:'h',x,z,hx,hz,zx:x,zz:z,t:rnd()*90,da:false,l:null}}
 const gruppenPacken=()=>{lageLesen();const da=new Set();return S.g.map(g=>[g.x,g.z,g.hx,g.hz].map(v=>Math.round(v)).concat(g.ids.filter(i=>WB.stueck(i)&&!da.has(i)&&da.add(i)))).filter(r=>r.length>4)};
@@ -55,15 +66,17 @@ function abgleich(){const wo=new Map();for(const g of S.g){g.ids=g.ids.filter(i=
     const mutter={h:'ricke',d:'damtier',s:'bache',r:'alttier'}[a],allein={h:['rehbock'],d:[],s:['keiler'],f:['fuchs'],r:[]}[a]||[];
     let M;while(mutter&&(M=nimm(x=>kk(x)===mutter,a==='h'?1:a==='s'?ri(1,2):ri(2,3))).length){const G=M.slice();for(const m of M)G.push(...nimm(x=>x.m===m.id&&WB.jg(x,t)<=1&&kk(x)!=='rehbock',8));if(a==='s')G.push(...nimm(x=>kk(x)==='ueberl',ri(0,3)));if(a==='d')G.push(...nimm(x=>kk(x)==='damschmaltier',ri(1,2)));if(a==='r')G.push(...nimm(x=>kk(x)==='schmaltier',ri(0,2)),...(brunft()?nimm(x=>kk(x)==='hirsch',1):[]));neu(G)}
     let n=0;while(L.length&&n++<200){const x=L[0];if(allein.includes(kk(x))||a==='f'){neu(nimm(q=>q===x,1))}else if(kk(x)==='damhirsch'||kk(x)==='hirsch')neu(nimm(q=>kk(q)===kk(x),brunft()&&kk(x)==='hirsch'?1:ri(1,3)));else neu(nimm(q=>kk(q)===kk(x),a==='s'?ri(2,5):ri(1,2)))}}
-  moorSauen(t);teilen(t)}
+  if(S.umT!==t){S.umT=t;umziehen()}moorSauen(t);teilen(t)}
 // Im Moor stehen die starken Sauen: die stärksten Keiler und ihre Gruppen bekommen dort ihre Heimat
-function moorSauen(t){if(S.moorT===t)return;S.moorT=t;const st=g=>{const x=WB.stueck(g.ids[0]);return x&&WB.kk(x,t)==='keiler'?x.s||0:-1},K=S.g.filter(g=>g.a==='s'&&st(g)>=0).sort((a,b)=>st(b)-st(a));K.forEach((g,i)=>{const im=R0.imMoor(g.hx,g.hz),soll=i<K.length*.45;if(soll&&!im)for(let n=0;n<40;n++){const x=-60+rnd()*470,z=380+rnd()*350;if(R0.imMoor(x,z)&&!gesperrt(x,z,10)){g.hx=x;g.hz=z;if(!g.da){const p=platz(g);g.x=g.zx=p[0];g.z=g.zz=p[1]}break}}})}
+function moorSauen(t){if(S.moorT===t)return;S.moorT=t;const st=g=>{const x=WB.stueck(g.ids[0]);return x&&WB.kk(x,t)==='keiler'?x.s||0:-1},K=S.g.filter(g=>g.a==='s'&&st(g)>=0).sort((a,b)=>st(b)-st(a));K.forEach((g,i)=>{const im=R0.imMoor(g.hx,g.hz),soll=i<K.length*.6;if(soll&&!im&&!benannt(g))for(let n=0;n<40;n++){const x=-60+rnd()*470,z=380+rnd()*350;if(R0.imMoor(x,z)&&!gesperrt(x,z,10)){g.hx=x;g.hz=z;if(!g.da){const p=platz(g);g.x=g.zx=p[0];g.z=g.zz=p[1]}break}}})}
 // Zu große Gruppen teilen (sonst passen sie nie ins sichtbare Wild): jedes Muttertier behält seine Jungen dieses Jahres, der Rest zieht als neue Gruppe los
 const GMAX={h:4,d:7,s:9,f:3,r:6};
 function teilen(t){for(const g of S.g.slice()){if(g.bau)continue;let q=g;while(q&&q.ids.length>(GMAX[q.a]||6)){const M=q.ids.map(i=>WB.stueck(i)),jung=x=>WB.jg(x,t)===0&&M.some(m=>m.id===x.m)&&!M.some(j=>j.m===x.id),E=M.filter(x=>!jung(x)).map(x=>[x,...M.filter(j=>j.m===x.id&&jung(j))]);
     const A=[],R=[];for(const e of E)(A.length&&A.length+e.length>(GMAX[q.a]||6)?R:A).push(...e);if(!R.length)break;
     q.ids=A.map(x=>x.id);const [hx,hz]=heim(q.a),n=neueGruppe(R.map(x=>x.id),q.x,q.z,hx,hz);n.t=0;S.g.push(n);q=n}}}
-WB.nach(()=>{if(S.an)abgleich()});JL.onMonat(()=>{abgleich();for(const g of S.g)if(g.a==='r')g.t=Math.min(g.t,rnd()*20)});
+WB.nach(()=>{if(S.an)abgleich()});
+// Neuer Monat: Rotwild zieht um (Brunft); steht ein Feld nicht mehr, verlässt das Wild es sofort
+JL.onMonat(()=>{abgleich();for(const g of S.g){if(g.a==='r')g.t=Math.min(g.t,rnd()*20);const F=R0.ackerAn(g.x,g.z)||R0.ackerAn(g.zx,g.zz);if(F&&!B.fruchtStand(F,JL.monat).voll){g.t=0;if(!g.da){const q=platz(g);g.x=g.zx=q[0];g.z=g.zz=q[1]}}}});
 // Damhirsch-Schaufeln: Die Vorbereitung fürs Fegen/Bast (geweihwuchs.js, ca. 60 ms je Stück) hängt nur an der Schaufelform → einmal rechnen und merken.
 if(typeof GWW!=='undefined'){const _p=GWW.WG.prep,MERK=new Map();GWW.WG.prep=function(P,I,sd,ax,opt){if(!opt||!opt.schaufel)return _p.apply(this,arguments);let k=P.length+'|'+I.length;for(let i=0;i<12;i++)k+='|'+P[Math.floor(P.length*i/12)].toFixed(4);let W=MERK.get(k);if(!W)MERK.set(k,W=_p.apply(this,arguments));return W}}
 // alle Schaufelformen vorab rechnen, solange das Ladebild steht (gleiche Startregel wie damTeile() in geweihfell.js)
@@ -123,7 +136,7 @@ function takt(dt){// einmal je Sekunde
       // auslosen: nahe Gruppen eher; häufige Arten (viele Rehe) verdrängen die seltenen nicht
       const na={};for(const [g] of W)na[g.a]=(na[g.a]||0)+1;for(const w of W)sum+=w[1]/=Math.sqrt(na[w[0].a]);let los=rnd()*sum;for(const w of W){best=w[0];if((los-=w[1])<=0)break}
       if(best){for(let n=0;n<40;n++){const an=rnd()*6.28,k=1.15+rnd()*.35,x=z.x+Math.cos(an)*z.rx*k,y=z.z+Math.sin(an)*z.rz*k;if(landOK(x,y)&&!gesperrt(x,y)&&!wgImBlick(x,y)&&R0.waldAn(x,y)>.5||n===39){best.zx=x;best.zz=y;best.eil=best.ruf=1;best.futter=!!lockt;best.weg=false;best.t=150+rnd()*120;break}}}}}else S.leer=0;
-  if(!bau&&nah.length){nah.sort((a,b)=>a.d-b.d);const max=Math.min(wgMax(),WG.max);for(const g of nah){if(lebend+g.ids.length>max)continue;if(g.eil&&z&&Math.hypot(g.x-g.zx,g.z-g.zz)>30)continue;
+  if(!bau&&nah.length){nah.sort((a,b)=>a.d-b.d);const max=Math.min(wgMax(),WG.max);for(const g of nah){if(lebend+g.ids.length>max)continue;if(ph==='tag'&&gebiet(g.hx,g.hz)==='stadt'&&R0.waldAn(g.x,g.z)<.5&&R0.belag(g.x,g.z)!==BC.HECKE)continue;if(g.eil&&z&&Math.hypot(g.x-g.zx,g.z-g.zz)>30)continue;
       // nicht vor den Augen des Spielers auftauchen
       if(wgImBlick(g.x,g.z)&&!(g.d>200&&R0.waldAn(g.x,g.z)>.55))continue;if(gesperrt(g.x,g.z,2)||!landOK(g.x,g.z))continue;if(erscheinen(g,g.x,g.z))break}}}
 // Ziele der Gruppen: jede bleibt bei ihrem Platz. Vor dem Sitz nur wenige Stücke zugleich (tags höchstens 3, sonst 7), und nach einer Weile zieht eine Gruppe weiter.
@@ -150,15 +163,33 @@ function zielEigen(a){const p=a.g.position;for(let n=0;n<30;n++){const an=rnd()*
 {const _l=landOK;landOK=function(x,z){if(isIsle()&&(!R0.drin(x,z)||R0.belag(x,z)===BC.WASSER||R0.lotAn(x,z,1.5)||R0.strasseAn(x,z,.5)||lodgeFootW(x,z,3)))return false;return _l.apply(this,arguments)}}
 
 // ---------- Hütte statt Lodge-Haus; Innenraum wie auf der Insel ----------
-isleLoadAssets=async function(){if(LODGE.loading||LODGE.ready)return;LODGE.loading=true;LODGE.t0=performance.now();
-  try{LODGE.ext=R0.M.jagdhuette();LODGE.ext.name='jagdhuette';isleG.add(LODGE.ext);placeLodge();const A={};
-    for(const [k,f] of [['schrank','waffenschrank.b64.txt'],['bett','bett.b64.txt'],['wohn','wohnzimmer.b64.txt'],['retro','retro_moebel.b64.txt']]){try{A[k]=(await parseGLB(f)).scene;cleanMats(A[k])}catch(e){console.warn('Hütten-Modell fehlt',f,e)}}
-    LODGE.A=A;buildInterior(A);LODGE.ready=true;LODGE.loadMs=Math.round(performance.now()-LODGE.t0)}catch(e){LODGE.failed=true;console.warn('Hütte nicht geladen',e)}LODGE.loading=false};
+// Der Raum (Wände, Türen, einfacher Schrank, einfaches Bett) entsteht sofort, danach kommt jedes Möbelstück einzeln in einem eigenen Bild dazu:
+// zuerst Schrank und Bett, dann der Rest. Fehlt ein Modell, bleibt der einfache Ersatz stehen – hinein kann man immer.
+isleLoadAssets=async function(){if(LODGE.loading||LODGE.ready)return;LODGE.loading=true;LODGE.t0=performance.now();const bild=()=>new Promise(r=>setTimeout(r,30));
+  try{LODGE.ext=R0.M.jagdhuette();LODGE.ext.name='jagdhuette';isleG.add(LODGE.ext);placeLodge();await bild();buildInterior({});const G=LODGE.int,A=LODGE.A={};G.name='huetteInnen';
+    const ersatz={},holz=new THREE.MeshStandardMaterial({color:0x5a3e26,roughness:.8}),stoff=new THREE.MeshStandardMaterial({color:0x7a2f26,roughness:1}),K=(k,w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;G.add(b);(ersatz[k]=ersatz[k]||[]).push(b)};
+    ersatz.schrank=G.children.filter(o=>o.isMesh&&o.material.color&&o.material.color.getHex()===0x2e3236);
+    K('bett',1.9,.32,1.7,6.15,.2,-2.1,holz);K('bett',1.8,.2,1.6,6.15,.46,-2.08,stoff);for(const x of [-2.6,2.6])K('retro',1.1,2.18,.06,x,1.09,3.22,holz);
+    LODGE.ready=true;LODGE.bereitMs=Math.round(performance.now()-LODGE.t0);LODGE.stuecke=0;
+    const da=o=>{G.add(o);LODGE.stuecke++},put=(pk,n,s,x,y,z,ry)=>()=>{const p=piece(A[pk],n,1);if(!p)return;if(Array.isArray(s))p.scale.set(s[0],s[1],s[2]);else p.scale.setScalar(s);p.position.set(x,y,z);p.rotation.y=ry;da(p)},H=Math.PI/2,TS=[1.1/1.37,2.18/3.34,.63];
+    const L=[['schrank','waffenschrank.b64.txt',[-1.4,-.62].map(x=>()=>{const s=A.schrank.clone(true);s.position.set(x-.14,0,-2.8);da(s)})],
+      ['bett','bett.b64.txt',[()=>{const b=A.bett.clone(true);b.scale.setScalar(.8);b.position.set(6.15,0,-3.1+1.04*.8);da(b)}]],
+      ['retro','retro_moebel.b64.txt',[put('retro','Cube002',TS,-2.6,0,3.2,Math.PI),put('retro','Cube002',TS,2.6,0,3.2,Math.PI),put('retro','Cube001',.63,6.9,0,.58,Math.PI),put('retro','Cube006',.45,-.25,.41,2.85,Math.PI),put('retro','Cylinder001',.45,0,2.38,3.06,Math.PI)]],
+      ['wohn','wohnzimmer.b64.txt',[put('wohn','SM_Sifonyer',.75,3.88,0,1.55,-H),put('wohn','SM_Koltuk_1',.62,-3.58,0,.75,H),put('wohn','SM_Koltuk_2',.62,-2.35,0,-1.25,0),put('wohn','Cube544',1.0,-3.8,0,-.62,0),put('wohn','SM_Tv_Unitesi',.6,0,0,2.85,Math.PI)]]];
+    for(const [k,f,T] of L){try{A[k]=(await parseGLB(f)).scene;cleanMats(A[k]);await bild();for(const t of T){t();await bild()}for(const e of ersatz[k]||[])G.remove(e)}catch(e){console.warn('Hütten-Modell fehlt',f,e)}}
+    LODGE.loadMs=Math.round(performance.now()-LODGE.t0)}catch(e){LODGE.failed=!LODGE.ready;console.warn('Hütte nicht geladen',e)}LODGE.loading=false};
 
 {const _u=updateReview;updateReview=function(){const r=_u.apply(this,arguments),e=$('revSub');if(e&&e.textContent.startsWith('Insel Treeline'))e.textContent=e.textContent.replace('Insel Treeline','Revier (Test)');return r}}
-{const _m=msg;msg=function(t,d){return _m(isIsle()&&typeof t==='string'?t.replace(/\bLodge\b/g,'Jagdhütte'):t,d)}}
+// Überall „Jagdhütte“ statt „Lodge“: Meldungen direkt, alle anderen Texte der Seite beim Einsetzen
+const huette=t=>t.replace(/\bLodge\b/g,'Jagdhütte');
+{const nur=n=>{if(n.nodeType===3){if(n.data.includes('Lodge'))n.data=huette(n.data)}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)&&n.textContent.includes('Lodge'))for(const k of n.childNodes)nur(k)};
+  new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')nur(m.target);else for(const n of m.addedNodes)nur(n)}}).observe(document.body,{childList:true,characterData:true,subtree:true});nur(document.body)}
+// Auf fremdem Land und im Ort wird nicht gejagt: dort auch keine Meldung über Wind und Wild
+const jagdMeldung=t=>/^Das Wild hat Wind/.test(t),imLand=()=>{const p=PL.onFoot?PL:cam.position;return R0.eigen(p.x,p.z)};
+{const _m=msg;msg=function(t,d){if(isIsle()&&typeof t==='string'){if(jagdMeldung(t)&&!LODGE.in&&(FZ.driving||!imLand()))return;t=huette(t)}return _m(t,d)}}
+{const c=document.createElement('style');c.textContent='#tagNr{display:block!important;width:max-content;white-space:nowrap;margin:2px 0 1px!important}#tagNr:empty{display:none!important}#mmInfo #clock{display:block}#mmInfo #pts{line-height:1.25;font-size:11px;text-wrap:balance}';document.head.appendChild(c)}
 // Das Revier hat nur eine Kanzel: der Standardplatz der Insel (Kanzel 2) gilt hier nicht
-{const _s=isleSetup;isleSetup=function(){if(isIsle()&&!ISLE.kanz[ISLE.cur])ISLE.cur=0;return _s.apply(this,arguments)}}
+{const _s=isleSetup;isleSetup=function(){if(isIsle()&&!ISLE.kanz[ISLE.cur])ISLE.cur=0;const r=_s.apply(this,arguments);if(isIsle()&&!LODGE.ready&&!LODGE.loading&&!LODGE.failed)setTimeout(()=>isleLoadAssets(),60);return r}}
 // ---------- Grenzen: zu Fuß und mit dem Fahrzeug ----------
 const HAUS_ZU='Privatgrundstück – hier jagst und gehst du nicht';
 let hinwT=-9;function hinweis(t,d){if(time-hinwT<2.2)return;hinwT=time;msg(t,d||3)}
@@ -170,7 +201,7 @@ function zu(x,z,r){if(!R0.drin(x,z))return 'Hier endet die Karte';if(R0.belag(x,
 {const _u=updatePirsch;updatePirsch=function(dt){const x0=PL.x,z0=PL.z,r=_u.apply(this,arguments);if(!isIsle()||LODGE.in||(PL.x===x0&&PL.z===z0))return r;
   if(R0.weich(PL.x,PL.z)&&!LODGE.in){PL.x=x0+(PL.x-x0)*.6;PL.z=z0+(PL.z-z0)*.6;cam.position.x=PL.x;cam.position.z=PL.z;cam.position.y-=(heightAt(PL.x,PL.z)>0?.05:0);if(!S.moorHin){S.moorHin=true;hinweis('Weicher Moorboden – hier kommst du nur langsam voran',3.4)}}
   const w=zu(PL.x,PL.z);if(w&&!zu(x0,z0)){const x1=PL.x,z1=PL.z;if(!zu(x1,z0))PL.z=z0;else if(!zu(x0,z1))PL.x=x0;else{PL.x=x0;PL.z=z0}cam.position.x=PL.x;cam.position.z=PL.z;cam.position.y=heightAt(PL.x,PL.z)+(PL.crouch?1.05:1.68);if(w!==' ')hinweis(w,3.4)}return r}}
-{const _v=vehBlocked;vehBlocked=function(x,z){const r=_v.apply(this,arguments);if(r||!isIsle())return r;const w=zu(x,z,.4);if(w)return w===' '?'Hindernis':w===HAUS_ZU?'Privatgrundstück':w[0]==='M'?'Moorloch':w;return R0.weich(x,z)&&R0.wegAbst(x,z)>3.4?'Weicher Moorboden – fahr auf dem Damm':null}}
+{const _v=vehBlocked;vehBlocked=function(x,z){const r=_v.apply(this,arguments);if(r||!isIsle())return r;const w=zu(x,z,.4);if(w)return w===' '?'Hindernis':w===HAUS_ZU?'Privatgrundstück':w[0]==='M'?'Moorloch':w;return null}}
 
 // ---------- Fremdes Land: Waffe eingesteckt ----------
 const fremd=()=>started&&!ended&&isIsle()&&!LODGE.in&&PL.onFoot&&!(typeof RANGE_FREE!=='undefined'&&RANGE_FREE.on)&&!R0.eigen(PL.x,PL.z);
@@ -220,72 +251,60 @@ function kaufen(id,danach){const f=R0.BY[id];if(!f||R0.besitz.has(id))return;con
     const J=[()=>B.grenzen(),()=>tafelMalen(),()=>{renderHud();updateStartInfo()},()=>saveSoon('revier'),()=>{if(danach)danach()}];(function n(){const j=J.shift();if(j){try{j()}catch(e){console.warn('Kauf',e)}requestAnimationFrame(n)}})();
     msg('„'+f.name+'“ gehört jetzt dir!',4);try{click(1800,.5)}catch(e){}}]])}
 
+// Rotwild im Rotwild-Wald ist sehr scheu: es bemerkt dich deutlich früher
+const SCHEU=1.7;
+{const _s=senseUpdate;senseUpdate=function(){if(!isIsle())return _s.apply(this,arguments);const R=[];for(const a of animals)if(a.rvG&&a.rvG.a==='r'&&lebt(a))R.push([a,a.aware||0]);
+  const w=_s.apply(this,arguments);for(const [a,v] of R)if(a.aware>v&&a.aware<1)a.aware=Math.min(1.2,v+(a.aware-v)*SCHEU);return imLand()?w:0}}   // auf fremdem Land auch keine Warnzeile „Wild äugt zu dir“
 // ---------- Karte ----------
 const KF={mais:{5:[126,140,78],6:[104,142,60],7:[92,132,50],8:[98,132,52],9:[132,138,66]},weizen:{1:[128,150,86],2:[128,150,86],3:[118,154,74],4:[112,156,66],5:[116,160,68],6:[168,170,88],7:[222,190,100],10:[158,144,98],11:[136,150,90],12:[128,150,86]},raps:{4:[168,184,72],5:[236,214,62],6:[128,160,76],7:[186,164,92],9:[134,148,88]},rueben:{4:[150,128,88],5:[120,134,76],10:[96,140,62]}},KST=[212,184,122],KER=[158,126,88],KSO={raps:[112,150,72],rueben:[74,134,58]};
 function feldFarbe(n){const f=R0.NR[n],mo=JL.monat;if(f.art==='wiese')return [150,184,92];const e=B.fruchtStand(f,mo);if(e.st)return f.art==='rueben'?KER:KST;if(!e.h)return KER;return KF[f.art][mo]||KSO[f.art]||[110,150,66]}
-// Grundbild: Höhe, Wald, Felder, Wege, Häuser (für große Karte und Tafel)
-// entsteht nebenbei zeilenweise (höchstens 2 ms je Bild), damit die Karte beim ersten Öffnen nicht hakt; große Karte und Tafel nutzen dasselbe Bild
-const GB={n:620,x0:-1500,z0:-1450,s:3100,j:0,c:null,fertig:false};
-function grundbild(ms){if(GB.fertig)return;const t0=performance.now(),N=GB.n,st=GB.s/N;if(!GB.c){GB.c=document.createElement('canvas');GB.c.width=GB.c.height=N;GB.x=GB.c.getContext('2d')}
-  while(GB.j<N&&performance.now()-t0<ms){const img=GB.x.createImageData(N,1),Z=GB.z0+(GB.j+.5)*st;for(let i=0;i<N;i++){const X=GB.x0+(i+.5)*st,h=R0.hoeheAn(X,Z),f=R0.waldAn(X,Z),k=i*4,l=.94+.5*Math.max(-.25,Math.min(.25,(R0.hoeheAn(X+6,Z+6)-h)*-.12));let c=f>.64?[62,92,48]:f>.55?[82,112,58]:[156,178,104];const dr=R0.drin(X,Z);if(f<=.55){const n=R0.nachbarFeld(X,Z);if(n)c=[n[0]*255*.9+30,n[1]*255*.9+36,n[2]*255*.9+30];else if(dr&&R0.imMoor(X,Z)){const m=fbm(X/14,Z/14,2);c=[122+m*34,118+m*30,70+m*18]}}if(!dr)c=c.map(v=>v*.62)
-      img.data[k]=c[0]*l;img.data[k+1]=c[1]*l;img.data[k+2]=c[2]*l;img.data[k+3]=255}GB.x.putImageData(img,0,GB.j++)}
-  if(GB.j>=N)GB.fertig=true}
-(function f(){if(B.fertig)grundbild(started?2:25);if(!GB.fertig)requestAnimationFrame(f)})();
-function plan(x,P,z){// Vektoren: Felder, Hecken, Wege, Straße, Häuser · P: Welt → Bild, z: Bildpunkte je Meter
-  const zug=l=>{x.beginPath();l.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)})};x.lineJoin=x.lineCap='round';
-  // Felder in ihrer echten, ausgefransten Form (aus dem 1-m-Raster), darüber die Reifenspuren
-  for(const f of R0.FELDER.concat(R0.WIESEN)){const w=Math.ceil(f.b.x1-f.b.x0)+12,h=Math.ceil(f.b.z1-f.b.z0)+12,X0=Math.floor(f.b.x0)-6,Z0=Math.floor(f.b.z0)-6,k=JL.monat;if(!f.kb||f.kbM!==k){const c=f.kb||document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),im=q.createImageData(w,h),F=feldFarbe(f.nr);for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(R0.belag(X0+i+.5,Z0+j+.5)===f.nr){const o=(j*w+i)*4,g=f.art!=='wiese'&&R0.gasseAn(f,X0+i+.5,Z0+j+.5)?.84:1,l=(.96+.08*vnoise(i/9,j/9))*g;im.data[o]=F[0]*l;im.data[o+1]=F[1]*l;im.data[o+2]=F[2]*l;im.data[o+3]=f.art==='wiese'?150:255}q.putImageData(im,0,0);f.kb=c;f.kbM=k}
-    const [a,b]=P(X0,Z0);x.drawImage(f.kb,a,b,w*z,h*z)}
-  FLUR.zeichnen(x,P,z);
-  x.fillStyle='#26364a';for(const k of R0.KOLKE){zug(k.p);x.closePath();x.fill()}
-  for(const p of R0.PLAETZE){const c=Math.cos(p.dreh),s=Math.sin(p.dreh);zug([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[p.x+u*p.w/2*c-v*p.d/2*s,p.z+u*p.w/2*s+v*p.d/2*c]));x.closePath();x.fillStyle='rgba(176,196,128,.9)';x.fill();x.setLineDash([4,3]);x.strokeStyle='#7a5a34';x.lineWidth=1.4;x.stroke();x.setLineDash([])}
-  x.strokeStyle='#3f6433';x.lineWidth=Math.max(1.2,z*3);for(const h of R0.HECKEN){zug(h.l);x.stroke()}
-  for(const w of R0.WEGE){x.strokeStyle='#dcc79e';x.lineWidth=Math.max(1.3,z*w.b*2);if(w.pfad)x.setLineDash([6,4]);zug(w.l);x.stroke();x.setLineDash([])}
-  x.strokeStyle='#4c4d50';x.lineWidth=Math.max(3,z*7.4);zug(R0.STR.l);x.stroke();x.strokeStyle='#c9c9c4';x.lineWidth=Math.max(1.6,z*5.4);zug(R0.STR.l);x.stroke();
-  for(const h of B.haeuser){const [a,b]=P(h.x-h.w/2,h.z-h.d/2);x.fillStyle=h.g?'#a59a8c':'#a4503a';x.fillRect(a,b,Math.max(2,h.w*z),Math.max(2,h.d*z))}}
-mapBaseImg=function(){grundbild(1e9);MAPV.img=GB.c;MAPV.imgS=GB.s};
+// Das Luftbild selbst zeichnet revier_karte.js (REVIER.KARTENBILD) in Kacheln
+const KB=()=>R0.KARTENBILD,LEER=document.createElement('canvas');LEER.width=LEER.height=1;
+mapBaseImg=function(){MAPV.img=LEER;MAPV.imgS=1};
 // Flächen: eigene hell mit Rand, kaufbare mit Preis, alles andere grau
 const zugP=(x,P,l)=>{l.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath()};
 function flaechen(x,P,W2,H2,z){x.save();x.lineJoin='round';
-  for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f);x.beginPath();zugP(x,P,f.poly);x.fillStyle=mein?'rgba(255,244,200,.2)':kb?'rgba(60,46,20,.2)':'rgba(50,50,52,.32)';x.fill();x.lineWidth=mein?3.2:2.4;x.strokeStyle=mein?'#ffe9a8':kb?'#ffb35c':'#c4c4c4';x.setLineDash(mein?[]:[8,5]);x.stroke();x.setLineDash([])}
-  x.beginPath();zugP(x,P,R0.KARTE);x.lineWidth=2;x.strokeStyle='rgba(20,24,16,.75)';x.setLineDash([2,5]);x.stroke();x.restore()}
+  for(const f of R0.FL)if(!R0.besitz.has(f.id)){x.beginPath();zugP(x,P,f.poly);x.fillStyle=kaufbar(f)?'rgba(30,24,12,.1)':'rgba(34,36,40,.24)';x.fill()}
+  for(const art of [0,1,2])for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f);if((mein?2:kb?1:0)!==art)continue;x.beginPath();zugP(x,P,f.poly);x.setLineDash([]);x.lineWidth=mein?6:5;x.strokeStyle='rgba(14,16,10,.55)';x.stroke();x.lineWidth=mein?3.2:2.4;x.strokeStyle=mein?'#ffe9a8':kb?'#ffb35c':'#d6d8da';x.setLineDash(mein?[]:[9,6]);x.stroke();x.setLineDash([])}
+  x.beginPath();zugP(x,P,R0.KARTE);x.lineWidth=2;x.strokeStyle='rgba(12,14,10,.8)';x.setLineDash([2,5]);x.stroke();x.restore()}
 function beschriften(x,P,z,k){x.textAlign='center';for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f),[px,py]=P(f.mx,mein?f.mz-(f.id==='wald'?95:20):f.mz),fs=Math.round(clamp(z*44,14,30)*(k||1));x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.75)';const T=(t,y,s,c)=>{x.font='700 '+s+'px "Barlow Condensed",sans-serif';x.strokeText(t,px,y);x.fillStyle=c;x.fillText(t,px,y)};
     T(f.name,py,fs,mein?'#fff4d0':'#ffffff');if(!mein){T(fmtD(f.preis),py+fs*1.02,Math.round(fs*.95),kb?'#ffc27a':'#d2d2d2');if(!kb)T('erst '+f.nb.map(n=>R0.BY[n].name).join('/'),py+fs*1.75,Math.round(fs*.6),'#e6e6e6')}}
   const [ox,oy]=P(446,-560),fs=Math.round(clamp(z*34,12,24)*(k||1));x.font='600 '+fs+'px "Barlow Condensed",sans-serif';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(R0.ORT.name,ox,oy);x.fillStyle='#f4efe2';x.fillText(R0.ORT.name,ox,oy)}
 {const _r=mapRender;mapRender=function(){if(!isIsle())return _r.apply(this,arguments);const cv=$('mapCv'),x=cv.getContext('2d'),ft=x.fillText,st=x.strokeText,di=x.drawImage,um=t=>t==='Lodge'?'Jagdhütte':t;
   // gleiche Karte wie auf der Insel; gleich nach dem Grundbild kommen Felder, Wege und Flächen darunter
-  x.fillText=function(t,...a){return ft.call(this,um(t),...a)};x.strokeText=function(t,...a){return st.call(this,um(t),...a)};
-  x.drawImage=function(im){const r=di.apply(this,arguments);if(im===MAPV.img){const {w,h}=mapSize();plan(x,mapW2S,MAPV.z);flaechen(x,mapW2S,w,h,MAPV.z);beschriften(x,mapW2S,MAPV.z)}return r};
+  x.fillText=function(t,...a){if(t==='N')return;return ft.call(this,um(t),...a)};x.strokeText=function(t,...a){return st.call(this,um(t),...a)};
+  x.drawImage=function(im){if(im===MAPV.img){const {w,h}=mapSize();KB().zeichnen(x,mapW2S,MAPV.z,w,h,'karte',di);KB().plan(x,mapW2S,MAPV.z);flaechen(x,mapW2S,w,h,MAPV.z);beschriften(x,mapW2S,MAPV.z);return}return di.apply(this,arguments)};
   try{_r.apply(this,arguments)}finally{delete x.fillText;delete x.strokeText;delete x.drawImage}
   for(const p of MAPV.pins)if(p.t==='lodge')p.name='Jagdhütte';
   for(const f of R0.FL)if(!R0.besitz.has(f.id)){const X=f.mx,Z=f.mz,[px,py]=mapW2S(X,Z);MAPV.pins.push({t:'fl',f,px,py,name:f.name,sub:fmtD(f.preis),x:X,z:Z})}
   if(B.tafelPos){const [px,py]=mapW2S(B.tafelPos.x,B.tafelPos.z);MAPV.pins.push({t:'tafel',px,py,name:'Reviertafel',x:B.tafelPos.x,z:B.tafelPos.z})}
   kaufLeiste()}}
 {const _p=mapPopShow;mapPopShow=function(p,fresh){const r=_p.apply(this,arguments);let b=$('mpKauf');if(!b){b=document.createElement('button');b.id='mpKauf';b.className='sec';b.textContent='Kaufen';$('mpDel').parentNode.insertBefore(b,$('mpDel'));b.addEventListener('click',()=>{const f=MAPV.sel&&MAPV.sel.f;if(f)kaufen(f.id,()=>{mapPopHide();if($('mapOv').style.display==='flex')mapRender()})})}
-  b.style.display=p.t==='fl'?'block':'none';if(p.t==='fl'&&fresh)$('mpD').textContent=p.f.text+' Wild: '+p.f.wild+'.';return r}}
+  b.style.display=p.t==='fl'?'block':'none';if(p.t==='fl'&&fresh)$('mpD').textContent='Viel: '+p.f.viel+'. Wenig: '+p.f.wenig+'. Besonders: '+p.f.bes+'.';return r}}
 // Knopf auf der großen Karte
 function kaufLeiste(){let b=$('rvKaufB');if(!b){b=document.createElement('button');b.id='rvKaufB';$('mapWrap').appendChild(b);b.addEventListener('click',()=>tafelAuf());}const n=R0.FL.filter(f=>!R0.besitz.has(f.id)).length;b.textContent=n?'Flächen kaufen ('+n+')':'Mein Revier';b.style.display='block'}
 // beim Öffnen: alle Flächen mit Preisen im Blick
 {const _t=toggleMap;toggleMap=function(){const o=$('mapOv'),vor=o&&o.style.display==='flex',r=_t.apply(this,arguments);if(isIsle()&&!vor&&o&&o.style.display==='flex'){const {w,h}=mapSize();MAPV.cx=-15;MAPV.cz=70;MAPV.z=Math.min(w/1750,h/1420);mapClampZ();mapRender()}return r}}
 // ---------- Reviertafel (Fenster) ----------
-function bild(cv,W1,H1){const x=cv.getContext('2d');grundbild(1e9);
-  const z=Math.min(W1/1860,H1/1760),ox=W1/2+15*z,oz=H1/2-48*z,P=(X,Z)=>[ox+X*z,oz+Z*z];x.clearRect(0,0,W1,H1);x.fillStyle='#6f7d55';x.fillRect(0,0,W1,H1);const [a,b]=P(GB.x0,GB.z0);x.imageSmoothingEnabled=true;x.drawImage(GB.c,a,b,GB.s*z,GB.s*z);plan(x,P,z);flaechen(x,P,W1,H1,z);beschriften(x,P,z,1.15);
+function bild(cv,W1,H1){const x=cv.getContext('2d');
+  const z=Math.min(W1/1860,H1/1760),ox=W1/2+15*z,oz=H1/2-48*z,P=(X,Z)=>[ox+X*z,oz+Z*z];x.clearRect(0,0,W1,H1);x.fillStyle='#6f7d55';x.fillRect(0,0,W1,H1);KB().zeichnen(x,P,z,W1,H1,'tafel');KB().plan(x,P,z);flaechen(x,P,W1,H1,z);beschriften(x,P,z,1.15);
   const [hx,hy]=P(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,hx,hy,1.3);const [kx,ky]=P(ISLE.kanz[0].x,ISLE.kanz[0].z);drawKanzIcon(x,kx,ky,1.2,1);return P}
-function tafelMalen(){if(!B.tafel||!GB.fertig)return;const {c,t}=B.tafel.userData;bild(c,c.width,c.height);const x=c.getContext('2d');x.fillStyle='rgba(40,30,18,.85)';x.fillRect(0,0,c.width,46);x.fillStyle='#f3e6c8';x.font='700 32px "Barlow Condensed",sans-serif';x.textAlign='center';x.fillText('REVIERTAFEL',c.width/2,34);t.needsUpdate=true}
+function tafelMalen(){if(!B.tafel||!KB()||!KB().bereit)return;const {c,t}=B.tafel.userData;bild(c,c.width,c.height);const x=c.getContext('2d');x.globalCompositeOperation='screen';x.fillStyle='rgb(64,62,52)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';   // die Tafel hängt im Schatten des Dachs
+  x.fillStyle='rgba(40,30,18,.85)';x.fillRect(0,0,c.width,46);x.fillStyle='#f3e6c8';x.font='700 32px "Barlow Condensed",sans-serif';x.textAlign='center';x.fillText('REVIERTAFEL',c.width/2,34);t.needsUpdate=true}
 let warPause=false;
 function tafelAuf(){let o=$('rvOv');if(!o){o=document.createElement('div');o.id='rvOv';o.innerHTML='<div id="rvBox"><div id="rvKopf"><b>Reviertafel</b><span id="rvGeld"></span><button id="rvZu" aria-label="Schließen">✕</button></div><div id="rvInh"><canvas id="rvCv" width="900" height="900"></canvas><div id="rvL"></div></div></div>';document.body.appendChild(o);
     $('rvZu').addEventListener('click',tafelZu);o.addEventListener('click',e=>{if(e.target===o)tafelZu();const b=e.target.closest('button[data-f]');if(b)kaufen(b.dataset.f,()=>{if($('rvOv').style.display==='flex')tafelNeu();if($('mapOv').style.display==='flex')mapRender()})});for(const ev of ['pointerdown','mousedown','touchstart','wheel'])o.addEventListener(ev,e=>e.stopPropagation(),{passive:true})}
   if(o.style.display!=='flex'){warPause=paused;paused=true}o.style.display='flex';try{if(document.body.classList.contains('pc')&&typeof pcUnlock==='function')pcUnlock(true)}catch(e){}tafelNeu()}
 function tafelZu(){const o=$('rvOv');if(o&&o.style.display==='flex'){o.style.display='none';paused=warPause}}
 function tafelNeu(){$('rvGeld').textContent='Konto '+fmtD(SH.money);const c=$('rvCv');bild(c,c.width,c.height);
-  $('rvL').innerHTML=R0.FL.map(f=>{const m=R0.besitz.has(f.id),k=kaufbar(f);return '<div class="rvF'+(m?' mein':'')+'"><div class="t"><b>'+f.name+'</b><i>'+(m?'gehört dir':fmtD(f.preis))+'</i></div><div class="s">'+f.text+'<br>Wild: '+f.wild+'</div>'+(m?'':'<button data-f="'+f.id+'"'+(k?'':' class="aus"')+'>'+(k?'Kaufen · '+fmtD(f.preis):'Erst '+zuerst(f)+' kaufen')+'</button>')+'</div>'}).join('')}
+  $('rvL').innerHTML=R0.FL.map(f=>{const m=R0.besitz.has(f.id),k=kaufbar(f);return '<div class="rvF'+(m?' mein':'')+'"><div class="t"><b>'+f.name+'</b><i>'+(m?'gehört dir':fmtD(f.preis))+'</i></div><div class="s">'+f.text+'<div class="w"><b>Viel:</b> '+f.viel+'<br><b>Wenig:</b> '+f.wenig+'<br><b>Besonders:</b> '+f.bes+'</div></div>'+(m?'':'<button data-f="'+f.id+'"'+(k?'':' class="aus"')+'>'+(k?'Kaufen · '+fmtD(f.preis):'Erst '+zuerst(f)+' kaufen')+'</button>')+'</div>'}).join('')}
 if(typeof pcEscape==='function'){const _e=pcEscape;pcEscape=function(){const o=$('rvOv');if(o&&o.style.display==='flex'){if(!STEU.frageOffen())tafelZu();return}return _e.apply(this,arguments)}}
 {const _u=updateInteract;updateInteract=function(){const r=_u.apply(this,arguments);if(!actTarget&&frei()&&PL.onFoot&&!LODGE.in&&optKind!=='scope'&&optKind!=='glass'&&!FZ.driving&&B.tafelPos&&Math.hypot(PL.x-B.tafelPos.x,PL.z-B.tafelPos.z)<3.4){actTarget={k:'rv_tafel',label:'Reviertafel ansehen'};const b=$('act');b.textContent=actTarget.label;b.style.display='grid'}return r}}
 {const _d=doAct;doAct=function(){if(actTarget&&actTarget.k==='rv_tafel'){tafelAuf();return}return _d.apply(this,arguments)}}
-// ---------- Minikarte: Felder und fremdes Land ----------
-{const _m=mmDrawBase;mmDrawBase=function(c,Rm){if(!isIsle())return _m.apply(this,arguments);const N=66,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),img=x.createImageData(N,N),F={};for(const n in R0.NR)F[n]=feldFarbe(+n).map(v=>v*.72);F[BC.WEG]=[190,170,130];F[BC.STR]=[150,150,150];F[BC.GARTEN]=[150,110,96];F[BC.HECKE]=[52,84,42];F[BC.WASSER]=[34,46,62];F[BC.PLATZ]=[140,150,96];
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=c.x+(i/N-.5)*2*Rm,Z=c.z+(j/N-.5)*2*Rm,k=(j*N+i)*4,q=F[R0.belag(X,Z)]||(R0.waldAn(X,Z)>.55?[44,66,36]:[92,118,58]),ei=R0.eigen(X,Z),g=ei?1:.6,l=ei?0:R0.drin(X,Z)?30:4;img.data[k]=q[0]*g+l;img.data[k+1]=q[1]*g+l;img.data[k+2]=q[2]*g+l;img.data[k+3]=255}x.putImageData(img,0,0);return cv}}
 {const css=document.createElement('style');css.textContent=`
+#mapLeg{left:12px!important;top:auto!important;bottom:52px;flex-direction:column;align-items:flex-start;gap:8px!important;padding:0!important;background:none!important;border:0!important}
+#mapLegL{display:none;order:-1;flex-direction:column;gap:7px;padding:10px 14px;border-radius:12px;background:rgba(12,14,12,.72);border:1px solid rgba(255,255,255,.2);font-size:15px}#mapLeg.auf #mapLegL{display:flex}
+#mapLegB{min-height:40px;padding:0 16px;border-radius:12px;background:rgba(12,14,12,.6);border:1px solid rgba(255,255,255,.28);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
 #rvKaufB{position:absolute;right:12px;bottom:12px;min-height:46px;padding:0 20px;border-radius:12px;background:rgba(200,120,40,.78);border:1px solid rgba(255,214,150,.65);color:#fff6ea;font:700 19px 'Barlow Condensed',sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
 #rvOv{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(8,10,8,.55);color:#fff6ea;font-family:'Barlow Condensed',sans-serif}
 #knFrage{z-index:90!important}
@@ -293,11 +312,11 @@ if(typeof pcEscape==='function'){const _e=pcEscape;pcEscape=function(){const o=$
 #rvKopf{display:flex;align-items:center;gap:16px;font-size:18px}#rvKopf b{font-size:26px;font-weight:600}#rvGeld{flex:1;opacity:.85}#rvZu{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff6ea;font-size:18px}
 #rvInh{display:flex;gap:14px;min-height:0}#rvCv{width:min(52%,calc(94vh - 100px));align-self:flex-start;aspect-ratio:1;border-radius:12px;border:1px solid rgba(255,255,255,.2)}
 #rvL{flex:1;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-width:0}.rvF{padding:10px 13px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.17)}.rvF.mein{border-color:rgba(255,233,168,.6);background:rgba(255,233,168,.1)}
-.rvF .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rvF b{font-size:21px;font-weight:600}.rvF i{font-style:normal;font-size:18px;font-weight:600;color:#ffc27a}.rvF.mein i{color:#c8e0a0}.rvF .s{font-size:16px;line-height:1.25;opacity:.85;margin:3px 0 0}
+.rvF .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rvF b{font-size:21px;font-weight:600}.rvF i{font-style:normal;font-size:18px;font-weight:600;color:#ffc27a}.rvF.mein i{color:#c8e0a0}.rvF .s{font-size:16px;line-height:1.25;opacity:.9;margin:3px 0 0}.rvF .w{margin-top:5px}.rvF .w b{font-size:inherit;font-weight:700;color:#f0d9a4}
 .rvF button{display:block;width:100%;margin-top:9px;min-height:46px;border-radius:11px;background:rgba(200,120,40,.78);border:1px solid rgba(255,214,150,.6);color:#fff6ea;font:700 18px 'Barlow Condensed',sans-serif;cursor:pointer}.rvF button.aus{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);opacity:.75}
 @media(max-height:480px){#rvBox{padding:8px 12px;gap:6px}#rvKopf b{font-size:20px}#rvZu{width:36px;height:36px}.rvF{padding:6px 10px}.rvF b{font-size:18px}.rvF .s{font-size:14px}.rvF button{min-height:38px;margin-top:6px;font-size:16px}#rvL{gap:6px}#rvCv{width:min(40%,calc(94vh - 70px))}}`;document.head.appendChild(css);
- const l=$('mapLeg');if(l)l.innerHTML=l.innerHTML.replace('Lodge','Hütte')+'<span><i class="lg" style="background:#ffe9a8"></i>dein Revier</span><span><i class="lg" style="background:#ffb35c"></i>zu kaufen</span><span><i class="lg" style="background:#5c3418"></i>Reifenspur im Feld</span>'}
+ const l=$('mapLeg');if(l){const p=l.innerHTML.replace('Lodge','Hütte')+'<span><i class="lg" style="background:#ffe9a8"></i>dein Revier</span><span><i class="lg" style="background:#ffb35c"></i>zu kaufen</span><span><i class="lg" style="background:#5c3418"></i>Reifenspur im Feld</span>';l.innerHTML='<button id="mapLegB">Legende</button><div id="mapLegL">'+p+'</div>';$('mapLegB').addEventListener('click',()=>l.classList.toggle('auf'))}}
 S.an=true;laden(SAVE&&SAVE.base&&SAVE.base.revier);
-{const w=setInterval(()=>{if(B.tafel&&GB.fertig){clearInterval(w);tafelMalen()}},300)}
-Object.assign(S,{altWeg,fremdJetzt:fremd,HEIM,heim,laden,abgleich,takt,lageLesen,platz,erscheinen,schussPruefen,kaufen,kaufbar,tafelAuf,tafelZu,zu,gruppenPacken,get bau(){return bau}});return S;
+{const w=setInterval(()=>{if(B.tafel&&KB()&&KB().bereit){clearInterval(w);tafelMalen()}},300)}
+Object.assign(S,{feldFarbe,tafelMalen,tafelNeu,flaechen,altWeg,fremdJetzt:fremd,HEIM,heim,anteil,gebiet,zaehlen,umziehen,laden,abgleich,takt,lageLesen,platz,erscheinen,schussPruefen,kaufen,kaufbar,tafelAuf,tafelZu,zu,gruppenPacken,get bau(){return bau}});return S;
 })();

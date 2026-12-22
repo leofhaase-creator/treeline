@@ -1,8 +1,8 @@
 #!/bin/bash
 # Baut den Testordner test/ aus dem aktuellen Spiel (Seite: …/treeline/test/).
-# Eigener Speicher (Präfix tltest:), kein Server, Start ohne Anmeldung, 100.000 $ Startgeld, Testgeld-Trick, Test-Menü + XP-Knopf.
+# Eigener Speicher (Präfix tltest:), kein Server, Start ohne Anmeldung, 100.000 $ Startgeld, Testgeld-Trick, ein Knopf „Test“.
 # Die Test-Hilfen liegen NICHT in js/ (also nie im echten Spiel), sondern in werkzeuge/testordner/ und kommen nur hier dazu:
-#   testhilfen.js → test/index.html (Gast-Start, Startgeld, Testgeld-Trick, Test-Menü, +XP)
+#   testhilfen.js → test/index.html (Gast-Start, Startgeld, Testgeld-Trick, Knopf „Test“)
 #   trophaeenraum.js, hegetest.js → test/index.html (Trophäenraum mit allen präparierten Trophäen; Hege-Test: Nächster Monat, Gebiet leeren, echte Marken herbeirufen)
 #   testladen.js  → test/shop.html  (Startgeld, Testgeld-Trick im Laden) – als Text ans Ende des Laden-Skripts, weil S/save/render dort gekapselt sind
 #   revier/       → test/index.html (Spielart „Revier (Test)“: nur bei test/?revier=1, eigener Speicher tlrevier:; revier_knopf.js zeigt den Knopf dorthin)
@@ -38,7 +38,7 @@ if f=='index.html':
     s=s.replace(w,w+'\n'+rev('revier_daten','revier_modelle','revier_frucht','revier_welt'),1)
     j=s.rindex('</body>')
     # testhilfen.js zuerst; Trophäenraum und Hege-Test brauchen das fertige Spiel (HT, WB) und kommen danach
-    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+rev('revier_flur','revier_spiel')+'<script src="test/js/revier_knopf.js"></script>\n'+s[j:]
+    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+rev('revier_flur','revier_spiel','revier_moor','revier_karte')+'<script src="test/js/revier_knopf.js"></script>\n'+s[j:]
 else:
     ende='\n}\n</script>'   # Ende des gekapselten Laden-Skripts
     j=s.rindex(ende)

@@ -1,0 +1,12 @@
+// Testmenue: jeder Knopf; 1 Jahr mit Spuren im Weizen → Abrechnung genau einmal; benanntes Stueck bleibt; Story-Modus: +1000 XP
+const q=e=>S.pg.q(e),A=[];const J=async(n,e)=>A.push([n,await q("JSON.stringify("+e+")")]);const k=async t=>{await q(`document.querySelector('#tlmTest [data-t=${t}]').click()`);await W(700)};
+await J('Knoepfe unten links',"['tlmTestBtn','tlmXpBtn','hgBtn','trrBtn','rvKnopf'].map(i=>[i,!!document.getElementById(i)])");
+await q("document.getElementById('tlmTestBtn').click()");await W(400);await S.bild('n_testmenue');
+const g0=+await q("SH.money");await k('geld');await J('Geld',"SH.money-"+g0);await k('xp');await J('Erfahrung in Freier Jagd',"[TLMODUS.modus,document.querySelector('#tlmTest [data-t=xp]').className,document.querySelector('#tlmTest [data-t=xp]').textContent]");
+if(await q("typeof REVIER!=='undefined'")){
+ await J('Spuren',"(()=>{const F=REVIER.FLUR,f=REVIER.FELDER.find(f=>f.art==='weizen'&&REVIER.drin(f.mx,f.mz));JL.setzen(6,1);for(let z=-30;z<=30;z+=6)for(let i=-60;i<60;i+=2)F.spur({t:FZT.carry,id:'carry'},{x:f.mx+i,z:f.mz+z,h:-Math.PI/2},{x:f.mx+i+2,z:f.mz+z,h:-Math.PI/2});F.flush&&F.flush();window.tf=f;return [f.id,F.anteil(f.nr),F.abr.length]})()");
+ await q("window.tm=SH.money");await k('monat');await J('1 Monat',"[JL.name(),REVIER.FLUR.abr.length]");await W(500);const t0=Date.now();await k('jahr');A.push(['Jahr dauert ms',Date.now()-t0]);
+ await J('1 Jahr',"[JL.name(),SH.money-tm,REVIER.FLUR.schuld,REVIER.FLUR.abr.filter(a=>a[1]===tf.id),REVIER.FLUR.anteil(tf.nr).m2,WB.anzahl]")}
+else{await k('monat');await J('1 Monat',"[JL.name(),WB.anzahl]");await k('jahr');await J('1 Jahr',"[JL.name(),WB.anzahl]")}
+await k('reset');await J('Zuruecksetzen fragt nach',"document.querySelector('#tlmTest [data-t=reset]').textContent");await k('geld');await J('Frage weg',"document.querySelector('#tlmTest [data-t=reset]').textContent");
+return [A,S.pg.errs]

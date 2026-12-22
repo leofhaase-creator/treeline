@@ -10,35 +10,40 @@ function dayMax(){return hasThermal()?(9*60)/clockRate():1}
 function hasThermal(){return !!SH&&(((SH.binos||[]).includes('th'))||((SH.glasses||[]).includes('th15')))}
 function clockText(){const m=19*60+30+Math.floor(dayT*clockRate());return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 const DIRS=['N','NO','O','SO','S','SW','W','NW'];
-function compass(){const deg=((-yaw*180/Math.PI)%360+540)%360;return DIRS[Math.round(deg/45)%8]+' '+Math.round(deg)+'°'}
+// Blickrichtung wie auf der Karte: −z = Norden (yaw 0), +x = Osten (yaw −90°)
+function compass(){const deg=Math.round(((-yaw*180/Math.PI)%360+360)%360)%360;return DIRS[Math.round(deg/45)%8]+' '+deg+'°'}
 
 // ===================== Absehen =====================
 let bdcMarks=[];
 function buildReticle(){
   const s=$('scope'),r=cfg.ret;bdcMarks=[];
-  const parts={a4:'<i class="th"></i><i class="tv"></i><i class="pl"></i><i class="pr"></i><i class="pb"></i><b></b>',
-    duplex:'<i class="th"></i><i class="tv"></i><i class="dx pl"></i><i class="dx pr"></i><i class="dx pb"></i><i class="dx pt"></i>',
-    punkt:'<i class="th faint"></i><i class="tv faint"></i><b class="big"></b>',
-    bdc:'<i class="th"></i><i class="tv"></i><i class="dx pl"></i><i class="dx pr"></i>'};
-  if(!parts[r]){s.innerHTML='<div class="ring"></div>'+gameReticle(r);return}
-  s.innerHTML='<div class="ring"></div>'+parts[r];
-  if(r==='bdc'){const w=W(),base=w.zero;for(let i=1;i<=4;i++){const D=base+50*i,el=document.createElement('i');el.className='mk';const sp=document.createElement('span');sp.textContent=(D/100).toLocaleString('de-DE');el.appendChild(sp);s.appendChild(el);bdcMarks.push({el,D})}}
+  s.innerHTML='<div class="ring"></div>'+gameReticle(r);
+  if(r==='bdc'){const w=W(),base=w.zero;for(let i=1;i<=4;i++){const D=base+50*i,el=document.createElement('i');el.className='mk';el.style.background='#000';const sp=document.createElement('span');sp.textContent=(D/100).toLocaleString('de-DE');el.appendChild(sp);s.appendChild(el);bdcMarks.push({el,D})}}
 }
-// Absehen wie im Laden (Bild des Spielers), als Linien im Zielfernrohr
+// Absehen wie im Laden (Bild des Spielers). Gezeichnet in echten Bildpunkten: alle Kanten liegen genau auf dem Raster des Bildschirms, darum ist
+// jede Linie voll schwarz (nie grau verwischt) und mindestens 2 Bildpunkte breit. 200 Einheiten = 85 % der kürzeren Seite = das ganze Sehfeld; Balken enden an dessen Rand.
 function gameReticle(t){
-  const L=(x1,y1,x2,y2,w,c)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||'#0b0b0b')+'" stroke-width="'+w+'"/>';
-  const D=(r)=>'<circle class="rd" cx="100" cy="100" r="'+r+'" fill="#ff3b1a"/>',red='#e0262a',th=.5;
+  const dpr=window.devicePixelRatio||1,E=Math.min(innerWidth,innerHeight)*dpr*.85/200,N=2*Math.ceil(100*E),C=N/2,SW='#000',th=.6;
+  const br=w=>2*Math.max(1,Math.round(w*E/2)),p=v=>Math.round((v-100)*E)+C;
+  const L=(x1,y1,x2,y2,w)=>{const b=br(w),q=x1===x2,a=q?p(y1):p(x1),e=q?p(y2):p(x2),m=(q?p(x1):p(y1))-b/2;return '<rect fill="'+SW+'" '+(q?'x="'+m+'" y="'+a+'" width="'+b+'" height="'+(e-a)+'"':'x="'+a+'" y="'+m+'" width="'+(e-a)+'" height="'+b+'"')+'/>'};
+  const P=d=>d.replace(/-?[\d.]+/g,v=>p(+v)),D=r=>'<circle class="rd" cx="'+C+'" cy="'+C+'" r="'+Math.max(1.5,r*E).toFixed(1)+'" fill="#ff3b1a"/>',kreuz=L(100,0,100,200,th)+L(0,100,200,100,th);
   let s='';
-  if(t==='a1')s=L(-30,100,82,100,7)+L(118,100,230,100,7)+'<path d="M96 240 L96 112 L100 100 L104 112 L104 240 Z" fill="#0b0b0b"/>';
-  if(t==='a4'||t==='a40')s=L(100,-30,100,230,th)+L(-30,100,230,100,th)+L(-30,100,72,100,6)+L(128,100,230,100,6)+L(100,128,100,240,6)+(t==='a40'?D(1.6):'');
-  if(t==='a6')s=L(100,-30,100,230,th)+L(-30,100,230,100,th);
-  if(t==='a8')s=L(100,-30,100,230,th)+L(-30,100,230,100,th)+L(-30,100,86,100,8)+L(114,100,230,100,8)+L(100,-30,100,86,8)+L(100,114,100,240,8);
-  if(t==='a60')s=L(100,-30,100,230,th)+L(-30,100,230,100,th)+L(-30,100,40,100,6)+L(160,100,230,100,6)+L(100,160,100,240,6)+D(1.2);
-  if(t==='a43'){s=L(100,-30,100,230,th)+L(-30,100,230,100,th)+L(100,150,100,240,6);for(let i=1;i<=5;i++)s+=L(96,100+i*9,104,100+i*9,1,red);for(let i=1;i<=3;i++)s+=L(100-i*12,97,100-i*12,103,1,red)+L(100+i*12,97,100+i*12,103,1,red);s+=D(1.2)}
+  if(t==='a1')s=L(0,100,82,100,7)+L(118,100,200,100,7)+'<path shape-rendering="auto" d="'+P('M96 200 L96 112 L100 100 L104 112 L104 200 Z')+'" fill="'+SW+'"/>';
+  if(t==='a4'||t==='a40')s=kreuz+L(0,100,72,100,6)+L(128,100,200,100,6)+L(100,128,100,200,6)+(t==='a40'?D(1.6):'');
+  if(t==='a6')s=kreuz;
+  if(t==='a8')s=kreuz+L(0,100,86,100,8)+L(114,100,200,100,8)+L(100,0,100,86,8)+L(100,114,100,200,8);
+  if(t==='a60')s=kreuz+L(0,100,40,100,6)+L(160,100,200,100,6)+L(100,160,100,200,6)+D(1.2);
+  if(t==='a43'){s=kreuz+L(100,150,100,200,6);for(let i=1;i<=5;i++)s+=L(96,100+i*9,104,100+i*9,1);for(let i=1;i<=3;i++)s+=L(100-i*12,97,100-i*12,103,1)+L(100+i*12,97,100+i*12,103,1);s+=D(1.2)}
   if(t==='rp')s=D(2.6);
-  if(t==='open')s='<path d="M70 240 L70 104 L92 104 L92 112 L108 112 L108 104 L130 104 L130 240 Z" fill="#0b0b0b" opacity=".9"/><path d="M98 240 L98 103 L102 103 L102 240 Z" fill="#222"/><circle cx="100" cy="101" r="2.2" fill="#d8c48a"/>';
-  return '<svg class="ret" viewBox="0 0 200 200">'+s+'</svg>';
+  // ältere Absehen (Einstellungen vor dem Laden)
+  if(t==='duplex')s=kreuz+L(0,100,67,100,3.5)+L(133,100,200,100,3.5)+L(100,0,100,67,3.5)+L(100,133,100,200,3.5);
+  if(t==='bdc')s=kreuz+L(0,100,67,100,3.5)+L(133,100,200,100,3.5);
+  if(t==='punkt')s=kreuz+D(1.6);
+  if(t==='open')s='<path shape-rendering="auto" d="'+P('M70 200 L70 104 L92 104 L92 112 L108 112 L108 104 L130 104 L130 200 Z')+'" fill="'+SW+'"/><path d="'+P('M98 200 L98 103 L102 103 L102 200 Z')+'" fill="'+SW+'"/><circle cx="'+C+'" cy="'+p(101)+'" r="'+(2.2*E).toFixed(1)+'" fill="#d8c48a"/>';
+  const o=v=>((Math.round(v*dpr/2)-C)/dpr).toFixed(4)+'px',g=(N/dpr).toFixed(4)+'px';   // Mitte des Bildschirms auf einen ganzen Bildpunkt legen
+  return '<svg class="ret" viewBox="0 0 '+N+' '+N+'" shape-rendering="crispEdges" style="margin:0;left:'+o(innerWidth)+';top:'+o(innerHeight)+';width:'+g+';height:'+g+'"><clipPath id="retRand"><circle cx="'+C+'" cy="'+C+'" r="'+C+'"/></clipPath><g clip-path="url(#retRand)">'+s+'</g></svg>';
 }
+addEventListener('resize',()=>{try{buildReticle()}catch(e){}});
 function updateBdc(){if(!bdcMarks.length||optKind!=='scope')return;const w=W(),fr=fov*Math.PI/180;
   for(const m of bdcMarks){const th=dropAt(m.D,w)/m.D;m.el.style.top='calc(50% + '+(th/fr*innerHeight).toFixed(1)+'px)'}}
 

@@ -47,11 +47,13 @@ const OPTIK=(()=>{
     if(bino){const o=R*.62;x.arc(cx-o,cy,R,0,7);x.moveTo(cx+o+R,cy);x.arc(cx+o,cy,R,0,7)}else x.arc(cx,cy,R,0,7);x.stroke();x.restore();
     if(bino){x.strokeStyle='#ffd21f';x.lineWidth=2;const k=R*.08;x.beginPath();x.moveTo(cx-k,cy);x.lineTo(cx+k,cy);x.moveTo(cx,cy-k);x.lineTo(cx,cy+k);x.stroke();
       x.fillStyle='#ffd21f';x.font='600 '+Math.round(R*.09)+'px "Barlow Condensed",sans-serif';x.textAlign='center';x.fillText(d.toFixed(2).replace('.',',')+' m',cx,cy+R*.25)}
-    else if(st.ret&&st.ret.complete&&st.ret.naturalWidth)x.drawImage(st.ret,cx-R,cy-R,2*R,2*R);
+    else if(st.retS){const N=2*Math.round(R*dpr);if(st.retN!==N){st.retN=N;st.ret=retImg(st.retS,N)}   // Bild genau in Bildschirmgröße, auf ganze Bildpunkte gelegt: Linien bleiben schwarz
+      if(st.ret&&st.ret.complete&&st.ret.naturalWidth){x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(st.ret,Math.round(cx*dpr)-N/2,Math.round(cy*dpr)-N/2,N,N);x.restore()}}
     if(!bino&&th){x.fillStyle='#ddd';x.font='600 '+Math.round(R*.07)+'px sans-serif';x.textAlign='center';x.fillText('WÄRMEBILD  '+String(st.mag).replace('.',',')+'×',cx,cy-R*.72)}
   }
   // Absehen als Bild (aus der Zeichnung im Laden, ohne den weißen Hintergrund)
-  function retImg(svg){if(!svg)return null;const s=svg.cloneNode(true);const f=s.firstElementChild;if(f&&f.tagName==='circle')f.remove();
+  function retImg(svg,N){if(!svg)return null;const s=svg.cloneNode(true);const f=s.firstElementChild;if(f&&f.tagName==='circle')f.remove();s.setAttribute('width',N);s.setAttribute('height',N);
+    for(const l of s.querySelectorAll('[vector-effect]'))l.setAttribute('stroke-width',2*Math.max(1,Math.round(N/200*.3)));
     if(!s.getAttribute('xmlns'))s.setAttribute('xmlns','http://www.w3.org/2000/svg');const i=new Image();i.onload=drawView;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(s));return i}
 
   // ---------- 3D-Modell, mit dem Finger drehbar ----------
@@ -103,7 +105,7 @@ const OPTIK=(()=>{
     ctl.appendChild(dr);Rr.appendChild(ctl);
     const body=el('div','obody');body.appendChild(L);body.appendChild(Rr);box.appendChild(body);
     ov.addEventListener('click',e=>{if(e.target===ov)close()});document.body.appendChild(ov);
-    st.ret=o.kind==='zf'?(q.ret==='rp'?retImg(rpSvg()):retImg(o.reticle)):null;
+    st.ret=null;st.retN=0;st.retS=o.kind==='zf'?(q.ret==='rp'?rpSvg():o.reticle):null;
     setD(DISTS.indexOf(100));model3d(M);loadImg(drawView);addEventListener('resize',drawView);requestAnimationFrame(drawView)}
   function rpSvg(){const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 200 200');const c=document.createElementNS(NS,'circle');c.setAttribute('cx',100);c.setAttribute('cy',100);c.setAttribute('r',2.6);c.setAttribute('fill','#e0262a');s.appendChild(document.createElementNS(NS,'circle'));s.appendChild(c);return s}
   function autoLines(kind,q){if(kind!=='zf')return null;const L=[];

@@ -1,0 +1,6 @@
+// Wildbestand je Gebiet (Heimat der Gruppen) je Monat, Mittel aus 3 neuen Ständen; stärkste Keiler; Plätze der Stadtrand-Gruppen am Tag und in der Dämmerung
+const q=e=>S.pg.q(e);
+return await q(`(()=>{const SP=REVIER.SPIEL,o={};for(const mo of [5,8,10]){const T={};for(let n=0;n<3;n++){JL.setzen(mo,1);SP.laden(null);for(const a of WB.ARTEN){const z=SP.zaehlen(a);T[a]=T[a]||{};for(const k in z)T[a][k||'fremd']=(T[a][k||'fremd']||0)+z[k]/3}}
+ for(const a in T)for(const k in T[a])T[a][k]=Math.round(T[a][k]);const t=JL.abs(),K=SP.g.filter(g=>g.a==='s').map(g=>[WB.stueck(g.ids[0]),SP.gebiet(g.hx,g.hz)]).filter(k=>WB.kk(k[0],t)==='keiler').sort((a,b)=>b[0].s-a[0].s);
+ const imFeld=SP.g.filter(g=>REVIER.ackerAn(g.zx,g.zz)).length;const S2=SP.g.filter(g=>SP.gebiet(g.hx,g.hz)==='stadt'),off={};for(const st of [720,1230]){tdSet(st,true);let k=0,N=0;for(let r=0;r<5;r++)for(const g of S2){const p=SP.platz(g);N++;if(REVIER.waldAn(p[0],p[1])<.5)k++}off[st]=Math.round(k/N*100)+'% offen'}
+ o[mo]={T,summe:WB.S.l.length,keilerTop:K.slice(0,8).map(k=>k[1]||'fremd').join(','),keiler:K.length,imFeld,off}}return JSON.stringify(o)})()`)

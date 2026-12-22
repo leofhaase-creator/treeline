@@ -1,0 +1,15 @@
+// Bauer mit und ohne Geld, Speichern im festgefahrenen Zustand, alter Stand ohne Feld m (nach 00_start.txt)
+await S.pg.q(`(()=>{SH.vehicles=['quad','carry','truck'];SH.extras=['winde_truck','winde_quad'];SH.money=2000;shopSave();vehSync();tdSet(780,true);return 1})()`);
+await S.pg.until(`FZ.list.every(f=>f.ready)&&REVIER.MOOR.pfosten.length`,40);
+const R={},M='REVIER.MOOR';await S.pg.q('(REVIER.MOOR.abbrechen(),1)');
+const knoepfe=`[...document.querySelectorAll('#rvReihe button,#act')].filter(b=>getComputedStyle(b).display!=='none'&&getComputedStyle(b.parentNode).display!=='none').map(b=>b.textContent)`;
+const klick=async t=>{await S.pg.until(`[...document.querySelectorAll('#rvReihe button')].some(b=>b.textContent.includes('${t}')&&b.parentNode.style.display==='flex')`,12);return S.pg.q(`(()=>{[...document.querySelectorAll('#rvReihe button')].find(b=>b.textContent.includes('${t}')).click();return 1})()`)};
+const fest=id=>S.pg.q(`(()=>{const f=FZ.by.${id};f.x=-10;f.z=575;f.h=2.2;f.v=0;f.sink=.996;f.fest=false;vehPose(1,f);PL.x=f.x;PL.z=f.z;PL.onFoot=true;FZ.kamera='aussen';vehMount(f);return 1})()`);
+// Bauer: mit Geld, dann ohne
+for(const [n,geld] of [['reich',2000],['arm',120]]){await fest(n==='arm'?'carry':'truck');const id=n==='arm'?'carry':'truck';await S.pg.q(`(()=>{const f=FZ.by.${id};f.sink=1;f.fest=true;SH.money=${geld};shopSave();REVIER.FLUR.schuld=0;WK.ql.length=0;window._t=TD.min;return 1})()`);await W(400);await klick('Bauer rufen');await W(500);if(n==='arm')await S.bild('w4_bauer');
+ await S.pg.q(`(()=>{const b=[...document.querySelectorAll('button')].filter(b=>b.textContent==='Bauer rufen').pop();b.click();return 1})()`);await S.pg.until(`!FZ.by.${id}.fest&&!${M}.blende`,20);
+ R['bauer_'+n]=await S.pg.q(`(()=>{const f=FZ.by.${id};return JSON.stringify({geld:SH.money,schuld:REVIER.FLUR.schuld,min:Math.round(TD.min-_t),weg:REVIER.wegAbst(f.x,f.z).toFixed(2),faehrt:FZ.driving===f,sink:f.sink})})()`);await S.pg.q(`(FZ.driving&&vehDismount(),1)`)}
+// Speichern
+await S.pg.q(`(()=>{const f=FZ.by.carry;f.x=-10;f.z=575;f.h=1;f.sink=1;f.fest=true;vehPose(1,f);return 1})()`);
+R.speicher=await S.pg.q(`(()=>{const s=JSON.parse(JSON.stringify(saveCollect().revier));const f=FZ.by.carry;f.x=0;f.z=0;f.fest=false;f.sink=0;REVIER.SPIEL.laden(s);REVIER.MOOR.takt(.5);const alt=Object.assign({},s);delete alt.m;const r=[s.v,s.m,[f.x,f.z,f.fest,f.sink]];REVIER.SPIEL.laden(alt);r.push('alter Stand: '+f.fest+' '+f.sink);return JSON.stringify(r)})()`);
+R.err=S.pg.errs.slice(0,5);return R;

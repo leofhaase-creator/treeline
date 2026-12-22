@@ -55,11 +55,11 @@ const KANTEN={
 const umriss=L=>{const o=[];for(const s of L){const r=s[0]==='-',l=KANTEN[r?s.slice(1):s].l,q=r?l.slice().reverse():l;for(let i=0;i<q.length-1;i++)o.push(q[i])}return o};
 // ---------- Die fünf Flächen ----------
 const FL=[
-  {id:'wald',name:'Waldstück',preis:0,k:['wn','wf','ws','wr'],text:'Mischwald mit kleiner Lichtung, Kanzel und Jagdhütte.',wild:'Rehwild, Fuchs, einzelne Sauen'},
-  {id:'feld',name:'Feldflur',preis:25000,k:['fs','fn','fo','fu','fm','fw','-wf'],text:'Mais, Weizen, Raps, Rüben und Wiesen mit Hecken und Feldwegen.',wild:'Rehwild, Sauen, Damwild'},
-  {id:'stadt',name:'Stadtrand',preis:60000,k:['sw','sn','so','-fs'],text:'Wiesen und Feldgehölze am Ortsrand von Hollerbrück.',wild:'viel Rehwild und Fuchs, abends mehr'},
-  {id:'moor',name:'Moor',preis:90000,k:['mn','mw','mu','mo','fm'],text:'Birken, Schilf und dunkle Wasserlöcher. Weicher Boden, Fahrzeuge nur auf dem Damm.',wild:'starke Sauen, Rehwild, Fuchs'},
-  {id:'rotwild',name:'Rotwild-Wald',preis:150000,k:['rn','rw','ru','wr'],text:'Hoher Altwald mit Dickungen und einer Waldwiese als Brunftplatz.',wild:'Rothirsche und Kahlwild, zur Brunft im September und Oktober viel auf der Wiese'}];
+  {id:'wald',name:'Waldstück',preis:0,k:['wn','wf','ws','wr'],text:'Mischwald mit kleiner Lichtung, Kanzel und Jagdhütte.',viel:'Rehwild',wenig:'Sauen',bes:'ruhig, kurze Schüsse, einige Füchse'},
+  {id:'feld',name:'Feldflur',preis:25000,k:['fs','fn','fo','fu','fm','fw','-wf'],text:'Mais, Weizen, Raps, Rüben und Wiesen mit Hecken und Feldwegen.',viel:'Damwild, Rehwild',wenig:'Fuchs',bes:'Sauen im Sommer im hohen Mais, nach der Ernte sind sie weg'},
+  {id:'stadt',name:'Stadtrand',preis:60000,k:['sw','sn','so','-fs'],text:'Wiesen und Feldgehölze am Ortsrand von Hollerbrück.',viel:'Rehwild, Fuchs',wenig:'Sauen, kein Rotwild',bes:'tags kaum Wild zu sehen, ab der Dämmerung viel'},
+  {id:'moor',name:'Moor',preis:90000,k:['mn','mw','mu','mo','fm'],text:'Birken, Schilf und dunkle Wasserlöcher. Feste Wege – daneben sinken Fahrzeuge ein.',viel:'Sauen',wenig:'Rehwild',bes:'die stärksten Keiler'},
+  {id:'rotwild',name:'Rotwild-Wald',preis:150000,k:['rn','rw','ru','wr'],text:'Hoher Altwald mit Dickungen und einer Waldwiese als Brunftplatz.',viel:'Rotwild',wenig:'Rehwild, etwas Damwild',bes:'sehr scheu; Brunft im September und Oktober auf der Waldwiese'}];
 FL.forEach((f,i)=>{f.nr=i+1;f.poly=umriss(f.k);f.ha=inhalt(f.poly)/1e4;const b=f.b={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};let sx=0,sz=0;for(const [x,z] of f.poly){b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z);sx+=x;sz+=z}f.mx=sx/f.poly.length;f.mz=sz/f.poly.length;
   const mein=f.k.map(k=>k.replace('-',''));f.nb=FL.filter(g=>g!==f&&g.k.some(k=>mein.includes(k.replace('-','')))).map(g=>g.id)});
 const BY=Object.fromEntries(FL.map(f=>[f.id,f]));
@@ -88,7 +88,10 @@ const WEGE=[
   {b:1.35,p:[[-112,122],[-146,60],[-152,-40],[-128,-128],[-112,-206],[-86,-290],[-106,-372],[-96,-450],[-92,-516]]},                    // Waldweg nach Norden – Landstraße
   {b:1.75,p:[[-34,-508],[-31,-486],[-34,-458]],zu:'lodge'},                                                                            // Zufahrten zu den drei Plätzen
   {b:1.75,p:[[592,-486.5],[593,-476]],zu:'schlachthaus'},{b:1.2,p:[[-84,124],[-85,106]],zu:'bauplatz'},
-  {b:1.3,p:[[-430,24],[-450,86],[-505,118],[-566,112],[-604,60],[-596,-78]]}];                                                       // Schleife im Rotwild-Wald (zur Waldwiese)
+  {b:1.3,p:[[-430,24],[-450,86],[-505,118],[-566,112],[-604,60],[-596,-78]]},                                                       // Schleife im Rotwild-Wald (zur Waldwiese)
+  // Moorwege (Revier 2b): Westen – Südosten und Norden – Süden, kreuzen sich mit dem alten Damm in der Mitte des Moors. Immer am Ende der Liste, damit alle anderen Wege ihre Form behalten.
+  {b:1.5,p:[[-221,476],[-150,472],[-92,488],[-22,512],[48,546],[108,562],[166,576],[204,612],[246,642],[306,654],[372,652],[440,664],[520,674],[604,688]],moor:1},
+  {b:1.45,p:[[164,830],[178,784],[192,736],[198,690],[194,640],[176,592],[180,540],[166,494],[140,452],[122,410],[116,372],[86,350],[36,343],[-44,341],[-126,345],[-176,352],[-206,361]],moor:1}];
 const STR={b:3.1,p:[[-1300,-640],[-980,-590],[-760,-560],[-420,-548],[-120,-520],[80,-496],[200,-486],[300,-474],[400,-470],[500,-473],[600,-488],[760,-520],[940,-560],[1160,-620],[1300,-650]]};
 WEGE.forEach((w,i)=>{w.l=natur(w.p,4,w.zu?.2:1,60+i);w.s=i+1});STR.l=glatt(STR.p,6);
 const strZ=x=>{const l=STR.l;if(x<=l[0][0])return l[0][1];let a=0,b=l.length-1;while(b-a>1){const m=(a+b)>>1;if(l[m][0]<x)a=m;else b=m}const t=Math.min(1,(x-l[a][0])/(l[b][0]-l[a][0]));return l[a][1]+(l[b][1]-l[a][1])*t};
@@ -162,7 +165,7 @@ function rasterFein(){const n=BE.w*BE.h,a=BE.a=new Uint8Array(n);FA=new Uint8Arr
   for(const k in KANTEN)mal(KANTEN[k].l,6,kleiner(DG));mal([...KARTE,KARTE[0]],6,kleiner(DG));
   for(let o=0;o<n;o++)if(DG[o]<30)FA[o]|=128;
   // Wege: Breite wechselt leicht (über Rauschen in den Abstand eingerechnet)
-  for(const w of WEGE)mal(w.l,11,(o,d,x,z)=>{const v=(d+(1.6-w.b)*.8+(vnoise(x/9,z/9)-.5)*.5)*20;if(v<DW[o])DW[o]=Math.max(0,v)});mal(STR.l,12,kleiner(DS));
+  for(const w of WEGE)mal(w.l,11,(o,d,x,z)=>{const v=(d+(1.6-w.b-(w.moor?(vnoise(x/19+7,z/19)-.5)*1.5:0))*.8+(vnoise(x/9,z/9)-.5)*.5)*20;if(v<DW[o])DW[o]=Math.max(0,v)});mal(STR.l,12,kleiner(DS));
   // Felder: grober Umriss minus Abstände, dann weichzeichnen (runde Ecken) und Rand leicht ausfransen
   const T=new Float32Array(n);for(const h of HECKEN)if(!h.g)mal(h.l,4.2,o=>{a[o]=BC.HECKE});
   for(const f of FELDER.concat(WIESEN)){const fn=f.f?BY[f.f].nr:0,b=f.b={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9},wi=f.art==='wiese';for(const [x,z] of f.p){b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z)}f.mx=(b.x0+b.x1)/2;f.mz=(b.z0+b.z1)/2;
