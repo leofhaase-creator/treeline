@@ -346,7 +346,7 @@ def fern():
                 if not tuer:
                     for s in (-1,1): b.netz('holz',((x0-.65) if s<0 else x1+.05,y0,d+.14),(.6,0,0),(0,y1-y0,0),(0,0,1),'#cf8d49',teil=9)
     for s in (-1,1):
-        o=v3(s*(W+AU+.05),yd(W+AU+.05)+.06,HI);u=v3(0,0,VO-HI);v=v3(-s*(W+AU+.05),(W+AU+.05)*NEIG,0);n=einh(v3(s*NEIG,1,0));b.netz('ton',o,u,v,n,'#97533b',teil=2.5,skal=.7);b.netz('holz',o-n*.09,u,v,-n,'#634628',teil=4)
+        o=v3(s*(W+AU+.05),yd(W+AU+.05)+.06,HI);u=v3(0,0,VO-HI);v=v3(-s*(W+AU+.05),(W+AU+.05)*NEIG,0);n=einh(v3(s*NEIG,1,0));b.netz('ton',o,u,v,n,'#74402f',teil=2.5,skal=.7);b.netz('holz',o-n*.09,u,v,-n,'#634628',teil=4)
         for z in (VO+.02,HI-.02): b.balk((s*(W+AU),yd(W+AU),z),(0,yd(0),z),.05,.24,'#6e543c',fase=0,teil=9)
         b.kiste(s*(W-.05),0,T+VT-.12,.17,TR,.17,'#6a5038',mat='holz',fase=0,teil=9)
     b.kiste(0,.2,T+VT/2,2*W+.1,F-.23,VT,'#6f5a45',mat='holz',fase=0,teil=9);b.kiste(0,.0,0,2*W,.22,2*T,'#8f8a80',mat='stein',fase=0,teil=9);b.kiste(.9,F+.1,T+VT-.02,7.2,.75,.06,'#8d6a45',mat='holz',fase=0,teil=9);b.kiste(1.75,yd(1.75),-.35,.56,1.75,.56,(1,1,1),mat='ziegel',fase=0,teil=9);return b
