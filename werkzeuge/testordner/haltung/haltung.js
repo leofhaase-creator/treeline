@@ -220,7 +220,7 @@ function fallen(a,nummer,von,opt){opt=opt||{};if(!a.glb||!a.glb.root)return null
     a.g.position.copy(PA);a.g.quaternion.copy(QA);a._haltNeu=true;a.g.updateMatrixWorld(true)};
   const fertig=()=>{setzen(H,ende);for(const b of H.L)b.position.copy(H.R.get(b).p);a.g.position.copy(r.P);a.g.quaternion.copy(r.QB);T.art='liegen';ruhe(a);if(opt.fertig)opt.fertig(a)};
   T.bei=u=>{rechne(1e9);if(u>=1)fertig();else bildBei(u)};   // für Prüfungen: Bild bei Anteil u
-  if(opt.halt)rechne(1e9);bildBei(0);if(!opt.halt)aktiv.set(a,dt=>{rechne(opt.ms||5);t+=dt;if(!r)t=Math.min(t,dauer*.235);if(t>=dauer){fertig();return false}bildBei(t/dauer);return true});return T}
+  if(opt.halt)rechne(1e9);bildBei(0);let uhr=0;if(!opt.halt)aktiv.set(a,dt=>{uhr+=dt;rechne(uhr>.7?1e9:opt.ms||Math.max(5,dt*260));t+=dt;if(!r)t=Math.min(t,dauer*.235);if(t>=dauer){fertig();return false}bildBei(t/dauer);return true});return T}
 
 // ---------- Ruhe: ein liegendes oder hängendes Stück kostet je Bild keine Rechenzeit ----------
 // Skelett-Matrizen bleiben stehen, bis das Stück als Ganzes bewegt wird (Tragen, Fahrzeug): dann wird nur das Ganze verschoben.
