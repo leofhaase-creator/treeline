@@ -173,6 +173,7 @@ function zu(x,z,r){if(!R0.drin(x,z))return 'Hier endet die Karte';if(R0.belag(x,
 
 // ---------- Fremdes Land: Waffe eingesteckt ----------
 const fremd=()=>started&&!ended&&isIsle()&&!LODGE.in&&PL.onFoot&&!(typeof RANGE_FREE!=='undefined'&&RANGE_FREE.on)&&!R0.eigen(PL.x,PL.z);
+{const c=document.createElement('style');c.textContent='body.rvFremd #fire,body.rvFremd #zoom,body.rvFremd #stick{opacity:.35}';document.head.appendChild(c)}
 const FREMD='Fremdes Revier – Waffe ist eingesteckt';let fremdAn=false,fremdWeg=0;S.fremd=()=>fremdAn;
 const nein=()=>{if(!fremd())return false;hinweis(FREMD,2.6);return true};
 function fremdTakt(dt){const f=fremd();
