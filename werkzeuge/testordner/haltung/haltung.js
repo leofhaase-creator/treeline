@@ -88,7 +88,7 @@ const ast=(b)=>b&&b.updateMatrixWorld(true);
 function winkelVon(H,b,c){const d=H.R.get(c).o.clone().sub(H.R.get(b).o);return {th:Math.atan2(d.z,-d.y),ph:Math.asin(kl(d.x/d.length(),-1,1))}}
 function richt(th,ph,ref,tau){const d0=V(0,-Math.cos(th),Math.sin(th)),ax=d0.clone().cross(X).normalize(),q=dreh(ax,ph-ref.ph).multiply(dreh(X,-(th-ref.th)));if(tau){const d=d0.applyQuaternion(dreh(ax,ph));q.premultiply(dreh(d,tau))}return q}
 // Lauf: w = 4 Winkel (Bogenmaß), ph = [oben, unten] seitlich
-function lauf(H,k,s,w,ph){const l=H.B[k][s],r=[1,2,3,4].map(i=>l[i]&&l[i+1]?winkelVon(H,l[i],l[i+1]):{th:0,ph:0});const p=[ph[0],ph[0],ph[1],ph[1]];
+function lauf(H,k,s,w,ph){const l=H.B[k][s],r=[1,2,3,4].map(i=>l[i]&&l[i+1]?winkelVon(H,l[i],l[i+1]):{th:0,ph:0});const p=ph.length===4?ph:[ph[0],ph[0],ph[1],ph[1]];
   let vor=null;if(l[0]){const g=k==='v'?.28:.12,D=dreh(X,-(w[0]-r[0].th)*g);stelle(H,l[0],D);vor=D}   // Schulterblatt geht ein Stück mit, sonst knickt das Fell
   const fuchs=H.src==='fox';
   for(let i=0;i<4;i++){if(!l[i+1])break;const D=fuchs&&vor&&(i===3||k==='v'&&i===2)?vor.clone().multiply(dreh(X,i===3?.55:0)):richt(w[i],p[i],r[i]);   // Fuchs: Pfote statt Schale, hängt locker
@@ -128,13 +128,22 @@ function rechneLage(a,nummer,boden,opt){opt=opt||{};const H=geruest(a);if(!H)ret
   const vorn=['t1','vL1','vR1'].flatMap(g=>H.G[g]||[]),hin=['t0','hL1','hR1'].flatMap(g=>H.G[g]||[]),lang=(H.R.get(K.brust).o.z-H.R.get(K.becken).o.z)*s*1.15;
   const legen=()=>{for(let i=0;i<7;i++){const a1=tief(vorn),a0=tief(hin),m=(a1+a0)/2;nick=kl(nick+(a1-a0)/lang*.8,-.35,.35);py-=m+EIN;setz()}
     py-=Math.min(tief(vorn),tief(hin))+EIN;setz()};setz();legen();
-  // Läufe: seitlich sinken lassen, bis Unterarm/Unterschenkel und dann Röhre und Schale aufliegen
-  const phi={};
+  // Läufe: erst der untere, dann der obere. Jeder sinkt aus Schulter und Hüfte, bis er auf dem Boden oder auf dem unteren Lauf aufliegt.
+  const phi={},auf=[];   // auf = Laufstücke, auf denen der obere Lauf liegen kann: [Punkt, Punkt, Halbmesser]
   const senke=(f,G,lo,hi)=>{f(hi);if(tief(G)>=-EIN*.6)return hi;f(lo);if(tief(G)<-EIN*.6)return lo;for(let i=0;i<13;i++){const m=(lo+hi)/2;f(m);if(tief(G)>=-EIN*.6)lo=m;else hi=m}f(lo);return lo};   // lo = hoch, hi = tief
-  const laeufe=()=>{for(const k of ['v','h'])for(const S of [uS,oS]){const l=H.B[k][S],n=k+S,G2=[...H.G[n+'2']||[]],G3=[...H.G[n+'3']||[],...H.G[n+'4']||[]],w=lw[n],wur=l[0]||l[1];
-    const f1=q=>{lauf(H,k,S,w,[run*q,run*q]);ast(wur)};const q1=senke(f1,G2,-32*GR,36*GR);
-    // Handwurzel/Sprunggelenk noch im Boden: den ganzen Lauf stückweise anheben
-    let qa=q1,q2=0;for(let i=0;i<9;i++){const f2=q=>{lauf(H,k,S,w,[run*qa,run*q]);ast(wur)};q2=senke(f2,G3,qa-42*GR,qa+34*GR);if(tief(G3)>-.012&&tief(G2)>-.016)break;qa-=2.5*GR}phi[n]=[run*qa,run*q2]}};
+  // Abstand eines Hautpunkts nach unten: Boden oder Oberseite des unteren Laufs
+  const frei=x=>{let d=hoehe(x);for(const [A,B,r] of auf){const bx=B.x-A.x,bz=B.z-A.z,u=kl(((t.x-A.x)*bx+(t.z-A.z)*bz)/(bx*bx+bz*bz||1),0,1),q=Math.hypot(A.x+bx*u-t.x,A.z+bz*u-t.z);if(q<r)d=Math.min(d,t.y-(A.y+(B.y-A.y)*u)-Math.sqrt(r*r-q*q))}return d};
+  const welt=b=>V(0,0,0).setFromMatrixPosition(b.matrixWorld).multiplyScalar(s).applyQuaternion(QB).add(P);
+  const GEW=[0,0,1,2.2,2.6],MAX=[46,17,15,13].map(g=>g*GR);
+  const laeufe=fein=>{for(const k of ['v','h']){auf.length=0;for(const S of [uS,oS]){const l=H.B[k][S],n=k+S,w=lw[n],wur=l[0]||l[1],T=[2,3,4].map(i=>H.G[n+i]||[]);
+      // x = seitliche Winkel der vier Laufstücke (als Unterschied zum Stück davor) und Drehung im Gelenk oben und in der Mitte
+      const st=x=>{const p1=x[0],p2=p1+x[1],p3=p2+x[2],p4=p3+x[3];lauf(H,k,S,[w[0]+x[4],w[1]+x[4]+x[5],w[2]+x[4]+x[5],w[3]+x[4]+x[5]],[run*p1,run*p2,run*p3,run*p4]);ast(wur)};
+      const kosten=x=>{st(x);let e=0;T.forEach((G,i)=>{if(!G.length)return;let m=0,mi=1e9;for(const q of G){const d=frei(q);m+=d;if(d<mi)mi=d;if(d<-EIN)e+=(d+EIN)*(d+EIN)*3e4/G.length*8}e+=GEW[i+2]*(m/G.length*5+(mi>0?mi*mi*(i?900:160)+mi*6:0))});
+        for(let i=0;i<4;i++){const u=Math.abs(x[i])-MAX[i];e+=x[i]*x[i]*(i?.7:.12)+(u>0?u*u*900:0)}return e+x[4]*x[4]*1.1+x[5]*x[5]*1.4};
+      let best=null,bk=1e18;for(const s0 of phi[n]?[phi[n]]:[[.15,.05,0,0,0,0],[.4,.1,.05,0,0,0]]){let x=s0.slice(),c=kosten(x),sw=.2;for(let i=0;i<40&&sw>.003;i++){let bes=false;for(let j=0;j<6;j++)for(const v of [1,-1]){const y=x.slice();y[j]+=v*sw;const q=kosten(y);if(q<c-1e-6){c=q;x=y;bes=true;break}}if(!bes)sw*=.5}if(c<bk){bk=c;best=x}}
+      phi[n]=best;st(best);
+      if(S===uS&&fein!==0)for(let i=1;i<=4;i++){if(!l[i+1])continue;const A=welt(l[i]),B=welt(l[i+1]),G=H.G[n+i]||[];if(!G.length)continue;   // Halbmesser aus der Haut
+        const ab=[],d=B.clone().sub(A),L2=d.lengthSq()||1,c=V(0,0,0);for(const q of G){hoehe(q);const u=kl(c.copy(t).sub(A).dot(d)/L2,0,1);if(u>.02&&u<.98||i===4)ab.push(c.copy(A).addScaledVector(d,u).distanceTo(t))}ab.sort((a,b)=>a-b);if(ab.length){if(i===4)B.addScaledVector(d,.9);auf.push([A,B,ab[Math.floor(ab.length*.6)]])}}}}auf.length=0};
   laeufe();legen();laeufe();legen();laeufe();   // die Läufe ziehen die Schulterhaut mit → mehrmals
   {const u=Math.min(tief(vorn),tief(hin));if(u<-.012){py-=u+.011;setz()}}
   // Hals und Haupt: so tief wie möglich, ohne einzudringen; das Geweih stützt. Kleine Suche über 5 Winkel.
