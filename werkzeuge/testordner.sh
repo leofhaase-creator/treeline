@@ -35,10 +35,10 @@ if f=='index.html':
     rev=lambda *n:'<script>if(window.TL_REVIER)document.write('+'+'.join("'<script src=\"test/js/"+k+".js\"><\\/script>'" for k in n)+')</script>\n'
     w='<script src="test/js/world.js"></script>'
     assert s.count(w)==1
-    s=s.replace(w,w+'\n'+rev('revier_daten','revier_modelle','revier_welt'),1)
+    s=s.replace(w,w+'\n'+rev('revier_daten','revier_modelle','revier_frucht','revier_welt'),1)
     j=s.rindex('</body>')
     # testhilfen.js zuerst; Trophäenraum und Hege-Test brauchen das fertige Spiel (HT, WB) und kommen danach
-    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+rev('revier_spiel')+'<script src="test/js/revier_knopf.js"></script>\n'+s[j:]
+    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+rev('revier_flur','revier_spiel')+'<script src="test/js/revier_knopf.js"></script>\n'+s[j:]
 else:
     ende='\n}\n</script>'   # Ende des gekapselten Laden-Skripts
     j=s.rindex(ende)

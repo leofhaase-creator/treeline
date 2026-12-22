@@ -6,4 +6,4 @@ http.createServer((q,r)=>{let s='';q.on('data',d=>s+=d);q.on('end',async()=>{let
   oeffne:async(url,opt)=>{if(ctx)await ctx.close();({ctx,pg}=await neu(b,opt||{}));await pg.goto(url)},
   bild:async n=>pg.screenshot({path:''+(process.env.BILDER||'/tmp/')+''+n+'.jpg',type:'jpeg',quality:80})};
  out=await f(S,W);if(out===undefined)out='ok'}catch(e){out='FEHLER '+(e.stack||e)}
- r.end(typeof out==='string'?out:JSON.stringify(out,null,0))})}).listen(9900)})();
+ r.end(typeof out==='string'?out:JSON.stringify(out,null,0))})}).listen(+process.env.PORT||9900)})();
