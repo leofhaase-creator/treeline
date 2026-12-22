@@ -69,12 +69,12 @@ Speicher nach elfmal Hin- und Herlaufen: Geometrien pendeln bei 341–349, Textu
 | a) Start, Kauf beider Flächen, neu laden | alles noch da (Flächen, Geld, Bestand) |
 | b) Rechenzeit, Zeichenlast, Speicher | siehe oben, Ziele erreicht |
 | c) Hochsitz | Mais, Weizen, Raps, Stoppel abgelehnt; am Feldrand gebaut und bestiegen |
-| d) Schuss | Richtung Gärten verhindert, weg vom Ort erlegt; aufgebrochen, Auswertung geöffnet |
+| d) Schuss | Richtung Gärten verhindert, weg vom Ort erlegt; aufgebrochen, Auswertung, zu Fuß geborgen und im Schlachthaus aufgehängt |
 | e) Benanntes Stück | nach Entladen und Neuladen am selben Platz |
 | f) Insel und Hauptordner | keine Konsolenfehler, Hauptordner ohne Revier-Knopf (geprüft bis zur Anmeldung) |
 | g) Bilder | Tag und Abend je Fläche, 1180×820, 844×390 und Laptop (E, Esc, W) |
 
-Der Holztransport wurde im Test übersprungen (Baustelle direkt fertig gesetzt), er ist unveränderter Code. Das Aufladen eines erlegten Stücks auf ein Fahrzeug wurde im Revier nicht eigens durchgespielt. Skripte: `werkzeuge/browsertests/revier/`.
+Der Holztransport wurde im Test übersprungen (Baustelle direkt fertig gesetzt), er ist unveränderter Code. Laden am Waffenschrank (richtiger Speicher), Schlafen mit Monatswechsel, Schießstand und Quad bis an die Grenze sind geprüft. Das Aufladen von Wild auf ein Fahrzeug wurde im Revier nicht eigens durchgespielt. Skripte: `werkzeuge/browsertests/revier/`.
 
 ![Karte](bilder_revier/karte.jpg)
 ![Wald am Tag](bilder_revier/wald_tag.jpg)

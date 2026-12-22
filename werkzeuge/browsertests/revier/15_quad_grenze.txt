@@ -1,0 +1,4 @@
+const q=e=>S.pg.q(e),o=[];
+await q("SH.vehicles=(SH.vehicles||[]).concat('quad');shopSave();vehSync()");await S.pg.until("FZ.list.find(f=>f.id==='quad').ready",40).catch(e=>o.push('quad?'));
+o.push(await q("(()=>{const f=FZ.list.find(f=>f.id==='quad');REVIER.besitz.delete('feld');const r=[f.owned,f.x|0,f.z|0];f.x=190;f.z=36;f.h=-Math.PI/2;f.v=0;PL.x=190;PL.z=37;FZ.driving=f;f.driving=true;QIN.gas=1;for(let i=0;i<400;i++)vehStep(.03);const a=[f.x.toFixed(1),document.getElementById('msg').textContent];REVIER.besitz.add('feld');f.x=190;f.z=36;f.h=-Math.PI/2;f.v=0;let mx=0;for(let i=0;i<300;i++){vehStep(.03);mx=Math.max(mx,f.x)}QIN.gas=0;FZ.driving=null;f.driving=false;f.v=0;return JSON.stringify([r,'Grenze zu',a,'Grenze offen',mx.toFixed(1)])})()"));
+return o.concat(JSON.stringify(S.pg.errs))
