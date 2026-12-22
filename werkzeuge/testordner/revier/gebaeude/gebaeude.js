@@ -35,9 +35,9 @@ function material(art,U){
     sh.vertexShader='attribute vec4 aFarbe,aLicht,aSonne;varying vec4 vFa,vLi;varying vec4 vSo;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
       vFa=aFarbe;vLi=aLicht;vLi.x*=2.;vSo=vec4(normalize((modelViewMatrix*vec4(1.,0.,0.,0.)).xyz)*(aSonne.y*4.-2.)+normalize((modelViewMatrix*vec4(0.,1.,0.,0.)).xyz)*(aSonne.z*4.-2.)+normalize((modelViewMatrix*vec4(0.,0.,1.,0.)).xyz)*(aSonne.w*4.-2.),aSonne.x*3.-1.);`);
     const ri='getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );',ch=THREE.ShaderChunk.lights_fragment_begin;
-    sh.fragmentShader=`varying vec4 vFa,vLi;varying vec4 vSo;uniform float gLicht,gSchatten,gOffen,gTag;uniform vec3 gLampe;
+    sh.fragmentShader=`varying vec4 vFa,vLi;varying vec4 vSo;uniform float gLicht,gSchatten,gOffen,gTag,gFern;uniform vec3 gLampe;
       float gSonne(vec3 d){return mix(smoothstep(.12,.88,vSo.w+dot(vSo.xyz,d)),1.,gSchatten);}\n`+sh.fragmentShader
-      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vFa.rgb;')
+      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vFa.rgb;if(vFa.a>.02)diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.34,.38,.41),vec3(1.1,.80,.46),gLicht),gFern);')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vLi.z,.06,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vLi.w*.35;')
       .replace('#include <lights_fragment_begin>',ch.replace(ri,ri+'\ndirectLight.color*=gSonne(directLight.direction);'))
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -46,11 +46,11 @@ function material(art,U){
     if(glas)sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nfloat gF=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);gl_FragColor.a=mix(.13,.6,gF);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.62,.70,.74)*gTag,.55);');
   };
   m.customProgramCacheKey=()=>'gebaeude_'+(glas?'glas':'fest');return m}
-function uniformen(){return {gLicht:{value:0},gSchatten:{value:0},gOffen:{value:0},gTag:{value:1},gLampe:{value:new THREE.Color(1.5,1.12,.68)}}}
+function uniformen(){return {gLicht:{value:0},gSchatten:{value:0},gOffen:{value:0},gTag:{value:1},gFern:{value:0},gLampe:{value:new THREE.Color(1.5,1.12,.68)}}}
 // ---- Gruppe aufbauen
 const RANG={steine:0,holz:1,ziegel:2,fertig:3};
 function aufbauen(d,name,o){
-  o=o||{};const G=new THREE.Group(),U=uniformen(),M={},T={},netze=[];G.name='gebaeude_'+name;U.gSchatten.value=o.schatten?1:0;
+  o=o||{};const G=new THREE.Group(),U=uniformen(),M={},T={},netze=[];G.name='gebaeude_'+name;U.gSchatten.value=o.schatten?1:0;U.gFern.value=name.endsWith('_fern')?1:0;
   for(const [n,t] of Object.entries(d.teile||{})){const g=new THREE.Group();g.position.set(...t.dreh);g.name=n;G.add(g);T[n]={g,t,offen:0}}
   d.netze.forEach((h,i)=>{const mt=M[h.mat]||(M[h.mat]=material(h.mat,U)),m=new THREE.Mesh(geoTeilen(d.geo[i]),mt);
     m.castShadow=h.mat!=='glas';m.receiveShadow=h.mat!=='glas';m.renderOrder=h.mat==='glas'?2:0;m.name=name+'_'+h.mat;m.userData={ab:h.ab,ni:h.ni,st:h.stufen};netze.push(m);
