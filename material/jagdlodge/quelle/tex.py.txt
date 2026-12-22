@@ -1,0 +1,111 @@
+import numpy as np, cv2
+rs=np.random.RandomState(7)
+def noise(h,w,fx,fy,seed,beta=1.0):
+    """periodisches Rauschen; fx,fy = Grenzfrequenz je Achse"""
+    r=np.random.RandomState(seed);f=np.fft.rfft2(r.randn(h,w).astype(np.float32))
+    ky=np.fft.fftfreq(h)*h;kx=np.fft.rfftfreq(w)*w
+    k=np.sqrt((kx[None]/fx)**2+(ky[:,None]/fy)**2)
+    f*=1/(1+k**2)**(beta+.5);f[0,0]=0
+    n=np.fft.irfft2(f,s=(h,w));return (n/n.std()).astype(np.float32)
+def lerp(a,b,t):return a+(b-a)*t
+def ramp(t,cols):
+    t=np.clip(t,0,1);xs=np.linspace(0,1,len(cols));c=np.array(cols,np.float32)
+    return np.stack([np.interp(t,xs,c[:,i]) for i in range(3)],-1)
+def nrm(h,s):
+    dx=(np.roll(h,-1,1)-np.roll(h,1,1))*s;dy=(np.roll(h,-1,0)-np.roll(h,1,0))*s
+    n=np.stack([-dx,dy,np.ones_like(h)],-1);n/=np.linalg.norm(n,axis=-1,keepdims=True);return n*127.5+127.5
+def save(name,c,q=84):cv2.imwrite(f'site/{name}.jpg',np.clip(c,0,255).astype(np.uint8)[...,::-1],[cv2.IMWRITE_JPEG_QUALITY,q])
+def wood(h,w,seed,K=16,knots=5,warp=1.6):
+    y,x=np.mgrid[0:h,0:w].astype(np.float32);y/=h;x/=w
+    r=np.random.RandomState(seed);W=noise(h,w,1.6,2.2,seed+1,1.4)*warp
+    kn=np.zeros((h,w),np.float32)
+    for i in range(knots):
+        cx,cy=r.rand(2);dx=(x-cx+.5)%1-.5;dy=(y-cy+.5)%1-.5;s=r.uniform(.6,1.1)
+        d=np.sqrt((dx*w/h*.55)**2+dy**2)/(.045*s);W+=2.4*np.exp(-d**2/3);kn+=np.exp(-d**4*3)
+    ph=(y*K+W)%1;ring=np.where(ph<.78,ph/.78,(1-ph)/.22)**1.5
+    fib=noise(h,w,7,170,seed+2,.55);pore=noise(h,w,22,300,seed+3,.4)
+    big=noise(h,w,2,4,seed+4,1.2)
+    return ring,fib,pore,big,np.clip(kn,0,1)
+# --- Stammholz (verwittert) ---
+ring,fib,pore,big,kn=wood(1024,1024,11,K=11,knots=4)
+crack=np.clip(noise(1024,1024,3.2,70,21,1.0)-1.75,0,1)
+t=.60-.20*ring+.07*fib+.07*big-.30*kn-.5*crack
+save('stamm',ramp(t,[(48,29,17),(96,60,35),(146,98,58),(182,131,82),(208,163,112)]))
+save('stamm_n',nrm(.5*fib+.8*pore*.4-1.2*ring-5*crack+.8*kn,.30),80)
+# --- Eiche fein (Möbel, Balken) ---
+ring,fib,pore,big,kn=wood(1024,1024,31,K=20,knots=2,warp=1.9)
+t=.56-.22*ring+.055*fib+.05*big-.25*kn-.05*np.clip(pore-1,0,2)
+save('eiche',ramp(t,[(58,33,18),(104,63,34),(148,97,54),(181,128,76),(206,158,104)]))
+save('eiche_n',nrm(.35*fib+.3*pore-.5*ring,.22),80)
+# --- Dielen: 8 Bretter quer, 1 Kachel = 2 m lang x 1.2 m breit ---
+H=W=1024;N=8;col=np.zeros((H,W,3),np.float32);hh=np.zeros((H,W),np.float32)
+r=np.random.RandomState(5);bh=H//N
+for i in range(N):
+    ring,fib,pore,big,kn=wood(256,1024,100+i*9,K=3+i%3,knots=1+(i%2),warp=1.3)
+    off=r.randint(0,120);sl=slice(off,off+bh)
+    cut=r.randint(0,W);t=.57-.2*ring+.06*fib+.05*big-.3*kn+r.uniform(-.07,.07)
+    dt=np.where((np.arange(W)-cut)%W<W*.55,.035,-.035);t=t[sl]+dt[None]
+    y=np.arange(bh);edge=np.minimum(y,bh-1-y)[:,None].astype(np.float32);xx=np.minimum(abs(np.arange(W)-cut),W-abs(np.arange(W)-cut))
+    xx2=(np.arange(W)-cut-int(W*.55))%W;xx=np.minimum(xx,np.minimum(xx2,W-xx2))[None].astype(np.float32)
+    g=np.clip(np.minimum(edge/3.2,xx/3.),0,1)
+    c=ramp(t,[(54,31,18),(102,62,34),(146,96,54),(178,126,76),(204,157,104)])*(.28+.72*g[...,None])
+    col[i*bh:(i+1)*bh]=c;hh[i*bh:(i+1)*bh]=g*7+(.35*fib+.25*pore-.5*ring)[sl]
+save('dielen',col);save('dielen_n',nrm(hh,.24),80)
+# --- Fels ---
+a=noise(1024,1024,5,5,41,.9);b=noise(1024,1024,60,60,42,.5);c=noise(1024,1024,12,12,43,.9)
+v=np.exp(-(noise(1024,1024,4,4,44,1.1))**2*180)
+t=.52+.10*a+.075*b+.07*c
+s=ramp(t,[(70,66,60),(112,106,96),(150,142,128),(180,171,154),(206,198,182)])
+s=lerp(s,np.array([150,112,74],np.float32),(np.clip(c-.8,0,1)*.45)[...,None]);s=lerp(s,np.array([92,100,66],np.float32),(np.clip(noise(1024,1024,8,8,45,.8)-1.35,0,1)*.6)[...,None])
+save('fels',s+v[...,None]*14);save('fels_n',nrm(1.6*c+1.1*b+1.2*a,.35),80)
+# --- Putz ---
+a=noise(512,512,40,40,51,.45);b=noise(512,512,6,14,52,.9);c=noise(512,512,3,3,53,1.2)
+save('putz',ramp(.5+.05*a+.06*b+.07*c,[(196,176,140),(214,196,160),(226,210,177),(236,223,194)]),86)
+save('putz_n',nrm(1.1*a+1.3*b,.42),82)
+# --- Leder ---
+P=r.rand(1500,2)*512;yy,xx=np.mgrid[0:512,0:512];
+from scipy.spatial import cKDTree
+Q=np.concatenate([P+np.array([i,j])*512 for i in(-1,0,1) for j in(-1,0,1)]);d,_=cKDTree(Q).query(np.stack([yy.ravel(),xx.ravel()],-1),k=2)
+e=np.clip((d[:,1]-d[:,0]).reshape(512,512)/4,0,1).astype(np.float32);b=noise(512,512,5,5,62,1.0)
+save('leder',ramp(.5+.055*b+.18*(e-.7),[(48,21,12),(84,40,23),(116,58,34),(146,80,50)]));save('leder_n',nrm(e*3+.6*b,.35),82)
+# --- Hirnholz ---
+yy,xx=np.mgrid[0:256,0:256].astype(np.float32);rr=np.hypot(xx-128,yy-120)/128;an=np.arctan2(yy-120,xx-128)
+rg=(rr*13+.25*np.sin(an*3+1)+.12*noise(256,256,5,5,71))%1
+ck=np.exp(-(np.sin(an*2.5+.4*noise(256,256,3,3,72)))**2*260)*np.clip(1-rr*1.05,0,1)
+save('hirn',ramp(.72-.25*rg**2-.6*ck-.25*np.clip(rr-.86,0,1)*5,[(52,32,19),(104,68,40),(160,114,70),(203,160,108)]))
+# --- Teppich: rot-dunkel, eigenes Rautenmuster 1024x700 ---
+h,w=720,1080;im=np.zeros((h,w,3),np.float32);im[:]=(104,30,24)
+def rc(a,c):im[a:h-a,a:w-a]=c
+rc(14,(196,164,112));rc(22,(44,40,38));rc(74,(196,164,112));rc(82,(112,34,26))
+im8=im.copy()
+for x in range(48,w-20,54):
+    for y in(48,h-48):cv2.fillPoly(im8,[np.array([[x-19,y],[x,y-17],[x+19,y],[x,y+17]])],(176,68,38));cv2.fillPoly(im8,[np.array([[x-8,y],[x,y-7],[x+8,y],[x,y+7]])],(214,184,130))
+for y in range(102,h-90,54):
+    for x in(48,w-48):cv2.fillPoly(im8,[np.array([[x-17,y],[x,y-19],[x+17,y],[x,y+19]])],(176,68,38));cv2.fillPoly(im8,[np.array([[x-7,y],[x,y-8],[x+7,y],[x,y+8]])],(214,184,130))
+cx,cy=w//2,h//2
+def dia(R,S,c):cv2.fillPoly(im8,[np.array([[cx-R,cy],[cx,cy-S],[cx+R,cy],[cx,cy+S]])],c)
+for R,S,c in((360,236,(44,40,38)),(340,222,(196,164,112)),(328,214,(74,58,40)),(230,150,(196,164,112)),(220,143,(140,46,30)),(110,72,(214,184,130)),(98,64,(44,40,38)),(44,29,(196,164,112))):dia(R,S,c)
+for sx in(-1,1):
+    for sy in(-1,1):
+        for k in range(4):
+            X=cx+sx*(400-k*52);Y=cy+sy*(238-k*4);cv2.fillPoly(im8,[np.array([[X-15,Y],[X,Y-15],[X+15,Y],[X,Y+15]])],(196,164,112) if k%2 else (60,54,46))
+for i in range(-6,7):
+    for sy in(-1,1):
+        x=cx+i*46;y=cy+sy*int(182*(1-abs(i)/7.1));cv2.circle(im8,(x,y),7,(196,164,112),-1)
+wv=1+.07*np.sin(np.arange(w)*np.pi/1.5)[None]*np.sin(np.arange(h)*np.pi/2)[:,None]
+f=np.random.RandomState(3).normal(1,.07,(h,w));bl=cv2.resize(noise(256,256,10,30,81)*.06+1,(w,h))
+save('teppich',im8*(wv*f*bl)[...,None],86)
+# --- zwei Landschaftsbilder (eigene, gerechnet) ---
+for k,(top,bot,gl) in enumerate([((86,104,128),(236,180,120),(255,214,150)),((120,146,160),(224,222,200),(250,244,220))]):
+    h,w=420,640;y=np.linspace(0,1,h)[:,None,None];im=lerp(np.array(top,np.float32),np.array(bot,np.float32),np.clip(y*1.7,0,1))*np.ones((h,w,1))
+    cl=noise(h,w,5,16,300+k,1);im+=np.clip(cl,0,2)[...,None]*13*(1-y)
+    X=np.arange(w)
+    for j in range(6):
+        n=noise(8,w,3+j*2.2,2,310+k*20+j,.8)[0];base=h*(.42+.095*j);am=(34-3*j)
+        tr=(np.abs(((X*(.045+.01*j))%1)-.5)*2)*(3+j*4)*(j>1)*(noise(8,w,50,2,330+j,.3)[0]*.35+1)
+        yy=(base+n*am-tr)
+        c=lerp(np.array(bot,np.float32)*.8,np.array((34,46,34),np.float32),(j+.6)/5.6)
+        m=(np.arange(h)[:,None]>yy[None]);im[m]=c
+        if j==3:
+            m2=m&(np.arange(h)[:,None]>h*.76);im[m2]=np.array(gl,np.float32)*.62
+    im*=1+.05*noise(h,w,120,50,340+k,.4)[...,None];save(f'bild{k}',im,84)

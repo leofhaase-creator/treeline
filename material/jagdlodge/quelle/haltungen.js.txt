@@ -1,0 +1,29 @@
+const ZP=(()=>{
+const X=()=>new THREE.Vector3(1,0,0).applyQuaternion(ATLAS.A.g.quaternion),Y=()=>new THREE.Vector3(0,1,0);
+function bn(a,p){let f=null;a.g.traverse(o=>{if(!f&&o.isBone&&o.name.startsWith(p))f=o});return f}
+function rot(a,p,ax,w){const b=bn(a,p);if(!b)return;a.g.updateMatrixWorld(true);boneRotate(b,ax,w);a.g.updateMatrixWorld(true)}
+function pose(id,h){ATLAS.bauen(id);const a=ATLAS.A,src=a.glb.src,t=a.t;a.state='stand';a.v=0;
+ const hd=(tx,hx,y)=>{a.hp.rotation.x=t.tilt+tx;a.hd.rotation.x=t.headTilt+hx;a.hp.rotation.y=y||0;a.hd.rotation.y=(y||0)};
+ const m=a.glb.mixer;
+ if(h==='ziehend'&&src!=='fox'){a.state='walk';a.v=src==='fox'?1.2:src==='boar'?1:1.1;hd(-.05,0,0);const n=h2(id);for(let i=0;i<70+n;i++){a.g.position.z+=a.v/30;glbPose(a,1/30)}a.g.position.set(0,a.g.position.y,0)}
+ else{
+  if(h==='stehend')hd(-.12,.05,.10);
+  if(h==='ziehend'){hd(.1,-.1,0)}
+  if(h==='sichernd')hd(src==='boar'?-.12:-.34,.1,.75);
+  if(h==='aesend')a.hp.rotation.x=t.graze+(src==='deer'?ZP.gr:0),a.hd.rotation.x=t.grazeHead-(src==='deer'?ZP.gh:0),a.hp.rotation.y=.18;
+  if(h==='roehrend'||h==='h_roehrend')hd(h[0]==='h'?(src==='boar'?-.1:.28):.12,h[0]==='h'&&src!=='boar'?-.75:-1.0,.12);
+  if(h==='h_gerade')hd(src==='boar'?-.1:src==='fox'?-.2:a.kk==='rehbock'?-.2:.04,src==='deer'?.2:.12,0);
+  if(h==='h_seite')hd(src==='boar'?-.1:src==='fox'?-.2:a.kk==='rehbock'?-.2:.04,src==='deer'?.2:.12,.62);
+  if(h==='ruhend')hd(-.25,.05,.35);
+  glbPose(a,0);
+  if(/roehrend/.test(h))rot(a,'Jaw',X(),ZP.jaw);
+  if(h==='aesend'&&src==='deer'){rot(a,'Neck1',X(),.42);rot(a,'Neck2',X(),.2);rot(a,'Head',X(),-.35)}
+  if(h==='ziehend')for(const[b,w]of[['thigh_fR',.38],['leg_fR',-.1],['thigh_fL',-.4],['leg_fL',.1],['thigh_bR',-.35],['thigh_bL',.35]])rot(a,b,X(),w);
+  if(h==='ruhend')liegen(a,src);
+ }
+ a.g.updateMatrixWorld(true);return a}
+const h2=id=>[...id].reduce((s,c)=>s+c.charCodeAt(0),0)%30;
+// Liegen: Läufe einklappen, Körper absenken
+const L={deer:{F1:.75,F2:-1.55,F3:2.45,FA:.4,B1:-1.05,B2:1.75,B3:-2.0,BA:-.5},boar:{F1:.75,F2:-1.5,F3:2.3,FA:.4,B1:-1.0,B2:1.6,B3:-1.9,BA:-.4}};
+function liegen(a,src){const P=ZP.L[src]||ZP.L.deer;for(const s of['R','L']){for(const[k,b]of[['F1','LegF'+s+'1'],['F2','LegF'+s+'2'],['F3','LegF'+s+'3'],['FA','LegF'+s+'Ankle'],['B1','LegB'+s+'1'],['B2','LegB'+s+'2'],['B3','LegB'+s+'3'],['BA','LegB'+s+'Ankle']])rot(a,b,X(),P[k])}}
+return {gr:.55,gh:.2,pose,L,jaw:.35,rot,bn}})();

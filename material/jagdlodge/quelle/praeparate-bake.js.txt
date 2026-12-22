@@ -1,0 +1,45 @@
+const BK=(()=>{
+HT.sofort=true;
+const rt=(w,h)=>new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,encoding:THREE.LinearEncoding,depthBuffer:false});
+const b64=u=>{let s='';const a=new Uint8Array(u.buffer,u.byteOffset,u.byteLength);for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
+const DUM=new THREE.Scene(),DC=new THREE.PerspectiveCamera();DUM.add(new THREE.AmbientLight(0xffffff,1));
+// Farbe eines Materials (mit allen Spiel-Shadern) in eine Fläche rechnen: modus 'uv' = Textur, 'pt' = je Eckpunkt
+function farbbake(mesh,modus,W,H){const o=mesh.material,m=o.clone();m.userData=o.userData;const pv=o.onBeforeCompile;m.side=2;m.transparent=false;m.toneMapped=false;m.normalMap=null;m.roughnessMap=null;m.metalnessMap=null;m.envMap=null;m.depthTest=false;m.depthWrite=false;m.skinning=false;m.fog=false;
+ m.onBeforeCompile=function(s,r){if(pv)pv.call(o,s,r);s.vertexShader='attribute float aId;\n'+(/skinIndex/.test(s.vertexShader.replace(/#include[^\n]*/g,''))?'attribute vec4 skinIndex;attribute vec4 skinWeight;\n':'')+s.vertexShader;const vi=s.vertexShader.lastIndexOf('}'),fi=s.fragmentShader.lastIndexOf('}');
+  s.vertexShader=s.vertexShader.slice(0,vi)+(modus==='uv'?'gl_Position=vec4(uv*2.-1.,0.,1.);}':`gl_Position=vec4((mod(aId,${W}.)+.5)/${W}.*2.-1.,(floor(aId/${W}.)+.5)/${H}.*2.-1.,0.,1.);gl_PointSize=1.;}`);
+  s.fragmentShader=s.fragmentShader.slice(0,fi)+'gl_FragColor=vec4(clamp(diffuseColor.rgb,0.,1.),1.);}'};
+ m.customProgramCacheKey=()=>Math.random()+'';
+ const g=new THREE.BufferGeometry(),G=mesh.geometry;for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);const n=G.attributes.position.count;g.setAttribute('aId',new THREE.BufferAttribute(Float32Array.from({length:n},(_,i)=>i),1));if(modus==='uv')g.setIndex(G.index);
+ let ob;if(modus==='uv')ob=new THREE.Mesh(g,m);else{ob=new THREE.Points(g,m)}
+ ob.frustumCulled=false;const T=rt(W,H);
+ // Augen-Shader braucht skinMatrix: für die Farbe nicht nötig
+ const pv2=m.onBeforeCompile;m.onBeforeCompile=function(s,r){pv2.call(this,s,r);s.vertexShader=s.vertexShader.replace(/mat3\(skinMatrix\)\*/g,'')};
+ DUM.add(ob);const oc=new THREE.Color();renderer.getClearColor(oc);const oa=renderer.getClearAlpha(),sm=renderer.shadowMap.enabled;renderer.setClearColor(0,0);renderer.setRenderTarget(T);renderer.clear();renderer.render(DUM,DC);const a=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(T,0,0,W,H,a);renderer.setRenderTarget(null);renderer.setClearColor(oc,oa);DUM.remove(ob);T.dispose();m.dispose();return a}
+function bild(img,mx){const c=document.createElement('canvas'),k=Math.min(1,mx/img.width);c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.88).split(',')[1]}
+const sichtbar=(o,bis)=>{while(o){if(!o.visible)return false;if(o===bis)return true;o=o.parent}return true};
+// starres Netz in Bezugsraum M (Matrix4) exportieren
+function starr(o,M,ohneBild){const g=o.geometry,n=g.attributes.position.count,p=new Float32Array(n*3),q=new Float32Array(n*3),v=new THREE.Vector3(),NM=new THREE.Matrix3().getNormalMatrix(M);
+ for(let i=0;i<n;i++){v.fromBufferAttribute(g.attributes.position,i).applyMatrix4(M);p.set([v.x,v.y,v.z],i*3);v.fromBufferAttribute(g.attributes.normal,i).applyMatrix3(NM).normalize();q.set([v.x,v.y,v.z],i*3)}
+ const mt=o.material,img=mt.map&&mt.map.image,r={n:n,p:b64(p),q:b64(q),i:b64(Uint32Array.from(g.index?g.index.array:Array.from({length:n},(_,i)=>i))),flip:M.determinant()<0,rau:mt.roughness};
+ if(img&&g.attributes.uv&&img.width<=1024){const u=g.attributes.uv,a=new Float32Array(n*2);for(let i=0;i<n;i++){a[i*2]=u.getX(i);a[i*2+1]=mt.map.flipY?1-u.getY(i):u.getY(i)}r.uv=b64(a);r.col=mt.color.toArray();if(!ohneBild){r.map=bild(img,1024);if(mt.normalMap)r.nor=bild(mt.normalMap.image,1024)}}
+ else{const W=256,H=Math.ceil(n/256);r.c=b64(farbbake(o,'pt',W,H).slice(0,n*4))}
+ return r}
+function boneOf(o){while(o&&!o.isBone)o=o.parent;return o}
+function koerper(id,mon,posen){ATLAS.monat(mon);const out={posen:{}};let first=true;
+ for(const h of posen){const a=ZP.pose(id,h);if(a.kk==='hirsch'&&!a.rwsR)throw Error('kein Geweih');GWF.anwenden(a,mon,true);a.g.updateMatrixWorld(true);const f=a.glb.V.s/a.s;
+  let sk=null;a.g.traverse(o=>{if(o.isSkinnedMesh)sk=o});sk.skeleton.update();const g=sk.geometry,n=g.attributes.position.count,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,B=sk.skeleton.bones.map((b,i)=>new THREE.Matrix4().multiplyMatrices(b.matrixWorld,sk.skeleton.boneInverses[i]).multiply(sk.bindMatrix));
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),v=new THREE.Vector3(),w=new THREE.Vector3(),s=new THREE.Vector3(),gx='getX getY getZ getW'.split(' ');
+  for(let i=0;i<n;i++){let e=new Float64Array(16),tw=0;for(const k of gx){const wt=SW[k](i);if(!wt)continue;tw+=wt;const E=B[SI[k](i)].elements;for(let j=0;j<16;j++)e[j]+=E[j]*wt}for(let j=0;j<16;j++)e[j]/=tw||1;
+   const x=g.attributes.position.getX(i),y=g.attributes.position.getY(i),z=g.attributes.position.getZ(i),a1=g.attributes.normal.getX(i),b1=g.attributes.normal.getY(i),c1=g.attributes.normal.getZ(i);
+   P[i*3]=(e[0]*x+e[4]*y+e[8]*z+e[12])*f;P[i*3+1]=(e[1]*x+e[5]*y+e[9]*z+e[13])*f;P[i*3+2]=(e[2]*x+e[6]*y+e[10]*z+e[14])*f;v.set(e[0]*a1+e[4]*b1+e[8]*c1,e[1]*a1+e[5]*b1+e[9]*c1,e[2]*a1+e[6]*b1+e[10]*c1).normalize();N[i*3]=v.x;N[i*3+1]=v.y;N[i*3+2]=v.z}
+  const F=new THREE.Matrix4().makeScale(f,f,f),bm={};const starre=[];a.g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&!o.userData.zone&&sichtbar(o,a.g)){const b=boneOf(o);if(b){bm[b.name]=1;starre.push([o,b])}}});if(a.glb.head)bm[a.glb.head.name]=1;const bones={};a.g.traverse(o=>{if(o.isBone&&bm[o.name])bones[o.name]=new THREE.Matrix4().multiplyMatrices(F,o.matrixWorld).toArray()});
+  out.posen[h]={p:b64(P),q:b64(N),bones};
+  if(first){first=false;out.kopf=a.glb.head.name;out.n=n;out.i=b64(Uint32Array.from(g.index.array));const u=g.attributes.uv,ua=new Float32Array(n*2);for(let i=0;i<n;i++){ua[i*2]=u.getX(i);ua[i*2+1]=u.getY(i)}out.uv=b64(ua);const E=EYE_GLOSS[a.glb.src],ey=new Uint8Array(n);for(let i=0;i<n;i++){v.fromBufferAttribute(g.attributes.position,i);ey[i]=E.c.some(c=>v.distanceTo(w.set(...c))<E.r*1.2)?1:0}out.eye=b64(ey);
+   out.tex=b64(farbbake(sk,'uv',1024,1024));
+   out.starr=starre.map(([o,b])=>Object.assign(starr(o,new THREE.Matrix4().copy(b.matrixWorld).invert().multiply(o.matrixWorld)),{b:b.name}))}}
+ return out}
+function geweih(id,mon){ATLAS.monat(mon);const a=ZP.pose(id,'stehend');GWF.anwenden(a,mon,true);a.g.updateMatrixWorld(true);const L=[];const inv=new THREE.Matrix4().copy(a.glb.head.matrixWorld).invert();a.g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&!o.userData.zone&&sichtbar(o,a.g))L.push(starr(o,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)))});return L}
+function schaedel(T){const g=TBR.bau(T);g.updateMatrixWorld(true);const L=[];g.traverse(o=>{if(o.isMesh&&sichtbar(o,g)){let q=o,br=0;while(q){if(q===g.userData.brett)br=1;q=q.parent}const r=starr(o,o.matrixWorld);r.brett=br;r.sk=o.userData.tbr==='schaedel'?1:0;L.push(r)}});return {L,schild:g.userData.schild,cic:T.pts,name:T.name,medal:T.medal}}
+const SEED=0x2f6b1d3;
+const TT={rot:(st,kg)=>HT.make(st,SEED,kg,false,.5),dam:st=>DAMSPIEL.trophae(st,SEED),reh:(j,s)=>Object.assign(RBS.bock(SEED,j,s),{kk:'rehbock'})};
+return {koerper,geweih,schaedel,TT}})();

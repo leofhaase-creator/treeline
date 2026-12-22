@@ -1,0 +1,18 @@
+from lib import *
+import json,os,time
+O='/home/claude/w/raw';os.makedirs(O,exist_ok=True)
+D=['stehend','sichernd','aesend','ziehend','ruhend'];HD=['h_gerade','h_seite']
+M=D+['roehrend']+HD+['h_roehrend']
+K={'hirsch':('hirsch-4',9,M),'alttier':('alttier',9,D),'kalb':('kalb',9,D),'damhirsch':('damhirsch-5',9,M),'damtier':('damtier',9,D),'rehbock':('rehbock-4',7,D+HD),'ricke':('ricke',7,D),'kitz':('kitz',7,D),'keiler':('keiler',10,D+['roehrend']+HD+['h_roehrend']),'bache':('bache',10,D+HD),'frischling':('frischling',6,D),'fuchs':('fuchs',10,['stehend','sichernd','aesend','ziehend']+HD)}
+G={'rot%d'%i:('hirsch-%d'%i,9) for i in range(1,7)};G.update({'dam%d'%i:('damhirsch-%d'%i,9) for i in (3,5,6)});G.update({'reh%d'%i:('rehbock-%d'%i,7) for i in (1,4,6)})
+S={'rot%d'%i:"BK.TT.rot(%d,.6)"%i for i in range(1,7)};S.update({'dam%d'%i:"BK.TT.dam(%d)"%i for i in (3,5,6)});S.update({'reh%d'%j:"BK.TT.reh(%d,.6)"%j for j in (1,4,6)})
+with sync_playwright() as p:
+    pg=start(p);pg.wait_for_timeout(2000);t=time.time()
+    for k,(i,m,h) in K.items():
+        if len(sys.argv)>1 and k not in sys.argv: continue
+        r=pg.evaluate('([i,m,h])=>BK.koerper(i,m,h)',[i,m,h]);json.dump(r,open(f'{O}/k_{k}.json','w'));print(k,r['n'],len(r['starr']),r['kopf'],list(r['posen']['stehend']['bones']),round(time.time()-t),flush=True)
+    if len(sys.argv)>1: sys.exit()
+    for k,(i,m) in G.items():
+        r=pg.evaluate('([i,m])=>BK.geweih(i,m)',[i,m]);json.dump(r,open(f'{O}/g_{k}.json','w'));print(k,[(x['n'],'map' in x) for x in r],flush=True)
+    for k,e in S.items():
+        r=pg.evaluate('()=>BK.schaedel(%s)'%e);json.dump(r,open(f'{O}/s_{k}.json','w'));print(k,r.get('name'),r.get('cic'),r.get('medal'),r['schild'],[(x['n'],'map' in x,x['brett'],x['sk']) for x in r['L']],flush=True)

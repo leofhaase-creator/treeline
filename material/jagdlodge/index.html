@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Treeline Jagdlodge</title>
+<meta name="claude:search" content="Begehbare 3D-Jagdlodge für das Jagdspiel Treeline: Blockhaus mit Feldsteinkaminen, großer Halle, Galerie, Kaminzimmer, Rehzimmer und Raritätenkabinett. Man läuft in Ich-Sicht durch das Haus, schaut durch echte Fenster hinein und hinaus und wechselt zwischen Tag und Abend. Auf Podesten, Sockeln und Wandplätzen stellt man eigene Trophäen auf: ganze Stücke in verschiedenen Haltungen, Kopf-Schulter-Präparate, Schädel, Gruppen und Racks.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#12100c;color:#f6ecdb;font:500 17px/1.25 "Barlow Condensed","Arial Narrow",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:rgba(24,20,14,.62);border:1px solid rgba(255,240,210,.17);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:12px}
+button{font:600 17px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#f6ecdb;min-height:44px;padding:0 15px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #f0a040;outline-offset:2px}
+button.an{background:#d98a2b;color:#1b1207;border-color:#f0b050}
+#top{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#top>*{pointer-events:auto}
+#ort{padding:9px 15px;min-width:150px}#ort b{display:block;font-size:21px;font-weight:700}#ort span{opacity:.75;font-size:15px}
+.r{display:flex;gap:8px}
+#unten{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+#orte{display:flex;gap:7px;overflow-x:auto;padding:0 14px;pointer-events:auto;scrollbar-width:none;touch-action:pan-x}#orte button{flex:none}
+#platz{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:9px 10px 9px 16px;text-align:left;opacity:0;visibility:hidden;transition:opacity .25s;max-width:86vw;display:flex;gap:16px;align-items:center}#platz.an{opacity:1;visibility:visible;background:rgba(24,20,14,.72);color:#f6ecdb;border-color:rgba(255,240,210,.17)}#platz b{display:block;font-size:19px}#platz span{opacity:.75;font-size:15px;font-weight:500}#platz i{font-style:normal;background:#d98a2b;color:#1b1207;border-radius:8px;padding:11px 13px;white-space:nowrap}
+#ladt{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));padding:9px 14px;opacity:0;transition:opacity .3s;pointer-events:none}#ladt.an{opacity:1}
+#pan{position:fixed;z-index:3;top:calc(10px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right));width:min(352px,44vw);background:rgba(24,20,14,.84);display:none;flex-direction:column;overflow:hidden}#pan.an{display:flex}
+body.ein #top .r,body.ein #orte,body.ein #platz,body.ein #los{display:none!important}
+#pan button{border:1px solid rgba(255,240,210,.17);background:rgba(255,240,210,.07);border-radius:9px;font-size:16px;padding:0 12px}#pan button.an{background:#d98a2b;color:#1b1207;border-color:#f0b050}#pan button:disabled{opacity:.42;cursor:default}
+#pan header{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 14px}#pan .ti{flex:1;min-width:0}#pan .ti b{display:block;font-size:22px;line-height:1.1}#pan .ti span{opacity:.72;font-size:15px}#pan .ic{width:44px;padding:0;font-size:20px;flex:none}
+#pan .roll{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 14px 12px}#pan .roll *{touch-action:pan-y}
+#pan footer{display:flex;gap:7px;flex-wrap:wrap;padding:9px 14px 12px;border-top:1px solid rgba(255,240,210,.12)}#pan footer button{flex:1 1 auto}
+#pan section{margin:0 0 16px}#pan h3{font-size:15px;font-weight:600;opacity:.72;margin:12px 0 6px}#pan section>h3:first-child{margin-top:0}
+.seg{display:flex;border:1px solid rgba(255,240,210,.17);border-radius:10px;overflow:hidden}#pan .seg button{flex:1;border:0;border-radius:0;background:rgba(255,240,210,.05);padding:0 6px}#pan .seg button.an{background:#d98a2b}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips.fest{margin-bottom:10px}.chips+.chips{margin-top:14px}
+.slots{display:flex;flex-wrap:wrap;gap:7px}#pan .slot{position:relative;width:74px;height:60px;padding:0;overflow:hidden}#pan .slot.an{background:rgba(217,138,43,.3);box-shadow:inset 0 0 0 2px #f0b050}.slot span{color:#f6ecdb;position:absolute;left:6px;bottom:4px;font-size:14px}#pan .slot.plus{font-size:28px;border-style:dashed}
+#pan img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+#pan .breit{width:100%;margin-top:9px}
+.wahl{border-top:1px solid rgba(255,240,210,.12);padding-top:13px}.wk b{display:block;font-size:20px}.wk span{opacity:.75;font-size:15px}
+.med{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:7px;vertical-align:1px}.med.gold{background:#e8b83a}.med.silber{background:#c9ced4}.med.bronze{background:#b8743c}
+#pan input[type=range]{width:100%;height:44px;margin:0;accent-color:#e0922f;touch-action:none}#pan input.rot{accent-color:#c8461f}
+.klein{font-size:15px;opacity:.72;margin:4px 0 0}.klein+.chips,#pan .seg+.chips{margin-top:12px}
+.liste{display:flex;flex-direction:column;gap:7px}#pan .zl{display:flex;align-items:center;gap:10px;text-align:left;padding:5px 10px 5px 5px;min-height:62px;line-height:1.2}.zl img{flex:none;width:72px!important;height:54px!important}.zl b{display:block;font-size:17px}.zl span,.kz span{font-size:15px;opacity:.75;font-weight:500}.zl em{display:block;font-style:normal;font-size:14px;color:#f0b050;font-weight:500}
+#pan .kz{text-align:left;padding:10px 12px;line-height:1.2}.kz b{display:block;font-size:18px}.kb{display:flex;margin-top:6px}.kb img{width:52px!important;height:40px!important;margin-right:-6px}
+.plg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#pan .pl{padding:6px 6px 8px;line-height:1.15;text-align:left;min-width:0;display:flex;flex-direction:column;justify-content:flex-end}.pl .kb{height:44px;margin:0 0 4px;justify-content:center}.pl .kb{overflow:hidden;border-radius:6px}.pl .kb img{height:44px!important;margin:0;width:auto!important;flex:1 1 0;min-width:0;object-fit:cover!important}.pl .kb.leer{font-size:24px;align-items:center;opacity:.45}.pl b{font-size:15px}.pl span{font-size:14px;opacity:.72;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px),(orientation:portrait){#pan{top:auto;left:8px;right:8px;width:auto;height:50vh;bottom:calc(8px + env(safe-area-inset-bottom))}}
+@media(max-height:480px){#pan header{padding:5px 8px 3px 12px}#pan .ti b{font-size:19px}#pan button{min-height:40px}#pan footer{padding:6px 12px 8px}}
+#joy{position:fixed;width:116px;height:116px;border-radius:50%;border:1.5px solid rgba(255,240,210,.4);background:rgba(20,16,10,.25);display:none;pointer-events:none}#joy i{position:absolute;left:34px;top:34px;width:48px;height:48px;border-radius:50%;background:rgba(255,240,210,.55)}
+#lad{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 60%,#3b2614,#12100c 70%);display:grid;place-content:center;text-align:center;gap:14px;transition:opacity .7s;z-index:5}
+#lad h1{font-size:clamp(34px,7vw,52px);line-height:1;margin:0;font-weight:700}#lad p{margin:0;font-size:18px;opacity:.85}#bal{width:min(320px,70vw);height:6px;border-radius:3px;background:rgba(255,240,210,.16);margin:4px auto;overflow:hidden}#bal i{display:block;height:100%;width:0;background:#e0922f}
+#los{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:21px;min-height:54px;padding:0 28px;white-space:nowrap}
+#hilfe{position:fixed;left:50%;top:22%;transform:translateX(-50%);padding:10px 18px;opacity:0;transition:opacity .5s;pointer-events:none;text-align:center;max-width:88vw}#hilfe.an{opacity:1}
+@media(max-width:560px){button{padding:0 12px;font-size:16px}#ort{min-width:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="lad"><h1>Jagdlodge</h1><p id="lt">Haus wird geladen …</p><div id="bal"><i></i></div></div>
+<div id="top"><div id="ort" class="glass"><b>Jagdlodge</b><span>Rundflug</span></div><div class="r"><button id="ein" class="glass">Einrichten</button><button id="licht" class="glass">Abend</button><button id="flug" class="glass">Rundflug</button></div></div>
+<div id="hilfe" class="glass"></div><button id="platz" class="glass"><div><b></b><span></span></div><i>Einrichten</i></button><aside id="pan" class="glass" aria-label="Einrichten"></aside><div id="ladt" class="glass">Präparat wird geladen …</div>
+<button id="los" class="glass an">Haus betreten</button>
+<div id="unten"><div id="orte"></div></div><div id="joy"><i></i></div>
+<script src="three.min.js"></script>
+<script src="lodge.js"></script>
+<script src="praeparate.js"></script>
+</body></html>

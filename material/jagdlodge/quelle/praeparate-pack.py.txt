@@ -1,0 +1,144 @@
+import json,base64,numpy as np,os,hashlib,cv2,glob,shutil
+R='/home/claude/w/raw/';O='/home/claude/w/site/stk/';os.makedirs(O,exist_ok=True)
+f=lambda s,t:np.frombuffer(base64.b64decode(s),t)
+J={'koerper':{},'geweih':{},'schaedel':{},'modelle':{}}
+def tex(b,ext='jpg'):
+    h=hashlib.md5(b).hexdigest()[:10];p=O+f't{h}.{ext}'
+    if not os.path.exists(p):open(p,'wb').write(b)
+    return f't{h}.{ext}'
+def bodytex(raw):
+    a=np.frombuffer(raw,'u1').reshape(1024,1024,4);rgb=a[:,:,:3][:,:,::-1].copy();m=(a[:,:,3]>0)
+    k=np.ones((3,3),'f4')
+    for _ in range(14):
+        w=cv2.filter2D(m.astype('f4'),-1,k);c=cv2.filter2D(rgb.astype('f4')*m[:,:,None],-1,k);n=(~m)&(w>0);rgb[n]=np.clip(c[n]/w[n][:,None],0,255);m=m|n
+    mean=np.median(rgb[a[:,:,3]>0],0);rgb[~m]=mean
+    return tex(cv2.imencode('.jpg',rgb,[1,88])[1].tobytes())
+class Bin:
+    def __init__(s):s.b=b''
+    def add(s,a):
+        while len(s.b)%4:s.b+=b'\0'
+        o=len(s.b);s.b+=a.tobytes();return o
+def qp(B,P):
+    lo=P.min(0);ex=np.maximum(P.max(0)-lo,1e-6);return dict(p=B.add(np.round((P-lo)/ex*65535).astype('u2')),lo=[round(float(x),5) for x in lo],ex=[round(float(x),5) for x in ex])
+def qn(B,N,e=None):
+    n=np.zeros((len(N),4),'i1');n[:,:3]=np.round(np.nan_to_num(N)*127);
+    if e is not None:n[:,3]=e*127
+    return B.add(n)
+def netz(B,P,N,I,uv=None,c=None,e=None):
+    r=dict(nv=len(P),ni=len(I.ravel()),q=qn(B,N,e),i=B.add(I.ravel().astype('u2' if len(P)<65536 else 'u4')),w=2 if len(P)<65536 else 4);r.update(qp(B,P))
+    if uv is not None:r['u']=B.add(np.round(np.clip(uv,0,1)*65535).astype('u2'))
+    if c is not None:r['c']=B.add(c.astype('u1'))
+    return r
+def xf(M,P):M=np.array(M).reshape(4,4).T;return P@M[:3,:3].T+M[:3,3]
+def nf(M,N):
+    M=np.array(M).reshape(4,4).T;A=np.linalg.inv(M[:3,:3]).T;q=N@A.T;return q/np.maximum(np.linalg.norm(q,axis=1,keepdims=True),1e-9)
+def roh(o):
+    n=o['n'];P=f(o['p'],'f4').reshape(-1,3);N=f(o['q'],'f4').reshape(-1,3);I=f(o['i'],'u4').reshape(-1,3)
+    if o.get('flip'):I=I[:,::-1]
+    return P,N,I,(f(o['uv'],'f4').reshape(-1,2) if 'uv' in o else None),(f(o['c'],'u1').reshape(-1,4)[:,:4] if 'c' in o else None)
+def eins(B,o,scale=1.,M=None):
+    P,N,I,uv,c=roh(o)
+    if M is not None:P=xf(M,P);N=nf(M,N)
+    r=netz(B,P*scale,N,I,uv,c);r['rau']=round(o['rau'],2)
+    if 'map' in o:r['map']=tex(base64.b64decode(o['map']))
+    if 'nor' in o:r['nor']=tex(base64.b64decode(o['nor']))
+    return r,P*scale
+def clip(P,N,uv,e,I,z0):
+    A=np.hstack([P,N,uv,e[:,None]]).astype('f8');d=P[:,2]-z0;out=[];V=list(A);cache={}
+    def cut(a,b):
+        k=(min(a,b),max(a,b))
+        if k not in cache:t=d[a]/(d[a]-d[b]);V.append(A[a]*(1-t)+A[b]*t);cache[k]=len(V)-1
+        return cache[k]
+    rand=[]
+    for t in I:
+        s=[d[i]>=0 for i in t];k=sum(s)
+        if k==3:out.append(list(t))
+        elif k:
+            poly=[]
+            for j in range(3):
+                a,b=t[j],t[(j+1)%3]
+                if s[j]:poly.append(a)
+                if s[j]!=s[(j+1)%3]:poly.append(cut(a,b))
+            for j in range(1,len(poly)-1):out.append([poly[0],poly[j],poly[j+1]])
+    V=np.array(V);I=np.array(out);u,inv=np.unique(I,return_inverse=True);V=V[u];I=inv.reshape(-1,3);V[:,3:6]/=np.maximum(np.linalg.norm(V[:,3:6],axis=1,keepdims=True),1e-9)
+    return V[:,:3],V[:,3:6],V[:,6:8],V[:,8]>.5,I
+Z={'hirsch':.40,'damhirsch':.315,'rehbock':.225,'keiler':.41,'bache':.365,'fuchs':.115}
+KB={};KM={}
+for p in sorted(glob.glob(R+'k_*.json')):
+    k=os.path.basename(p)[2:-5];d=json.load(open(p));B=Bin();I=f(d['i'],'u4').reshape(-1,3);uv=f(d['uv'],'f4').reshape(-1,2);e=f(d['eye'],'u1')
+    if uv.min()<-.01 or uv.max()>1.01:print('UV!',k,uv.min(),uv.max())
+    r=dict(nv=d['n'],ni=I.size,i=B.add(I.ravel().astype('u2')),u=B.add(np.round(np.clip(uv,0,1)*65535).astype('u2')),tex=bodytex(base64.b64decode(d['tex'])),kopf=d['kopf'],posen={},starr=[])
+    KB[k]={}
+    for h,q in d['posen'].items():
+        P=f(q['p'],'f4').reshape(-1,3).copy();N=f(q['q'],'f4').reshape(-1,3);b={n:list(m) for n,m in q['bones'].items()};off=np.zeros(3)
+        if h.startswith('h_'):
+            z=Z[k];P2,N2,u2,e2,I2=clip(P,N,uv,e.astype('f4'),I,z);cz=P2[P2[:,2]<z+1e-4];off=np.array([0,(cz[:,1].min()+cz[:,1].max())/2,z]);x=netz(B,P2-off,N2,I2,u2,None,e2);KB[k][h]=P2-off
+        else:
+            off[1]=(P[:,1].min()+.02) if h=='ruhend' else 0
+            if h=='ruhend':off[2]=(P[:,2].min()+P[:,2].max())/2
+            x=qp(B,P-off);x['q']=qn(B,N,e);KB[k][h]=P-off
+        for m in b.values():m[12]-=off[0];m[13]-=off[1];m[14]-=off[2]
+        x['b']={n:[round(v,6) for v in m] for n,m in b.items()};r['posen'][h]=x;KM[k,h]=b
+    if k in('keiler','fuchs'):
+        for o in d['starr']:
+            s,P=eins(B,o);s['b']=o['b'];r['starr'].append(s)
+    open(O+f'k_{k}.bin','wb').write(B.b);r['g']=len(B.b);J['koerper'][k]=r
+GP={}
+def ohne_doppel(L):
+    out=[]
+    for o in L:
+        if o['n']<30:continue
+        if out and out[-1]['n']==o['n'] and out[-1]['p']==o['p']:continue
+        out.append(o)
+    return out
+for p in sorted(glob.glob(R+'g_*.json')):
+    k=os.path.basename(p)[2:-5];B=Bin();L=[];Q=[]
+    for o in ohne_doppel(json.load(open(p))):s,P=eins(B,o);L.append(s);Q.append(P)
+    open(O+f'g_{k}.bin','wb').write(B.b);J['geweih'][k]=dict(teile=L,g=len(B.b));GP[k]=np.vstack(Q)
+SP={}
+def schaedel(k,L):
+    B=Bin();out=[];Q=[]
+    for o,M in L:
+        s,P=eins(B,o,.01,M);s['brett']=o.get('brett',0);out.append(s);Q.append(P) 
+    open(O+f's_{k}.bin','wb').write(B.b);J['schaedel'][k]=dict(teile=out,g=len(B.b));SP[k]=np.vstack(Q)
+for p in sorted(glob.glob(R+'s_*.json')):
+    k=os.path.basename(p)[2:-5];d=json.load(open(p));schaedel(k,[(o,None) for o in d['L']]);J['schaedel'][k].update(cic=d.get('cic'),name=d.get('name'),medal=d.get('medal'))
+    if k=='reh1':brett=[o for o in d['L'] if o['brett']]
+# Keilerwaffen: Gewehre und Haderer aus dem Keiler-Modell auf kleinem Schild
+kk=json.load(open(R+'k_keiler.json'));L=[]
+bP=f(brett[0]['p'],'f4').reshape(-1,3);bc=(bP.min(0)+bP.max(0))/2;S=np.diag([.72,.5,.8,1.]);S[1,3]=-bc[1]*.5;L.append((brett[0],S.T.ravel()))
+for j,o in enumerate(kk['starr']):
+    M=kk['posen']['h_gerade']['bones'][o['b']];P,N,I,uv,c=roh(o);W=xf(M,P);m=W.mean(0);U,s_,Vt=np.linalg.svd(W-m,full_matrices=False);side=1 if m[0]>0 else -1;low=j<2
+    print('zahn',o['b'],m.round(3),'laenge',np.ptp(W@Vt[0]),np.ptp(W@Vt[1]))
+    a=Vt[0]*np.sign(Vt[0][1] or 1);b=Vt[1];q=W@b-m@b;l=W@a-m@a;end=np.abs(l)>np.abs(l).max()*.6
+    if q[end].mean()<0:b=-b        # Enden zeigen nach b: Bogen offen nach b
+    b=b*1.0;sc=100*(2.0 if low else 1.7);ax=np.array([-side*b,a,np.cross(-side*b,a)])   # Bogen nach außen gewölbt
+    A=np.eye(4);A[:3,:3]=ax*sc;c0=ax@m*sc;tx=side*(5.2 if low else 2.6);A[:3,3]=[tx-c0[0],(4 if low else -4.5)-c0[1],2.6-c0[2]]
+    M4=A@np.array(M).reshape(4,4).T;o=dict(o)
+    if 'c' in o:
+        cc=f(o['c'],'u1').reshape(-1,4).astype('f4');cc[:,:3]=cc[:,:3].mean(1,keepdims=True)/max(1,cc[:,:3].mean())*np.array([196,176,138])*.45+np.array([196,176,138])*.5;o['c']=base64.b64encode(np.clip(cc,0,255).astype('u1').tobytes()).decode()
+    if np.linalg.det(A[:3,:3])<0:o['flip']=not o.get('flip')
+    L.append((o,M4.T.ravel()))
+schaedel('keiler',L)
+# Modelle + Maße
+MOD={}
+def mod(id,art,k,g=None,s=None):MOD[id]=dict(art=art,k=k,g=g,s=s)
+for i in range(1,7):mod(f'rot{i}','rot','hirsch',f'rot{i}',f'rot{i}')
+for i in(3,5,6):mod(f'dam{i}','dam','damhirsch',f'dam{i}',f'dam{i}')
+for i in(1,4,6):mod(f'reh{i}','reh','rehbock',f'reh{i}',f'reh{i}')
+for a,k in[('rot','alttier'),('rot','kalb'),('dam','damtier'),('reh','ricke'),('reh','kitz'),('sau','bache'),('sau','frischling'),('fuchs','fuchs')]:mod(k,a,k)
+mod('keiler','sau','keiler',None,'keiler')
+for i,m in MOD.items():
+    m['box']={}
+    for h,P in KB[m['k']].items():
+        Q=[P]
+        if m['g']:Q.append(xf(KM[m['k'],h][J['koerper'][m['k']]['kopf']],GP[m['g']]))
+        Q=np.vstack(Q);m['box'][h]=[[round(float(x),3) for x in Q.min(0)],[round(float(x),3) for x in Q.max(0)]]
+    m['fuss']={}
+    for h,P in KB[m['k']].items():
+        if h.startswith('h_'):continue
+        F=P if h=='ruhend' else P[P[:,1]<.22*np.ptp(P[:,1]) if h!='aesend' else (P[:,1]<.22*np.ptp(P[:,1]))&(P[:,2]<np.quantile(P[:,2],.72))]
+        m['fuss'][h]=[round(float(x),3) for x in(F[:,2].min(),F[:,2].max(),np.abs(P[:,0]).max() if h=='ruhend' else np.quantile(np.abs(P[:,0]),.97))]
+    if m['s']:Q=SP[m['s']];m['box']['schaedel']=[[round(float(x),3) for x in Q.min(0)],[round(float(x),3) for x in Q.max(0)]]
+J['modelle']=MOD;json.dump(J,open(O+'stuecke.json','w'),separators=(',',':'))
+for i,m in MOD.items():print(i,{h:b[0][2] for h,b in m['box'].items() if h.startswith('h_')},m['fuss'])
