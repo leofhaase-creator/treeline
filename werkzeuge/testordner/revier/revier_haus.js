@@ -116,6 +116,10 @@ isleLoadAssets=async function(){if(LODGE.loading||LODGE.ready)return;LODGE.loadi
 lodgeEnter=function(quick,at){const go=()=>{const p=huette.welt(at==='stand'?3.3:0,at==='stand'?-2.7:2.4);if(huette.da&&!huette.A)takt();if(huette.da&&!huette.A)bauNah(huette);PL.onFoot=true;PL.crouch=false;PL.x=p.x;PL.z=p.z;yaw=at==='stand'?Math.PI:0;pitch=-.05;optWant=null;
     H.stand=.45;boden=0;H.ankunft=.45;cam.position.set(p.x,huette.y+.45+1.68,p.z);document.body.classList.add('walk');scatterGrass(p.x,p.z,52,grassFilter);placeSun(p.x,p.z);spawnT=Math.max(typeof spawnT==='number'?spawnT:0,2)};if(quick)go();else fadeDo(go)};
 lodgeLeave=function(){LODGE.in=false;document.body.classList.remove('inLodge')};
+// Jagdschein (Story): die Schritte in der Lodge fragen nach LODGE.in und den alten Zielen – hier zählt, ob man in der begehbaren Hütte ist
+if(typeof STUT_STEPS!=='undefined'){const schritt=(id,o)=>{const q=STUT_STEPS.find(q=>q.id===id);if(q)Object.assign(q,o(q))},an=l=>!!actTarget&&actTarget.k==='rv'&&actTarget.label===l,drin=()=>H.drin===huette;
+  schritt('laufen',q=>{const d=q.done;return {done:()=>d()||drin()}});schritt('betreten',q=>{const z=q.ziel;return {t:'Jagdhütte betreten',d:'Geh die Stufen hoch und durch die offene Tür in die Jagdhütte.',pc:'Geh die Stufen hoch und durch die offene Tür in die Jagdhütte.',ziel:()=>drin()?null:z(),done:drin}});
+  for(const [id,l] of [['schrank','Waffenschrank öffnen'],['bett','Schlafen'],['tv','Fernseher: alle Schüsse'],['tuer','Zum Schießstand']])schritt(id,()=>({el:()=>an(l)?'act':null}));schritt('tuer',()=>({done:()=>!!STUT.f.tuer||an('Zum Schießstand')}))}
 // ---------- Trophäen: Giebel (fester Schmuck) und Wand (Stücke des Spielers) ----------
 function loesen(g){if(!g)return;if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.isMesh&&o.geometry&&!HT.geteilt(o.geometry))o.geometry.dispose()})}
 const GIEBEL={st:6,seed:271828,kg:.97};                                      // starker Sechzehnender, immer derselbe; zählt nicht zu den Trophäen des Spielers
