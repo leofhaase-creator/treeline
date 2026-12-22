@@ -335,7 +335,15 @@ function grenzen(){if(B.grenzG){grp.remove(B.grenzG);B.grenzG.traverse(o=>{if(o.
       L.push([x,heightAt(x,z)-.12-rnd()*.22,z,Math.atan2(-nx,-nz)+(rnd()-.5)*.35,(rnd()-.5)*.15,(rnd()-.5)*.17])}t-=D}}
   B.pfahlListe=L;if(!B.pfahlGeo){B.pfahlGeo=M.grenzpfahl();const s=M.grenzschild();B.pfahlSchild=s}
   for(const m of instanzen(B.pfahlGeo,L))G.add(m);for(const m of instanzen({s:B.pfahlSchild.geo},L.filter((q,i)=>hsh(q[0]|0,q[2]|0,3)<.45),{mat:{s:B.pfahlSchild.mat}}))G.add(m);grp.add(G)}
-B.grenzen=grenzen;
+{const _g=grenzen;grenzen=function(){_g();lodgeSchild()}}B.grenzen=()=>grenzen();
+// Schild auf dem Lodge-Grundstück, sobald die Gutsfelder gekauft sind: steht an der Zufahrt, Blick zur Landstraße
+function lodgeSchild(){const an=R0.besitz.has('guts');if(!B.lodgeS){if(!an)return;const p=R0.PLAETZE.find(p=>p.id==='lodge'),x=p.x+5.5,z=p.z-p.d/2-1.6,s=B.lodgeS=M.holzschild('Hier entsteht später','deine Jagdlodge');s.position.set(x,heightAt(x,z)-.06,z);s.rotation.y=Math.PI-.12;s.traverse(o=>{o.castShadow=o.isMesh});grp.add(s)}B.lodgeS.visible=an}
+// Wechsel der Sauen: schmaler, festgetretener Pfad am Boden (ein Netz für alle)
+function wechselBauen(){const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d'),im=x.createImageData(64,128);for(let j=0;j<128;j++)for(let i=0;i<64;i++){const u=Math.abs(i/63-.5)*2,n=vnoise(i/7,j/7)*.5+vnoise(i/3,j/3+5)*.3,o=(j*64+i)*4,h=.55+n*.5;im.data[o]=92*h;im.data[o+1]=70*h;im.data[o+2]=46*h;im.data[o+3]=255*Math.max(0,Math.min(1,(1-u)*1.9-.15-n*.5))*.92}x.putImageData(im,0,0);
+  for(let k=0;k<9;k++){const a=22+(k*13)%21,b=8+k*14;x.fillStyle='rgba(26,17,9,.55)';for(const s of [-1,1]){x.beginPath();x.ellipse(a+s*2.3,b,1.7,4,s*.16,0,6.3);x.fill()}}const t=new THREE.CanvasTexture(c);t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;const p=[],u=[],n=[],ix=[];
+  for(const w of R0.WECHSEL){const l=R0.glatt(w.l,1.2);let s=0,o=-1;for(let i=0;i<l.length;i++){const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,br=.36+.12*vnoise(i/5,3);if(i)s+=Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]);if(R0.wegAbst(l[i][0],l[i][1])<1.7){o=-1;continue}
+      const q=p.length/3;for(const e of [-1,0,1]){const X=l[i][0]+nx*br*e,Z=l[i][1]+nz*br*e;p.push(X,heightAt(X,Z)+.03,Z);u.push((e+1)/2,s/1.6);n.push(0,1,0)}if(o>=0)for(const e of [0,1])ix.push(o+e,o+e+1,q+e,q+e,o+e+1,q+e+1);o=q}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setIndex(ix);const m=B.wechselM=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));m.receiveShadow=true;m.renderOrder=1;grp.add(m)}
 function tafelBauen(){const L=ISLE.lodge,t=B.tafel=M.reviertafel(),x=L.x-11.5,z=L.z+7;t.position.set(x,heightAt(x,z)-.05,z);t.rotation.y=.55;grp.add(t);B.tafelPos={x,z}}
 // ---------- Licht am Abend ----------
 let lichtT=0;
@@ -382,7 +390,7 @@ function aufbau(){if(B.fertig){treeGrid=B.tg;bushGrid=B.bg;return}const t0=now()
   hausMasse();bodenMat=bodenMaterial();if(typeof JL!=='undefined')JL.patch(bodenMat,'g',{dirt:true});grobBauen();ringBauen();typenAnlegen();festBauen();atlasBauen();AT.namen.forEach((n,i)=>baumBacken(i));
   moorBauen();FRU.kf={value:new THREE.Vector4(24,30,82,96)};FRU.de={value:new THREE.Vector4(.8,56,92,10)};FRU.k0=25;
   {const g=new THREE.PlaneGeometry(1,1);g.translate(0,.5,0);const no=g.attributes.normal;for(let i=0;i<4;i++)no.setXYZ(i,0,1,0);const uv=new THREE.InstancedBufferAttribute(new Float32Array(6000*2),2);uv.setUsage(THREE.DynamicDrawUsage);g.setAttribute('zelle',uv);FRU.uv=uv;FRU.cap=6000;FRU.karte=new THREE.InstancedMesh(g,kartenMat(),FRU.cap);FRU.karte.instanceMatrix.setUsage(THREE.DynamicDrawUsage);FRU.karte.count=0;FRU.karte.frustumCulled=false;grp.add(FRU.karte)}
-  deckeBauen();ortBauen();plaetzeBauen();tafelBauen();grenzen();for(const _ of feldGen(typeof JL!=='undefined'?JL.monat:9));FRU.soll=FRU.mo;B.fertig=true;B.stat.aufbauMs=Math.round(now()-t0);
+  deckeBauen();ortBauen();plaetzeBauen();wechselBauen();tafelBauen();grenzen();for(const _ of feldGen(typeof JL!=='undefined'?JL.monat:9));FRU.soll=FRU.mo;B.fertig=true;B.stat.aufbauMs=Math.round(now()-t0);
   if(typeof JL!=='undefined')JL.onMonat(()=>{// je Auftrag nur einer in der Schlange, der Monat wird erst beim Ausführen gelesen (ein Jahr schlafen = 12 Wechsel auf einmal)
     if(JL.monat===FRU.soll)return;FRU.soll=JL.monat;const da=k=>Q.some(q=>q.key===k);if(!da('feld'))auftrag('feld',()=>-1,()=>feldGen(JL.monat));for(let i=0;i<AT.namen.length;i++)if(!da('bild'+i))auftrag('bild'+i,()=>1,function*(){baumBacken(i);yield})})}
 // Einmal alles Nötige zur Grafikkarte schicken, solange das Ladebild steht (sonst ruckelt der erste Blick auf den Ort)

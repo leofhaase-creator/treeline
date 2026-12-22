@@ -1,0 +1,8 @@
+// Bilder: kleine Karte, große Karte, Reviertafel mit einigen gekauften Flächen (VOR = Namensvorsatz)
+const V=typeof VOR==='undefined'?'neu':VOR,K=typeof KAUF==='undefined'?['feld']:KAUF;
+await S.pg.q(`REVIER.besitz.clear();['wald',...${JSON.stringify(K)}].forEach(i=>REVIER.besitz.add(i));REVIER.WELTB.grenzen();SH.money=100000;shopSave();ISLE.cur=null;isleSetup();const p0=${JSON.stringify(typeof ORT==='undefined'?[176,-195]:ORT)};PL.x=p0[0];PL.z=p0[1];PL.onFoot=true;cam.position.x=PL.x;cam.position.z=PL.z;1`);
+await S.pg.until('REVIER.KARTENBILD.fertig()&&REVIER.KARTENBILD.bereit',50).catch(()=>0);
+await S.pg.q("mmDraw();1");const d=await S.pg.q("document.getElementById('mmCv').toDataURL('image/png')");
+require=globalThis.require||process.mainModule.require;process.mainModule.require('fs').writeFileSync((process.env.BILDER||'/tmp/')+V+'_mini.png',Buffer.from(d.split(',')[1],'base64'));
+await S.pg.q("toggleMap();1");await S.pg.until('REVIER.KARTENBILD.fertig()',30).catch(()=>0);await S.pg.q("mapRender();document.getElementById('mapLeg').classList.add('auf');1");await W(700);await S.bild(V+'_gross');
+await S.pg.q("document.getElementById('mapLeg').classList.remove('auf');toggleMap();REVIER.SPIEL.tafelAuf();1");await S.pg.until('REVIER.KARTENBILD.fertig()',30).catch(()=>0);await S.pg.q("REVIER.SPIEL.tafelNeu();1");await W(500);await S.bild(V+'_tafel');await S.pg.q("REVIER.SPIEL.tafelZu();1");return S.pg.errs

@@ -3,7 +3,7 @@
 // Wird direkt nach world.js geladen (vor allen anderen Spiel-Skripten), damit Hütte, Kanzel und Grenzen von Anfang an stimmen.
 // „Revier hinter der Insel“: isIsle() bleibt wahr, aber ISLE (Hütte/Kanzel), ISL, heightAt und forestD beschreiben das Festland-Revier.
 // Dadurch laufen Waffenschrank, Bett, Fahrzeuge, Schlachthaus, Kirrung, Bauen, Uhr und Jahreszeiten ohne Kopie weiter.
-// Version 2: fünf Flächen als unregelmäßige Vielecke. Jede Grenze ist EINE Linie (KANTEN), die sich beide Nachbarn teilen – darum gibt es keine Lücke und keine Überlappung.
+// Version 2: sieben Flächen als unregelmäßige Vielecke. Jede Grenze ist EINE Linie (KANTEN), die sich beide Nachbarn teilen – darum gibt es keine Lücke und keine Überlappung.
 //   Zu welcher Fläche ein Punkt gehört, steht in einem 1-m-Raster (FA). Nur in den Zellen direkt an einer Grenze wird genau am Vieleck gerechnet.
 // Alles hier ist aus dem Startwert SEED berechnet: gleicher Startwert = gleiche Landschaft. x nach Osten, z nach Süden (−z = Norden).
 // Einziger globaler Name aller Revier-Dateien: REVIER.
@@ -30,6 +30,7 @@ const inhalt=p=>{let s=0;for(let i=0,j=p.length-1;i<p.length;j=i++)s+=p[j][0]*p[
 // ---------- Grenzen: Knoten und Kanten. art: wald (Waldkante) · hecke · graben · weg (Grenze am Weg) · feld (Feldrain) ----------
 const P={w1:[-196,-176],w2:[176,-222],w3:[214,182],w4:[-206,196],s1:[664,-226],f1:[728,-150],f2:[640,352],m2:[470,300],m1:[196,316],m3:[-110,396],m4:[-84,762],m5:[388,762],
   st1:[246,-640],st2:[620,-636],r1:[-740,-352],r2:[-760,284]};
+const STR_P=[[-1300,-640],[-980,-590],[-760,-560],[-420,-548],[-120,-520],[80,-496],[200,-486],[300,-474],[400,-470],[500,-473],[600,-488],[760,-520],[940,-560],[1160,-620],[1300,-650]];   // Landstraße
 const KANTEN={
   wn:{art:'wald',a:'w1',b:'w2',p:[[-140,-206],[-70,-214],[0,-196],[80,-188],[130,-212]]},
   wf:{art:'wald',a:'w2',b:'w3',p:[[206,-172],[212,-110],[194,-50],[190,10],[203,61],[228,110],[230,150]]},
@@ -52,15 +53,32 @@ const KANTEN={
   rw:{art:'wald',a:'r1',b:'r2',p:[[-806,-290],[-838,-200],[-820,-110],[-796,-20],[-810,80],[-822,180]]},
   ru:{art:'wald',a:'r2',b:'w4',p:[[-690,306],[-600,292],[-500,262],[-410,254],[-330,262],[-260,240]]}};
 {let i=1;for(const k in KANTEN){const e=KANTEN[k];e.id=k;e.l=natur([P[e.a],...e.p,P[e.b]],5,7,i++)}}
+// Hecken und Gräben hängen an den ursprünglichen Grenzlinien (vor dem Teilen)
+const LINIEN=Object.values(KANTEN).map(k=>({art:k.art,l:k.l}));
+// ---------- Revier 3: Gutsfelder und Moorfelder ----------
+// Wo die neuen Flächen an eine alte Grenze stoßen, wird diese Linie nur geteilt: dieselben Punkte, also derselbe Verlauf. Neue Kanten haben „neu“ und ändern weder Felder noch Wald.
+function teilen(id,neuId,knoten,nah){const e=KANTEN[id],l=e.l;let k=1;for(let i=1;i<l.length-1;i++)if(nah(l[i])<nah(l[k]))k=i;P[knoten]=l[k].slice();KANTEN[neuId]={art:e.art,a:knoten,b:e.b,id:neuId,l:l.slice(k)};e.b=knoten;e.l=l.slice(0,k+1)}
+const STR_L=glatt(STR_P,6),RAIN=5.8;                                       // Grenze am Südrand der Landstraße: so weit neben der Straßenmitte
+const nebenStr=(x,m)=>{let b=null;for(let i=1;i<STR_L.length;i++){const a=STR_L[i-1],c=STR_L[i];if(x>=a[0]&&x<=c[0]){const t=(x-a[0])/(c[0]-a[0]),L=Math.hypot(c[0]-a[0],c[1]-a[1]);b=[x-(c[1]-a[1])/L*m,a[1]+(c[1]-a[1])*t+(c[0]-a[0])/L*m];break}}return b};
+teilen('sw','swn','g1',q=>Math.abs(q[1]-nebenStr(q[0],RAIN)[1])+(q[1]<nebenStr(q[0],RAIN-2)[1]?50:0));
+teilen('ru','rus','h1',q=>Math.hypot(q[0]+566,q[1]-284));
+P.g2=nebenStr(-790,RAIN);P.h2=[-462,722];
+{const n=(id,o,amp,s)=>{o.id=id;o.neu=1;o.l=natur([P[o.a],...o.p,P[o.b]],5,amp,s);KANTEN[id]=o};
+  n('gw',{art:'feld',a:'r1',b:'g2',p:[[-766,-384],[-800,-414],[-806,-470],[-798,-520]]},5,41);
+  n('hw',{art:'wald',a:'h1',b:'h2',p:[[-548,330],[-530,396],[-504,450],[-502,512],[-514,590],[-498,664]]},5,42);
+  n('hs',{art:'wald',a:'h2',b:'m4',p:[[-400,748],[-330,758],[-262,764],[-190,756],[-134,764]]},5,44);
+  const p=[];for(let x=-760;x<P.g1[0]-14;x+=22)p.push(nebenStr(x,RAIN));n('gn',{art:'weg',a:'g2',b:'g1',p},.5,43)}
 const umriss=L=>{const o=[];for(const s of L){const r=s[0]==='-',l=KANTEN[r?s.slice(1):s].l,q=r?l.slice().reverse():l;for(let i=0;i<q.length-1;i++)o.push(q[i])}return o};
-// ---------- Die fünf Flächen ----------
+// ---------- Die sieben Flächen (Preise: revier_preise.js) · mitte = Platz der Beschriftung auf der Karte ----------
 const FL=[
-  {id:'wald',name:'Waldstück',preis:0,k:['wn','wf','ws','wr'],text:'Mischwald mit kleiner Lichtung, Kanzel und Jagdhütte.',viel:'Rehwild',wenig:'Sauen',bes:'ruhig, kurze Schüsse, einige Füchse'},
-  {id:'feld',name:'Feldflur',preis:25000,k:['fs','fn','fo','fu','fm','fw','-wf'],text:'Mais, Weizen, Raps, Rüben und Wiesen mit Hecken und Feldwegen.',viel:'Damwild, Rehwild',wenig:'Fuchs',bes:'Sauen im Sommer im hohen Mais, nach der Ernte sind sie weg'},
-  {id:'stadt',name:'Stadtrand',preis:60000,k:['sw','sn','so','-fs'],text:'Wiesen und Feldgehölze am Ortsrand von Hollerbrück.',viel:'Rehwild, Fuchs',wenig:'Sauen, kein Rotwild',bes:'tags kaum Wild zu sehen, ab der Dämmerung viel'},
-  {id:'moor',name:'Moor',preis:90000,k:['mn','mw','mu','mo','fm'],text:'Birken, Schilf und dunkle Wasserlöcher. Feste Wege – daneben sinken Fahrzeuge ein.',viel:'Sauen',wenig:'Rehwild',bes:'die stärksten Keiler'},
-  {id:'rotwild',name:'Rotwild-Wald',preis:150000,k:['rn','rw','ru','wr'],text:'Hoher Altwald mit Dickungen und einer Waldwiese als Brunftplatz.',viel:'Rotwild',wenig:'Rehwild, etwas Damwild',bes:'sehr scheu; Brunft im September und Oktober auf der Waldwiese'}];
-FL.forEach((f,i)=>{f.nr=i+1;f.poly=umriss(f.k);f.ha=inhalt(f.poly)/1e4;const b=f.b={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};let sx=0,sz=0;for(const [x,z] of f.poly){b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z);sx+=x;sz+=z}f.mx=sx/f.poly.length;f.mz=sz/f.poly.length;
+  {id:'wald',name:'Waldstück',k:['wn','wf','ws','wr'],text:'Mischwald mit kleiner Lichtung, Kanzel und Jagdhütte.',viel:'Rehwild',wenig:'Sauen',bes:'ruhig, kurze Schüsse, einige Füchse'},
+  {id:'feld',name:'Feldflur',k:['fs','fn','fo','fu','fm','fw','-wf'],text:'Mais, Weizen, Raps, Rüben und Wiesen mit Hecken und Feldwegen.',viel:'Damwild, Rehwild',wenig:'Fuchs',bes:'Sauen im Sommer im hohen Mais, nach der Ernte sind sie weg'},
+  {id:'stadt',name:'Stadtrand',k:['sw','swn','sn','so','-fs'],text:'Wiesen und Feldgehölze am Ortsrand von Hollerbrück.',viel:'Rehwild, Fuchs',wenig:'Sauen, kein Rotwild',bes:'tags kaum Wild zu sehen, ab der Dämmerung viel'},
+  {id:'moor',name:'Moor',k:['mn','mw','mu','mo','fm'],text:'Birken, Schilf und dunkle Wasserlöcher. Feste Wege – daneben sinken Fahrzeuge ein.',viel:'Sauen',wenig:'Rehwild',bes:'die stärksten Keiler'},
+  {id:'rotwild',name:'Rotwild-Wald',k:['rn','rw','ru','rus','wr'],text:'Hoher Altwald mit Dickungen und einer Waldwiese als Brunftplatz.',viel:'Rotwild',wenig:'Rehwild, etwas Damwild',bes:'sehr scheu; Brunft im September und Oktober auf der Waldwiese'},
+  {id:'guts',name:'Gutsfelder',mitte:[-330,-462],k:['gn','-sw','-wn','rn','gw'],text:'Große Felder unter der Landstraße mit Gehölzen, einer stillen Wiese und dem Grundstück für deine spätere Jagdlodge.',viel:'Damwild mit starken Schauflern',wenig:'Rehwild, Sauen',bes:'Damwild-Brunft im Oktober und November auf der Brunftwiese; abends wechselt manchmal Rotwild herüber'},
+  {id:'moorfeld',name:'Moorfelder',mitte:[-352,470],k:['rus','-ws','-fw','mn','mw','-hs','-hw'],text:'Mais, Weizen und Raps zwischen Wald und Moor.',viel:'Sauen in der Nacht, Rehwild',wenig:'Fuchs',bes:'Sauen ziehen in der Dämmerung auf festen Wechseln aus dem Moor ins Feld; nach der Ernte wenig Wild'}];
+FL.forEach((f,i)=>{f.preis=REVIER_PREISE[f.id];f.nr=i+1;f.poly=umriss(f.k);f.ha=inhalt(f.poly)/1e4;const b=f.b={x0:1e9,x1:-1e9,z0:1e9,z1:-1e9};let sx=0,sz=0;for(const [x,z] of f.poly){b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z);sx+=x;sz+=z}f.mx=sx/f.poly.length;f.mz=sz/f.poly.length;if(f.mitte)[f.mx,f.mz]=f.mitte;
   const mein=f.k.map(k=>k.replace('-',''));f.nb=FL.filter(g=>g!==f&&g.k.some(k=>mein.includes(k.replace('-','')))).map(g=>g.id)});
 const BY=Object.fromEntries(FL.map(f=>[f.id,f]));
 // Äußerer Rand der ganzen Karte: Graben mit dichtem Wald dahinter
@@ -92,7 +110,7 @@ const WEGE=[
   // Moorwege (Revier 2b): Westen – Südosten und Norden – Süden, kreuzen sich mit dem alten Damm in der Mitte des Moors. Immer am Ende der Liste, damit alle anderen Wege ihre Form behalten.
   {b:1.5,p:[[-221,476],[-150,472],[-92,488],[-22,512],[48,546],[108,562],[166,576],[204,612],[246,642],[306,654],[372,652],[440,664],[520,674],[604,688]],moor:1},
   {b:1.45,p:[[164,830],[178,784],[192,736],[198,690],[194,640],[176,592],[180,540],[166,494],[140,452],[122,410],[116,372],[86,350],[36,343],[-44,341],[-126,345],[-176,352],[-206,361]],moor:1}];
-const STR={b:3.1,p:[[-1300,-640],[-980,-590],[-760,-560],[-420,-548],[-120,-520],[80,-496],[200,-486],[300,-474],[400,-470],[500,-473],[600,-488],[760,-520],[940,-560],[1160,-620],[1300,-650]]};
+const STR={b:3.1,p:STR_P};
 WEGE.forEach((w,i)=>{w.l=natur(w.p,4,w.zu?.2:1,60+i);w.s=i+1});STR.l=glatt(STR.p,6);
 const strZ=x=>{const l=STR.l;if(x<=l[0][0])return l[0][1];let a=0,b=l.length-1;while(b-a>1){const m=(a+b)>>1;if(l[m][0]<x)a=m;else b=m}const t=Math.min(1,(x-l[a][0])/(l[b][0]-l[a][0]));return l[a][1]+(l[b][1]-l[a][1])*t};
 // ---------- Felder: grobe Umrisse; die genaue Grenze entsteht im Raster (Abstand zu Wegen, Grenzen, Plätzen; Ecken rund, Ränder ausgefranst) ----------
@@ -104,14 +122,14 @@ const FELDER=[
   {id:'rueben',art:'rueben',f:'feld',name:'Rübenfeld',rw:.05,p:[[202,60],[290,62],[340,48],[404,36],[415,120],[400,182],[300,189],[200,180]]},
   {id:'weizen2',art:'weizen',f:'feld',name:'Weizenfeld am Moor',rw:.12,p:[[200,206],[300,203],[404,200],[394,322],[200,336]]},
   {id:'mais2',art:'mais',f:'feld',name:'Südmais',rw:-.04,p:[[386,214],[500,206],[600,214],[712,206],[712,320],[380,330]]},
-  {id:'blick',art:'weizen',f:'',name:'Feld am Waldrand',rw:1.3,p:[[14,-498],[100,-486],[186,-478],[190,-380],[182,-262],[120,-246],[58,-268],[34,-330],[16,-380]]},
+  {id:'blick',art:'weizen',f:'guts',name:'Feld am Waldrand',rw:1.3,p:[[14,-498],[100,-486],[186,-478],[190,-380],[182,-262],[120,-246],[58,-268],[34,-330],[16,-380]]},
   {id:'nordwest',art:'raps',f:'',name:'Nordwestfeld',rw:.1,p:[[-330,-700],[-240,-738],[-150,-716],[-122,-630],[-140,-545],[-310,-540],[-352,-620]]},
   {id:'nord',art:'mais',f:'',name:'Nordfeld',rw:.14,p:[[-84,-680],[-10,-722],[90,-712],[176,-664],[160,-590],[176,-490],[-94,-520],[-104,-600]]},
-  {id:'west',art:'weizen',f:'',name:'Westfeld',rw:.02,p:[[-760,-530],[-640,-540],[-506,-536],[-516,-430],[-560,-330],[-640,-346],[-700,-388],[-776,-420]]},
-  {id:'west2',art:'rueben',f:'',name:'Feld am Rotwild-Wald',rw:.06,p:[[-470,-534],[-370,-532],[-262,-516],[-246,-450],[-296,-390],[-330,-300],[-400,-326],[-510,-330]]},
-  {id:'mitte',art:'raps',f:'',name:'Feld zwischen Wald und Moor',rw:-.03,p:[[-150,222],[0,226],[110,214],[198,212],[206,312],[60,318],[-60,316],[-176,320]]},
-  {id:'suedwest',art:'mais',f:'',name:'Südwestfeld',rw:1.5,p:[[-506,330],[-430,282],[-330,292],[-244,272],[-210,360],[-240,480],[-360,506],[-452,484],[-480,410]]},
-  {id:'suedwest2',art:'weizen',f:'',name:'Feld an der Moorkante',rw:.2,p:[[-440,520],[-340,530],[-226,520],[-210,640],[-252,740],[-340,716],[-420,690],[-478,610]]},
+  {id:'west',art:'weizen',f:'guts',name:'Westfeld',rw:.02,p:[[-760,-530],[-640,-540],[-506,-536],[-516,-430],[-560,-330],[-640,-346],[-700,-388],[-776,-420]]},
+  {id:'west2',art:'rueben',f:'guts',name:'Feld am Rotwild-Wald',rw:.06,p:[[-470,-534],[-370,-532],[-262,-516],[-246,-450],[-296,-390],[-330,-300],[-400,-326],[-510,-330]]},
+  {id:'mitte',art:'raps',f:'moorfeld',name:'Feld zwischen Wald und Moor',rw:-.03,p:[[-150,222],[0,226],[110,214],[198,212],[206,312],[60,318],[-60,316],[-176,320]]},
+  {id:'suedwest',art:'mais',f:'moorfeld',name:'Südwestfeld',rw:1.5,p:[[-506,330],[-430,282],[-330,292],[-244,272],[-210,360],[-240,480],[-360,506],[-452,484],[-480,410]]},
+  {id:'suedwest2',art:'weizen',f:'moorfeld',name:'Feld an der Moorkante',rw:.2,p:[[-440,520],[-340,530],[-226,520],[-210,640],[-252,740],[-340,716],[-420,690],[-478,610]]},
   {id:'suedost',art:'weizen',f:'',name:'Südostfeld',rw:.4,p:[[496,340],[600,330],[752,322],[764,380],[700,470],[620,540],[500,560]]},
   {id:'suedost2',art:'mais',f:'',name:'Feld am Südrand',rw:1.1,p:[[660,560],[752,480],[830,470],[812,640],[720,760],[600,790],[622,680]]},
   {id:'ost',art:'rueben',f:'',name:'Ostfeld',rw:1.55,p:[[724,-196],[774,-190],[782,-60],[774,54],[722,54],[716,-60]]},
@@ -129,8 +147,8 @@ const gasseAn=(f,x,z)=>{const v=-(x-f.mx)*Math.sin(f.rw)+(z-f.mz)*Math.cos(f.rw)
 // ---------- Hecken: an Grenzen mit art „hecke“ und zwischen Feldern, mit Lücken ----------
 const HECKEN=[[[214,-107],[262,-112],[330,-110],[414,-103]],[[440,-30],[520,-24],[604,-29],[694,-36]],[[412,100],[414,140],[404,196]],[[206,193],[300,196],[388,193]],[[420,199],[520,197],[610,203],[700,198]],
   [[-300,-560],[-352,-640],[-350,-720]],[[-112,-540],[-118,-630],[-104,-716]],[[-240,505],[-350,512],[-470,506]],[[490,570],[560,556],[618,548]],[[250,-300],[262,-350],[252,-410]]].map((p,i)=>({l:natur(p,3,1.8,80+i)}));
-for(const k in KANTEN)if(KANTEN[k].art==='hecke')HECKEN.push({l:KANTEN[k].l,g:1});
-const GRAEBEN=Object.values(KANTEN).filter(k=>k.art==='graben').map(k=>k.l);
+for(const k of LINIEN)if(k.art==='hecke')HECKEN.push({l:k.l,g:1});
+const GRAEBEN=LINIEN.filter(k=>k.art==='graben').map(k=>k.l);
 // Baumgruppen und Waldstücke außerhalb der Wälder (unregelmäßiger Umriss über Rauschen)
 const GEHOELZ=[{x:580,z:-27,rx:15,rz:10},{x:226,z:50,rx:9,rz:7},{x:478,z:-306,rx:44,rz:27},{x:262,z:-300,rx:30,rz:46},{x:590,z:-352,rx:26,rz:34},{x:404,z:-572,rx:74,rz:18},{x:560,z:-590,rx:44,rz:20},
   {x:-96,z:-318,rx:104,rz:88},{x:-200,z:-420,rx:78,rz:70},{x:-20,z:-352,rx:46,rz:36},{x:-680,z:-420,rx:0,rz:0},{x:-250,z:-255,rx:66,rz:40},
@@ -141,6 +159,10 @@ const KOLKE=[[86,424,17,11],[160,398,12,9],[-20,452,14,18],[62,502,20,12],[300,5
   for(let k=0;k<n;k++){const w=k/n*6.2832,c=Math.cos(w),s=Math.sin(w),r=.62+.85*fbm(c*1.3+i*7.7,s*1.3-i*3.1,3)+.1*Math.sin(w*3+i);p.push([x+c*a*r,z+s*b*r])}return {x,z,p,r:Math.max(a,b)*1.5}});
 const WALDWIESE={x:-512,z:52,rx:62,rz:42};                                // Brunftplatz
 const wieseR=(x,z)=>{const w=WALDWIESE,dx=(x-w.x)/w.rx,dz=(z-w.z)/w.rz;return Math.hypot(dx,dz)*(1+.75*(fbm(x/27+9,z/27-4,2)-.5))};
+const BRUNFTWIESE={x:-268,z:-320,rx:42,rz:33};                             // stille Wiese in den Gutsfeldern (Damwild, Oktober/November)
+// Feste Wechsel der Sauen: vom Einstand im Moor über den Weg ins Feld (revier_spiel.js, Zug der Sauen)
+const WECHSEL=[{id:'w1',feld:'suedwest',p:[[-46,424],[-92,412],[-140,404],[-178,398],[-208,392],[-238,384],[-262,372]]},{id:'w2',feld:'suedwest',p:[[-62,492],[-108,494],[-152,486],[-196,470],[-222,456],[-244,440],[-268,430]]},
+  {id:'w3',feld:'suedwest2',p:[[-52,604],[-98,592],[-144,580],[-180,584],[-208,592],[-236,604],[-262,612]]}].map((w,i)=>Object.assign(w,{l:natur(w.p,5,2.2,90+i)}));
 const dickung=(x,z)=>fbm(x/44+31,z/44-17,2);                              // > 0,6 = Dickung (junger, dichter Bestand)
 // ---------- Ort Hollerbrück: Grundstücke an der Straße, leicht verschieden ----------
 const ORT={name:'Hollerbrück',x0:336,x1:618,lots:[]};
@@ -151,7 +173,7 @@ const lotAn=(x,z,m)=>{m=m||0;for(const l of ORT.lots)if(x>l.x0-m&&x<l.x1+m&&z>l.
 const strasseAn=(x,z,m)=>x>STR.l[0][0]&&x<STR.l[STR.l.length-1][0]&&Math.abs(z-strZ(x))<STR.b+3+(m||0)&&abst(STR.l,x,z,12+(m||0))<STR.b+(m||0);
 // ---------- Raster ----------
 const oBE=(x,z)=>{const i=Math.floor(x-BE.x0),j=Math.floor(z-BE.z0);return i<0||j<0||i>=BE.w||j>=BE.h?-1:j*BE.w+i};
-let FA=null,DW=null,DS=null,DG=null,FS=null;   // Fläche (1–5, 0 fremd, 9 außerhalb der Karte, +128 = an einer Grenze) · Abstand zu Weg/Straße/Grenze (1/20 m) · weiche Feldmaske (0–255)
+let FA=null,DW=null,DS=null,DG=null,FS=null;   // Fläche (1–7, 0 fremd, 9 außerhalb der Karte, +128 = an einer Grenze) · Abstand zu Weg/Straße/Grenze (1/20 m) · weiche Feldmaske (0–255)
 // Vieleck zeilenweise füllen
 function fuellen(p,set){let z0=1e9,z1=-1e9;for(const q of p){z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}for(let j=Math.max(0,Math.floor(z0-BE.z0));j<=Math.min(BE.h-1,z1-BE.z0);j++){const zz=BE.z0+j+.5,X=[];for(let i=0,k=p.length-1;i<p.length;k=i++){const A=p[i],B=p[k];if((A[1]>zz)!==(B[1]>zz))X.push((B[0]-A[0])*(zz-A[1])/(B[1]-A[1])+A[0])}
   X.sort((q,r)=>q-r);for(let k=0;k+1<X.length;k+=2)for(let i=Math.max(0,Math.ceil(X[k]-BE.x0-.5));i<BE.w&&BE.x0+i+.5<X[k+1];i++)set(j*BE.w+i,i,j)}}
@@ -162,8 +184,8 @@ const kleiner=A=>(o,d)=>{const v=d*20;if(v<A[o])A[o]=v};
 function rasterFein(){const n=BE.w*BE.h,a=BE.a=new Uint8Array(n);FA=new Uint8Array(n).fill(9);DW=new Uint8Array(n).fill(255);DS=new Uint8Array(n).fill(255);DG=new Uint8Array(n).fill(255);FS=new Uint8Array(n);
   fuellen(KARTE,o=>{FA[o]=0});for(const f of FL)fuellen(f.poly,o=>{FA[o]=f.nr});
   const X=BE.x0+.5,Z=BE.z0+.5,mal=(l,R,cb)=>abstandMalen(l,R,cb,X,Z,1,BE.w,BE.h);
-  for(const k in KANTEN)mal(KANTEN[k].l,6,kleiner(DG));mal([...KARTE,KARTE[0]],6,kleiner(DG));
-  for(let o=0;o<n;o++)if(DG[o]<30)FA[o]|=128;
+  for(const k of LINIEN)mal(k.l,6,kleiner(DG));mal([...KARTE,KARTE[0]],6,kleiner(DG));
+  for(let o=0;o<n;o++)if(DG[o]<30)FA[o]|=128;for(const k in KANTEN)if(KANTEN[k].neu)mal(KANTEN[k].l,1.5,o=>{FA[o]|=128});   // neue Grenzen zählen nur für die Flächen, nicht für Felder und Wald
   // Wege: Breite wechselt leicht (über Rauschen in den Abstand eingerechnet)
   for(const w of WEGE)mal(w.l,11,(o,d,x,z)=>{const v=(d+(1.6-w.b-(w.moor?(vnoise(x/19+7,z/19)-.5)*1.5:0))*.8+(vnoise(x/9,z/9)-.5)*.5)*20;if(v<DW[o])DW[o]=Math.max(0,v)});mal(STR.l,12,kleiner(DS));
   // Felder: grober Umriss minus Abstände, dann weichzeichnen (runde Ecken) und Rand leicht ausfransen
@@ -200,7 +222,7 @@ function eigenPunkt(x,z,m){m=m==null?6:m;let b=null,bd=1e9;for(const f of FL)if(
 // ---------- Höhe ----------
 const RG={st:4,x0:WELT.x0,z0:WELT.z0,w:WELT.n*K/ZELLE+1,rand:null,innen:null,kolk:null,moor:null};   // 4-m-Raster: Abstand zum Kartenrand, zu Flächengrenzen, zum Wasser
 function rasterGrob(){const w=RG.w,n=w*w;RG.rand=new Float32Array(n).fill(64);RG.innen=new Float32Array(n).fill(30);RG.kolk=new Float32Array(n).fill(9);RG.moor=new Float32Array(n).fill(72);const m=A=>(o,d)=>{if(d<A[o])A[o]=d};
-  abstandMalen([...KARTE,KARTE[0]],64,m(RG.rand),RG.x0,RG.z0,4,w,w);for(const k in KANTEN)abstandMalen(KANTEN[k].l,30,m(RG.innen),RG.x0,RG.z0,4,w,w);abstandMalen([...BY.moor.poly,BY.moor.poly[0]],72,m(RG.moor),RG.x0,RG.z0,4,w,w);for(const k of KOLKE)abstandMalen([...k.p,k.p[0]],9,m(RG.kolk),RG.x0,RG.z0,4,w,w)}
+  abstandMalen([...KARTE,KARTE[0]],64,m(RG.rand),RG.x0,RG.z0,4,w,w);for(const k of LINIEN)abstandMalen(k.l,30,m(RG.innen),RG.x0,RG.z0,4,w,w);abstandMalen([...BY.moor.poly,BY.moor.poly[0]],72,m(RG.moor),RG.x0,RG.z0,4,w,w);for(const k of KOLKE)abstandMalen([...k.p,k.p[0]],9,m(RG.kolk),RG.x0,RG.z0,4,w,w)}
 const rg=(A,x,z,leer)=>{const i=Math.round((x-RG.x0)/4),j=Math.round((z-RG.z0)/4);return !A||i<0||j<0||i>=RG.w||j>=RG.w?leer:A[j*RG.w+i]};
 function aussen(x,z){const dx=Math.max(-900-x,0,x-880),dz=Math.max(-790-z,0,z-880);return Math.hypot(dx,dz)}
 function roh(x,z){const a=aussen(x,z);return 13+fbm(x/250+3,z/250+9,3)*25+(a>10?smooth(10,430,a)*(6+34*fbm(x/300-7,z/300+4,3)):0)+(fbm(x/38+2,z/38-6,2)-.5)*1.5}
@@ -247,7 +269,7 @@ function hoeheAn(x,z){const n=R4.n,fx=(x-WELT.x0)/ZELLE,fz=(z-WELT.z0)/ZELLE;if(
   const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,w=n+1,H=R4.H,a=H[iz*w+ix],b=H[iz*w+ix+1],c=H[(iz+1)*w+ix],d=H[(iz+1)*w+ix+1];return u+v<1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v)}
 function waldAn(x,z){const n=R4.n,fx=(x-WELT.x0)/ZELLE,fz=(z-WELT.z0)/ZELLE;if(!R4.F||!(fx>=0&&fz>=0&&fx<n&&fz<n))return waldRoh(x,z);
   const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,w=n+1,F=R4.F,o=iz*w+ix;return (F[o]*(1-u)+F[o+1]*u)*(1-v)+(F[o+w]*(1-u)+F[o+w+1]*u)*v}
-return {SEED,K,ZELLE,WELT,BE,BC,FL,BY,KANTEN,KARTE,PLAETZE,platzAn,besitz,flaeche,flaecheNr,eigen,drin,eigenPunkt,zufall,kZufall,WEGE,STR,strZ,strH,abst,glatt,natur,FELDER,ACKER,WIESEN,NR,GASSE,gasseAn,inPoly,feldAn,ackerAn,HECKEN,GRAEBEN,GEHOELZ,KOLKE,MW,WALDWIESE,wieseR,dickung,ORT,lotAn,strasseAn,wegAn,wegAbst,imMoor,weich,aussen,hoehe,nachbarFeld,R4,raster,hoeheAn,waldAn,belag,oBE,
+return {SEED,K,ZELLE,WELT,BE,BC,FL,BY,KANTEN,KARTE,PLAETZE,platzAn,besitz,flaeche,flaecheNr,eigen,drin,eigenPunkt,zufall,kZufall,WEGE,STR,strZ,strH,abst,glatt,natur,FELDER,ACKER,WIESEN,NR,GASSE,gasseAn,inPoly,feldAn,ackerAn,HECKEN,GRAEBEN,GEHOELZ,KOLKE,MW,WALDWIESE,BRUNFTWIESE,WECHSEL,wieseR,dickung,ORT,lotAn,strasseAn,wegAn,wegAbst,imMoor,weich,aussen,hoehe,nachbarFeld,R4,raster,hoeheAn,waldAn,belag,oBE,
   get DW(){return DW},get DS(){return DS},get FS(){return FS},get DG(){return DG},get FA(){return FA},rand:(x,z)=>rg(RG.rand,x,z,64),grenzAbst:(x,z)=>rg(RG.innen,x,z,30),T:{}};
 })();
 // Walddichte für alle Spiel-Teile (Wild, Sicht, Schritte, Minikarte)

@@ -61,7 +61,7 @@ function wkQuadFit(kk){const f=wkFz();if(f.id!=='quad')return fzPlatz(f,'wild')?
   if(fs!=='h'&&h+(wkSmall(kk)?1:2)<=2)return 'h';if(fs!=='v'&&!v)return 'v';return null}
 function wkHookFree(){return WK.hooks.findIndex(h=>!h)}
 // Preise je Stufe (Anteil vom Wert zerwirkt): Revier an den Wildhändler, ganz in der Decke, abgezogen, Teilstücke
-const WK_F={revier:.45,decke:.5,abgezogen:.65};
+const WK_F={revier:.5,decke:.5,abgezogen:.65};
 function wkStageVal(it,f){let s=0;for(const r of wkRows(it))if((it.cuts[r.k]||'dran')==='dran')s+=wkCutVal(it,r);return s*f}
 // ---------- Ansehen nach dem Schuss: Knöpfe in der Auswertung ----------
 function wkAnimalRecs(a){return reviews.filter(r=>r.animal===a||(a.wkItem&&r.animal&&r.animal.wkItemRef===a.wkItem))}
@@ -474,7 +474,7 @@ function wkOvRender(soft){const o=$('wkOv');if(!o||!WK.ov)return;if(soft)return;
     h+='</table><button class="big sell" data-a="sellall">Alles verkaufen ('+Math.round(sum)+' $)</button>'}
   else h+='<div class="sub">Leer. Abgenommene Teilstücke liegen hier gekühlt, bis du sie verkaufst.</div>';
   if(WK.abfallKg>0)h+='<div class="sub" style="margin-top:8px">Abfall bisher: '+WK.abfallKg.toFixed(1)+' kg (wird entsorgt)</div>';
-  h+='<div class="sub" style="margin-top:8px">Preise: zerwirkt 100 % · abgezogen 65 % · in der Decke 50 % · gleich im Revier 45 %</div>';
+  h+='<div class="sub" style="margin-top:8px">Preise: zerwirkt 100 % · abgezogen 65 % · in der Decke 50 % · gleich im Revier 50 %</div>';
   o.innerHTML=h;o.scrollTop=sc;wkJobTick()}
 function wkOvClick(e){const b=e.target.closest('button');if(!b||b.disabled)return;e.stopPropagation();const a=b.dataset.a;
   if(a==='close'){wkOvClose();return}
