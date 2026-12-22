@@ -1,0 +1,11 @@
+// Reifenspur in Mais und Weizen: Bilder von außen, bleibt nach Verlassen und Neuladen der Kachel
+const q=e=>S.pg.q(e),o=[];
+await q("const s=document.createElement('style');s.textContent='body.nohud > *:not(#game),body.nohud #game > *:not(canvas){visibility:hidden!important}';document.head.appendChild(s);document.body.classList.add('nohud');SH.vehicles=(SH.vehicles||[]).concat('carry');shopSave();vehSync();JL.setzen(7,1);tdSet(780,true)");
+await S.pg.until("FZ.list.find(f=>f.id==='carry').ready",40).catch(e=>o.push('fz?'));
+await q("window.__sp=(x,z,h,n,l)=>{const f=FZ.list.find(f=>f.id==='carry');f.x=x;f.z=z;f.h=h;f.v=0;PL.x=x;PL.z=z;FZ.driving=f;f.driving=true;QIN.gas=1;QIN.wheelTouch=1;for(let i=0;i<n;i++){QIN.wheel=l*Math.sin(i/40);vehStep(.03)}QIN.gas=0;QIN.wheel=0;QIN.wheelTouch=null;f.v=0;FZ.driving=null;f.driving=false;PL.onFoot=true;return [f.x,f.z]}");
+await q("window.__v=null;const _r=renderer.render;renderer.render=function(s,c){if(s===scene&&__v&&c===cam){const v=__v;cam.position.set(v[0],heightAt(v[0],v[1])+v[4],v[1]);cam.rotation.set(v[3],v[2],0,'YXZ');yaw=v[2];rifle.visible=false;cam.updateMatrixWorld()}return _r.apply(this,arguments)}");
+const bild=async(n,v)=>{await q(`PL.x=${v[0]};PL.z=${v[1]};__v=${JSON.stringify(v)}`);await W(1500);await S.pg.until("!REVIER.WELTB.Q.length",8).catch(e=>0);await W(900);await S.bild(n)};
+o.push(await q("__sp(300,-116,Math.PI,330,0)"));await bild('t_spur_mais',[300,-104,Math.PI,-.45,8]);await bild('t_spur_mais_nah',[300,-86,Math.PI,-.35,1.7]);
+o.push(await q("__sp(560,-222,Math.PI,230,.5)"));await bild('t_spur_weizen',[560,-224,Math.PI,-.25,3.4]);
+await q("__v=null;PL.x=-500;PL.z=50");await W(5000);await bild('t_spur_weizen2',[560,-224,Math.PI,-.25,3.4]);
+o.push(await q("JSON.stringify(Object.values(REVIER.FLUR.felder).map(e=>[REVIER.NR[e.nr].id,e.n]))"));return JSON.stringify(o.concat(S.pg.errs))

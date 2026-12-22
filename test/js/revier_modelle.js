@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test) 2/4: selbst gebaute 3D-Modelle – NUR im Testordner =====================
+// ===================== Revier (Test) 2/6: selbst gebaute 3D-Modelle – NUR im Testordner =====================
 // Häuser (4 Grundformen), Zäune, Laternen, Autos ohne Marke, Ortsschild, Leitpfosten, Grenzpfähle, Reviertafel, Jagdhütte, Feldfrüchte.
 // Alles aus Formen im Code, keine Modelldateien. Der Baukasten sammelt Teile je Material in EINER Fläche (wenige Zeichenaufrufe).
 // Global nur REVIER.M (kein eigener Name).
@@ -150,7 +150,7 @@ function leitpfosten(){const b=kasten();b.add('matt',(()=>{const g=new THREE.Cyl
 function laterne(){const b=kasten(),f=0x5a6164;b.roll('blech',.11,.13,.5,0,.25,0,f,10);b.roll('blech',.045,.075,5.0,0,2.9,0,f,10);const K=new THREE.CatmullRomCurve3([V(0,5.35,0),V(0,5.75,.12),V(0,5.95,.5),V(0,5.98,1.0)]);b.add('blech',new THREE.TubeGeometry(K,10,.036,7),f);b.box('blech',.24,.09,.62,0,5.99,1.22,0x4a5053,0,0,0,.035);b.box('licht',.17,.03,.46,0,5.935,1.24,0xfff0d0);return b.geos()}
 function grenzpfahl(){const b=kasten();b.roll('holz',.065,.07,1.5,0,.75,0,0x8a6a48,9);b.add('matt',new THREE.ConeGeometry(.068,.07,9),0x2f5a34,lage(0,1.535,0));b.roll('matt',.069,.069,.2,0,1.4,0,0x2f5a34,9);b.roll('matt',.0695,.0695,.1,0,1.25,0,0xf2efe6,9);return b.geos()}
 const schriftTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
-function grenzschild(){const t=schriftTex(512,256,(x,w,h)=>{x.fillStyle='#2f5a34';x.fillRect(0,0,w,h);x.strokeStyle='#f2efe6';x.lineWidth=10;x.strokeRect(14,14,w-28,h-28);x.fillStyle='#f2efe6';x.textAlign='center';x.font='700 74px "Barlow Condensed",sans-serif';x.fillText('Nachbarrevier',w/2,118);x.font='500 42px "Barlow Condensed",sans-serif';x.fillText('Jagen und Betreten nicht erlaubt',w/2,186,w-60)});
+function grenzschild(){const t=schriftTex(512,256,(x,w,h)=>{x.fillStyle='#2f5a34';x.fillRect(0,0,w,h);x.strokeStyle='#f2efe6';x.lineWidth=10;x.strokeRect(14,14,w-28,h-28);x.fillStyle='#f2efe6';x.textAlign='center';x.font='700 74px "Barlow Condensed",sans-serif';x.fillText('Nachbarrevier',w/2,118);x.font='500 42px "Barlow Condensed",sans-serif';x.fillText('Hier darfst du nicht jagen',w/2,186,w-60)});
   const g=new THREE.PlaneGeometry(.62,.31);g.translate(0,1.05,.085);const g2=g.clone();g2.rotateY(Math.PI);const p=[],u=[],n=[];for(const q of [g.toNonIndexed(),g2.toNonIndexed()]){p.push(...q.attributes.position.array);u.push(...q.attributes.uv.array);n.push(...q.attributes.normal.array)}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(p,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));G.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return {geo:G,mat:new THREE.MeshStandardMaterial({map:t,roughness:.8})}}
 function ortsschild(name){const G=new THREE.Group(),b=kasten();for(const x of [-.46,.46])b.roll('blech',.032,.032,2.5,x,1.25,-.04,0x9aa0a3,9);b.box('matt',1.24,.86,.03,0,2.05,-.005,0x8f9396,0,0,0,.01);G.add(b.gruppe(true));
@@ -183,31 +183,5 @@ function jagdhuette(){const b=kasten(),F=0x9a6d44,F2=0x5b3d27,W=9.0,D=7.0,h=2.65
     const rr=REVIER.zufall(5);for(let z=0;z<17;z++)for(let y=0;y<8;y++){const r=.095+rr()*.035;if(y>6&&rr()<.4)continue;b.roll('matt',r,r,.85+rr()*.1,.25,.2+y*.205,-2.0+z*.245+(y%2)*.12,[0x7a5a3c,0x6b4e34,0x8a6a48][Math.floor(rr()*3)],7,0,Math.PI/2);b.roll('matt',r*.86,r*.86,.02,.72,.2+y*.205,-2.0+z*.245+(y%2)*.12,0xd9b888,7,0,Math.PI/2)}
     b.roll('matt',.3,.33,.55,1.0,.28,3.2,0x7a5a3c,10);b.roll('matt',.29,.29,.02,1.0,.56,3.2,0xcfa878,10);b.box('blech',.05,.2,.16,1.0,.62,3.2,0x565a5d,0,0,.3);b.roll('holz',.018,.02,.7,1.25,.86,3.2,0xb98f5f,6,0,-.95)});
   return b.gruppe(true)}
-// ---------- Feldfrüchte: ein Reihenstück (2,4 m) je Art und Monat ----------
-// Blatt: gebogener Streifen aus n Stücken
-function blatt(P,C,x,z,y,an,l,w,hub,fall,col,n){const dx=Math.cos(an),dz=Math.sin(an);n=n||3;let pr=null;for(let i=0;i<=n;i++){const t=i/n,q=[x+dx*l*t,y+hub*Math.sin(Math.min(1,t*1.6)*1.57)-fall*t*t,z+dz*l*t],b=w*(1-t*t)*.5+.002,A=[q[0]-dz*b,q[1],q[2]+dx*b],B=[q[0]+dz*b,q[1],q[2]-dx*b];
-  if(pr){for(const v of [pr[0],pr[1],B,pr[0],B,A]){P.push(...v);const s=.72+.4*Math.min(1,v[1]/1.8);C.push(col[0]*s,col[1]*s,col[2]*s)}}pr=[A,B]}}
-const rgb=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b]};
-function stiel(P,C,x,z,h,r,col,lx,lz){for(let k=0;k<3;k++){const a=k*2.094,b=a+2.094,p=(q,y,s)=>[x+Math.cos(q)*r*s+(lx||0)*y/h,y,z+Math.sin(q)*r*s+(lz||0)*y/h];for(const v of [p(a,0,1),p(b,0,1),p(b,h,.5),p(a,0,1),p(b,h,.5),p(a,h,.5)]){P.push(...v);const s=.75+.3*v[1]/h;C.push(col[0]*s,col[1]*s,col[2]*s)}}}
-function frucht(art,mo){const P=[],C=[],r=REVIER.zufall(art.length*31+mo),L=2.4;let h=1;const G1=rgb(0x5f8a34),G2=rgb(0x7fa046),GE=rgb(0xc9ad5e),BR=rgb(0x9c7d48);const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-  if(art==='mais'){h=[0,0,0,0,0,.28,.95,2.05,2.5,2.45,.24,.24,.24][mo];if(mo>=10||mo<5){for(let i=0;i<12;i++){stiel(P,C,-L/2+i*.2+r()*.05,(r()-.5)*.07,.17+r()*.12,.016,rgb(0xcbb47c))}return {P,C,h:.3,stoppel:1}}
-    const reif=mo===9?.35:0,n=mo===5?9:7;for(let i=0;i<n;i++){const x=-L/2+(i+.5)*L/n+(r()-.5)*.1,z=(r()-.5)*.1,H=h*(.92+r()*.16),c=mix(r()<.55?rgb(0x4c7429):rgb(0x688b38),GE,reif*(.4+r()));stiel(P,C,x,z,H,.017,mix(c,G2,.4),(r()-.5)*.12,(r()-.5)*.12);const m=mo===5?4:9,a0=r()*3.1;
-      for(let k=0;k<m;k++){const t=(k+.5)/m,y=H*(.12+.76*t);blatt(P,C,x,z,y,a0+(k%2)*Math.PI+(r()-.5)*.7,(mo===5?.2:.62+.2*Math.sin(t*3.1))*Math.min(1,H/1.2+.2)*1.12,mo===5?.075:.118,.2*Math.min(1,H),.34*Math.min(1,H),k<2&&mo>=8?mix(c,BR,.7):c,3)}
-      if(mo>=7&&mo<=9){for(let k=0;k<5;k++)blatt(P,C,x,z,H-.02,k*1.26+r(),.2,.022,.18,.02,rgb(0xcfae66),1);if(mo>=8&&r()<.75){const y=H*.45,a=a0+1.2;stiel(P,C,x+Math.cos(a)*.05,z+Math.sin(a)*.05,.001+.24,.034,mix(G2,GE,.35+reif),Math.cos(a)*.08,Math.sin(a)*.08);for(let q=P.length-54;q<P.length;q+=3)P[q+1]+=y}}}}
-  else if(art==='weizen'){h=[0,.09,.1,.16,.36,.72,.92,.86,.17,.17,.07,.08,.09][mo];const st=mo===8||mo===9,go=mo===7?1:mo===6?.3:0,n=st?26:mo<4||mo>9?22:44;for(let i=0;i<n;i++){const x=-L/2+r()*L,z=(r()-.5)*(st?.24:.9),H=h*(.85+r()*.3),c=st?rgb(0xd6ba74):mix(mix(G1,G2,r()),rgb(0xd2ae56),go);
-      if(st)stiel(P,C,x,z,H,.007,c);else{blatt(P,C,x,z,0,r()*6.3,H*.32,.016,H*1.02,H*.04,c,2);if(H>.5){const a=r()*6.3;blatt(P,C,x,z,H*.86,a,.07,.03,.12,.05,go?rgb(0xdcbb68):mix(c,GE,.25),1)}}}if(st)return {P,C,h:.2,stoppel:1}}
-  else if(art==='raps'){h=[0,.16,.17,.32,.95,1.3,1.32,1.22,.2,.13,.16,.17,.16][mo];const st=mo===8,bl=mo===5?1:mo===4?.75:0,go=mo===7?.9:0,n=st?18:mo<4||mo>8?10:20;for(let i=0;i<n;i++){const x=-L/2+r()*L,z=(r()-.5)*.8,H=h*(.85+r()*.25),c=st?BR:mix(rgb(0x5d8247),GE,go);
-      if(H<.45&&!st){for(let k=0;k<5;k++)blatt(P,C,x,z,.01,k*1.26+r(),.16+H*.4,.075,H*.75,.06,mix(rgb(0x4f7a40),rgb(0x6d9448),r()),2);continue}stiel(P,C,x,z,H,.012,c,(r()-.5)*.1,(r()-.5)*.1);if(st)continue;
-      for(let k=0;k<4;k++)blatt(P,C,x,z,H*(.2+k*.14),r()*6.3,.2,.08,.05,.08,c,2);for(let k=0;k<9;k++){const y=H*(.72+k*.032),B=bl&&r()<bl;blatt(P,C,x,z,y,r()*6.3,.1+r()*.07,B?.09:.02,.07,.01,B?rgb(r()<.5?0xf3d81c:0xe8c810):c,1)}}if(st)return {P,C,h:.25,stoppel:1}}
-  else{// Stoppel → Pflugacker im Winter → Rüben im Sommer
-    if(mo>=8&&mo<=10){for(let i=0;i<26;i++)stiel(P,C,-L/2+r()*L,(r()-.5)*.24,.13+r()*.08,.007,rgb(0xd6ba74));return {P,C,h:.2,stoppel:1}}
-    if(mo>=5&&mo<=7){h=[.14,.32,.42][mo-5];for(let i=0;i<9;i++){const x=-L/2+(i+.5)*L/9,z=(r()-.5)*.08;for(let k=0;k<7;k++)blatt(P,C,x,z,.02,k*.9+r()*.5,h*.62,.1,h*.95,h*.2,mix(rgb(0x4d8a34),rgb(0x6aa040),r()),2)}return {P,C,h}}
-    return null}
-  return {P,C,h}}
-function fruchtGeo(art,mo){const f=frucht(art,mo);if(!f||!f.P.length)return null;const g=new THREE.BufferGeometry(),n=f.P.length/3,N=new Float32Array(n*3);for(let i=0;i<n;i++){N[i*3]=.0;N[i*3+1]=1;N[i*3+2]=0}
-  g.setAttribute('position',new THREE.Float32BufferAttribute(f.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(f.C,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.computeBoundingSphere();return {geo:g,h:f.h,stoppel:!!f.stoppel}}
-const FRUCHT_MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,color:0xb0b2a0});addWind(FRUCHT_MAT,.012,1.5);
-// Blätter von beiden Seiten gleich hell (sonst Rückseiten fast schwarz)
-{const w=FRUCHT_MAT.onBeforeCompile;FRUCHT_MAT.onBeforeCompile=sh=>{if(w)w(sh);for(const [k,a] of [['vLightBack','vLightFront'],['vIndirectBack','vIndirectFront']])sh.fragmentShader=sh.fragmentShader.split(': '+k).join(': '+a);}}
-return {kasten,fbox,lage,V,T,MAT,HAUS,FARBEN,garage,schuppen,auto,zaunfeld,leitpfosten,laterne,grenzpfahl,grenzschild,ortsschild,reviertafel,jagdhuette,fruchtGeo,FRUCHT_MAT};
+return {kasten,fbox,lage,V,T,MAT,HAUS,FARBEN,garage,schuppen,auto,zaunfeld,leitpfosten,laterne,grenzpfahl,grenzschild,ortsschild,reviertafel,jagdhuette};
 })();

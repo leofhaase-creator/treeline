@@ -1,0 +1,8 @@
+// PC: WASD auf fremdem Land, Maus-Schuss unmöglich, F-Taste etc.
+const q=e=>S.pg.q(e),o=[],pg=S.pg;
+await q("PL.onFoot=true;PL.x=205;PL.z=62;yaw=-1.57;document.body.classList.add('walk')");await W(1500);
+const a=await q("[PL.x,PL.z,REVIER.eigen(PL.x,PL.z),mag]");await q("dispatchEvent(new KeyboardEvent('keydown',{key:'w',code:'KeyW',bubbles:true}))");await S.pg.until("PL.x>228",25).catch(e=>o.push('kommt nicht weit'));await q("dispatchEvent(new KeyboardEvent('keyup',{key:'w',code:'KeyW',bubbles:true}))");
+o.push(a,await q("[PL.x,PL.z,REVIER.eigen(PL.x,PL.z),mag,document.body.className]"));
+await q("window.__m0=mag;1");await pg.mouse.move(700,400);await pg.mouse.down();await W(600);await pg.mouse.up();await pg.mouse.down({button:'right'});await W(900);o.push(['nach Maus',await q("[mag-__m0,optWant,optKind,rifle.visible,document.getElementById('msg').textContent]")]);await pg.mouse.up({button:'right'});await q("for(const t of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{key:'r',bubbles:true}))");await W(500);await q("for(const t of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{key:'2',bubbles:true}))");await W(300);o.push(['r/2',await q("[relT,typeof SWP!=='undefined'&&SWP.act]")]);
+await q("for(const t of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(t,{key:'f',bubbles:true}))");await W(1500);o.push(['Fernglas f',await q("[optWant,optKind]")]);await S.bild('t_pc');
+return JSON.stringify(o.concat([pg.errs]))

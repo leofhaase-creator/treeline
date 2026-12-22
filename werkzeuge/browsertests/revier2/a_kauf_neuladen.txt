@@ -1,0 +1,10 @@
+const q=e=>S.pg.q(e),o=[];
+await q("window.__T=t=>window.__m=(window.__m||[]).concat(t);if(!window.__mm){window.__mm=1;const m=msg;msg=function(t){__T(t);return m.apply(this,arguments)}}");
+const c="document.querySelector('#knFrage button.ok').click()";
+await q("SH.money=400000;shopSave()");
+for(const id of ['rotwild','stadt','feld','stadt','moor','rotwild']){await q(`REVIER.SPIEL.kaufen('${id}')`);await W(300);o.push([id,await q("(()=>{const b=document.querySelector('#knFrage button.ok');const t=document.querySelector('#knFrage');const r=t?t.textContent:'-';if(b)b.click();return r})()"),await q("[...REVIER.besitz].join()+' '+SH.money")]);await W(700)}
+await q("toggleMap(true)");await W(1500);await S.bild('t_karte');await q("toggleMap(false)");
+await q("saveNow('test')");await W(1200);const v=await q("JSON.stringify([WB.anzahl,SH.money,[...REVIER.besitz],REVIER.SPIEL.g.length])");
+await q("location.reload()");await W(3000);await S.pg.until("typeof started!=='undefined'&&started&&SAVE.gateDone&&typeof REVIER!=='undefined'&&REVIER.WELTB.erst",70).catch(e=>o.push('neu?'));await W(1500);
+o.push(v,await q("JSON.stringify([WB.anzahl,SH.money,[...REVIER.besitz],REVIER.SPIEL.g.length])"));
+return JSON.stringify(o.concat([S.pg.errs]),null,1)

@@ -1,0 +1,10 @@
+// Wild im Rotwild-Wald und Moor: Bestand, Brunft auf der Waldwiese, starke Sauen
+const q=e=>S.pg.q(e),o=[];
+await q("for(const id of ['feld','stadt','moor','rotwild'])REVIER.besitz.add(id);REVIER.WELTB.grenzen();PL.onFoot=true;PL.x=-512;PL.z=100;1");
+o.push('Bestand '+await q("JSON.stringify([WB.S.l.length,WB.S.l.reduce((o,x)=>{const a=WB.kk(x,JL.abs());o[a]=(o[a]||0)+1;return o},{})])"));
+o.push('Heimat r auf Fläche '+await q("JSON.stringify(REVIER.SPIEL.g.filter(g=>g.a==='r').reduce((o,g)=>{const k=REVIER.flaecheNr(g.hx,g.hz);o[k]=(o[k]||0)+g.ids.length;return o},{}))"));
+const wiese=async(m,uhr)=>{await q(`JL.setzen(${m},1);tdSet(${uhr},true)`);await W(300);return q(`(()=>{const S=REVIER.SPIEL,W=REVIER.WALDWIESE;S.abgleich();let s=0;for(let k=0;k<10;k++){for(const g of S.g)if(!g.da)g.t=0;S.takt(1);for(const g of S.g)if(!g.da&&g.a==='r'){const p=S.platz?S.platz(g):null;if(p&&REVIER.wieseR(p[0],p[1])<1)s+=g.ids.length}}return s/10})()`)};
+o.push('Rotwild auf der Waldwiese abends: Juni '+await wiese(6,1170)+', September '+await wiese(9,1130)+', Oktober '+await wiese(10,1080));
+o.push('Keiler (Stärke) im Moor / draußen '+await q("(()=>{const S=REVIER.SPIEL,t=JL.abs(),A=[],B=[];for(const g of S.g)if(g.a==='s')for(const id of g.ids){const x=WB.stueck(id);if(x&&WB.kk(x,t)==='keiler')(REVIER.imMoor(g.hx,g.hz)?A:B).push(x.s||0)}const m=a=>(a.reduce((s,v)=>s+v,0)/Math.max(1,a.length)).toFixed(2);return JSON.stringify([A.length,m(A),B.length,m(B)])})()"));
+await q("JL.setzen(9,1);tdSet(1130,true);PL.x=-560;PL.z=70;yaw=-1.3;__spawn('r',-512,52)");await W(3500);o.push(await q("JSON.stringify(animals.map(a=>[a.kk,Math.round(a.g.position.x),Math.round(a.g.position.z)]))"));await S.bild('t_brunft');
+return JSON.stringify(o.concat(S.pg.errs),null,1)

@@ -1,2 +1,2 @@
 #!/bin/bash
-curl -s --max-time ${T:-590} --data-binary @- localhost:9900; echo
+curl -s --max-time ${T:-590} --data-binary @- localhost:${PORT:-9900}; echo
