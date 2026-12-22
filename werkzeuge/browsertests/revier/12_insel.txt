@@ -1,0 +1,4 @@
+const o=[];const t0=Date.now();await S.oeffne('http://localhost:8000/test/index.html',{w:1180,h:820,touch:true});
+await S.pg.until("SAVE.gateDone||document.querySelector('#tlmFrei')",60).catch(e=>o.push('gate'));await S.pg.q("document.querySelector('#tlmFrei')&&document.querySelector('#tlmFrei').click()");
+await S.pg.until("started&&SAVE.gateDone&&HS.ready&&GLBA.ready",80).catch(e=>o.push('start'));await W(6000);await S.bild('i1');
+o.push(Date.now()-t0,await S.pg.q("JSON.stringify([typeof REVIER,typeof REVIER_BAU,document.getElementById('rvKnopf').textContent,ISLE.kanz.length,ISL,WB.anzahl,Object.keys(localStorage).slice(0,4)])"),S.pg.errs);return o

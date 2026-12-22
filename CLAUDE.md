@@ -92,6 +92,13 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - lab.js – nur für `lab.html` – `LAB_KINDS GAIT_UI`
 
 - Testordner-Werkzeuge (nur `werkzeuge/testordner/`, `testordner.sh` baut sie ein): `testhilfen.js` (Test-Menü, +XP), `trophaeenraum.js` (Trophäenraum, `TRR`), `hegetest.js` (Hege-Knopf: „Nächster Monat“, „+ 1 Jahr“, „Bestand neu füllen“, „Gebiet leeren“, „Herbeirufen“ für die echten Marken aus `marken.js`, `HEGE`), Seiten `seiten/trophaee-1219.html/.js` (Prüfseite für alle Trophäen-Stufen, `TP`). Nie in `js/`.
+- **Revier (Test)** – eigene Spielart nur im Testordner, Aufruf `test/?revier=1`, eigener Speicher `tlrevier:` (die Insel im Testordner nutzt `tltest:`). Liegt in `werkzeuge/testordner/revier/`, `testordner.sh` baut es ein; ein globaler Name `REVIER` (dazu nur `window.REVIER_BAU`, `TL_REVIER`, `TL_PRAEFIX`). `isIsle()` bleibt wahr; `ISLE`, `ISL`, `heightAt`, `forestD` und `buildIsland` werden durch das Revier ersetzt, damit Hütte, Fahrzeuge, Bauen, Kirrung und Uhr ohne Kopie weiterlaufen. Nie in `js/`.
+  - `revier_daten.js` – Landkarte: Flächen, Preise, Felder, Wege, Ort, Höhe, Wald (`REVIER.belag`, `eigen`, `hoeheAn`).
+  - `revier_modelle.js` – eigene 3D-Modelle: Häuser, Autos, Zäune, Laternen, Schilder, Reviertafel, Hütte, Feldfrüchte (`REVIER.M`).
+  - `revier_welt.js` – Kacheln laden/freigeben (Budget je Bild), Boden, Bäume, Felder, Ort, Licht, Grenzpfähle (`REVIER.WELTB`).
+  - `revier_spiel.js` – Kaufen, Karte, Grenzen, Wildgruppen, Schuss- und Bauregeln, Spielstand-Feld `revier` (`REVIER.SPIEL`).
+  - `revier_knopf.js` – Knopf „Revier (Test)“ / „Zurück zur Insel“.
+  - Anschluss in `js/`: nur eine Zeile in `bauen.js` `gueltig()` (`window.REVIER_BAU`). Prüfungen: `werkzeuge/browsertests/revier/`.
 - Trophäen-Prüfungen (Wand, Brett, Geweih-Winkel, Ansicht): `werkzeuge/browsertests/trophaeen_schild/` (`wand_test.js`, `ansicht.js`, `blatt.py`) und `werkzeuge/browsertests/wild_trophaeen/` (Abstandsprüfung zur Wand), `werkzeuge/browsertests/geweih_trophaee/` (Bilder der Trophäe, Revier-gegen-Trophäe-Vergleich, Prüfseite `seite.js`).
 
 **Wo kommt Neues hin?**

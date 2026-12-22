@@ -1,0 +1,8 @@
+const q=e=>S.pg.q(e),o=[];const key=async(k,t)=>q(`dispatchEvent(new KeyboardEvent('${t}',{key:'${k}',bubbles:true}))`);
+if(await q("!!BAU.sitz")){await q("BAU.abbaumen(BAU.sitzObj())");await S.pg.until("PL.onFoot",15);await W(900);o.push("abgebaumt "+await q("JSON.stringify([PL.onFoot,BAU.sitz,ISLE.cur])"))}await q("REVIER.besitz.add('feld');REVIER.besitz.add('stadt');PL.x=400;PL.z=-424;yaw=0;hx=0".replace(';hx=0',''));await key('w','keydown');o.push('Garten: '+await q("(()=>{let t='';const m=msg;msg=function(a){t=a};for(let i=0;i<400;i++){time+=.03;updatePirsch(.03)}msg=m;return PL.z.toFixed(1)+t})()"));await key('w','keyup');
+await q("PL.x=92;PL.z=-70;REVIER.WELTB.lx");await W(1500);await q("actTarget={k:'ladder'};doAct()");await S.pg.until("!PL.onFoot",15).catch(e=>o.push('nicht oben'));await W(1500);await q("tdSet(19.8*60)");
+o.push(await q("JSON.stringify([PL.onFoot,isleSeatZone()])"));
+await q("window.__sim=(sek)=>{const z=isleSeatZone(),r=[];let c=0;for(let i=0;i<sek*20;i++){updateAnimals(.05);if(i%400===399){r.push(animals.filter(a=>a.state!=='down'&&z&&isleClEll(z.cl||z,a.g.position.x,a.g.position.z)<1.2).map(a=>a.kk[0]).join('')+'/'+animals.length)}}return r.join(' ')}");
+o.push('Abend 4 min: '+await q("__sim(120)")+' '+await q("__sim(120)"));await W(1500);await S.bild('z1');
+await q("tdSet(12*60)");o.push('Mittag 4 min: '+await q("__sim(120)")+' '+await q("__sim(120)"));
+return o.concat(JSON.stringify(S.pg.errs),await q("REVIER.SPIEL.fehler&&REVIER.SPIEL.fehler.stack"))
