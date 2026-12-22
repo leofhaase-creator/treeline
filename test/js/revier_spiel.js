@@ -262,7 +262,7 @@ function beschriften(x,P,z,k){x.textAlign='center';for(const f of R0.FL){const m
 // Knopf auf der großen Karte
 function kaufLeiste(){let b=$('rvKaufB');if(!b){b=document.createElement('button');b.id='rvKaufB';$('mapWrap').appendChild(b);b.addEventListener('click',()=>tafelAuf());}const n=R0.FL.filter(f=>!R0.besitz.has(f.id)).length;b.textContent=n?'Flächen kaufen ('+n+')':'Mein Revier';b.style.display='block'}
 // beim Öffnen: alle Flächen mit Preisen im Blick
-{const _t=toggleMap;toggleMap=function(){const o=$('mapOv'),vor=o&&o.style.display==='flex',r=_t.apply(this,arguments);if(isIsle()&&!vor&&o&&o.style.display==='flex'){const {w,h}=mapSize();MAPV.cx=-15;MAPV.cz=50;MAPV.z=Math.max(Math.min(w,h)/1720,Math.min(w/1900,h/900));mapClampZ();mapRender()}return r}}
+{const _t=toggleMap;toggleMap=function(){const o=$('mapOv'),vor=o&&o.style.display==='flex',r=_t.apply(this,arguments);if(isIsle()&&!vor&&o&&o.style.display==='flex'){const {w,h}=mapSize();MAPV.cx=-15;MAPV.cz=70;MAPV.z=Math.min(w/1750,h/1420);mapClampZ();mapRender()}return r}}
 // ---------- Reviertafel (Fenster) ----------
 function bild(cv,W1,H1){const x=cv.getContext('2d');grundbild(1e9);
   const z=Math.min(W1/1860,H1/1760),ox=W1/2+15*z,oz=H1/2-48*z,P=(X,Z)=>[ox+X*z,oz+Z*z];x.clearRect(0,0,W1,H1);x.fillStyle='#6f7d55';x.fillRect(0,0,W1,H1);const [a,b]=P(GB.x0,GB.z0);x.imageSmoothingEnabled=true;x.drawImage(GB.c,a,b,GB.s*z,GB.s*z);plan(x,P,z);flaechen(x,P,W1,H1,z);beschriften(x,P,z,1.15);

@@ -49,10 +49,10 @@ B.maskeTeil=function(i0,j0,i1,j1){const W0=R0.BE.w;i0=Math.max(0,i0);j0=Math.max
 const BE0='vec2('+R0.BE.x0.toFixed(1)+','+R0.BE.z0.toFixed(1)+')',GA=R0.GASSE;
 // Fahrgassen im Grafikprogramm: 1 = in der Spur
 const GASSE_GL='float rvGasse(float v,float w){float q=mod(v+'+(GA.ab/2).toFixed(1)+','+GA.ab.toFixed(1)+')-'+(GA.ab/2).toFixed(1)+';return 1.-smoothstep('+GA.b.toFixed(2)+'-w,'+GA.b.toFixed(2)+'+w,abs(abs(q)-'+GA.sp.toFixed(2)+'));}\n';
-function bodenMaterial(){const m=groundMaterial(),ob=m.onBeforeCompile;belagBilder();const U={rvM:{value:MASKE.t},rvI:{value:MASKE.ti},rvA:{value:M.T.acker},rvS:{value:M.T.stoppel},rvG:{value:M.T.saat},rvW:{value:M.T.weg},rvT:{value:M.T.asphalt},rvF:{value:FU},rvC:{value:FT}};
+function bodenMaterial(){const m=groundMaterial(),ob=m.onBeforeCompile;belagBilder();const U={rvM:{value:MASKE.t},rvI:{value:MASKE.ti},rvA:{value:M.T.acker},rvS:{value:M.T.stoppel},rvG:{value:M.T.saat},rvW:{value:M.T.weg},rvT:{value:M.T.asphalt},rvF:{value:FU},rvC:{value:FT},rvD:{value:FD},rvN:{value:FR.flT},rvS2:FR.U.uSp};
   m.onBeforeCompile=function(sh){ob.call(this,sh);Object.assign(sh.uniforms,U);
     sh.vertexShader='attribute vec4 nfeld;varying vec4 vNf;varying vec2 rvP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvNf=nfeld;rvP=position.xz;');
-    sh.fragmentShader='varying vec4 vNf;varying vec2 rvP;uniform sampler2D rvM,rvI,rvA,rvS,rvG,rvW,rvT;uniform vec4 rvF[24];uniform vec4 rvC[24];\n'+GASSE_GL+sh.fragmentShader.replace('diffuseColor.rgb=mix(g,tx*vec3(1.02,1.,.97),vDirt);',`diffuseColor.rgb=mix(g,tx*vec3(1.02,1.,.97),vDirt);
+    sh.fragmentShader='varying vec4 vNf;varying vec2 rvP;uniform sampler2D rvM,rvI,rvA,rvS,rvG,rvW,rvT;uniform vec4 rvF[24];uniform vec4 rvC[24];uniform vec4 rvD[24];uniform sampler2D rvN;uniform vec2 rvS2;\n'+GASSE_GL+sh.fragmentShader.replace('diffuseColor.rgb=mix(g,tx*vec3(1.02,1.,.97),vDirt);',`diffuseColor.rgb=mix(g,tx*vec3(1.02,1.,.97),vDirt);
       if(vNf.a>.01){float st=.9+.1*sin((rvP.x*.31+rvP.y*.95)*2.1);diffuseColor.rgb=mix(diffuseColor.rgb,vNf.rgb*(.62+.8*L)*st,smoothstep(.25,.6,vNf.a));}
       vec2 bu=(rvP-${BE0})/2048.;
       if(bu.x>0.&&bu.y>0.&&bu.x<1.&&bu.y<1.){vec4 bm=texture2D(rvM,bu);float gr=dot(tB,vec3(.3,.59,.11)),rau=(L-.32),r2=(gr-.32);
@@ -61,7 +61,8 @@ function bodenMaterial(){const m=groundMaterial(),ob=m.onBeforeCompile;belagBild
           vec3 fa=Ft.w<.5?texture2D(rvA,fu).rgb:Ft.w<1.5?texture2D(rvS,fu).rgb:texture2D(rvG,fu).rgb;fa*=Ft.rgb*(.78+.75*gr);
           if(Ft.w<.5||Ft.w>1.5){float g=rvGasse(v,.08+fwidth(v)*.7)*(1.-smoothstep(.25,.7,fwidth(v)));fa=mix(fa,texture2D(rvA,fu*1.3).rgb*(.62+.5*gr),g*.85);}
           if(Ft.w>.5&&Ft.w<1.5){float s=mod(v,3.6);fa*=.93+.1*smoothstep(1.6,2.,s)-.05*smoothstep(3.4,3.6,s);}
-          float pl=smoothstep(.12,.5,bm.a+rau*.4*step(.02,bm.a));fa=mix(fa,mix(vec3(.31,.27,.15),vec3(.5,.45,.25),L*1.4)*(.7+.6*gr),pl*.85);
+          float pl=smoothstep(.12,.6,bm.a+rau*.4*step(.02,bm.a));vec2 je=vec2(rau,r2)*.3+(fract(sin(vec2(dot(floor(rvP*45.),vec2(12.99,78.23)),dot(floor(rvP*45.),vec2(39.35,11.13))))*4375.85)-.5)*.34;float pn=texture2D(rvN,(rvP+je*.5)/64.).b;pl=mix(step(.5,pn),pl,smoothstep(25.,29.5,distance(rvP,rvS2)));
+          vec3 pc=mix(rvD[id].yzw,vec3(.52,.44,.24),.35);fa=mix(fa,pc*(.45+.75*gr+.35*L),pl*.88);
           diffuseColor.rgb=mix(diffuseColor.rgb,fa,fk);}
         float wd=bm.g*12.75;if(wd<3.2){float na=texture2D(map,rvP*.037).g,b1=wd+rau*1.1+r2*.7;float wk=1.-smoothstep(1.3,1.95,b1);float sp=1.-smoothstep(.2,.62,abs(wd-.86+r2*.4));
           float mitte=mix(.28+.5*smoothstep(.3,.5,na),1.,max(sp,smoothstep(.75,.62,.8)));vec3 we=texture2D(rvW,rvP/2.3).rgb*(.7+.9*gr);
@@ -203,17 +204,17 @@ function* feldGen(mo){// neue Wuchsstufe: erst alles bauen, dann auf einmal taus
   for(const art in FRU.zelle){const h=FR.hoehe(art,mo);if(FR.stoppel(art,mo)||h<.34)continue;const M0=FR.MASS[art],T=[];for(let x=-1;x<=1;x++)for(let z=0;z<3;z++){const p=FR.patch(art,mo,((x+z)%3+3)%3,0);T.push({geo:p.geo,mat:FR.BILDMAT,x:x*M0.L,z:(z-1)*.3})}backen(FRU.zelle[art],T,4.8,h*1.25);yield}
   FRU.mo=mo;FRU.nah=[];
   for(const f of R0.FELDER){const S0=B.fruchtStand(f,mo),a=f.art,k=f.nr,h=S0.h;let t=0,c=[1,1,1];if(S0.st)t=1;else if(h&&h<.3)t=2;
-    if(a==='mais'&&S0.st)c=[.92,.87,.8];if(a==='raps'&&S0.st)c=[.86,.8,.7];if(a==='rueben'&&S0.st){t=0;c=[.95,.98,.82]}if(t===0&&h)c={mais:[.68,.68,.56],weizen:mo===7?[1.05,.86,.52]:[.62,.72,.44],raps:mo===7?[.9,.8,.55]:[.6,.7,.42],rueben:[.55,.6,.45]}[a];
+    if(a==='mais'&&S0.st)c=[.92,.87,.8];if(a==='raps'&&S0.st)c=[.86,.8,.7];if(a==='rueben'&&S0.st){t=0;c=[.95,.98,.82]}if(t===0&&h)c={mais:[.68,.68,.56],weizen:mo===7?[.8,.8,.56]:[.62,.72,.44],raps:mo===7?[.76,.76,.56]:[.6,.7,.42],rueben:[.55,.6,.45]}[a];
     FT[k].set(c[0],c[1],c[2],t);const d=DECK[a][mo];FD[k].set(d&&h>=.3?h:0,...(d||[.4,.5,.2]));FE[k].set({mais:.75,weizen:.6,raps:.75,rueben:.45}[a],a==='raps'&&(mo===5||mo===4)?1:0,0,0);FRU.nah.push({f,a,h,st:S0.st,voll:S0.voll})}
   WX=1e9;B.neu=true}
 B.maisHoch=()=>FRU.mo>=7&&FRU.mo<=9;
 B.frucht=(x,z)=>{const f=R0.ackerAn(x,z);if(!f)return 0;const e=FRU.nah[f.nr-1];return !e||e.st||R0.gasseAn(f,x,z)||R0.FLUR&&R0.FLUR.platt(x,z)?0:e.h};
-// ---- Fenster-Bild um den Spieler: Wuchs (A) und platte Stellen (B, Richtung RG) je 0,5 m ----
+// ---- Fenster-Bild um den Spieler: Wuchs (A) und platte Stellen (B, Richtung RG) je 0,25 m ----
 let WX=1e9,WZ=1e9;const FA8=FR.flArr;
-function zelleFuell(ix,iz){const x=(ix+.5)*.5,z=(iz+.5)*.5,o=((iz&255)*256+(ix&255))*4,u=x-R0.BE.x0-.5,v=z-R0.BE.z0-.5,i=Math.floor(u),j=Math.floor(v);let a=0,b=0,dx=128,dz=128;
+function zelleFuell(ix,iz){const x=(ix+.5)*.25,z=(iz+.5)*.25,o=((iz&255)*256+(ix&255))*4,u=x-R0.BE.x0-.5,v=z-R0.BE.z0-.5,i=Math.floor(u),j=Math.floor(v);let a=0,b=0,dx=128,dz=128;
   if(i>0&&j>0&&i<R0.BE.w-2&&j<R0.BE.w-2){const q=j*R0.BE.w+i,FS=R0.FS,n=MASKE.id[q];if(n&&FS[q]+FS[q+1]+FS[q+R0.BE.w]>200){const p=u-i,s=v-j,w=(FS[q]*(1-p)+FS[q+1]*p)*(1-s)+(FS[q+R0.BE.w]*(1-p)+FS[q+R0.BE.w+1]*p)*s,f=R0.NR[n];if(w+(hsh(ix,iz,4)-.5)*34>136&&(FRU.nah[n-1]&&FRU.nah[n-1].st||!R0.gasseAn(f,x,z)))a=255;const r=R0.FLUR&&R0.FLUR.richtung(ix,iz);if(r!=null&&r!==false){b=255;dx=128+127*Math.cos(r);dz=128+127*Math.sin(r)}}}
   FA8[o]=dx;FA8[o+1]=dz;FA8[o+2]=b;FA8[o+3]=a}
-function fenster(x,z,alles){const cx=Math.round(x/4)*8,cz=Math.round(z/4)*8;if(!alles&&cx===WX&&cz===WZ)return;const x0=cx-128,z0=cz-128;if(alles||Math.abs(cx-WX)>=200||Math.abs(cz-WZ)>=200){for(let j=0;j<256;j++)for(let i=0;i<256;i++)zelleFuell(x0+i,z0+j)}
+function fenster(x,z,alles){const cx=Math.round(x/2)*8,cz=Math.round(z/2)*8;if(!alles&&cx===WX&&cz===WZ)return;const x0=cx-128,z0=cz-128;if(alles||Math.abs(cx-WX)>=200||Math.abs(cz-WZ)>=200){for(let j=0;j<256;j++)for(let i=0;i<256;i++)zelleFuell(x0+i,z0+j)}
   else{const ax=WX-128,az=WZ-128;for(let i=0;i<256;i++){const X=x0+i,nx=X<ax||X>=ax+256;for(let j=0;j<256;j++){const Z=z0+j;if(nx||Z<az||Z>=az+256)zelleFuell(X,Z)}}}WX=cx;WZ=cz;FR.flT.needsUpdate=true}
 B.fensterZelle=(ix,iz)=>{if(Math.abs(ix-WX)<127&&Math.abs(iz-WZ)<127){zelleFuell(ix,iz);FR.flT.needsUpdate=true}};B.fensterNeu=()=>{WX=1e9;B.neu=true};
 // ---- Karten (mittlere Entfernung): Reihen in Reihenrichtung und quer, nie in einer Fahrgasse ----

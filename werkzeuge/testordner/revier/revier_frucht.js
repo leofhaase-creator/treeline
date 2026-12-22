@@ -97,14 +97,16 @@ F.material=function(ab,bis,aus,stoppel){const m=new THREE.MeshLambertMaterial({v
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,{uStufe:st});rueck(sh);
     sh.vertexShader='attribute vec2 fuss;uniform float uTime;uniform sampler2D uFl;uniform vec2 uSp;uniform vec3 uStufe;uniform vec4 uAuto,uAutoM;varying float vFl;float fH(vec2 p){return fract(sin(dot(floor(p*37.),vec2(12.9898,78.233)))*43758.5453);}\n'+sh.vertexShader.replace('#include <project_vertex>',`
       vec4 wp4=instanceMatrix*vec4(transformed,1.);vec4 wf=instanceMatrix*vec4(fuss.x,0.,fuss.y,1.);float zu=fH(wf.xz),zv=fH(wf.zx+7.3);
-      vec4 fl=texture2D(uFl,(wf.xz+(vec2(zu,zv)-.5)*.24)/128.);float d0=distance(wf.xz,uSp);
+      vec4 fl=texture2D(uFl,(wf.xz+(vec2(zu,zv)-.5)*.14)/64.);float d0=distance(wf.xz,uSp);
       float da=step(.5,fl.a)*step(uStufe.x,d0)*step(d0,uStufe.y-uStufe.z*zu);
       vec3 of=wp4.xyz-wf.xyz;float hy=max(of.y,0.);
       ${stoppel?'':`float wk=hy*hy*.03;vec2 wi=vec2(sin(uTime*1.35+wf.x*.32+wf.z*.2)+.45*sin(uTime*3.3+wf.x*1.7+zu*6.),cos(uTime*1.1+wf.x*.16-wf.z*.27)*.7+.3*sin(uTime*4.1+zv*6.));of.xz+=wi*wk*(.6+.6*sin(uTime*.23+wf.x*.021+wf.z*.013));`}
       float pl=step(.5,fl.b);vec2 ri=normalize(fl.rg*2.-1.+vec2(.001,0.)+(vec2(zu,zv)-.5)*.75);
       // unter dem Wagen streift hoher Bestand: vor dem Bug nach vorn gedrückt, dahinter richtet er sich wieder auf
-      if(uAutoM.w>.5){vec2 q=wf.xz-uAuto.xy;float laeng=dot(q,uAuto.zw),quer=abs(dot(q,vec2(uAuto.w,-uAuto.z)));if(quer<uAutoM.x&&laeng<uAutoM.y+.25&&laeng>-uAutoM.y-.1){float dr=1.-smoothstep(uAutoM.x-.15,uAutoM.x,quer);float hm=.34;float k=min(1.,hm/max(hy,.01));of.xz=mix(of.xz,of.xz*.6+uAuto.zw*hy*.75,dr*(1.-k));of.y=mix(of.y,of.y*k,dr);}}
+      if(uAutoM.w>.5){vec2 q=wf.xz-uAuto.xy;float laeng=dot(q,uAuto.zw),quer=abs(dot(q,vec2(uAuto.w,-uAuto.z)));if(quer<uAutoM.x+.2&&laeng<uAutoM.y+.25&&laeng>-uAutoM.y-.1){float dr=1.-smoothstep(uAutoM.x,uAutoM.x+.2,quer);float hm=.34;float k=min(1.,hm/max(hy,.01));of.xz=mix(of.xz,of.xz*.6+uAuto.zw*hy*.75,dr*(1.-k));of.y=mix(of.y,of.y*k,dr);}}
       if(pl>.5){of=vec3(ri*hy*.95+of.xz*.5,.025+.05*zu+length(of.xz)*.13+hy*.012).xzy;}
+      // Blätter von Pflanzen neben dem Wagen werden zur Seite gedrückt (sonst ragen sie durch Tür und Kabine)
+      if(uAutoM.w>.5&&of.y>.36){vec2 qu=vec2(uAuto.w,-uAuto.z),q=wf.xz+of.xz-uAuto.xy;float qs=dot(q,qu),la=abs(dot(q,uAuto.zw));if(la<uAutoM.y+.1&&abs(qs)<uAutoM.x)of.xz+=qu*((dot(wf.xz-uAuto.xy,qu)>0.?1.:-1.)*uAutoM.x-qs);}
       vFl=pl;wp4.xyz=wf.xyz+of*da;if(da<.5)wp4.y-=2.;
       vec4 mvPosition=viewMatrix*modelMatrix*wp4;gl_Position=projectionMatrix*mvPosition;`).replace('#include <worldpos_vertex>',`
       #if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP )

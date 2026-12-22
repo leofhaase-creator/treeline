@@ -1,26 +1,26 @@
 'use strict';
 // ===================== Revier (Test) 5/6: Flurschaden – Reifenspuren in Feldern und Abrechnung bei der Ernte. NUR im Testordner bei test/?revier=1 =====================
-// Raster 0,5 m je Feld (erst angelegt, wenn dort jemand fährt): 0 = steht, 1–254 = platt mit Fahrtrichtung, 255 = platt, Richtung noch unbekannt (nach dem Laden).
+// Raster 0,25 m je Feld (erst angelegt, wenn dort jemand fährt): 0 = steht, 1–254 = platt mit Fahrtrichtung, 255 = platt, Richtung noch unbekannt (nach dem Laden).
 // Zählt auf eigenen und fremden Feldern, jede Stelle nur einmal. Fahrgassen, Feldränder, Stoppeln, kahler Acker und Wiesen zählen nicht. Zu Fuß und durch Wild kein Schaden.
 REVIER.FLUR=(()=>{
 // ---------- Preise (hier ändern) ----------
 const FREI_PROZENT=2;                                                      // bis zu diesem Anteil platter Fläche kostet es nichts
 const STAFFEL=[[5,1],[10,2],[100,4]];                                      // darüber: bis 5 % 1 $ je m², bis 10 % 2 $, darüber 4 $ (je Stufe nur die Quadratmeter dieser Stufe)
-const ZELLE=.5,ZM2=ZELLE*ZELLE,MAX_BYTE=280000;                            // Zellgröße, Platz im Spielstand für alle Felder zusammen
+const ZELLE=.25,ZM2=ZELLE*ZELLE,MAX_BYTE=280000;                            // Zellgröße, Platz im Spielstand für alle Felder zusammen
 const R0=REVIER,B=R0.WELTB,BC=R0.BC,FR=R0.FRUCHT,$=id=>document.getElementById(id);
 const F={felder:{},schuld:0,abr:[],offen:[],hinweis:false,stat:{}};
 let alt=null;   // zuletzt gesehener Monat (fortlaufend)
 const usd=n=>typeof fmtD==='function'?fmtD(n):Math.round(n)+' $';
 // ---------- Raster ----------
-function feldR(nr){let e=F.felder[nr];if(!e){const f=R0.NR[nr],x0=Math.floor(f.b.x0/ZELLE)-20,z0=Math.floor(f.b.z0/ZELLE)-20,w=Math.ceil(f.b.x1/ZELLE)+20-x0,h=Math.ceil(f.b.z1/ZELLE)+20-z0;e=F.felder[nr]={nr,x0,z0,w,h,a:new Uint8Array(w*h),n:0,bild:null}}return e}
+function feldR(nr){let e=F.felder[nr];if(!e){const f=R0.NR[nr],x0=Math.floor(f.b.x0/ZELLE)-40,z0=Math.floor(f.b.z0/ZELLE)-40,w=Math.ceil(f.b.x1/ZELLE)+40-x0,h=Math.ceil(f.b.z1/ZELLE)+40-z0;e=F.felder[nr]={nr,x0,z0,w,h,a:new Uint8Array(w*h),n:0,bild:null}}return e}
 const wert=(ix,iz)=>{const id=B.MASKE.id;if(!id)return 0;const o=R0.oBE((ix+.5)*ZELLE,(iz+.5)*ZELLE);if(o<0)return 0;const e=F.felder[id[o]];if(!e)return 0;const i=ix-e.x0,j=iz-e.z0;return i<0||j<0||i>=e.w||j>=e.h?0:e.a[j*e.w+i]};
 F.platt=(x,z)=>wert(Math.floor(x/ZELLE),Math.floor(z/ZELLE))>0;
 // Richtung einer platten Zelle in Bogenmaß (false = steht). Nach dem Laden aus der Form der Spur berechnet.
-F.richtung=function(ix,iz){const v=wert(ix,iz);if(!v)return false;if(v<255)return (v-1)/253*6.2832;let xx=0,zz=0,xz=0;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)if(wert(ix+i,iz+j)){xx+=i*i;zz+=j*j;xz+=i*j}let r=.5*Math.atan2(2*xz,xx-zz);if(r<0)r+=6.2832;
+F.richtung=function(ix,iz){const v=wert(ix,iz);if(!v)return false;if(v<255)return (v-1)/253*6.2832;let xx=0,zz=0,xz=0;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++)if(wert(ix+i,iz+j)){xx+=i*i;zz+=j*j;xz+=i*j}let r=.5*Math.atan2(2*xz,xx-zz);if(r<0)r+=6.2832;
   const e=F.felder[B.MASKE.id[R0.oBE((ix+.5)*ZELLE,(iz+.5)*ZELLE)]];e.a[(iz-e.z0)*e.w+ix-e.x0]=1+Math.round(r/6.2832*253);return r};
-// Bodenbild (1 m): wie viel der vier halben Meter platt ist
+// Bodenbild (1 m): wie viel davon platt ist
 let schmutz=null;
-function boden(ix,iz){const i=Math.floor((ix+.5)*ZELLE-R0.BE.x0),j=Math.floor((iz+.5)*ZELLE-R0.BE.z0),x=(R0.BE.x0+i)/ZELLE,z=(R0.BE.z0+j)/ZELLE;let n=0;for(let a=0;a<2;a++)for(let b=0;b<2;b++)if(wert(x+a,z+b))n++;B.MASKE.a[(j*R0.BE.w+i)*4+3]=[0,120,190,235,255][n];
+function boden(ix,iz){const i=Math.floor((ix+.5)*ZELLE-R0.BE.x0),j=Math.floor((iz+.5)*ZELLE-R0.BE.z0),x=(R0.BE.x0+i)/ZELLE,z=(R0.BE.z0+j)/ZELLE;let n=0;for(let a=0;a<4;a++)for(let b=0;b<4;b++)if(wert(x+a,z+b))n++;B.MASKE.a[(j*R0.BE.w+i)*4+3]=n?Math.min(255,50+n*17):0;
   if(!schmutz)schmutz=[i,j,i,j];else{schmutz[0]=Math.min(schmutz[0],i);schmutz[1]=Math.min(schmutz[1],j);schmutz[2]=Math.max(schmutz[2],i);schmutz[3]=Math.max(schmutz[3],j)}}
 F.flush=function(){if(!schmutz)return;const s=schmutz;schmutz=null;if((s[2]-s[0])*(s[3]-s[1])>400*400){if(B.MASKE.t)B.MASKE.t.needsUpdate=true}else B.maskeTeil(...s)};
 const steht=f=>B.fruchtStand(f,JL.monat).voll;
@@ -29,9 +29,9 @@ F.zaehlt=function(x,z){const f=R0.ackerAn(x,z);return f&&steht(f)&&!R0.gasseAn(f
 // Eine Zelle umlegen; true = neu platt
 F.druecken=function(x,z,r,still){const f=F.zaehlt(x,z);if(!f)return false;const e=feldR(f.nr),ix=Math.floor(x/ZELLE),iz=Math.floor(z/ZELLE),o=(iz-e.z0)*e.w+ix-e.x0;if(e.a[o])return false;r=((r%6.2832)+6.2832)%6.2832;e.a[o]=1+Math.round(r/6.2832*253);e.n++;e.bild=null;if(!still){boden(ix,iz);B.fensterZelle(ix,iz)}F.neu=true;return true};
 // ---------- Reifen ----------
-const RAD=.13;   // die Aufstandsfläche: Mitte und je 13 cm links und rechts
-function spur(f,p,q){const t=f.t,L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.001||L>12)return;const n=Math.ceil(L/.2),vor=(q.x-p.x)*-Math.sin(q.h)+(q.z-p.z)*-Math.cos(q.h)>=0,dh=Math.atan2(Math.sin(q.h-p.h),Math.cos(q.h-p.h)),r=Math.atan2(q.z-p.z,q.x-p.x);let neu=0;
-  for(let k=1;k<=n;k++){const s=k/n,x=p.x+(q.x-p.x)*s,z=p.z+(q.z-p.z)*s,h=p.h+dh*s,c=Math.cos(h),si=Math.sin(h);if(!R0.oBE(x,z)||!nahFeld(x,z))continue;for(const lz of [t.fz,t.rz])for(const sx of [-1,1])for(const b of [-RAD,RAD]){const lx=sx*t.track/2+b;if(F.druecken(x+c*lx+si*lz,z-si*lx+c*lz,r))neu++}}
+const REIFEN=[-.13,0,.13];   // Breite einer Reifenspur: Mitte und je 13 cm nach außen
+function spur(f,p,q){const t=f.t,L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.001||L>12)return;const n=Math.ceil(L/.12),vor=(q.x-p.x)*-Math.sin(q.h)+(q.z-p.z)*-Math.cos(q.h)>=0,dh=Math.atan2(Math.sin(q.h-p.h),Math.cos(q.h-p.h)),r=Math.atan2(q.z-p.z,q.x-p.x);let neu=0;
+  for(let k=1;k<=n;k++){const s=k/n,x=p.x+(q.x-p.x)*s,z=p.z+(q.z-p.z)*s,h=p.h+dh*s,c=Math.cos(h),si=Math.sin(h);if(!R0.oBE(x,z)||!nahFeld(x,z))continue;for(const lz of [t.fz,t.rz])for(const sx of [-1,1])for(const b of REIFEN){const lx=sx*t.track/2+b;if(F.druecken(x+c*lx+si*lz,z-si*lx+c*lz,r))neu++}}
   return neu}
 const nahFeld=(x,z)=>{const id=B.MASKE.id,w=R0.BE.w,o=R0.oBE(x,z);if(o<w*3||o>w*(w-3))return false;return id[o]||id[o+3]||id[o-3]||id[o+3*w]||id[o-3*w]};
 let vor=null;
@@ -80,7 +80,7 @@ function fensterZeigen(){if(!F.offen.length||!ruhig())return;const L=F.offen.spl
   pauseVor=paused;paused=true;F.auf=true;o.style.display='flex';try{if(document.body.classList.contains('pc')&&typeof pcUnlock==='function')pcUnlock(true)}catch(e){}}
 F.zuMachen=function(){const o=$('fsOv');if(o&&F.auf){o.style.display='none';F.auf=false;paused=pauseVor;saveSoon('ernte')}};
 if(typeof pcEscape==='function'){const _e=pcEscape;pcEscape=function(){if(F.auf){F.zuMachen();return}return _e.apply(this,arguments)}}
-// ---------- Spuren als kleines Bild für die große Karte (1 Bildpunkt = 0,5 m) ----------
+// ---------- Spuren als kleines Bild für die große Karte (1 Bildpunkt = 0,25 m) ----------
 F.bild=function(e){if(!e.bild){const c=document.createElement('canvas');c.width=e.w;c.height=e.h;const x=c.getContext('2d'),im=x.createImageData(e.w,e.h);for(let i=0;i<e.a.length;i++)if(e.a[i]){im.data[i*4]=92;im.data[i*4+1]=52;im.data[i*4+2]=24;im.data[i*4+3]=255}x.putImageData(im,0,0);e.bild=c}return e.bild};
 F.zeichnen=function(x,P,z){x.save();x.imageSmoothingEnabled=true;for(const nr in F.felder){const e=F.felder[nr];if(!e.n)continue;const [a,b]=P(e.x0*ZELLE,e.z0*ZELLE),im=F.bild(e);for(const d of z<1.2?[-.6,0,.6]:[0])x.drawImage(im,a+d,b+d*.5,e.w*ZELLE*z,e.h*ZELLE*z)}x.restore()};
 Object.assign(F,{ZELLE,FREI_PROZENT,STAFFEL,spur,ernte});

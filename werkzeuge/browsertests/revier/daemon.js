@@ -1,3 +1,4 @@
+// Port über PORT=… wählbar (mehrere Browser nebeneinander)
 const {W,neu,start}=require('/home/user/treeline/werkzeuge/browsertests/release/h.js');const http=require('http');
 let b,ctx,pg;const AF=Object.getPrototypeOf(async function(){}).constructor;
 (async()=>{b=await start();
