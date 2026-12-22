@@ -1,0 +1,2 @@
+// nach kauf.txt: Seite neu laden, Flächen, Geld und Bestand müssen gleich sein
+const q=e=>S.pg.q(e);await q('location.reload()');await W(2500);await S.pg.until('started&&SAVE.gateDone&&REVIER.WELTB.erst',80);return [await q('JSON.stringify([WB.anzahl,SH.money,[...REVIER.besitz],REVIER.SPIEL.g.length])'),S.pg.errs]

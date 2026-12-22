@@ -1,12 +1,13 @@
 'use strict';
 // ===================== Revier (Test) 7/8: Moor – Pfosten, Knüppeldamm, Einsinken und Festfahren, Seilwinde, Bauer. NUR im Testordner bei test/?revier=1 =====================
-// Spielstand: optionales Feld revier.m = {fahrzeug:[x,z,Richtung,Einsinken 0–1,fest 0/1]} (fehlt = kein Fahrzeug steckt im Moor). Gekaufte Winden: ausruestung.extras „winde_quad“, „winde_carry“, „winde_truck“ (Verkauf: testladen.js).
+// Spielstand: optionales Feld revier.m = {fahrzeug:[x,z,Richtung,Einsinken 0–1,fest 0/1], bauer:[fahrzeug,Sekunden bis er da ist]} (fehlt = kein Fahrzeug steckt im Moor). Gekaufte Winden: ausruestung.extras „winde_quad“, „winde_carry“, „winde_truck“ (Verkauf: testladen.js).
 REVIER.MOOR=(()=>{
 // ---------- Werte (hier ändern) ----------
-const SINK={quad:.007,carry:.012,truck:.017};       // Einsinken je Sekunde bei ruhiger Fahrt (1 = festgefahren)
+const SINK={quad:.0128,carry:.0215,truck:.0275};   // Einsinken je Sekunde bei ruhiger Fahrt (1 = festgefahren)
+const STEHT=.93,GEPARKT=.27;                       // Faktor beim Stehenbleiben mit laufendem Motor und für abgestellte Fahrzeuge
 const TIEFE={quad:.2,carry:.23,truck:.32};          // so tief steckt das Fahrzeug, wenn es fest ist (m)
-const TEMPO={quad:1.9,carry:1.6,truck:1.5};         // höchstens etwa Schritttempo (m/s)
-const SEIL=40,ABSTAND=33,BAUER=500,BAUER_MIN=30;    // Seillänge, größter Abstand zum nächsten Pfosten, Preis und Dauer für den Bauern
+const TEMPO={quad:3.9,carry:3.35,truck:2.8};        // Höchsttempo neben dem Weg (m/s): 14, 12 und 10 km/h
+const SEIL=40,ABSTAND=33,BAUER=REVIER_PREISE.bauer,BAUER_S=30;    // Seillänge, größter Abstand zum nächsten Pfosten, Preis und Wartezeit (echte Sekunden) für den Bauern
 const VORNE={quad:[.52,-1.06],carry:[.42,-1.76],truck:[.56,-2.42]};   // Platz der Winde am Fahrzeug [Höhe, vorn]
 const R0=REVIER,B=R0.WELTB,M=R0.M,BC=R0.BC,$=id=>document.getElementById(id),D={pfosten:[],W:null,warte:null,stat:{}};
 const frei=()=>started&&!ended&&!paused&&isIsle()&&B.fertig&&!(typeof WK!=='undefined'&&WK.in);
@@ -59,7 +60,7 @@ function sinken(f,dt,k){const vor=f.sink||0;if(f.fest)return;f.sink=Math.min(1,v
   if(D.W&&D.W.phase==='zieht'&&D.W.f===f){PL.x=f.x;PL.z=f.z;PL.moving=false;PL.speed=0;PL.noise=2;vehAudio(.5);return {gear:'N'}}
   if(f.fest){const x=f.x,z=f.z,h=f.h,y=yaw;f.v=0;const r=_v.apply(this,arguments);f.x=x;f.z=z;f.h=h;yaw=y;f.v=0;PL.x=x;PL.z=z;PL.moving=false;PL.speed=0;if(gas||rueck){f.spin+=(gas?11:-7)*dt;if(Math.random()<dt*22)spritzen(f,1);if(time-(D.fT||-9)>5){D.fT=time;sag('Die Räder drehen durch – das Fahrzeug steckt fest',3)}}vehPose(1,f);r.gear=gas?'D':rueck?'R':'N';return r}
   if(imWeichen(f)){const v0=TEMPO[f.id]*(1-.6*(f.sink||0));if(Math.abs(f.v)>v0)f.v-=Math.sign(f.v)*Math.min(Math.abs(f.v)-v0,(3+Math.abs(f.v)*2.2)*dt);f.gasT=gas||rueck?(f.gasT||0)+dt:Math.max(0,(f.gasT||0)-dt*2);
-    f.stT=Math.abs(f.v)<.35?(f.stT||0)+dt:0;const voll=f.gasT>2.6,steht=f.stT>1.2;const vv=f.v,r=_v.apply(this,arguments);if(Math.abs(f.v)>v0&&Math.abs(vv)<=v0+.05)f.v=Math.sign(f.v)*v0;sinken(f,dt,(steht?1.7:1)*(voll?1.9:1));spur(f);
+    f.stT=Math.abs(f.v)<.35?(f.stT||0)+dt:0;const voll=f.gasT>2.6,steht=f.stT>1.2;const vv=f.v,r=_v.apply(this,arguments);if(Math.abs(f.v)>v0&&Math.abs(vv)<=v0+.05)f.v=Math.sign(f.v)*v0;sinken(f,dt,(steht?STEHT:1)*(voll?1.9:1));spur(f);
     if((voll||f.sink>.3)&&(gas||rueck)){f.spin+=(gas?1:-1)*(3+9*f.sink)*dt;if(Math.random()<dt*(4+16*f.sink))spritzen(f,1)}return r}
   SP.letzte[f.id]=null;f.gasT=0;if(f.sink>0){f.sink=Math.max(0,f.sink-dt*(.05+.12*Math.min(3,Math.abs(f.v))))}return _v.apply(this,arguments)}}
 {const _a=fzParkAll;fzParkAll=function(){const L=isIsle()?FZ.list.filter(f=>f.fest).map(f=>[f,f.x,f.z,f.h]):[],r=_a.apply(this,arguments);for(const [f,x,z,h] of L){f.x=x;f.z=z;f.h=h;if(f.ready)vehPose(1,f)}return r}}
@@ -95,11 +96,22 @@ function ziehen(dt){const w=D.W,f=w.f,e=w.ziel;w.t+=dt;const o=vorn(f),dx=e[0]-o
 // ---------- Bauer ----------
 function wegPlatz(x,z,f){const L=[];for(const w of R0.WEGE){if(w.pfad)continue;const l=w.l;for(let k=1;k<l.length;k++){const a=l[k-1],b=l[k],dx=b[0]-a[0],dz=b[1]-a[1],q=dx*dx+dz*dz||1,t=clamp(((x-a[0])*dx+(z-a[1])*dz)/q,0,1),X=a[0]+dx*t,Z=a[1]+dz*t;L.push([Math.hypot(X-x,Z-z),X,Z,Math.atan2(-dx,-dz)])}}L.sort((a,b)=>a[0]-b[0]);
   for(const q of L){const s=Math.sin(q[3]),c=Math.cos(q[3]);if(!fzCircles(f).some(([o,r])=>vehBlocked(q[1]+s*o,q[2]+c*o)||vehTree(q[1]+s*o,q[2]+c*o,r))&&!R0.weich(q[1],q[2])&&!FZ.list.some(o=>o!==f&&o.ready&&o.owned&&Math.hypot(o.x-q[1],o.z-q[2])<5))return q}return L[0]}
-function bauerFragen(f){const zu=()=>bauer(f);if(typeof STEU!=='undefined'&&STEU.frage){shopLoad();const g=Math.max(0,SH.money);STEU.frage('Bauer rufen?','Er zieht dein Fahrzeug samt Ladung mit dem Trecker auf den nächsten Weg. Das kostet '+usd(BAUER)+' und dauert '+BAUER_MIN+' Minuten.'+(g<BAUER?' Dein Geld reicht nicht – '+usd(BAUER-g)+' kommen zu deiner Schuld beim Bauern.':''),[['Nein',null],['Bauer rufen',zu]])}else zu()}
-function bauer(f){if(D.blende||!f)return;abbrechen();D.blende=true;let b=$('rvBlende');if(!b){b=document.createElement('div');b.id='rvBlende';document.body.appendChild(b)}b.style.display='grid';b.innerHTML='<span>Der Bauer kommt mit dem Trecker …</span>';requestAnimationFrame(()=>b.classList.add('an'));
-  setTimeout(()=>{try{const q=wegPlatz(f.x,f.z,f);f.x=q[1];f.z=q[2];f.h=q[3];f.v=0;f.sink=0;f.fest=false;vehPose(1,f);const s=Math.sin(f.h),c=Math.cos(f.h);if(FZ.driving===f){yaw=f.h;PL.x=f.x;PL.z=f.z}else{const l=-(f.t.hw+1);PL.x=f.x+c*l;PL.z=f.z-s*l;yaw=f.h-Math.PI/2}
-      shopLoad();const z=Math.min(Math.max(0,SH.money),BAUER);SH.money-=z;shopSave();R0.FLUR.schuld+=BAUER-z;D.stat.bauer=[z,BAUER-z];tdTick(BAUER_MIN/TD_RATE());vehSavePark();saveSoon('moor')
-      setTimeout(()=>sag('Der Bauer hat dein Fahrzeug auf den Weg gestellt ('+usd(BAUER)+(z<BAUER?', davon '+usd(BAUER-z)+' als Schuld':'')+')',6,true),700)}catch(e){console.error('Bauer',e)}b.classList.remove('an');setTimeout(()=>{b.style.display='none';D.blende=false},600)},1500)}
+// Ablauf: rufen → 30 s Anzeige (man bewegt sich frei) → er ist da: kurz abblenden, Fahrzeug auf den Weg, erst jetzt bezahlen.
+function bauerFragen(f){if(D.bestellt)return;const zu=()=>bauer(f);if(typeof STEU!=='undefined'&&STEU.frage){shopLoad();const g=Math.max(0,SH.money);STEU.frage('Bauer rufen?','Er kommt in etwa '+BAUER_S+' Sekunden und zieht dein Fahrzeug samt Ladung mit dem Trecker auf den nächsten Weg. Das kostet '+usd(BAUER)+', bezahlt wird erst, wenn er da ist.'+(g<BAUER?' Dein Geld reicht nicht – '+usd(BAUER-g)+' kommen zu deiner Schuld beim Bauern.':''),[['Nein',null],['Bauer rufen',zu]])}else zu()}
+function bauer(f){if(D.blende||D.bestellt||!f)return;D.bestellt={id:f.id,t:BAUER_S};saveSoon('moor')}
+function bauerAb(t){D.bestellt=null;if(t)sag(t,5,true);saveSoon('moor')}
+function bauerTakt(dt){const q=D.bestellt;let e=$('rvBauer');const an=q&&started&&!ended&&isIsle();if(!an){if(e&&e.style.display!=='none')e.style.display='none';if(!q)return}
+  const f=FZ.by[q.id];if(!D.blende&&f&&f.ready&&!D.warte){if(!f.owned)return bauerAb();if(!f.fest)return bauerAb('Dein Fahrzeug ist frei – der Bauer dreht wieder um, du zahlst nichts')}
+  if(!an)return;if(!D.blende)q.t-=dt;const s=Math.max(0,Math.ceil(q.t));if(!e){e=document.createElement('div');e.id='rvBauer';e.innerHTML='<span></span><div><b></b></div>';document.body.appendChild(e)}
+  const zeigen=!D.blende&&!LODGE.in&&!document.body.classList.contains('mapOpen');if(e.style.display!==(zeigen?'flex':'none'))e.style.display=zeigen?'flex':'none';const T='Der Bauer kommt … '+s+' s';if(e.firstChild.textContent!==T)e.firstChild.textContent=T;e.querySelector('b').style.width=Math.round(100-Math.max(0,q.t)/BAUER_S*100)+'%';
+  if(q.t<=0&&f&&f.ready&&!D.warte&&!D.blende)bauerDa(f)}
+// Nur wer im Fahrzeug sitzt oder daneben steht, sieht das Abblenden und steht danach neben dem Fahrzeug auf dem Weg. Alle anderen bleiben, wo sie sind.
+function bauerDa(f){const dabei=!LODGE.in&&(FZ.driving===f||!FZ.driving&&PL.onFoot&&Math.hypot(PL.x-f.x,PL.z-f.z)<25);D.blende=true;const los=()=>{try{if(!D.bestellt||!f.fest||!f.owned)return bauerAb();
+      abbrechen();const q=wegPlatz(f.x,f.z,f);f.x=q[1];f.z=q[2];f.h=q[3];f.v=0;f.sink=0;f.fest=false;vehPose(1,f);const s=Math.sin(f.h),c=Math.cos(f.h);if(FZ.driving===f){yaw=f.h;PL.x=f.x;PL.z=f.z}else if(dabei&&PL.onFoot&&!FZ.driving&&!LODGE.in){const l=-(f.t.hw+1);PL.x=f.x+c*l;PL.z=f.z-s*l;yaw=f.h-Math.PI/2}
+      shopLoad();const z=Math.min(Math.max(0,SH.money),BAUER);SH.money-=z;shopSave();R0.FLUR.schuld+=BAUER-z;D.stat.bauer=[z,BAUER-z];D.bestellt=null;vehSavePark();try{renderHud()}catch(e){}saveSoon('moor');
+      setTimeout(()=>sag('Der Bauer hat dein Fahrzeug auf den Weg gestellt ('+usd(BAUER)+(z<BAUER?', davon '+usd(BAUER-z)+' als Schuld':'')+')',6,true),dabei?500:0)}catch(e){console.error('Bauer',e);D.bestellt=null}};
+  if(!dabei){los();D.blende=false;return}let b=$('rvBlende');if(!b){b=document.createElement('div');b.id='rvBlende';document.body.appendChild(b)}b.style.display='grid';b.innerHTML='<span>Der Bauer zieht dein Fahrzeug heraus …</span>';requestAnimationFrame(()=>b.classList.add('an'));
+  setTimeout(()=>{los();b.classList.remove('an');setTimeout(()=>{b.style.display='none';D.blende=false},500)},1100)}
 // ---------- Knöpfe und Warnung ----------
 {const c=document.createElement('style');c.textContent=`
 #rvReihe{display:none;position:fixed;left:50%;bottom:140px;transform:translateX(-50%);z-index:5;gap:10px;justify-content:center}
@@ -110,12 +122,14 @@ body.drive #rvReihe{bottom:calc(min(25vh,158px) + 24px)}
 #rvSink{display:none;position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:4;flex-direction:column;gap:6px;padding:8px 16px 10px;border-radius:14px;color:#ffe2b8;font-size:15px;font-weight:600;text-align:center;background:rgba(40,20,10,.55);border:1px solid rgba(255,170,90,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
 #rvSink div{width:170px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#rvSink div b{display:block;height:100%;background:#ff9a3c}
 #rvBlende{display:none;position:fixed;inset:0;z-index:60;background:#0b0d0b;color:#f4efe6;font-size:20px;place-items:center;opacity:0;transition:opacity .5s}#rvBlende.an{opacity:1}
-@media (max-height:480px){#rvReihe{bottom:122px}#rvReihe button{height:40px;font-size:15px;padding:0 14px}#rvSink{top:52px;font-size:13px}}`;document.head.appendChild(c)}
+#rvBauer{display:none;position:fixed;left:50%;top:128px;transform:translateX(-50%);z-index:4;flex-direction:column;gap:6px;align-items:center;padding:8px 16px 10px;border-radius:14px;color:#f4efe6;font-size:16px;font-weight:600;white-space:nowrap;background:rgba(18,22,18,.62);border:1px solid rgba(255,214,150,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+#rvBauer div{width:180px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}#rvBauer div b{display:block;height:100%;background:#e8a24a}
+@media (max-height:480px){#rvBauer{top:98px;font-size:14px}#rvReihe{bottom:122px}#rvReihe button{height:40px;font-size:15px;padding:0 14px}#rvSink{top:52px;font-size:13px}}`;document.head.appendChild(c)}
 let RL=[];
 function wahl(){if(!frei()||LODGE.in||D.blende||optKind==='scope'||optKind==='glass'||document.body.classList.contains('mapOpen'))return [];const L=[],w=D.W;
   if(w){const beiF=FZ.driving===w.f||(!FZ.driving&&fzDist(w.f,PL.x,PL.z)<3.4);if(w.phase==='seil'){if(nahPunkt())L.push(['Festmachen',festmachen,1]);L.push(['Seil zurück',()=>abbrechen('Seil aufgerollt')])}else if(w.phase==='fest'){if(beiF)L.push(['Winde an',windeAn,1]);L.push(['Seil lösen',()=>abbrechen('Seil gelöst')])}else L.push(['Winde aus',()=>abbrechen('Winde aus – Seil aufgerollt')]);return L}
   let f=FZ.driving;if(!f){if(!PL.onFoot)return [];let bd=3.4;for(const o of FZ.list)if(o.ready&&o.owned){const d=fzDist(o,PL.x,PL.z);if(d<bd){bd=d;f=o}}}if(!f)return [];
-  if(!FZ.driving&&hatWinde(f.id)&&(f.fest||(f.sink||0)>.25))L.push(['Seil nehmen',()=>seilNehmen(f),1]);if(f.fest)L.push(['Bauer rufen ('+usd(BAUER)+')',()=>bauerFragen(f)]);return L}
+  if(!FZ.driving&&hatWinde(f.id)&&(f.fest||(f.sink||0)>.25))L.push(['Seil nehmen',()=>seilNehmen(f),1]);if(f.fest&&!D.bestellt)L.push(['Bauer rufen ('+usd(BAUER)+')',()=>bauerFragen(f)]);return L}
 function reihe(){RL=wahl();let r=$('rvReihe');if(!RL.length){if(r&&r.style.display!=='none')r.style.display='none';return}
   if(!r){r=document.createElement('div');r.id='rvReihe';document.body.appendChild(r);r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const q=RL[+b.dataset.i];if(q){q[1]();reihe()}});for(const ev of ['pointerdown','touchstart'])r.addEventListener(ev,e=>e.stopPropagation(),{passive:true})}
   const pc=document.body.classList.contains('pc'),z=document.body.classList.contains('aktReihe')?4:1,key=RL.map(q=>q[0]).join('|')+pc+z;if(r.dataset.key!==key){r.dataset.key=key;r.innerHTML=RL.map((q,i)=>'<button data-i="'+i+'"'+(q[2]?' class="haupt"':'')+'>'+(pc?'<i>'+(z+i)+'</i>':'')+q[0]+'</button>').join('')}if(r.style.display!=='flex')r.style.display='flex';
@@ -129,16 +143,16 @@ let erst=true,langT=0;
 function takt(dt){if(!B.fertig)return;if(erst){erst=false;D.pfosten=pfostenPlan();eintragen(D.pfosten);pfostenBauen();dammBauen();spurBauen();spritzBauen();seilBauen()}
   if(grp.parent!==world)world.add(grp);
   if((langT+=dt)>.4){langT=0;if(D.warte)einsetzen();{const b=R0.BY.moor.b,c=cam.position,nah=Math.hypot(Math.max(b.x0-c.x,0,c.x-b.x1),Math.max(b.z0-c.z,0,c.z-b.z1))<140;for(const m of PF)m.visible=nah}for(const g of DAMM)g.visible=Math.hypot(g.userData.x-cam.position.x,g.userData.z-cam.position.z)<120;windenZeigen();
-    for(const f of FZ.list)if(f.ready&&f.owned&&FZ.driving!==f&&!f.fest&&imWeichen(f)&&!(D.W&&D.W.f===f&&D.W.phase==='zieht')){sinken(f,.4,.5);vehPose(1,f)}}
-  spritzTakt(dt);const w=D.W;
+    for(const f of FZ.list)if(f.ready&&f.owned&&FZ.driving!==f&&!f.fest&&imWeichen(f)&&!(D.W&&D.W.f===f&&D.W.phase==='zieht')){sinken(f,.4,GEPARKT);vehPose(1,f)}}
+  spritzTakt(dt);bauerTakt(dt);const w=D.W;
   if(w){if(!w.f.owned||LODGE.in)abbrechen();else if(w.phase==='zieht')ziehen(dt)}
   if(D.W){const f=w.f,a=vorn(f);if(w.phase==='seil'){const d=Math.hypot(PL.x-a.x,PL.z-a.z);if(FZ.driving||PL.onFoot===false)abbrechen('Seil aufgerollt');else{if(d>SEIL){PL.x=a.x+(PL.x-a.x)/d*SEIL;PL.z=a.z+(PL.z-a.z)/d*SEIL;cam.position.x=PL.x;cam.position.z=PL.z;sag('Das Seil ist zu Ende (40 m)',3)}const c=Math.cos(yaw),s=Math.sin(yaw),b=new THREE.Vector3(PL.x-s*.55+c*.22,heightAt(PL.x,PL.z)+1.02,PL.z-c*.55-s*.22);seilLegen(a,b,Math.min(.9,.15+d*.03));SL.z.material.opacity=.55+.35*Math.sin(time*4)}}
     else{const b=knoten(w.ziel),r=(w.ziel[4]?.155:w.ziel[2])+.02;seilLegen(a,b,w.phase==='zieht'?.01:.35);SL.r.position.copy(b);SL.r.rotation.set(Math.PI/2,0,0);SL.r.scale.set(r,r,r*3);SL.r.visible=true;if(w.phase==='zieht'&&w.f!==FZ.driving&&VAU&&VAU.g){vehAudio(-1)}}}
   reihe();warnung()}
 {const _u=updateAnimals;updateAnimals=function(dt){const r=_u.apply(this,arguments);if(isIsle()&&started)try{takt(dt)}catch(e){if(!D.fehler){D.fehler=e;console.error('Revier-Moor',e)}}return r}}
 // ---------- Speicher ----------
-D.packen=()=>{const o={};for(const f of FZ.list){if(f.owned&&f.ready&&((f.sink||0)>.02||f.fest))o[f.id]=[+f.x.toFixed(2),+f.z.toFixed(2),+f.h.toFixed(3),+(f.sink||0).toFixed(3),f.fest?1:0];else if(!f.ready&&D.warte&&D.warte[f.id])o[f.id]=D.warte[f.id]}return Object.keys(o).length?o:undefined};
-D.laden=o=>{abbrechen();for(const f of FZ.list){if(f.sink||f.fest){f.sink=0;f.fest=false;if(f.ready)vehPose(1,f)}}D.warte=null;if(o&&typeof o==='object'){const w={};for(const k in o)if(FZ.by[k]&&Array.isArray(o[k])&&o[k].length===5&&o[k].every(Number.isFinite)&&R0.drin(o[k][0],o[k][1]))w[k]=o[k];if(Object.keys(w).length)D.warte=w}};
+D.packen=()=>{const o={};for(const f of FZ.list){if(f.owned&&f.ready&&((f.sink||0)>.02||f.fest))o[f.id]=[+f.x.toFixed(2),+f.z.toFixed(2),+f.h.toFixed(3),+(f.sink||0).toFixed(3),f.fest?1:0];else if(!f.ready&&D.warte&&D.warte[f.id])o[f.id]=D.warte[f.id]}if(D.bestellt)o.bauer=[D.bestellt.id,Math.max(0,Math.round(D.bestellt.t))];return Object.keys(o).length?o:undefined};
+D.laden=o=>{abbrechen();D.bestellt=null;for(const f of FZ.list){if(f.sink||f.fest){f.sink=0;f.fest=false;if(f.ready)vehPose(1,f)}}D.warte=null;if(o&&typeof o==='object'){const w={};for(const k in o)if(FZ.by[k]&&Array.isArray(o[k])&&o[k].length===5&&o[k].every(Number.isFinite)&&R0.drin(o[k][0],o[k][1]))w[k]=o[k];if(Object.keys(w).length)D.warte=w;const b=o.bauer;if(Array.isArray(b)&&w[b[0]]&&w[b[0]][4]&&Number.isFinite(b[1]))D.bestellt={id:b[0],t:clamp(b[1],0,BAUER_S)}}};
 function einsetzen(){for(const k in D.warte){const f=FZ.by[k];if(!f.ready||!f.owned)continue;const q=D.warte[k];if(FZ.driving!==f){f.x=q[0];f.z=q[1];f.h=q[2];f.v=0;f.sink=clamp(q[3],0,1);f.fest=!!q[4];vehPose(1,f)}delete D.warte[k]}if(!Object.keys(D.warte).length)D.warte=null}
-return Object.assign(D,{SINK,DAMM,SP,klar,punkte,vorn,seilNehmen,festmachen,windeAn,abbrechen,bauer,bauerFragen,wegPlatz,hatWinde,wahl,takt,gruppe:grp});
+return Object.assign(D,{SINK,DAMM,SP,klar,punkte,vorn,seilNehmen,festmachen,windeAn,abbrechen,bauer,bauerFragen,BAUER_S,TEMPO,wegPlatz,hatWinde,wahl,takt,gruppe:grp});
 })();
