@@ -3,9 +3,9 @@
 // Raster 0,25 m je Feld (erst angelegt, wenn dort jemand fährt): 0 = steht, 1–254 = platt mit Fahrtrichtung, 255 = platt, Richtung noch unbekannt (nach dem Laden).
 // Zählt auf eigenen und fremden Feldern, jede Stelle nur einmal. Fahrgassen, Feldränder, Stoppeln, kahler Acker und Wiesen zählen nicht. Zu Fuß und durch Wild kein Schaden.
 REVIER.FLUR=(()=>{
-// ---------- Preise (hier ändern) ----------
-const FREI_PROZENT=2;                                                      // bis zu diesem Anteil platter Fläche kostet es nichts
-const STAFFEL=[[5,1],[10,2],[100,4]];                                      // darüber: bis 5 % 1 $ je m², bis 10 % 2 $, darüber 4 $ (je Stufe nur die Quadratmeter dieser Stufe)
+// ---------- Preise (ändern in revier_preise.js) ----------
+const FREI_PROZENT=REVIER_PREISE.flurFrei;                                                      // bis zu diesem Anteil platter Fläche kostet es nichts
+const STAFFEL=REVIER_PREISE.flurStaffel;                                      // darüber: bis 5 % 1 $ je m², bis 10 % 2 $, darüber 4 $ (je Stufe nur die Quadratmeter dieser Stufe)
 const ZELLE=.25,ZM2=ZELLE*ZELLE,MAX_BYTE=280000;                            // Zellgröße, Platz im Spielstand für alle Felder zusammen
 const R0=REVIER,B=R0.WELTB,BC=R0.BC,FR=R0.FRUCHT,$=id=>document.getElementById(id);
 const F={felder:{},schuld:0,abr:[],offen:[],hinweis:false,stat:{}};

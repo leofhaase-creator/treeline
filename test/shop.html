@@ -186,7 +186,7 @@ const EXTRAS=[{id:'lampe',name:'Taschenlampe LED 800',price:100,kind:'Lampe · 8
 // Fahrzeuge (eigene Spalte, es kommen weitere dazu)
 const VEHICLES=[{id:'quad',name:'Quad MXU 550 · 4×4',price:20000,vmax:40,seats:1,noise:70,lade:'2 Ladeflächen',img:'img/quad.jpg',desc:'Geländegängiges Quad für die schnellen Wege zwischen Lodge und Kanzeln. 20.000 $ · bis 40 km/h. Ladung: hinten 1 großes oder 2 kleine Stücke, vorne 1 Stück; Futter auf einer Seite (4 Säcke oder 1 Bütt). Achtung: Wild hört den Motor weit – die letzten Meter zur Kanzel zu Fuß.'},
   {id:'carry',name:'Carry Pick-up · Kleinlaster',price:30000,vmax:35,seats:2,noise:62,lade:'Ladefläche 5 Plätze',img:'img/carry.jpg',desc:'Kleiner Pritschenwagen mit großer Ladefläche. 30.000 $ · bis 35 km/h. Ladeplatz für 5 Stücke Wild – gemischt mit Futter: je Platz 1 Stück, 1 Bütt oder 2 Futtersäcke. Fährt mit Fahrersicht oder Blick von hinten.'},
-  {id:'truck',name:'Pick-up Truck · 4×4',price:50000,vmax:55,seats:2,noise:66,lade:'Ladefläche 3 Plätze',img:'img/truck.jpg',desc:'Kräftiger Geländewagen mit Überrollbügel, der schnellste Weg durchs Revier. 50.000 $ · bis 55 km/h. Ladeplatz für 3 Stücke Wild – gemischt mit Futter: je Platz 1 Stück, 1 Bütt oder 2 Futtersäcke. Fährt mit Fahrersicht oder Blick von hinten.'}];
+  {id:'truck',name:'Pick-up Truck · 4×4',price:40000,vmax:55,seats:2,noise:66,lade:'Ladefläche 3 Plätze',img:'img/truck.jpg',desc:'Kräftiger Geländewagen mit Überrollbügel, der schnellste Weg durchs Revier. 40.000 $ · bis 55 km/h. Ladeplatz für 3 Stücke Wild – gemischt mit Futter: je Platz 1 Stück, 1 Bütt oder 2 Futtersäcke. Fährt mit Fahrersicht oder Blick von hinten.'}];
 addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window)window.parent.postMessage({t:'shop-close'},'*')});
 // Entdecken: eigener Knopf neben der Überschrift (kein Reiter); nochmal tippen → zurück zum Laden
 document.getElementById('entBtn').addEventListener('click',()=>{
@@ -530,6 +530,25 @@ function viewEntdecken(m){
 }
 let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTop;m.textContent='';({weapons:viewWeapons,glasses:viewGlasses,binos:viewBinos,supps:viewSupps,ammo:viewAmmo,vehicles:viewVehicles,extras:viewExtras,magazine:viewMagazine,bench:viewBench,entdecken:viewEntdecken})[tab](m);m.scrollTop=lastTab===tab?y:0;lastTab=tab}
 render();
+// ===================== Revier: ALLE PREISE AN EINER STELLE – nur im Testordner =====================
+// Hier ändern, danach werkzeuge/testordner.sh laufen lassen. Karte, Reviertafel, Laden und Meldungen lesen die Werte von hier.
+// Schon gekaufte Dinge bleiben gekauft. Nicht hier, weil auch für die Insel: Fahrzeuge (shop.html, VEHICLES), Wildhändler-Anteil (js/wildkammer.js, WK_F.revier).
+const REVIER_PREISE={
+  // Flächen
+  wald:0,                 // Waldstück (gehört von Anfang an dir)
+  feld:25000,             // Feldflur
+  stadt:28000,            // Stadtrand
+  moorfeld:28000,         // Moorfelder
+  moor:32000,             // Moor
+  guts:35000,             // Gutsfelder
+  rotwild:42000,          // Rotwild-Wald
+  // Moor
+  winde:2500,             // Seilwinde je Fahrzeug
+  bauer:500,              // Bauer zieht ein Fahrzeug heraus
+  // Flurschaden: bis „frei“ Prozent platter Fläche kostenlos, danach je Stufe [bis Prozent, $ je m²]
+  flurFrei:2,
+  flurStaffel:[[5,1],[10,2],[100,4]]
+};
 // ===================== Test-Hilfen im Waffenladen – NUR im Testordner test/ =====================
 // werkzeuge/testordner.sh baut diesen Text in test/shop.html ein, und zwar ans Ende des Laden-Skripts (im selben Block),
 // weil S, save, render, toast und KEY dort gekapselt sind (von außen und aus der Konsole nicht erreichbar – im echten Laden gewollt).
@@ -541,7 +560,7 @@ if(window.TL_TESTORDNER){
   (()=>{let taps=[];const mEl=document.getElementById('money');if(!mEl)return;mEl.style.cursor='default';
     mEl.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];S.money+=100000;save();toast('Testgeld: +100.000 $');render()}})})();
   // Revier (Test): Seilwinde als Zubehör bei den Fahrzeugen (Moor, siehe revier/revier_moor.js). Steht in extras als „winde_<fahrzeug>“.
-  if(window.TL_REVIER){const WINDE=[['quad','Quad'],['carry','Carry'],['truck','Truck']],PREIS=2500,_vv=viewVehicles;
+  if(window.TL_REVIER){const WINDE=[['quad','Quad'],['carry','Carry'],['truck','Truck']],PREIS=REVIER_PREISE.winde,_vv=viewVehicles;
     const BILD='<svg viewBox="0 0 320 170" width="82%"><g stroke="#16181a" stroke-width="2"><rect x="40" y="118" width="240" height="14" rx="3" fill="#33373a"/><rect x="52" y="48" width="44" height="72" rx="6" fill="#a4301f"/><rect x="96" y="40" width="12" height="84" rx="5" fill="#80868a"/><rect x="108" y="56" width="92" height="52" fill="#cfc7b2"/><path d="M119 56v52M130 56v52M141 56v52M152 56v52M163 56v52M174 56v52M185 56v52" stroke="#978f7b" stroke-width="3"/><rect x="200" y="40" width="12" height="84" rx="5" fill="#80868a"/><rect x="212" y="54" width="58" height="56" rx="10" fill="#33373a"/></g><path d="M154 108v26" stroke="#cfc7b2" stroke-width="5"/><path d="M154 132v8a9 9 0 1 1-11 9" fill="none" stroke="#b5321f" stroke-width="6" stroke-linecap="round"/></svg>';
     viewVehicles=function(m){_vv(m);const g=el('div','grid');g.style.marginTop='16px';for(const [id,name] of WINDE){const x='winde_'+id,own=S.extras.includes(x),da=S.vehicles.includes(id),c=el('div','card'+(own?' own':''));const p=el('div','pic');p.style.background='#d9d3c8';p.style.display='grid';p.style.placeItems='center';p.innerHTML=BILD;c.appendChild(p);
         c.appendChild(el('h3',null,'Seilwinde für '+name));c.appendChild(el('div','cal','Zubehör · 40 m Seil · vorne am Fahrzeug'));c.appendChild(el('p','desc','Zieht dein Fahrzeug aus dem Moor: Seil nehmen, an einem Baum oder Pfosten festmachen, Winde an. '+(da||own?'':'Dafür brauchst du zuerst das Fahrzeug ('+name+').')));

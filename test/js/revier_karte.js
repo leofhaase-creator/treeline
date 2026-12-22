@@ -143,15 +143,13 @@ KB.fertig=()=>!lauf&&!Q.karte.length&&!Q.tafel.length&&!Q.mini.length;KB.kacheln
 // Über dem Luftbild: Reifenspuren, Bauplätze
 KB.plan=function(x,P,z){R0.FLUR.zeichnen(x,P,z);x.lineJoin='round';for(const p of R0.PLAETZE){const c=Math.cos(p.dreh),s=Math.sin(p.dreh);x.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v],i)=>{const [a,b]=P(p.x+u*p.w/2*c-v*p.d/2*s,p.z+u*p.w/2*s+v*p.d/2*c);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.setLineDash([5,4]);x.strokeStyle='rgba(20,14,6,.5)';x.lineWidth=3;x.stroke();x.strokeStyle='#e9dcb4';x.lineWidth=1.4;x.stroke();x.setLineDash([])}};
 // ================================================== kleine Karte ==================================================
-// Dasselbe Luftbild, darüber kräftige Wege und Grenzen. Jedes Mal genau um den Spieler gezeichnet; die Pfeilspitze liegt auf seinem Ort.
+// Dasselbe Luftbild, darüber dieselben Linien wie auf der großen Karte (REVIER.SPIEL.linien). Jedes Mal genau um den Spieler gezeichnet; die Pfeilspitze liegt auf seinem Ort.
 {const _m=mmDraw;mmDraw=function(){if(!isIsle())return _m.apply(this,arguments);const cv=document.getElementById('mmCv');if(!cv||!started||!B.fertig)return;const x=cv.getContext('2d'),S=cv.width,Rm=200,c=mmCenter(),z=S/(2*Rm),P=(X,Y)=>[S/2+(X-c.x)*z,S/2+(Y-c.z)*z];x.save();x.clearRect(0,0,S,S);KB.zeichnen(x,P,z,S,S,'mini');
-  const sicht=l=>{let a=1e9,b=-1e9,d=1e9,e=-1e9;for(const q of l){a=Math.min(a,q[0]);b=Math.max(b,q[0]);d=Math.min(d,q[1]);e=Math.max(e,q[1])}return b>c.x-Rm&&a<c.x+Rm&&e>c.z-Rm&&d<c.z+Rm},zug=l=>{x.beginPath();l.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)})};x.lineJoin=x.lineCap='round';
+  const sicht=l=>{let a=1e9,b=-1e9,d=1e9,e=-1e9;for(const q of l){a=Math.min(a,q[0]);b=Math.max(b,q[0]);d=Math.min(d,q[1]);e=Math.max(e,q[1])}return b>c.x-Rm&&a<c.x+Rm&&e>c.z-Rm&&d<c.z+Rm};x.lineJoin=x.lineCap='round';
   // fremdes Land abdunkeln
   x.beginPath();x.rect(-9,-9,S+18,S+18);for(const f of R0.FL)if(R0.besitz.has(f.id)){f.poly.forEach((q,i)=>{const [a,b]=P(q[0],q[1]);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath()}x.fillStyle='rgba(10,14,16,.34)';x.fill('evenodd');
-  for(const w of R0.WEGE)if(sicht(w.l)){zug(w.l);x.strokeStyle='rgba(30,22,10,.55)';x.lineWidth=5.4;x.stroke();x.strokeStyle='#f0deb2';x.lineWidth=w.pfad?2:3;x.setLineDash(w.pfad?[6,6]:[]);x.stroke();x.setLineDash([])}
-  if(sicht(R0.STR.l)){zug(R0.STR.l);x.strokeStyle='rgba(20,20,22,.7)';x.lineWidth=8.5;x.stroke();x.strokeStyle='#e4e4e0';x.lineWidth=5;x.stroke()}
   for(const h of B.haeuser){const [a,b]=P(h.x,h.z);if(a>-8&&b>-8&&a<S+8&&b<S+8){x.fillStyle='rgba(20,10,8,.6)';x.fillRect(a-h.w*z/2-1.5,b-h.d*z/2-1.5,h.w*z+3,h.d*z+3);x.fillStyle=h.g?'#a8a49c':'#c9614a';x.fillRect(a-h.w*z/2,b-h.d*z/2,h.w*z,h.d*z)}}
-  for(const f of R0.FL)if(R0.besitz.has(f.id)&&sicht(f.poly)){zug(f.poly.concat([f.poly[0]]));x.strokeStyle='rgba(20,16,6,.6)';x.lineWidth=6;x.stroke();x.strokeStyle='#ffe9a8';x.lineWidth=3;x.stroke()}
+  R0.SPIEL.linien(x,P,S/132,sicht);R0.SPIEL.wechselMalen(x,P,S/132*.8);   // Breiten wie auf der großen Karte
   if(typeof isleMiniPins==='function')isleMiniPins(x,P,S);
   const hd=hudHeading(),a=Math.atan2(-Math.cos(hd),-Math.sin(hd));x.translate(S/2,S/2);const g=x.createRadialGradient(0,0,4,0,0,S*.42);g.addColorStop(0,'rgba(255,246,234,.5)');g.addColorStop(1,'rgba(255,246,234,0)');x.fillStyle=g;x.beginPath();x.moveTo(0,0);x.arc(0,0,S*.42,a-.42,a+.42);x.closePath();x.fill();
   x.rotate(a+Math.PI/2);x.fillStyle='#fff6ea';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.beginPath();x.moveTo(0,0);x.lineTo(9,24);x.lineTo(0,18);x.lineTo(-9,24);x.closePath();x.stroke();x.fill();x.restore();
