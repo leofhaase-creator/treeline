@@ -211,17 +211,19 @@ function reticle(type){
   const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 200 200');
   const add=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);s.appendChild(e);return e};
   add('circle',{cx:100,cy:100,r:95,fill:'#fff',stroke:'#111','stroke-width':5});
-  const line=(x1,y1,x2,y2,w,c)=>add('line',{x1,y1,x2,y2,stroke:c||'#111','stroke-width':w,'stroke-linecap':'butt'});
-  const red='#d0262a';
-  if(type==='a1'){line(5,100,82,100,9);line(118,100,195,100,9);add('path',{d:'M95 195 L95 112 L100 100 L105 112 L105 195 Z',fill:'#111'})}
-  if(type==='a4'||type==='a40'){line(100,5,100,195,1.6);line(5,100,195,100,1.6);line(5,100,75,100,8);line(125,100,195,100,8);line(100,125,100,195,8);if(type==='a40')add('circle',{cx:100,cy:100,r:4.5,fill:red})}
-  if(type==='a6'){line(100,5,100,195,1.4);line(5,100,195,100,1.4)}
-  if(type==='a8'){line(100,5,100,195,1.4);line(5,100,195,100,1.4);line(5,100,88,100,10);line(112,100,195,100,10);line(100,5,100,88,10);line(100,112,100,195,10)}
+  // Alle Teile gleich tiefschwarz; feine Linien (w=0) immer mindestens 2 echte Bildpunkte breit, auch auf kleinen Karten
+  const SW='#000',fein=Math.max(2,2.4/(window.devicePixelRatio||1));
+  const line=(x1,y1,x2,y2,w)=>{const a={x1,y1,x2,y2,stroke:SW,'stroke-width':w||fein,'stroke-linecap':'butt','shape-rendering':'crispEdges'};if(!w)a['vector-effect']='non-scaling-stroke';add('line',a)};
+  const red='#ff3b1a',kreuz=()=>{line(100,5,100,195);line(5,100,195,100)};
+  if(type==='a1'){line(5,100,82,100,9);line(118,100,195,100,9);add('path',{d:'M95 195 L95 112 L100 100 L105 112 L105 195 Z',fill:SW})}
+  if(type==='a4'||type==='a40'){kreuz();line(5,100,75,100,8);line(125,100,195,100,8);line(100,125,100,195,8);if(type==='a40')add('circle',{cx:100,cy:100,r:4.5,fill:red})}
+  if(type==='a6')kreuz();
+  if(type==='a8'){kreuz();line(5,100,88,100,10);line(112,100,195,100,10);line(100,5,100,88,10);line(100,112,100,195,10)}
   if(type==='rp'){add('circle',{cx:100,cy:100,r:7,fill:red})}
-  if(type==='a60'){line(100,5,100,195,1.4);line(5,100,195,100,1.4);line(5,100,38,100,8);line(162,100,195,100,8);line(100,162,100,195,8);add('circle',{cx:100,cy:100,r:2.6,fill:red})}
-  if(type==='a43'){line(100,5,100,195,1.4);line(5,100,195,100,1.4);line(100,150,100,195,8);
-    for(let i=1;i<=5;i++){const y=100+i*9;add('line',{x1:94,y1:y,x2:106,y2:y,stroke:red,'stroke-width':2.2})}
-    for(let i=1;i<=3;i++){add('line',{x1:100-i*12,y1:96,x2:100-i*12,y2:104,stroke:red,'stroke-width':2});add('line',{x1:100+i*12,y1:96,x2:100+i*12,y2:104,stroke:red,'stroke-width':2})}
+  if(type==='a60'){kreuz();line(5,100,38,100,8);line(162,100,195,100,8);line(100,162,100,195,8);add('circle',{cx:100,cy:100,r:2.6,fill:red})}
+  if(type==='a43'){kreuz();line(100,150,100,195,8);
+    for(let i=1;i<=5;i++)line(94,100+i*9,106,100+i*9);
+    for(let i=1;i<=3;i++){line(100-i*12,96,100-i*12,104);line(100+i*12,96,100+i*12,104)}
     add('circle',{cx:100,cy:100,r:2.4,fill:red})}
   return s;
 }

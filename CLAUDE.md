@@ -99,6 +99,7 @@ Stand 19.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
   - `revier_welt.js` (4/6) – Kacheln laden/freigeben (Budget je Bild), Boden, Bäume, Felder in drei Entfernungsstufen, Moor mit Wasser und Nebel, Ort, Licht, Grenzpfähle (`REVIER.WELTB`).
   - `revier_flur.js` (5/6) – Flurschaden: Reifenspuren (Raster 0,25 m je Feld), Speichern, Abrechnung bei der Ernte, Schulden; Preise als Konstanten oben (`REVIER.FLUR`).
   - `revier_spiel.js` (6/6) – Kaufen, Karte, fremdes Land (Waffe eingesteckt), Wildgruppen und Brunft, Schuss- und Bauregeln, Spielstand-Feld `revier` (v:2; v:1 beginnt neu) (`REVIER.SPIEL`).
+  - `revier_karte.js` (7/8) – Karte des Reviers: Ort des Spielers (Fahrzeug, Schlachthaus), Grenzen beim Verschieben (`REVIER.KARTENBILD`).
   - `revier_knopf.js` – Knopf „Revier (Test)“ / „Zurück zur Insel“.
   - Anschluss in `js/`: nur eine Zeile in `bauen.js` `gueltig()` (`window.REVIER_BAU`). Prüfungen: `werkzeuge/browsertests/revier2/` (Version 2, siehe `LIESMICH.md` dort), `werkzeuge/browsertests/revier/` (Testbrowser und Version 1; Stellen der alten Karte passen nicht mehr).
 - Trophäen-Prüfungen (Wand, Brett, Geweih-Winkel, Ansicht): `werkzeuge/browsertests/trophaeen_schild/` (`wand_test.js`, `ansicht.js`, `blatt.py`) und `werkzeuge/browsertests/wild_trophaeen/` (Abstandsprüfung zur Wand), `werkzeuge/browsertests/geweih_trophaee/` (Bilder der Trophäe, Revier-gegen-Trophäe-Vergleich, Prüfseite `seite.js`).

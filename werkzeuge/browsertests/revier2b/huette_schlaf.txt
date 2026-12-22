@@ -1,0 +1,13 @@
+// Huette 2: schlafen, Fernseher, Trophaeen, Verlassen, Schlachthaus (nach huette.txt)
+const q=e=>S.pg.q(e),A=[];const J=async(n,e)=>A.push([n,await q("JSON.stringify("+e+")")]);
+const steh=async(x,z,y)=>{await q(`PL.x=LODGE.IX+${x};PL.z=LODGE.IZ+${z};yaw=${y};pitch=-.1`);await W(500)};const tu=async()=>{await q("updateInteract();doAct()");await W(1500)};
+if(!await q("LODGE.in")){await q("lodgeEnter(true)");await W(1500)}
+await steh(5.2,-.2,-.5);await tu();const m0=await q("JL.monat");await q("[...document.querySelectorAll('#sleepOv button')].find(b=>/Morgen/.test(b.textContent)).click()");await S.pg.until("JL.monat!=="+m0+"&&LODGE.in",25).catch(e=>A.push('Schlafen: Zeit'));await W(2500);
+await J('nach Schlafen',"[JL.name(),LODGE.in,LODGE.int.visible]");
+await steh(1.5,1.5,-1.57);await q("window.msgL=[];{const _m=msg;msg=function(t,d){msgL.push(t);return _m.apply(this,arguments)}}");await tu();await J('Fernseher ohne Schuss',"msgL");
+await steh(2.3,-1.2,0);await tu();await J('Trophaeen',"[...document.querySelectorAll('body>div')].filter(e=>/^ht/.test(e.id)&&e.offsetWidth).map(e=>e.id+':'+e.textContent.slice(0,60)).concat(msgL)");await q("document.getElementById('htX')&&document.getElementById('htX').click()");await W(800);
+await steh(-2.6,1.5,3.14);await tu();await S.pg.until("!LODGE.in",20).catch(e=>A.push('Verlassen: Zeit'));await W(1500);await J('draussen',"[LODGE.in,LODGE.int.visible,Math.round(PL.x),Math.round(PL.z)]");
+await q("(()=>{const d=wkDoorW();PL.x=d.x;PL.z=d.z+.6;yaw=0;pitch=0})()");await W(800);await J('Schlachthaus Knopf',"(()=>{updateInteract();return actTarget&&actTarget.label})()");await q("wkEnter()");await S.pg.until("WK.in",20).catch(e=>0);for(let i=0;i<4;i++)await q("REVIER.WELTB.fernBauten&&REVIER.WELTB.fernBauten(cam.position)");await W(5000);
+await J('Schlachthaus',"[WK.in,WK.int.visible,LODGE.int.visible,isleMe(),wkDoorW()]");await S.bild('n_schlachthaus');await q("wkLeave()");await S.pg.until("!LODGE.in",20).catch(e=>0);await W(1000);
+await q("lodgeEnter(true)");await W(1500);await J('wieder Huette',"[LODGE.in,LODGE.int.visible,WK.int.visible]");await q("lodgeLeave(true)");
+return [A,S.pg.errs]

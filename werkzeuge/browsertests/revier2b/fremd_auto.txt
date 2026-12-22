@@ -1,0 +1,8 @@
+// Fremdes Land: im Auto keine Meldung, beim Aussteigen schon; keine Jagd-Meldung dort; Karte zeigt das Fahrzeug
+const q=e=>S.pg.q(e),A=[];const J=async(n,e)=>A.push([n,await q("JSON.stringify("+e+")")]);
+await q("window.msgF=[];{const _m=msg;msg=function(t,d){msgF.push(t);return _m.apply(this,arguments)}}");
+const id=await q("(()=>{SH.vehicles=['quad','carry','truck'];shopSave();vehSync();return FZ.list.map(f=>f.id).join()})()");await S.pg.until("FZ.list.every(f=>f.ready)",30).catch(e=>A.push('Fahrzeuge?'));
+await q("(()=>{const f=FZ.by.carry||FZ.list[1];PL.onFoot=true;f.x=250;f.z=REVIER.strZ(250);f.h=-Math.PI/2;f.v=0;vehPose&&vehApply(f);PL.x=f.x+1;PL.z=f.z+1;vehMount(f)})()");await W(3000);
+await J('faehrt',"[FZ.driving&&FZ.driving.id,PL.onFoot,isleMe(),FZ.driving&&[FZ.driving.x,FZ.driving.z],cam.position.x.toFixed(1),cam.position.z.toFixed(1),msgF]");
+await q("msg('Das Wild hat Wind bekommen!')");await J('Wind im Auto',"msgF.length+'|'+[...document.querySelectorAll('#msg')].map(e=>e.textContent)");
+await q("vehDismount()");await W(2500);await J('ausgestiegen',"msgF");return [A,S.pg.errs]

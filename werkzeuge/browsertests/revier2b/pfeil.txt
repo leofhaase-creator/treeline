@@ -1,0 +1,10 @@
+// Spielerpfeil an 30 Orten (grosse und kleine Karte) und Kompass in 8 Richtungen. Die Pfeilspitze wird aus den echten Zeichenbefehlen gelesen und in Weltmeter zurueckgerechnet.
+const q=e=>S.pg.q(e);
+return JSON.parse(await q(`(()=>{const R=[],P0=[PL.x,PL.z,yaw,PL.onFoot];let tip=null;const rnd=REVIER.zufall(77);if($('mapOv').style.display!=='flex')toggleMap(true);
+ const pr=CanvasRenderingContext2D.prototype,mv=pr.moveTo,st=pr.stroke;let last=null;const an=()=>{pr.moveTo=function(a,b){if(a===0&&(b===-13||b===-12))last=[this,this.getTransform().transformPoint(new DOMPoint(0,b))];return mv.apply(this,arguments)}},aus=()=>{pr.moveTo=mv};
+ let max=0,maxK=0;try{an();for(let i=0;i<32;i++){const x=-800+rnd()*1500,z=-600+rnd()*1350;PL.onFoot=true;PL.x=x;PL.z=z;yaw=rnd()*6.28;cam.position.set(x,heightAt(x,z)+1.68,z);cam.rotation.set(0,yaw,0,'YXZ');cam.updateMatrixWorld(true);
+  MAPV.cx=-300+rnd()*600;MAPV.cz=-200+rnd()*600;MAPV.z=[.3,.6,1.2,2.5,5][i%5];if(i%3)Object.assign(MAPV,{cx:x+rnd()*50,cz:z-rnd()*50});last=null;mapRender();
+  const cv=$('mapCv'),k=cv.width/cv.clientWidth;let e=null;if(last&&last[0].canvas===cv){const w=mapS2W(last[1].x/k,last[1].y/k);e=Math.hypot(w[0]-x,w[1]-z);max=Math.max(max,e)}
+  last=null;if(i%2)HUD2.mmBase=null;mmDraw();const mc=$('mmCv');let m=null;if(last&&last[0].canvas===mc){const s=mc.width/400;m=Math.hypot((last[1].x-mc.width/2)/s,(last[1].y-mc.height/2)/s);maxK=Math.max(maxK,m)}
+  R.push([Math.round(x),Math.round(z),e==null?null:+e.toFixed(2),m==null?null:+m.toFixed(2)])}}finally{aus()}
+ const K=[];for(let i=0;i<8;i++){yaw=-i*Math.PI/4;K.push(compass(yaw))}toggleMap(false);PL.x=P0[0];PL.z=P0[1];yaw=P0[2];PL.onFoot=P0[3];return JSON.stringify({grosseKarteMaxM:max,kleineKarteMaxM:maxK,orte:R,kompass:K})})()`))

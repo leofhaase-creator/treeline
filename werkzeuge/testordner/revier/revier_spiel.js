@@ -150,15 +150,33 @@ function zielEigen(a){const p=a.g.position;for(let n=0;n<30;n++){const an=rnd()*
 {const _l=landOK;landOK=function(x,z){if(isIsle()&&(!R0.drin(x,z)||R0.belag(x,z)===BC.WASSER||R0.lotAn(x,z,1.5)||R0.strasseAn(x,z,.5)||lodgeFootW(x,z,3)))return false;return _l.apply(this,arguments)}}
 
 // ---------- Hütte statt Lodge-Haus; Innenraum wie auf der Insel ----------
-isleLoadAssets=async function(){if(LODGE.loading||LODGE.ready)return;LODGE.loading=true;LODGE.t0=performance.now();
-  try{LODGE.ext=R0.M.jagdhuette();LODGE.ext.name='jagdhuette';isleG.add(LODGE.ext);placeLodge();const A={};
-    for(const [k,f] of [['schrank','waffenschrank.b64.txt'],['bett','bett.b64.txt'],['wohn','wohnzimmer.b64.txt'],['retro','retro_moebel.b64.txt']]){try{A[k]=(await parseGLB(f)).scene;cleanMats(A[k])}catch(e){console.warn('Hütten-Modell fehlt',f,e)}}
-    LODGE.A=A;buildInterior(A);LODGE.ready=true;LODGE.loadMs=Math.round(performance.now()-LODGE.t0)}catch(e){LODGE.failed=true;console.warn('Hütte nicht geladen',e)}LODGE.loading=false};
+// Der Raum (Wände, Türen, einfacher Schrank, einfaches Bett) entsteht sofort, danach kommt jedes Möbelstück einzeln in einem eigenen Bild dazu:
+// zuerst Schrank und Bett, dann der Rest. Fehlt ein Modell, bleibt der einfache Ersatz stehen – hinein kann man immer.
+isleLoadAssets=async function(){if(LODGE.loading||LODGE.ready)return;LODGE.loading=true;LODGE.t0=performance.now();const bild=()=>new Promise(r=>setTimeout(r,30));
+  try{LODGE.ext=R0.M.jagdhuette();LODGE.ext.name='jagdhuette';isleG.add(LODGE.ext);placeLodge();await bild();buildInterior({});const G=LODGE.int,A=LODGE.A={};G.name='huetteInnen';
+    const ersatz={},holz=new THREE.MeshStandardMaterial({color:0x5a3e26,roughness:.8}),stoff=new THREE.MeshStandardMaterial({color:0x7a2f26,roughness:1}),K=(k,w,h,d,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.receiveShadow=true;G.add(b);(ersatz[k]=ersatz[k]||[]).push(b)};
+    ersatz.schrank=G.children.filter(o=>o.isMesh&&o.material.color&&o.material.color.getHex()===0x2e3236);
+    K('bett',1.9,.32,1.7,6.15,.2,-2.1,holz);K('bett',1.8,.2,1.6,6.15,.46,-2.08,stoff);for(const x of [-2.6,2.6])K('retro',1.1,2.18,.06,x,1.09,3.22,holz);
+    LODGE.ready=true;LODGE.bereitMs=Math.round(performance.now()-LODGE.t0);LODGE.stuecke=0;
+    const da=o=>{G.add(o);LODGE.stuecke++},put=(pk,n,s,x,y,z,ry)=>()=>{const p=piece(A[pk],n,1);if(!p)return;if(Array.isArray(s))p.scale.set(s[0],s[1],s[2]);else p.scale.setScalar(s);p.position.set(x,y,z);p.rotation.y=ry;da(p)},H=Math.PI/2,TS=[1.1/1.37,2.18/3.34,.63];
+    const L=[['schrank','waffenschrank.b64.txt',[-1.4,-.62].map(x=>()=>{const s=A.schrank.clone(true);s.position.set(x-.14,0,-2.8);da(s)})],
+      ['bett','bett.b64.txt',[()=>{const b=A.bett.clone(true);b.scale.setScalar(.8);b.position.set(6.15,0,-3.1+1.04*.8);da(b)}]],
+      ['retro','retro_moebel.b64.txt',[put('retro','Cube002',TS,-2.6,0,3.2,Math.PI),put('retro','Cube002',TS,2.6,0,3.2,Math.PI),put('retro','Cube001',.63,6.9,0,.58,Math.PI),put('retro','Cube006',.45,-.25,.41,2.85,Math.PI),put('retro','Cylinder001',.45,0,2.38,3.06,Math.PI)]],
+      ['wohn','wohnzimmer.b64.txt',[put('wohn','SM_Sifonyer',.75,3.88,0,1.55,-H),put('wohn','SM_Koltuk_1',.62,-3.58,0,.75,H),put('wohn','SM_Koltuk_2',.62,-2.35,0,-1.25,0),put('wohn','Cube544',1.0,-3.8,0,-.62,0),put('wohn','SM_Tv_Unitesi',.6,0,0,2.85,Math.PI)]]];
+    for(const [k,f,T] of L){try{A[k]=(await parseGLB(f)).scene;cleanMats(A[k]);await bild();for(const t of T){t();await bild()}for(const e of ersatz[k]||[])G.remove(e)}catch(e){console.warn('Hütten-Modell fehlt',f,e)}}
+    LODGE.loadMs=Math.round(performance.now()-LODGE.t0)}catch(e){LODGE.failed=!LODGE.ready;console.warn('Hütte nicht geladen',e)}LODGE.loading=false};
 
 {const _u=updateReview;updateReview=function(){const r=_u.apply(this,arguments),e=$('revSub');if(e&&e.textContent.startsWith('Insel Treeline'))e.textContent=e.textContent.replace('Insel Treeline','Revier (Test)');return r}}
-{const _m=msg;msg=function(t,d){return _m(isIsle()&&typeof t==='string'?t.replace(/\bLodge\b/g,'Jagdhütte'):t,d)}}
+// Überall „Jagdhütte“ statt „Lodge“: Meldungen direkt, alle anderen Texte der Seite beim Einsetzen
+const huette=t=>t.replace(/\bLodge\b/g,'Jagdhütte');
+{const nur=n=>{if(n.nodeType===3){if(n.data.includes('Lodge'))n.data=huette(n.data)}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)&&n.textContent.includes('Lodge'))for(const k of n.childNodes)nur(k)};
+  new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')nur(m.target);else for(const n of m.addedNodes)nur(n)}}).observe(document.body,{childList:true,characterData:true,subtree:true});nur(document.body)}
+// Auf fremdem Land und im Ort wird nicht gejagt: dort auch keine Meldung über Wind und Wild
+const jagdMeldung=t=>/^Das Wild hat Wind/.test(t),imLand=()=>{const p=PL.onFoot?PL:cam.position;return R0.eigen(p.x,p.z)};
+{const _m=msg;msg=function(t,d){if(isIsle()&&typeof t==='string'){if(jagdMeldung(t)&&!LODGE.in&&(FZ.driving||!imLand()))return;t=huette(t)}return _m(t,d)}}
+{const c=document.createElement('style');c.textContent='#tagNr{display:block!important;width:max-content;white-space:nowrap;margin:2px 0 1px!important}#tagNr:empty{display:none!important}#mmInfo #clock{display:block}#mmInfo #pts{line-height:1.25;font-size:11px;text-wrap:balance}';document.head.appendChild(c)}
 // Das Revier hat nur eine Kanzel: der Standardplatz der Insel (Kanzel 2) gilt hier nicht
-{const _s=isleSetup;isleSetup=function(){if(isIsle()&&!ISLE.kanz[ISLE.cur])ISLE.cur=0;return _s.apply(this,arguments)}}
+{const _s=isleSetup;isleSetup=function(){if(isIsle()&&!ISLE.kanz[ISLE.cur])ISLE.cur=0;const r=_s.apply(this,arguments);if(isIsle()&&!LODGE.ready&&!LODGE.loading&&!LODGE.failed)setTimeout(()=>isleLoadAssets(),60);return r}}
 // ---------- Grenzen: zu Fuß und mit dem Fahrzeug ----------
 const HAUS_ZU='Privatgrundstück – hier jagst und gehst du nicht';
 let hinwT=-9;function hinweis(t,d){if(time-hinwT<2.2)return;hinwT=time;msg(t,d||3)}
@@ -255,7 +273,7 @@ function beschriften(x,P,z,k){x.textAlign='center';for(const f of R0.FL){const m
 {const _r=mapRender;mapRender=function(){if(!isIsle())return _r.apply(this,arguments);const cv=$('mapCv'),x=cv.getContext('2d'),ft=x.fillText,st=x.strokeText,di=x.drawImage,um=t=>t==='Lodge'?'Jagdhütte':t;
   // gleiche Karte wie auf der Insel; gleich nach dem Grundbild kommen Felder, Wege und Flächen darunter
   x.fillText=function(t,...a){return ft.call(this,um(t),...a)};x.strokeText=function(t,...a){return st.call(this,um(t),...a)};
-  x.drawImage=function(im){const r=di.apply(this,arguments);if(im===MAPV.img){const {w,h}=mapSize();plan(x,mapW2S,MAPV.z);flaechen(x,mapW2S,w,h,MAPV.z);beschriften(x,mapW2S,MAPV.z)}return r};
+  x.drawImage=function(im){if(im===MAPV.img){const [gx,gy]=mapW2S(GB.x0,GB.z0);di.call(this,im,gx,gy,GB.s*MAPV.z,GB.s*MAPV.z);const {w,h}=mapSize();plan(x,mapW2S,MAPV.z);flaechen(x,mapW2S,w,h,MAPV.z);beschriften(x,mapW2S,MAPV.z);return}return di.apply(this,arguments)};
   try{_r.apply(this,arguments)}finally{delete x.fillText;delete x.strokeText;delete x.drawImage}
   for(const p of MAPV.pins)if(p.t==='lodge')p.name='Jagdhütte';
   for(const f of R0.FL)if(!R0.besitz.has(f.id)){const X=f.mx,Z=f.mz,[px,py]=mapW2S(X,Z);MAPV.pins.push({t:'fl',f,px,py,name:f.name,sub:fmtD(f.preis),x:X,z:Z})}
