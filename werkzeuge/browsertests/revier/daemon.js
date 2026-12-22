@@ -1,5 +1,5 @@
 // Port über PORT=… wählbar (mehrere Browser nebeneinander)
-const {W,neu,start}=require('/home/user/treeline/werkzeuge/browsertests/release/h.js');const http=require('http');
+const {W,neu,start}=require('../release/h.js');const http=require('http');
 let b,ctx,pg;const AF=Object.getPrototypeOf(async function(){}).constructor;
 (async()=>{b=await start();
 http.createServer((q,r)=>{let s='';q.on('data',d=>s+=d);q.on('end',async()=>{let out;try{

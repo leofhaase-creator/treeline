@@ -1,0 +1,6 @@
+// Haltung im Spiel: Umfallen, Ablegen, Fahrzeug, Aufbrechen, eigenes Schlachthaus. Nach 00_start.txt + revier4/helfer.txt
+return JSON.parse(await S.pg.q(`(async()=>{const o={};const P=REVIER.PLAETZE;const x0=PL.x,z0=PL.z;__setz(x0,z0);
+const mk=(kk,dx,dz)=>{const a=makeAnimal(kk);if(!a.g.parent)scene.add(a.g);if(!animals.includes(a))animals.push(a);const x=PL.x-Math.sin(yaw)*6+dx,z=PL.z-Math.cos(yaw)*6+dz;a.g.position.set(x,heightAt(x,z),z);a.state='stand';a.wait=1e9;return a};
+window.__A=['rehbock','hirsch','keiler','fuchs'].map((k,i)=>mk(k,(i-1.5)*2.4,0));await __w(1500);
+o.haupt=[];for(const a of __A){HALTUNG.warm(a);const t0=performance.now();knockDown(a,'run');const t1=performance.now();let mx=0,n=0,t=0;while(a.haltung&&a.haltung.art==='fallen'&&n++<200){const q=performance.now();HALTUNG.tick(1/60);mx=Math.max(mx,performance.now()-q)}o.haupt.push([a.kk,+(t1-t0).toFixed(1),+mx.toFixed(1),n])}
+await __w(1200);o.fall=__A.map(a=>[a.kk,a.state,a.fall,a.haltung&&a.haltung.art,a.haltung&&a.haltung.lage]);return JSON.stringify(o)})()`))

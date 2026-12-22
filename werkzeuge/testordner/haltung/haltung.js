@@ -56,14 +56,17 @@ function gruppe(H,b){const K=H.B;for(let p=b;p&&p.isBone;p=p.parent){if(p===K.oh
     for(const [n,l] of [['vL',K.v.L],['vR',K.v.R],['hL',K.h.L],['hR',K.h.R]]){const i=l.indexOf(p);if(i>=0)return i===0?'t1':n+Math.min(i,4)}
     if(p===K.brust)return 't1';if(p===K.becken)return 't0'}
   return H.R.get(b).o.z>(H.R.get(K.becken).o.z+H.R.get(K.brust).o.z)/2?'t1':'t0'}
-function punkte(H){const a=H.a;let haut=null;a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!(o.userData&&o.userData.ana)&&(!haut||o.geometry.attributes.position.count>haut.geometry.attributes.position.count))haut=o});H.haut=haut;
-  const g=haut.geometry,sk=haut.skeleton,key=g.uuid+'|'+a.kk;let C=PCACHE.get(key);
-  if(!C){const P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,n=P.count,dom=new Int16Array(n),lage=new Float32Array(n*3),v=V(0,0,0);
+function hautDaten(haut,kk){const g=haut.geometry,key=g.uuid+'|'+kk;let C=PCACHE.get(key);if(C)return C;
+    const P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,n=P.count,dom=new Int16Array(n),lage=new Float32Array(n*3),v=V(0,0,0);
     for(let i=0;i<n;i++){let m=0,mb=0;for(const k of ['X','Y','Z','W']){const w=W['get'+k](i);if(w>m){m=w;mb=S['get'+k](i)}}dom[i]=mb;v.fromBufferAttribute(P,i).applyMatrix4(haut.bindMatrix);lage[i*3]=v.x;lage[i*3+1]=v.y;lage[i*3+2]=v.z}
     const je=new Map();for(let i=0;i<n;i++){let l=je.get(dom[i]);if(!l)je.set(dom[i],l=[]);l.push(i)}
     const wahl=new Map();for(const [b,l] of je){const s=new Set();for(const r of RICHT){let bd=-1e9,bi=-1;for(const i of l){const d=lage[i*3]*r[0]+lage[i*3+1]*r[1]+lage[i*3+2]*r[2];if(d>bd){bd=d;bi=i}}s.add(bi)}for(const i of s)wahl.set(i,b)}
     for(let i=0;i<n;i+=6)if(!wahl.has(i))wahl.set(i,dom[i]);   // dazu eine gleichmäßige Auswahl (weiche Stellen an Schulter und Keule)
-    C={n,liste:[...wahl],lage,S,W};PCACHE.set(key,C)}
+    C={n,liste:[...wahl],lage,S,W};PCACHE.set(key,C);return C}
+// Vorarbeit je Wildart, bevor ein Stück fällt (ändert am Tier nichts)
+function warm(a){let haut=null;if(!a.glb||!a.glb.root||!NAMEN[a.glb.src])return;a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!(o.userData&&o.userData.ana)&&(!haut||o.geometry.attributes.position.count>haut.geometry.attributes.position.count))haut=o});if(haut)hautDaten(haut,a.kk)}
+function punkte(H){const a=H.a;let haut=null;a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!(o.userData&&o.userData.ana)&&(!haut||o.geometry.attributes.position.count>haut.geometry.attributes.position.count))haut=o});H.haut=haut;
+  const sk=haut.skeleton,C=hautDaten(haut,a.kk);
   const m=(i)=>{const v=V(C.lage[i*3],C.lage[i*3+1],C.lage[i*3+2]),o=[];for(const k of ['X','Y','Z','W']){const w=C.W['get'+k](i);if(w<.02)continue;const bi=C.S['get'+k](i);o.push({b:sk.bones[bi],w,l:v.clone().applyMatrix4(sk.boneInverses[bi])})}const t=o.reduce((s,x)=>s+x.w,0);for(const x of o)x.w/=t;return o};
   H.alle=()=>{const out=[];for(let i=0;i<C.n;i++){let mw=0,mb=0;for(const k of ['X','Y','Z','W']){const w=C.W['get'+k](i);if(w>mw){mw=w;mb=C.S['get'+k](i)}}out.push({g:gruppe(H,sk.bones[mb]),e:m(i)})}return out};
   const gr=new Map();H.satz=C.liste.map(([i,b])=>{const bn=sk.bones[b];if(!gr.has(bn))gr.set(bn,gruppe(H,bn));return {g:gr.get(bn),e:m(i)}});
@@ -106,7 +109,9 @@ function lageVon(a,nummer,opt){const z=zufall(nummer),r=z();let i=opt&&opt.lage!
   return {i,L,seite:L.seite||(s<.5?1:-1),j,z}}
 // Berechnet die Lage. Ergebnis: Knochen sind gestellt; zurück kommt Ort und Drehung für tier.g
 const EIN=.009;   // so tief drückt sich das Stück in den Boden (m)
-function rechneLage(a,nummer,boden,opt){opt=opt||{};const H=geruest(a);if(!H)return null;const h=bodenFn(boden),W=lageVon(a,nummer,opt),{L,seite,j}=W,rg=Object.assign({},REGLER0,opt.regler),K=H.B,s=a.g.scale.x,M=MODELL[H.src];
+// Als Schrittfolge geschrieben: beim Umfallen verteilt sich die Rechnung auf mehrere Bilder (kein Ruckeln beim Schuss)
+function rechneLage(a,nummer,boden,opt){const it=rechneSchritte(a,nummer,boden,opt);let r;do r=it.next();while(!r.done);return r.value}
+function* rechneSchritte(a,nummer,boden,opt){opt=opt||{};const H=geruest(a);if(!H)return null;const h=bodenFn(boden),W=lageVon(a,nummer,opt),{L,seite,j}=W,rg=Object.assign({},REGLER0,opt.regler),K=H.B,s=a.g.scale.x,M=MODELL[H.src];
   if(H.geweih.length===0||opt.geweihNeu)geweihPunkte(H);
   grund(H);const oS=seite>0?'L':'R',uS=seite>0?'R':'L';   // seite 1 = liegt auf der rechten Seite
   const run=seite>0?-1:1;   // Boden liegt im Körper-Raum auf dieser x-Seite
@@ -135,16 +140,16 @@ function rechneLage(a,nummer,boden,opt){opt=opt||{};const H=geruest(a);if(!H)ret
   const frei=x=>{let d=hoehe(x);for(const [A,B,r] of auf){const bx=B.x-A.x,bz=B.z-A.z,u=kl(((t.x-A.x)*bx+(t.z-A.z)*bz)/(bx*bx+bz*bz||1),0,1),q=Math.hypot(A.x+bx*u-t.x,A.z+bz*u-t.z);if(q<r)d=Math.min(d,t.y-(A.y+(B.y-A.y)*u)-Math.sqrt(r*r-q*q))}return d};
   const welt=b=>V(0,0,0).setFromMatrixPosition(b.matrixWorld).multiplyScalar(s).applyQuaternion(QB).add(P);
   const GEW=[0,0,1,2.2,2.6],MAX=[46,17,15,13].map(g=>g*GR);
-  const laeufe=fein=>{for(const k of ['v','h']){auf.length=0;for(const S of [uS,oS]){const l=H.B[k][S],n=k+S,w=lw[n],wur=l[0]||l[1],T=[2,3,4].map(i=>H.G[n+i]||[]);
+  const laeufe=function*(fein){for(const k of ['v','h']){auf.length=0;for(const S of [uS,oS]){const l=H.B[k][S],n=k+S,w=lw[n],wur=l[0]||l[1],T=[2,3,4].map(i=>{const G=H.G[n+i]||[],m=Math.max(1,Math.floor(G.length/(fein?(i===4?400:46):20)));return m>1?G.filter((q,j)=>j%m===0):G});
       // x = seitliche Winkel der vier Laufstücke (als Unterschied zum Stück davor) und Drehung im Gelenk oben und in der Mitte
       const st=x=>{const p1=x[0],p2=p1+x[1],p3=p2+x[2],p4=p3+x[3];lauf(H,k,S,[w[0]+x[4],w[1]+x[4]+x[5],w[2]+x[4]+x[5],w[3]+x[4]+x[5]],[run*p1,run*p2,run*p3,run*p4]);ast(wur)};
       const kosten=x=>{st(x);let e=0;T.forEach((G,i)=>{if(!G.length)return;let m=0,mi=1e9;for(const q of G){const d=frei(q);m+=d;if(d<mi)mi=d;if(d<-EIN)e+=(d+EIN)*(d+EIN)*3e4/G.length*8}e+=GEW[i+2]*(m/G.length*5+(mi>0?mi*mi*(i?900:160)+mi*6:0))});
         for(let i=0;i<4;i++){const u=Math.abs(x[i])-MAX[i];e+=x[i]*x[i]*(i?.7:.12)+(u>0?u*u*900:0)}return e+x[4]*x[4]*1.1+x[5]*x[5]*1.4};
-      let best=null,bk=1e18;for(const s0 of phi[n]?[phi[n]]:[[.15,.05,0,0,0,0],[.4,.1,.05,0,0,0]]){let x=s0.slice(),c=kosten(x),sw=.2;for(let i=0;i<40&&sw>.003;i++){let bes=false;for(let j=0;j<6;j++)for(const v of [1,-1]){const y=x.slice();y[j]+=v*sw;const q=kosten(y);if(q<c-1e-6){c=q;x=y;bes=true;break}}if(!bes)sw*=.5}if(c<bk){bk=c;best=x}}
+      let best=null,bk=1e18;for(const s0 of phi[n]?[phi[n]]:[[.15,.05,0,0,0,0],[.4,.1,.05,0,0,0]]){let x=s0.slice(),c=kosten(x),sw=.2;for(let i=0;i<40&&sw>(fein?.004:.03);i++){let bes=false;for(let j=0;j<6;j++)for(const v of [1,-1]){const y=x.slice();y[j]+=v*sw;const q=kosten(y);if(q<c-1e-6){c=q;x=y;bes=true;break}}yield;if(!bes)sw*=.5}if(c<bk){bk=c;best=x}}
       phi[n]=best;st(best);
-      if(S===uS&&fein!==0)for(let i=1;i<=4;i++){if(!l[i+1])continue;const A=welt(l[i]),B=welt(l[i+1]),G=H.G[n+i]||[];if(!G.length)continue;   // Halbmesser aus der Haut
+      if(S===uS)for(let i=1;i<=4;i++){if(!l[i+1])continue;const A=welt(l[i]),B=welt(l[i+1]),G=H.G[n+i]||[];if(!G.length)continue;   // Halbmesser aus der Haut
         const ab=[],d=B.clone().sub(A),L2=d.lengthSq()||1,c=V(0,0,0);for(const q of G){hoehe(q);const u=kl(c.copy(t).sub(A).dot(d)/L2,0,1);if(u>.02&&u<.98||i===4)ab.push(c.copy(A).addScaledVector(d,u).distanceTo(t))}ab.sort((a,b)=>a-b);if(ab.length){if(i===4)B.addScaledVector(d,.9);auf.push([A,B,ab[Math.floor(ab.length*.6)]])}}}}auf.length=0};
-  laeufe();legen();laeufe();legen();laeufe();   // die Läufe ziehen die Schulterhaut mit → mehrmals
+  yield* laeufe(false);legen();yield;yield* laeufe(false);legen();yield;yield* laeufe(true);   // die Läufe ziehen die Schulterhaut mit → mehrmals
   {const u=Math.min(tief(vorn),tief(hin));if(u<-.012){py-=u+.011;setz()}}
   // Hals und Haupt: so tief wie möglich, ohne einzudringen; das Geweih stützt. Kleine Suche über 5 Winkel.
   const KG=[...H.G.k||[]],NG=H.G.n||[],GG=H.G.g||[],OG=[...H.G.o0||[],...H.G.o1||[]],nw=K.hals[0];
@@ -157,7 +162,7 @@ function rechneLage(a,nummer,boden,opt){opt=opt||{};const H=geruest(a);if(!H)ret
     const wn=a.kk==='hirsch'||a.kk==='damhirsch'?.5:1;
     return e+x[0]*x[0]*3+x[1]*x[1]*2*wn+x[2]*x[2]*.6+(x[3]-x[2])*(x[3]-x[2])*1.2+x[4]*x[4]*.35*wn+(Math.abs(x[2])>.75?50*(Math.abs(x[2])-.75):0)+(Math.abs(x[3]-x[2])>.7?50*(Math.abs(x[3]-x[2])-.7):0)};
   let best=null,bk=1e18;const grossG=GG.length&&H.src==='deer',starts=grossG?[[0,0,.2,.2,0],[0,0,.1,0,.8],[0,0,.1,0,-.8],[0,.2,0,-.2,1.3],[0,.2,0,-.2,-1.3]]:[[0,0,.2,.25,0]];
-  for(const st of starts){let x=st.slice(),k=kosten(x),sw=.24;for(let n=0;n<(grossG?26:22)&&sw>.004;n++){let bes=false;for(let i=0;i<5;i++)for(const v of [1,-1]){const y=x.slice();y[i]+=v*sw;const q=kosten(y);if(q<k-1e-6){k=q;x=y;bes=true;break}}if(!bes)sw*=.5}if(k<bk){bk=k;best=x}}
+  for(const st of starts){let x=st.slice(),k=kosten(x),sw=.24;for(let n=0;n<(grossG?26:22)&&sw>.004;n++){let bes=false;for(let i=0;i<5;i++)for(const v of [1,-1]){const y=x.slice();y[i]+=v*sw;const q=kosten(y);if(q<k-1e-6){k=q;x=y;bes=true;break}yield}if(!bes)sw*=.5}if(k<bk){bk=k;best=x}}
   kosten(best);
   // Lauscher: der untere legt sich an, der obere hängt locker
   K.ohr.forEach((o,i)=>{if(!o)return;const G=H.G['o'+i]||[],zu=(i===0?-1:1);let w=(i===0?-1:1)*(8+j(8))*GR;for(let n=0;n<9;n++){stelle(H,o,dreh(Z,w).multiply(dreh(Y,zu*.25)));ast(o);if(!G.length||tief(G)>-.012)break;w-=zu*-1*.0;w+=(i===0?1:-1)*.16}});
@@ -179,8 +184,13 @@ function fallen(a,nummer,von,opt){opt=opt||{};if(!a.glb||!a.glb.root)return null
   const flucht=von==='flucht',v=opt.v!=null?opt.v:flucht?Math.max(3,a.v||6):0,z=zufall('f'+nummer),dauer=opt.dauer||(flucht?.78:.95)+z()*.16,weit=Math.min(2.4,v*.24);
   // Ziel: seitlich neben den Tritten, bei Flucht ein Stück weiter vorn
   const W=lageVon(a,nummer,opt),seitl=.28*(H.R.get(K.brust).o.y)*s*-W.seite,c=Math.cos(ry),sn=Math.sin(ry);
-  const ort={x:p0.x+sn*weit+c*seitl,z:p0.z+c*weit-sn*seitl,y:p0.y},r=rechneLage(a,nummer,opt.boden,Object.assign({},opt,{ort,ry}));
-  const ende=bild(H),kn=new Map();
+  const ort={x:p0.x+sn*weit+c*seitl,z:p0.z+c*weit-sn*seitl,y:p0.y};
+  // Endlage: Schrittfolge, rechnet in den ersten Bildern des Einknickens nebenher (halt = sofort, für Prüfungen)
+  const it=rechneSchritte(a,nummer,opt.boden,Object.assign({},opt,{ort,ry}));let r=null,ende=null,kn=new Map(),halb=null;const mitte=H.R.get(K.brust).o.clone().add(H.R.get(K.becken).o).multiplyScalar(.5);
+  const rechne=ms=>{if(r)return;const jetzt=new Map(H.L.map(b=>[b,[b.quaternion.clone(),b.position.clone()]]));if(halb)for(const [b,q] of halb){b.quaternion.copy(q[0]);b.position.copy(q[1])}basis(H);
+    const t0=performance.now();let e;do e=it.next();while(!e.done&&performance.now()-t0<ms);
+    if(e.done){r=e.value;ende=bild(H);mE.y=m0.clone().applyQuaternion(r.QB).y+r.P.y;T.werte=r}else halb=new Map(H.L.map(b=>[b,[b.quaternion.clone(),b.position.clone()]]));
+    for(const [b,q] of jetzt){b.quaternion.copy(q[0]);b.position.copy(q[1])}};
   // Zwischenbild: eingeknickt, Hals noch oben
   grund(H);const kw={v:[-52,52,-70,-118],h:[56,-84,48,-6]},js=[z()*14-7,z()*14-7];
   for(const k of ['v','h'])['L','R'].forEach((S,i)=>lauf(H,k,S,kw[k].map(w=>(w+(i?js[0]:js[1]))*GR),[0,0]));hals(H,{hals:kl(H.src==='boar'?-4:24,...MODELL[H.src].hals)*GR,haupt:kl(-8,...MODELL[H.src].haupt)*GR,hl:0,kl:0,tau:0});
@@ -191,43 +201,46 @@ function fallen(a,nummer,von,opt){opt=opt||{};if(!a.glb||!a.glb.root)return null
   for(const b of H.L){let t='r';for(let p=b;p&&p.isBone;p=p.parent){if(K.hals.includes(p)||p===K.kopf){t='n';break}if(K.v.L.includes(p)||K.v.R.includes(p)){t='v';break}if(K.h.L.includes(p)||K.h.R.includes(p)){t='h';break}}gr.set(b,t)}
   const beruehrt=['t0','t1','vL1','vR1','vL2','vR2','vL3','vR3','vL4','vR4','hL1','hR1','hL2','hR2','hL3','hR3','hL4','hR4'].flatMap(g=>(H.G[g]||[]).filter((x,i)=>g[0]!=='t'||i%2===0)),kopfP=[...H.G.k||[],...H.G.g||[]];
   const bV=beruehrt.filter(x=>x.g==='t1'||x.g[0]==='v'),bH=beruehrt.filter(x=>x.g==='t0'||x.g[0]==='h'),lang=(H.R.get(K.brust).o.z-H.R.get(K.becken).o.z)*s*1.15,quer=V(Math.cos(ry),0,-Math.sin(ry));
-  const t3=V(0,0,0),m0=r.mitte.clone().multiplyScalar(s),mS=m0.clone().applyQuaternion(q0).add(p0),mE=m0.clone().applyQuaternion(r.QB).add(r.P);
+  const t3=V(0,0,0),m0=mitte.clone().multiplyScalar(s),mS=m0.clone().applyQuaternion(q0).add(p0),mE=V(ort.x,0,ort.z);
   const QA=Q(),PA=V(0,0,0),tief=L=>{let m=1e9;for(const x of L){ort2(x);const d=t3.y-h(t3.x,t3.z);if(d<m)m=d}return m},ort2=x=>ort3(x,t3).multiplyScalar(s).applyQuaternion(QA).add(PA);
   const ort3=(x,o)=>{o.set(0,0,0);for(const e of x.e){_t.copy(e.l).applyMatrix4(e.b.matrixWorld);o.addScaledVector(_t,e.w)}return o};
-  let t=0,luft0=null;const T=merken(a,{art:'fallen',nummer,lage:r.L.id,name:r.L.name,seite:r.W.seite,ry,ort:r.ort,dauer,werte:r});
-  const bildBei=u=>{for(const b of H.L){const f=F[gr.get(b)],q=b.quaternion;q.copy(start.get(b)).slerp(kn.get(b),weich(f[0],f[1],u));q.slerp(ende.get(b),weich(f[2],f[3],u));const pr=H.R.get(b).p,p1=ps.get(b);if(p1&&u<.3)b.position.lerpVectors(p1,pr,weich(0,.3,u));else b.position.copy(pr)}
-    const x=kl((u-.24)/.56,0,1),er=1-Math.cos(x*Math.PI/2),eg=x<1?er*.9+.1*x*x*(3-2*x):1;QA.copy(q0).slerp(r.QB,eg);
+  let t=0,luft0=null;const T=merken(a,{art:'fallen',nummer,lage:W.L.id,name:W.L.name,seite:W.seite,ry,ort:{x:ort.x,z:ort.z},dauer,werte:null});
+  const bildBei=u=>{for(const b of H.L){const f=F[gr.get(b)],q=b.quaternion;q.copy(start.get(b)).slerp(kn.get(b),weich(f[0],f[1],u));if(ende)q.slerp(ende.get(b),weich(f[2],f[3],u));const pr=H.R.get(b).p,p1=ps.get(b);if(p1&&u<.3)b.position.lerpVectors(p1,pr,weich(0,.3,u));else b.position.copy(pr)}
+    const x=kl((u-.24)/.56,0,1),er=1-Math.cos(x*Math.PI/2),eg=x<1?er*.9+.1*x*x*(3-2*x):1;QA.copy(q0);if(r)QA.slerp(r.QB,eg);
     const g=flucht?1-Math.pow(1-kl(u/.8,0,1),1.7):weich(.22,.8,u);
     a.g.matrixWorld.identity();a.glb.root.updateMatrixWorld(true);
     const QG=QA.clone(),ort1=()=>{PA.copy(m0).applyQuaternion(QA).negate();PA.x+=mS.x+(mE.x-mS.x)*g;PA.z+=mS.z+(mE.z-mS.z)*g;PA.y=p0.y},an=weich(.02,.25,u)*(1-weich(.72,.93,u));ort1();
     // vorn und hinten sinken getrennt: knicken die Vorderläufe zuerst ein, neigt sich der Rumpf nach vorn
     let nick=0;for(let i=0;i<3&&an>0;i++){nick=kl(nick+(tief(bV)-tief(bH))/lang*.8,-.5,.5);QA.copy(QG).premultiply(dreh(quer,nick*an));ort1()}
     const d=Math.min(tief(bV),tief(bH))+EIN;if(luft0===null)luft0=Math.max(-.05,d);PA.y-=d-luft0*(1-weich(0,.3,u));
-    PA.y+=(r.P.y-PA.y)*weich(.84,.97,u);
+    if(r)PA.y+=(r.P.y-PA.y)*weich(.84,.97,u);
     // Haupt mit Geweih und Wedel/Lunte nicht in den Boden: am Ansatz ein wenig anheben
     if(u<1)for(const [n,ziel,P1,mal] of [[K.hals[0],K.kopf,kopfP,5],[K.wedel[0],K.wedel[K.wedel.length-1],H.G.w||[],4]]){if(!n||!P1.length)continue;for(let i=0;i<mal;i++){const e=tief(P1);if(e>-EIN*1.4)break;const w=V(0,0,0).setFromMatrixPosition(n.matrixWorld),k=V(0,0,0).setFromMatrixPosition(ziel.matrixWorld).sub(w),l=Math.max(.05,k.length()*1.5),auf=V(0,1,0).applyQuaternion(QA.clone().invert()),ax=k.clone().cross(auf).normalize();
       const pq=Q();let p=n.parent;while(p&&p!==a.g){pq.premultiply(p.quaternion);p=p.parent}ax.applyQuaternion(pq.invert());n.quaternion.premultiply(dreh(ax,Math.min(.5,(-e-EIN)/(l*s))));n.updateMatrixWorld(true)}}
     a.g.position.copy(PA);a.g.quaternion.copy(QA);a._haltNeu=true;a.g.updateMatrixWorld(true)};
   const fertig=()=>{setzen(H,ende);for(const b of H.L)b.position.copy(H.R.get(b).p);a.g.position.copy(r.P);a.g.quaternion.copy(r.QB);T.art='liegen';ruhe(a);if(opt.fertig)opt.fertig(a)};
-  T.bei=u=>u>=1?fertig():bildBei(u);   // für Prüfungen: Bild bei Anteil u
-  bildBei(0);if(!opt.halt)aktiv.set(a,dt=>{t+=dt;if(t>=dauer){fertig();return false}bildBei(t/dauer);return true});return T}
+  T.bei=u=>{rechne(1e9);if(u>=1)fertig();else bildBei(u)};   // für Prüfungen: Bild bei Anteil u
+  if(opt.halt)rechne(1e9);bildBei(0);if(!opt.halt)aktiv.set(a,dt=>{rechne(opt.ms||5);t+=dt;if(!r)t=Math.min(t,dauer*.235);if(t>=dauer){fertig();return false}bildBei(t/dauer);return true});return T}
 
 // ---------- Ruhe: ein liegendes oder hängendes Stück kostet je Bild keine Rechenzeit ----------
 // Skelett-Matrizen bleiben stehen, bis das Stück als Ganzes bewegt wird (Tragen, Fahrzeug): dann wird nur das Ganze verschoben.
 const UMW=THREE.Object3D.prototype.updateMatrixWorld;
 function ruhe(a){const g=a.g;wach(a);if(g.parent)g.parent.updateWorldMatrix(true,false);g.updateMatrixWorld(true);const sk=[];g.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton){o.skeleton.update();sk.push(o)}});
-  for(const m of sk){m.updateMatrixWorld=function(f){UMW.call(this,f)};if(m.skeleton.update!==leer){m.skeleton.update=leer}}
+  for(const m of sk){m.updateMatrixWorld=function(f){UMW.call(this,f)};m.boneTransform=btRuhe;if(m.skeleton.update!==leer){m.skeleton.update=leer}}
   const letzte=g.matrixWorld.clone(),neu=new THREE.Matrix4();const kopf=a._halt&&a._halt.B.kopf,zahl=()=>g.children.length+(kopf?kopf.children.length*1e3:0);let kinder=zahl();   // Geweihe kommen im Spiel oft erst später dazu
   g.updateMatrixWorld=function(f){if(this.matrixAutoUpdate)this.updateMatrix();if(this.parent)neu.multiplyMatrices(this.parent.matrixWorld,this.matrix);else neu.copy(this.matrix);
     if(kinder===zahl()&&neu.equals(letzte)&&!a._haltNeu)return;letzte.copy(neu);kinder=zahl();a._haltNeu=false;UMW.call(this,true)};
   a._ruht=sk}
 const leer=function(){};
-function wach(a){if(!a._ruht)return;delete a.g.updateMatrixWorld;for(const m of a._ruht){delete m.updateMatrixWorld;delete m.skeleton.update}a._ruht=null}
+// Hautpunkt aus den stehenden Skelett-Matrizen (wie der Grafikchip); die Fassung von three.js mischt sonst alten und neuen Ort
+const _bp=V(0,0,0),_bq=V(0,0,0),_bm=new THREE.Matrix4();
+function btRuhe(i,z){const g=this.geometry.attributes,bm=this.skeleton.boneMatrices;_bp.fromBufferAttribute(g.position,i).applyMatrix4(this.bindMatrix);z.set(0,0,0);for(const k of ['X','Y','Z','W']){const w=g.skinWeight['get'+k](i);if(w)z.addScaledVector(_bq.copy(_bp).applyMatrix4(_bm.fromArray(bm,g.skinIndex['get'+k](i)*16)),w)}return z.applyMatrix4(this.bindMatrixInverse)}
+function wach(a){if(!a._ruht)return;delete a.g.updateMatrixWorld;for(const m of a._ruht){delete m.updateMatrixWorld;delete m.boneTransform;delete m.skeleton.update}a._ruht=null}
 
 // Geweih erst nach dem Hinlegen dazugekommen: neu auflegen, damit es das Haupt stützt
 function geweihNeu(a,boden){const T=a.haltung;if(T&&T.art==='liegen')return liegen(a,T.nummer,boden,{lage:T.lage,ort:T.ort,ry:T.ry,geweihNeu:true});if(a._halt)geweihPunkte(a._halt);return T||null}
 const aktiv=new Map();
 function tick(dt){for(const [a,f] of aktiv)if(f(dt)===false&&aktiv.get(a)===f)aktiv.delete(a);return aktiv.size}
-return {liegen,fallen,geweihNeu,LAGEN,HAENGEN,REGLER0,lageVon,keim,zufall,tick,ruhe,wach,aktiv,
+return {liegen,fallen,geweihNeu,warm,LAGEN,HAENGEN,REGLER0,lageVon,keim,zufall,tick,ruhe,wach,aktiv,
   _:{V,Q,GR,kl,X,Y,Z,weich,dreh,geruest,grund,basis,ast,ort,lauf,hals,ruecken,stelle,richt,winkelVon,weg,merken,rechneLage,bodenFn,MODELL,geweihPunkte}};
 })();
