@@ -25,7 +25,7 @@ const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],jz
 let FM=null;
 function farben(){if(FM&&FM.m===JL.monat)return FM;for(const k in KR)delete KR[k];const o=FM={m:JL.monat,f:{},schnee:jz('boden','schnee'),duerr:jz('boden','duerr'),kahl:jz('laub','kahl'),herbst:jz('laub','herbst'),frueh:jz('laub','frueh')};
   const gr=c=>{let q=mix(c,[166,150,98],o.duerr*.42);q=mix(q,[128,162,74],o.frueh*.35);return q};
-  o.gras=gr([118,136,72]);o.gras2=gr([140,150,86]);o.rand=gr([134,142,82]);o.wiese=gr([126,152,76]);o.garten=gr([112,142,72]);o.moor=[mix([104,86,58],[120,100,68],o.duerr),mix([82,66,44],[92,74,50],o.duerr),gr([112,116,66])];
+  o.gras=gr([118,136,72]);o.gras2=gr([140,150,86]);o.rand=gr([134,142,82]);o.wiese=gr([126,152,76]);o.garten=gr([112,142,72]);o.moor=[mix([104,86,58],[120,100,68],o.duerr),mix([82,66,44],[92,74,50],o.duerr),gr([112,116,66])];{const q=[[176,160,104],[176,160,104],[172,154,96],[158,150,84],[138,146,76],[112,136,66],[104,130,62],[108,132,62],[136,140,72],[176,154,80],[180,158,92],[178,160,102]][JL.monat-1];o.schilf=[q,mix(q,[92,84,50],.45)]}
   o.wald=mix([50,58,32],[84,66,40],Math.max(o.herbst,o.kahl)*.6);
   for(const n in R0.NR){const f=R0.NR[n],st=f.art==='wiese'?null:B.fruchtStand(f,JL.monat);let c=f.art==='wiese'?o.wiese:R0.SPIEL.feldFarbe(+n);const l=c[0]*.3+c[1]*.55+c[2]*.15;if(f.art!=='wiese')c=mix(c,[l,l,l*.92],.24).map(v=>v*.9);const kahl=st&&!st.h&&!st.st;o.f[n]={c,art:f.art,st:st&&st.st,kahl,hoch:st&&st.h>1.2}}
   return o}
@@ -62,7 +62,9 @@ function* kachel(l,ti,tj){const P=STUFEN[l],s=1/P,TS=N*s,x0=U0+ti*TS,z0=U0+tj*TS
       // Grundfläche: Gras, Waldboden, Moor
       let nr=gd[(v<.5?j0:j0+1)*n1+(u<.5?i0:i0+1)];if(nr===4||gd[o]===4){if(gd[o]!==gd[o+1]||gd[o]!==gd[o+n1]||gd[o]!==gd[o+n1+1])nr=R0.flaecheNr(X,Z)}
       const g0=F.gras,g1=F.gras2,t0=Math.max(0,Math.min(1,(na-.3)*2.2));r=g0[0]+(g1[0]-g0[0])*t0;g=g0[1]+(g1[1]-g0[1])*t0;b=g0[2]+(g1[2]-g0[2])*t0;
-      if(nr===4){const m=F.moor,q=Math.max(0,Math.min(1,(nb-.36)*3.2)),e=Math.max(0,Math.min(1,(na-.46)*4));r=m[0][0]+(m[1][0]-m[0][0])*q;g=m[0][1]+(m[1][1]-m[0][1])*q;b=m[0][2]+(m[1][2]-m[0][2])*q;const bu=Math.max(0,Math.min(.8,e*.62+(korn>.24?.3:0)));r+=(m[2][0]-r)*bu;g+=(m[2][1]-g)*bu;b+=(m[2][2]-b)*bu;hell*=1+korn*.12}
+      if(nr===4){const m=F.moor,q=Math.max(0,Math.min(1,(nb-.36)*3.2)),e=Math.max(0,Math.min(1,(na-.46)*4));r=m[0][0]+(m[1][0]-m[0][0])*q;g=m[0][1]+(m[1][1]-m[0][1])*q;b=m[0][2]+(m[1][2]-m[0][2])*q;const bu=Math.max(0,Math.min(.8,e*.62+(korn>.24?.3:0)));r+=(m[2][0]-r)*bu;g+=(m[2][1]-g)*bu;b+=(m[2][2]-b)*bu;hell*=1+korn*.12;
+        // Schilf: helle Flächen mit dunklem Rand und feiner Körnung
+        const sd=R0.SCHILF.dicht(X,Z);if(sd>.12){const so=R0.SCHILF.dicht(X+1.5,Z+1.5),c=F.schilf[korn<-.18?1:0],al=Math.min(1,sd*1.25)*.94,li=1+korn*.16+(sd-so)*.55;r+=(c[0]*li-r)*al;g+=(c[1]*li-g)*al;b+=(c[2]*li-b)*al}}
       if(wa>.4){const q=Math.min(nr===4?.42:1,(wa-.4)*(nr===4?2.4:7));r+=(F.wald[0]-r)*q;g+=(F.wald[1]-g)*q;b+=(F.wald[2]-b)*q}
       let aussen=nr===9,schnee=F.schnee*.8;
       if(aussen){r=F.wald[0];g=F.wald[1];b=F.wald[2]}   // rundherum steht auf der Karte nur dunkler Wald
@@ -104,7 +106,7 @@ function* kachel(l,ti,tj){const P=STUFEN[l],s=1/P,TS=N*s,x0=U0+ti*TS,z0=U0+tj*TS
       if(P>=4){x.strokeStyle='rgba(20,12,8,.16)';x.lineWidth=.06;for(let y=-e+.5;y<e;y+=.5){x.beginPath();x.moveTo(-a,y);x.lineTo(a,y);x.stroke()}}
       x.strokeStyle=rgb(1.34);x.lineWidth=Math.max(.14,.6/P);x.beginPath();x.moveTo(-f,0);x.lineTo(f,0);x.stroke();if(P>=2){x.fillStyle='#6e5a4e';x.fillRect(f*.4-.35,-.9,.7,.7);x.fillStyle='rgba(12,16,18,.4)';x.fillRect(f*.4+.35,-.5,.5,.6)}x.restore()},hex=v=>[v>>16&255,v>>8&255,v&255];
   for(const h of B.haeuser)if(nah(h.x,h.z,14)){const lo=h.l,c=lo&&M.FARBEN[(lo.nr*5+2)%M.FARBEN.length];if(lo&&!h.g){if(P>=2){x.fillStyle='rgba(196,188,170,.75)';x.fillRect(X(h.x-h.w*.3),Z(h.z+(lo.sg>0?h.d/2:-h.d/2-3)),h.w*.6*P,3*P)}dach(h.x,h.z,h.w,h.d,h.h||7,hex(c?c.dach:0xa3523a),lo.form===1||lo.form===2)}else dach(h.x,h.z,h.w,h.d,2.8,[128,130,130],false)}
-  const LO=ISLE.lodge;if(LO&&nah(LO.x,LO.z,40)){dach(LO.x-2.75,LO.z-.5,9.4,7.4,4.6,[112,82,58],false);try{const q=WK_FOOT.rects[0];dach(LO.x+(q[0]+q[1])/2,LO.z+(q[2]+q[3])/2,q[1]-q[0],q[3]-q[2],4.2,[126,118,106],false)}catch(e){}}
+  if(R0.HAUS)for(const q of R0.HAUS.daecher())if(nah(q.x,q.z,26))dach(q.x,q.z,q.w,q.d,q.h,q.far,false,q.rot);
   yield;
   // Bäume und Büsche: erst alle Schatten, dann die Kronen
   const K=R0.K,WE=R0.WELT,i0=Math.floor((x0-12-WE.x0)/K),i1=Math.floor((x1+12-WE.x0)/K),j0=Math.floor((z0-12-WE.z0)/K),j1=Math.floor((z1+12-WE.z0)/K),LI=[];

@@ -62,7 +62,7 @@ async function isleLoadAssets(){
 function placeLodge(){if(!LODGE.ext)return;const L=ISLE.lodge;LODGE.ext.position.set(L.x,heightAt(L.x,L.z),L.z);LODGE.ext.rotation.y=0;LODGE.ext.updateMatrixWorld(true)}
 const lodgeDoorWorld=()=>({x:ISLE.lodge.x-5.6,z:ISLE.lodge.z+5.5});
 // Hausgrundriss (Welt): man läuft nicht durch die Wände
-const lodgeFoot=(x,z)=>{const L=ISLE.lodge,lx=x-L.x,lz=z-L.z;return lx>-7.7&&lx<5.1&&lz>-4.25&&lz<4.65};
+let lodgeFoot=(x,z)=>{const L=ISLE.lodge,lx=x-L.x,lz=z-L.z;return lx>-7.7&&lx<5.1&&lz>-4.25&&lz<4.65};
 
 // ---------- Innenraum ----------
 function plankTex(rgb,seed,rx,ry){const t=hsPlankTex(rgb,seed);if(THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(t.repeat&&t.repeat.set)t.repeat.set(rx,ry);return t}

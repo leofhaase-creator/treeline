@@ -107,7 +107,7 @@ function isleForestBuild(list){
   ISF.stats={typen:ISF.types.length,plaetze:ISF.types.reduce((a,t)=>a+t.n,0),tee:tea};
   return true;
 }
-const lodgeFootW=(x,z,m)=>{const L=ISLE.lodge,lx=x-L.x,lz=z-L.z;return lx>-7.7-m&&lx<5.1+m&&lz>-4.25-m&&lz<4.65+m+1.5};
+let lodgeFootW=(x,z,m)=>{const L=ISLE.lodge,lx=x-L.x,lz=z-L.z;return lx>-7.7-m&&lx<5.1+m&&lz>-4.25-m&&lz<4.65+m+1.5};
 
 // Nachsortieren: nur Sichtbares in die Instanzen schreiben
 // „Flüssig“ (12/2026): (1) Zum Grafikkarten-Speicher geht nur der benutzte Teil des Puffers (updateRange) – vorher jedes Mal alle Plätze (rund 19 MB je Nachsortieren),
