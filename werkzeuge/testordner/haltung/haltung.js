@@ -20,7 +20,7 @@ function zufall(n){let s=keim(n);return ()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^
 const LAGEN=[
  {id:'flach',name:'Flach auf der Seite',roll:91,ruecken:-16,vo:[-22,12,2,-22],vu:[-8,34,24,2],ho:[2,-46,-14,-38],hu:[16,-26,4,-22],hals:14,haupt:-26},
  {id:'gestreckt',name:'Läufe lang, Rücken krumm',roll:93,ruecken:-30,vo:[-26,6,-4,-26],vu:[-14,24,14,-8],ho:[-26,-72,-48,-68],hu:[-10,-54,-32,-54],hals:46,haupt:26},
- {id:'zurueck',name:'Haupt zurückgelegt',roll:88,ruecken:-10,vo:[0,56,44,22],vu:[-26,18,-22,-58],ho:[16,-40,0,-32],hu:[30,-16,22,-6],hals:82,haupt:62},
+ {id:'zurueck',name:'Haupt zurückgelegt',roll:88,ruecken:-10,vo:[-16,46,36,14],vu:[-26,18,-22,-58],ho:[16,-40,0,-32],hu:[30,-16,22,-6],hals:82,haupt:62},
  {id:'gebrochen',name:'Zusammengebrochen',roll:66,ruecken:-20,vo:[-46,46,-72,-112],vu:[-40,58,-52,-96],ho:[40,-58,24,-14],hu:[52,-44,40,4],hals:6,haupt:-14},
  {id:'strecke',name:'Streckenlage (rechte Seite)',roll:90,ruecken:-8,seite:1,ordentlich:1,vo:[-24,8,2,-16],vu:[-14,24,17,0],ho:[2,-42,-12,-34],hu:[12,-28,3,-20],hals:20,haupt:-14}];
 const HAENGEN={ruecken:3,v:[0,61,56,37],h:[-62,-104,-84,-66],hals:23,haupt:-16};   // Vorbild IMG_5479
@@ -195,9 +195,9 @@ function fallen(a,nummer,von,opt){opt=opt||{};wach(a);weg(a);
     let nick=0;for(let i=0;i<3&&an>0;i++){nick=kl(nick+(tief(bV)-tief(bH))/lang*.8,-.5,.5);QA.copy(QG).premultiply(dreh(quer,nick*an));ort1()}
     const d=Math.min(tief(bV),tief(bH))+EIN;if(luft0===null)luft0=Math.max(-.05,d);PA.y-=d-luft0*(1-weich(0,.3,u));
     PA.y+=(r.P.y-PA.y)*weich(.84,.97,u);
-    // Haupt nicht in den Boden: Hals ein wenig anheben
-    if(u<1&&K.hals[0])for(let i=0;i<2;i++){const e=tief(kopfP);if(e>-EIN*1.4)break;const n=K.hals[0],w=V(0,0,0).setFromMatrixPosition(n.matrixWorld),k=V(0,0,0).setFromMatrixPosition(K.kopf.matrixWorld).sub(w),l=Math.max(.05,k.length()*1.5),auf=V(0,1,0).applyQuaternion(QA.clone().invert()),ax=k.clone().cross(auf).normalize();
-      const pq=Q();let p=n.parent;while(p&&p!==a.g){pq.premultiply(p.quaternion);p=p.parent}ax.applyQuaternion(pq.invert());n.quaternion.premultiply(dreh(ax,Math.min(.5,(-e-EIN)/(l*s))));n.updateMatrixWorld(true)}
+    // Haupt mit Geweih und Wedel/Lunte nicht in den Boden: am Ansatz ein wenig anheben
+    if(u<1)for(const [n,ziel,P1,mal] of [[K.hals[0],K.kopf,kopfP,5],[K.wedel[0],K.wedel[K.wedel.length-1],H.G.w||[],4]]){if(!n||!P1.length)continue;for(let i=0;i<mal;i++){const e=tief(P1);if(e>-EIN*1.4)break;const w=V(0,0,0).setFromMatrixPosition(n.matrixWorld),k=V(0,0,0).setFromMatrixPosition(ziel.matrixWorld).sub(w),l=Math.max(.05,k.length()*1.5),auf=V(0,1,0).applyQuaternion(QA.clone().invert()),ax=k.clone().cross(auf).normalize();
+      const pq=Q();let p=n.parent;while(p&&p!==a.g){pq.premultiply(p.quaternion);p=p.parent}ax.applyQuaternion(pq.invert());n.quaternion.premultiply(dreh(ax,Math.min(.5,(-e-EIN)/(l*s))));n.updateMatrixWorld(true)}}
     a.g.position.copy(PA);a.g.quaternion.copy(QA);a._haltNeu=true;a.g.updateMatrixWorld(true)};
   const fertig=()=>{setzen(H,ende);for(const b of H.L)b.position.copy(H.R.get(b).p);a.g.position.copy(r.P);a.g.quaternion.copy(r.QB);T.art='liegen';ruhe(a);if(opt.fertig)opt.fertig(a)};
   T.bei=u=>u>=1?fertig():bildBei(u);   // für Prüfungen: Bild bei Anteil u

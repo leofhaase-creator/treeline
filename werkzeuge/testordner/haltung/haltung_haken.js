@@ -27,7 +27,7 @@ function haengen(a,nummer,haken,opt){opt=opt||{};HALTUNG.wach(a);weg(a);const H=
     for(let i=0;i<14;i++){const m=(lo+hi)/2;f(m);if(greif(S).x*vz*s<spreiz/2)lo=m;else hi=m}f((lo+hi)/2);P[S]=greif(S)}
   basis(H);
   // Wedel/Lunte fällt nach unten (am Haken also zum Haupt hin, über den Rücken)
-  if(K.wedel.length){const w0=K.wedel[0],e=K.wedel[K.wedel.length-1],rw=winkelVon(H,w0,e);let vor=null;K.wedel.forEach((b,i)=>{const D=richt((fuchs?-150-i*30:-150-i*38)*GR,rw.ph*.2,rw);stelle(H,b,D,vor);vor=D});ast(w0)}
+  if(K.wedel.length){const w0=K.wedel[0],e=K.wedel[K.wedel.length-1],rw=winkelVon(H,w0,e);let vor=null;K.wedel.forEach((b,i)=>{const D=richt((fuchs?-172-i*31:-176-i*34)*GR,rw.ph*.2,rw);stelle(H,b,D,vor);vor=D});ast(w0)}
   // Gleichgewicht: Schwerpunkt senkrecht unter dem Aufhängepunkt
   const m=P.L.clone().add(P.R).multiplyScalar(.5),c=V(0,0,0),t=V(0,0,0);let n=0;for(const [gk,ge] of [['t0',3],['t1',3.4],['hL1',.8],['hR1',.8],['n',.7],['k',.6],['vL2',.12],['vR2',.12],['vL3',.05],['vR3',.05]]){const l=H.G[gk]||[];if(!l.length)continue;const x=V(0,0,0);for(const q of l)x.add(ort(q,t));c.addScaledVector(x.divideScalar(l.length),ge);n+=ge}c.divideScalar(n);
   const hoch=.17*Math.max(.55,Math.min(1,s))+(fuchs?-.06:0),kS=fuchs?.3:kl(s*1.15,.6,1.25);
