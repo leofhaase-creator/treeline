@@ -42,10 +42,11 @@ function heimIn(id){const f=R0.BY[id],K=R0.KARTE,b=f?f.b:{x0:Math.min(...K.map(q
   return w||[f?f.mx:0,f?f.mz:0]}
 function fehlt(a,n){n=n||zaehlen(a);const h=anteil(a);let s=0,N=0,b=null,bd=-1e9;for(const k in h)s+=h[k];for(const k in n)N+=n[k];for(const k in h){const d=h[k]/s*(N+1)-n[k]+rnd()*.5;if(d>bd){bd=d;b=k}}return b}
 function heim(a){return heimIn(fehlt(a))}
+const benannt=g=>g.ids.some(i=>{try{return !!(WB.S.schutz&&WB.S.schutz(WB.stueck(i)))}catch(e){return false}});
 // Gruppen umziehen lassen, wenn ein Gebiet deutlich zu viel hat (alte Stände, neue Jahreszeit). Es verschwindet kein Stück; Gruppen mit benannten Stücken bleiben, wo sie sind.
-function umziehen(){for(const a of WB.ARTEN){const h=anteil(a);let s=0;for(const k in h)s+=h[k];for(let n=0;n<60;n++){const z=zaehlen(a);let N=0;for(const k in z)N+=z[k];let von=null,md=0;for(const k in z){const d=z[k]-(h[k]||0)/s*N,tol=h[k]?Math.max(2.5,h[k]/s*N*.15):0;if(d>tol&&d>md){md=d;von=k}}if(von==null)break;
-    const st=g=>{const x=WB.stueck(g.ids[0]);return a==='s'&&x&&WB.kk(x,JL.abs())==='keiler'?x.s||0:0},L=S.g.filter(g=>g.a===a&&!g.fest&&gebiet(g.hx,g.hz)===von&&g.ids.length<=md*2&&!g.ids.some(i=>{try{return WB.S.schutz&&WB.S.schutz(WB.stueck(i))}catch(e){return false}})).sort((p,q)=>st(p)-st(q)||p.ids.length-q.ids.length);
-    const g=L[0];if(!g)break;const nach=fehlt(a,z);if(nach===von)break;const [x,y]=heimIn(nach);g.hx=x;g.hz=y;if(g.da)g.t=0;else{const q=platz(g);g.x=g.zx=q[0];g.z=g.zz=q[1]}}}}
+function umziehen(){for(const a of WB.ARTEN){const h=anteil(a);let s=0;for(const k in h)s+=h[k];for(let n=0;n<60;n++){const z=zaehlen(a);let N=0;for(const k in z)N+=z[k];let von=null,md=0;for(const k in z){const d=z[k]-(h[k]||0)/s*N,tol=h[k]?1.5:0;if(d>tol&&d>md){md=d;von=k}}if(von==null)break;const nach=fehlt(a,z),luecke=(h[nach]||0)/s*N-z[nach];if(nach===von)break;   // nur umziehen, wenn die Verteilung dadurch besser wird (sonst Hin und Her)
+    const st=g=>{const x=WB.stueck(g.ids[0]);return a==='s'&&x&&WB.kk(x,JL.abs())==='keiler'?x.s||0:0},L=S.g.filter(g=>g.a===a&&!g.fest&&gebiet(g.hx,g.hz)===von&&g.ids.length<md+luecke&&!benannt(g)).sort((p,q)=>st(p)-st(q)||p.ids.length-q.ids.length);
+    const g=L[0];if(!g)break;const [x,y]=heimIn(nach);g.hx=x;g.hz=y;if(g.da)g.t=0;else{const q=platz(g);g.x=g.zx=q[0];g.z=g.zz=q[1]}}}}
 // Guter Platz zur Tageszeit: tags Einstand (Wald, Gehölz, hoher Mais), sonst Äsung
 function platz(g){if(g.a==='r'&&brunft()&&Math.hypot(g.hx-WW.x,g.hz-WW.z)<330&&rnd()<(phase()==='tag'?.3:.82))for(let n=0;n<30;n++){const x=WW.x+(rnd()-.5)*2*WW.rx,z=WW.z+(rnd()-.5)*2*WW.rz;if(R0.wieseR(x,z)<.9&&landOK(x,z)&&R0.waldAn(x,z)<.5)return [x,z]}
   const tag=phase()==='tag',a=g.a,mais=B.maisHoch&&B.maisHoch(),hg=gebiet(g.hx,g.hz);let best=null,bw=-1e9;
@@ -67,13 +68,14 @@ function abgleich(){const wo=new Map();for(const g of S.g){g.ids=g.ids.filter(i=
     let n=0;while(L.length&&n++<200){const x=L[0];if(allein.includes(kk(x))||a==='f'){neu(nimm(q=>q===x,1))}else if(kk(x)==='damhirsch'||kk(x)==='hirsch')neu(nimm(q=>kk(q)===kk(x),brunft()&&kk(x)==='hirsch'?1:ri(1,3)));else neu(nimm(q=>kk(q)===kk(x),a==='s'?ri(2,5):ri(1,2)))}}
   if(S.umT!==t){S.umT=t;umziehen()}moorSauen(t);teilen(t)}
 // Im Moor stehen die starken Sauen: die stärksten Keiler und ihre Gruppen bekommen dort ihre Heimat
-function moorSauen(t){if(S.moorT===t)return;S.moorT=t;const st=g=>{const x=WB.stueck(g.ids[0]);return x&&WB.kk(x,t)==='keiler'?x.s||0:-1},K=S.g.filter(g=>g.a==='s'&&st(g)>=0).sort((a,b)=>st(b)-st(a));K.forEach((g,i)=>{const im=R0.imMoor(g.hx,g.hz),soll=i<K.length*.6;if(soll&&!im)for(let n=0;n<40;n++){const x=-60+rnd()*470,z=380+rnd()*350;if(R0.imMoor(x,z)&&!gesperrt(x,z,10)){g.hx=x;g.hz=z;if(!g.da){const p=platz(g);g.x=g.zx=p[0];g.z=g.zz=p[1]}break}}})}
+function moorSauen(t){if(S.moorT===t)return;S.moorT=t;const st=g=>{const x=WB.stueck(g.ids[0]);return x&&WB.kk(x,t)==='keiler'?x.s||0:-1},K=S.g.filter(g=>g.a==='s'&&st(g)>=0).sort((a,b)=>st(b)-st(a));K.forEach((g,i)=>{const im=R0.imMoor(g.hx,g.hz),soll=i<K.length*.6;if(soll&&!im&&!benannt(g))for(let n=0;n<40;n++){const x=-60+rnd()*470,z=380+rnd()*350;if(R0.imMoor(x,z)&&!gesperrt(x,z,10)){g.hx=x;g.hz=z;if(!g.da){const p=platz(g);g.x=g.zx=p[0];g.z=g.zz=p[1]}break}}})}
 // Zu große Gruppen teilen (sonst passen sie nie ins sichtbare Wild): jedes Muttertier behält seine Jungen dieses Jahres, der Rest zieht als neue Gruppe los
 const GMAX={h:4,d:7,s:9,f:3,r:6};
 function teilen(t){for(const g of S.g.slice()){if(g.bau)continue;let q=g;while(q&&q.ids.length>(GMAX[q.a]||6)){const M=q.ids.map(i=>WB.stueck(i)),jung=x=>WB.jg(x,t)===0&&M.some(m=>m.id===x.m)&&!M.some(j=>j.m===x.id),E=M.filter(x=>!jung(x)).map(x=>[x,...M.filter(j=>j.m===x.id&&jung(j))]);
     const A=[],R=[];for(const e of E)(A.length&&A.length+e.length>(GMAX[q.a]||6)?R:A).push(...e);if(!R.length)break;
     q.ids=A.map(x=>x.id);const [hx,hz]=heim(q.a),n=neueGruppe(R.map(x=>x.id),q.x,q.z,hx,hz);n.t=0;S.g.push(n);q=n}}}
-WB.nach(()=>{if(S.an)abgleich()});// Neuer Monat: Rotwild zieht um (Brunft); steht ein Feld nicht mehr, verlässt das Wild es sofort
+WB.nach(()=>{if(S.an)abgleich()});
+// Neuer Monat: Rotwild zieht um (Brunft); steht ein Feld nicht mehr, verlässt das Wild es sofort
 JL.onMonat(()=>{abgleich();for(const g of S.g){if(g.a==='r')g.t=Math.min(g.t,rnd()*20);const F=R0.ackerAn(g.x,g.z)||R0.ackerAn(g.zx,g.zz);if(F&&!B.fruchtStand(F,JL.monat).voll){g.t=0;if(!g.da){const q=platz(g);g.x=g.zx=q[0];g.z=g.zz=q[1]}}}});
 // Damhirsch-Schaufeln: Die Vorbereitung fürs Fegen/Bast (geweihwuchs.js, ca. 60 ms je Stück) hängt nur an der Schaufelform → einmal rechnen und merken.
 if(typeof GWW!=='undefined'){const _p=GWW.WG.prep,MERK=new Map();GWW.WG.prep=function(P,I,sd,ax,opt){if(!opt||!opt.schaufel)return _p.apply(this,arguments);let k=P.length+'|'+I.length;for(let i=0;i<12;i++)k+='|'+P[Math.floor(P.length*i/12)].toFixed(4);let W=MERK.get(k);if(!W)MERK.set(k,W=_p.apply(this,arguments));return W}}

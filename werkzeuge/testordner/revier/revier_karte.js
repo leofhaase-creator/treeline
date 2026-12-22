@@ -23,7 +23,7 @@ const T=new Map(),frei=[],Q={karte:[],tafel:[],mini:[]};let lauf=null,neu=false,
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],jz=(k,p)=>{try{return JZW.wert(['p:'+k],p,JL.monat)||0}catch(e){return 0}};
 // ---------- Farben des Monats ----------
 let FM=null;
-function farben(){if(FM&&FM.m===JL.monat)return FM;const o=FM={m:JL.monat,f:{},schnee:jz('boden','schnee'),duerr:jz('boden','duerr'),kahl:jz('laub','kahl'),herbst:jz('laub','herbst'),frueh:jz('laub','frueh')};
+function farben(){if(FM&&FM.m===JL.monat)return FM;for(const k in KR)delete KR[k];const o=FM={m:JL.monat,f:{},schnee:jz('boden','schnee'),duerr:jz('boden','duerr'),kahl:jz('laub','kahl'),herbst:jz('laub','herbst'),frueh:jz('laub','frueh')};
   const gr=c=>{let q=mix(c,[166,150,98],o.duerr*.42);q=mix(q,[128,162,74],o.frueh*.35);return q};
   o.gras=gr([118,136,72]);o.gras2=gr([140,150,86]);o.rand=gr([134,142,82]);o.wiese=gr([126,152,76]);o.garten=gr([112,142,72]);o.moor=[mix([104,86,58],[120,100,68],o.duerr),mix([82,66,44],[92,74,50],o.duerr),gr([112,116,66])];
   o.wald=mix([50,58,32],[84,66,40],Math.max(o.herbst,o.kahl)*.6);

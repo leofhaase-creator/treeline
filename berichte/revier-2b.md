@@ -51,15 +51,15 @@ Luftbild aus den eigenen Weltdaten: jede Baumkrone steht dort, wo im Spiel der B
 ## 5. Wild je Gebiet (August, Mittel aus 3 neuen Ständen, zusammen 228 Stück wie vorher)
 | | Rehwild | Damwild | Rotwild | Sauen | Fuchs |
 |---|---|---|---|---|---|
-| Waldstück | 18 | 0 | 0 | 6 | 4 |
-| Feldflur | 20 | 19 | 0 | 12 (Mai 0, Oktober 2) | 2 |
-| Stadtrand | 31 | 0 | 0 | 0 | 8 |
-| Moor | 2 | 0 | 0 | 36 (Mai 47) | 2 |
-| Rotwild-Wald | 3 | 7 | 38 | 2 | 0 |
-| fremdes Land ringsum | 14 | 0 | 0 | 2 | 2 |
+| Waldstück | 17 | 0 | 0 | 3 | 4 |
+| Feldflur | 20 | 20 | 0 | 10 (Mai 2, Oktober 3) | 2 |
+| Stadtrand | 32 | 0 | 0 | 0 | 8 |
+| Moor | 2 | 0 | 0 | 39 (Mai 45) | 2 |
+| Rotwild-Wald | 3 | 6 | 38 | 2 | 0 |
+| fremdes Land ringsum | 13 | 0 | 0 | 4 | 2 |
 
-- Die acht stärksten Keiler stehen im Moor. Am Stadtrand sind tags 15 % der Plätze offen, in der Dämmerung alle.
-- Bei der Ernte verlässt das Wild das Feld (Sauen in der Feldflur: September 11, Oktober 0; keine Gruppe auf leeren Feldern).
+- Die stärksten Keiler stehen im Moor (von den fünf stärksten im Schnitt 4,9, geprüft an 8 neuen Ständen). Am Stadtrand liegen tags 11–19 % der Plätze offen, in der Dämmerung alle.
+- Bei der Ernte verlässt das Wild das Feld (Sauen in der Feldflur in 8 neuen Ständen: Juni 0–5, August 11–12, Oktober 1–6).
 - Rotwild bemerkt den Spieler 1,7-mal so schnell.
 - Alte Stände: Gruppen ziehen einmal um, kein Stück verschwindet, benannte Stücke bleiben in ihrem Gebiet.
 - Nebenbei behoben: Durch ein falsch gesetztes `else` suchte Wild auch tags offene Felder statt Deckung.
@@ -100,6 +100,9 @@ Rechenzeit je Bild ohne Zeichnen, höchstens: Moor 6,7 ms, Mais 3,9 ms, offene K
 - Geändert: `revier_daten.js`, `revier_modelle.js`, `revier_welt.js`, `revier_spiel.js`, `testhilfen.js`, `testladen.js`, `hegetest.js`, `trophaeenraum.js`, `testordner.sh`, `CLAUDE.md`.
 - In `js/` nur Absehen und Kompass (`ui.js`, `optik.js`) sowie das Absehen in `shop.html`. **Kommt mit dem nächsten Release ins echte Spiel.**
 - Spielstand: `revier.m` (festgefahrene Fahrzeuge, darf fehlen), `ausruestung.extras` kennt `winde_quad`, `winde_carry`, `winde_truck`. Neuer globaler Name: keiner (`REVIER.MOOR`, `REVIER.KARTENBILD`).
+
+## Eigene Prüfung vor dem Merge
+Behoben: Warnzeile „Wild äugt zu dir“ im Ort; benannte Keiler wurden beim Monatswechsel ins Moor umgesetzt; Baumkronen alter Monate blieben im Speicher; Sauen zogen im Sommer nicht verlässlich in den Mais; Moorpfosten wurden auch weit weg vom Moor gezeichnet.
 
 ## Offen
 - Auf einem echten iPad nicht geprüft: Schärfe der Karte, Laternenlicht, Bildrate.
