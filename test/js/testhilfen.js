@@ -1,9 +1,10 @@
 'use strict';
 // ===================== Test-Hilfen – NUR im Testordner test/ =====================
 // Diese Datei liegt bewusst NICHT in js/. werkzeuge/testordner.sh kopiert sie nach test/js/ und lädt sie nur in test/index.html.
-// Im echten Spiel (Hauptordner) gibt es dadurch: keinen Gast-Start, kein Testgeld, kein Test-Menü, keinen +XP-Knopf.
+// Im echten Spiel (Hauptordner) gibt es dadurch: keinen Gast-Start, kein Testgeld, keinen Test-Knopf.
 // Enthält: Start ohne Anmeldung (eigener Speicher tltest:, kein Server), 100.000 $ Startgeld, Testgeld-Trick
-// (5× schnell auf die Kontoanzeige tippen), Test-Menü und +XP-Knopf für den Story-Modus.
+// (5× schnell auf die Kontoanzeige tippen) und EIN Knopf „Test“ unten links: Geld, Erfahrung, 1 Monat / 1 Jahr springen, Spielstand zurücksetzen.
+// Alle weiteren Abkürzungen gibt es nur noch als Funktionen für automatische Prüfungen: tXp, tLevel, tTest('fp'|'alles'|'null'|'tutV'|…), HEGE, TRR.
 if(!window.TL_TESTORDNER)throw new Error('testhilfen.js gehört nur in den Testordner');
 
 // ---------- Start ohne Anmeldung (vorher in konto.js) ----------
@@ -32,92 +33,66 @@ function tXp(n){
 function tLevel(L){L=Math.max(1,Math.min(TLPROG.LV_MAX,L|0));TLPROG.st().xp=TLPROG.XP_AB[L];saveSoon('test');TLMODUS_gast();TLMODUS_anzeige()}
 {const _a=TLMODUS_anzeige;TLMODUS_anzeige=function(){const r=_a.apply(this,arguments);try{TLMODUS_testRender()}catch(e){}return r}}
 
-// ---------- Aussehen Test-Menü ----------
+// ---------- Zeit springen: wie Schlafen, aber gratis und ohne die Uhrzeit zu ändern ----------
+// Jeder Monat läuft einzeln durch (Jahreszeit, Wildbestand, Ernte mit Abrechnung des Flurschadens, Kirrung). Ungekühltes Wildbret verdirbt wie beim Schlafen.
+function tSpringen(n){
+  if(!started||typeof tdOn!=='function'||!tdOn()){TLMODUS_toast('Springen geht erst im Revier oder auf der Insel');return false}
+  if(typeof STUT!=='undefined'&&STUT.on){TLMODUS_toast('Erst den Jagdschein fertig machen');return false}
+  const min=TD.min;
+  try{if(typeof WK!=='undefined'&&WK.verdirbt)WK.verdirbt(true)}catch(e){console.warn('Springen: Wildbret',e)}
+  try{if(typeof anschuesseLoeschen==='function')anschuesseLoeschen()}catch(e){console.warn('Springen: Anschüsse',e)}
+  for(let i=0;i<n;i++)tdNewDay();
+  tdSet(min,true);
+  for(const a of animals)if(a.state!=='down'&&!a.removed){a.removed=true;try{scene.remove(a.g)}catch(e){}}
+  for(let i=animals.length-1;i>=0;i--)if(animals[i].removed)animals.splice(i,1);
+  try{tdRedistribute(0)}catch(e){}
+  if(typeof spawnT!=='undefined')spawnT=Math.min(spawnT,1.5);
+  saveSoon('test');TLMODUS_toast((n===12?'1 Jahr':n===1?'1 Monat':n+' Monate')+' weiter: '+JL.name());return true}
+
+// ---------- Funktionen für automatische Prüfungen (früher Menüpunkte) ----------
+function tTest(t,wert){const P=TLPROG;if(TLMODUS.modus!=='story'){TLMODUS_toast('Nur im Story-Modus');return}
+  if(t==='lv')tLevel(+wert||1);
+  if(t==='fp')P.st().fpExtra=(P.st().fpExtra||0)+5;
+  if(t==='alles')P.st().erforscht=P.knoten.filter(k=>!k.bald).map(k=>k.id);
+  if(t==='null'){P.st().erforscht=[];P.st().fpExtra=0}
+  if((t==='tutZ'||t==='tutV')&&STUT.on)STUT_go(STUT.i+(t==='tutV'?1:-1),{setup:true});
+  if(t==='tutNeu'){P.st().tut={i:0,fertig:0};STUT.on=false;STUT_start()}
+  if(t==='tutFertig'){if(!STUT.on&&P.st().tut&&P.st().tut.fertig)return;STUT_fertig();if(!P.st().tut.geborgen&&P.level()<2)tLevel(2)}
+  saveSoon('test');TLMODUS_anzeige()}
+function tReset(){TLMODUS.wechselt=true;SAVE.gateDone=false;
+  // nur die Schlüssel des Testordners (Präfix tltest: bzw. im Revier tlrevier:) löschen
+  for(const L of [localStorage,sessionStorage])try{const raw=[];for(let i=0;i<L.length;i++){const k=L.key(i);if(k&&k.indexOf(TL_PRAEFIX)===0)raw.push(k.slice(TL_PRAEFIX.length))}for(const k of raw)L.removeItem(k)}catch(x){}
+  TLMODUS_toast('Spielstand gelöscht – lädt neu',true);setTimeout(()=>location.reload(),700)}
+
+// ---------- Der eine Knopf „Test“ ----------
 (()=>{try{const css=document.createElement('style');css.textContent=`
-#tlmTestBtn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:12px;z-index:8;display:block;padding:6px 12px;border-radius:10px;background:rgba(47,111,176,.55);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:700 14px 'Barlow Condensed',sans-serif;cursor:pointer}
-#tlmXpBtn{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 62px);bottom:12px;z-index:8;display:block;padding:6px 14px;border-radius:10px;background:rgba(60,150,70,.6);border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:700 15px 'Barlow Condensed',sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-#tlmXpIn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:54px;z-index:62;display:none;flex-direction:column;gap:8px;width:280px;padding:12px;border-radius:14px;background:rgba(12,14,12,.62);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif}
-#tlmXpIn .r{display:flex;gap:6px}#tlmXpIn input,#tlmXpIn button{min-height:42px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif}
-#tlmXpIn input{flex:1;width:0;text-align:center;background:rgba(0,0,0,.35)}#tlmXpIn button{padding:0 12px}#tlmXpOk{background:rgba(60,150,70,.55)!important}
-#tlmTest{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:54px;z-index:61;display:none;flex-direction:column;gap:8px;width:280px;padding:12px;border-radius:14px;background:rgba(12,14,12,.62);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff6ea;font:400 14px 'Barlow Condensed',sans-serif}
-#tlmTest h3{margin:0;font-size:18px;font-weight:600}#tlmTest .st{opacity:.8;font-size:14px}
-#tlmTest .r{display:flex;gap:6px}
-#tlmTest button,#tlmTest input{flex:1;min-height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff6ea;font:600 15px 'Barlow Condensed',sans-serif;cursor:pointer}
-#tlmTest input{flex:0 0 56px;text-align:center;background:rgba(0,0,0,.35)}
-#tlmTest button.warn{background:rgba(200,70,31,.45)}
-`;document.head.appendChild(css)}catch(e){}})();
-
-// ---------- Test-Menü und +XP-Knopf (vorher in modi.js, nur Test-Kanal) ----------
-function TLMODUS_testRender(){
-  const s=document.getElementById('tlmTestSt');if(!s)return;
-  s.textContent=(TLMODUS.modus==='story'?'Story · Lv '+TLPROG.level()+' · '+TLPROG.xp()+' XP · '+TLPROG.fp()+' FP':'Freie Jagd')+' · '+(typeof SH!=='undefined'&&SH?fmtD(SH.money):'');
-  const t=document.getElementById('tlmTestTut');if(t&&typeof STUT!=='undefined'){const T=TLMODUS.story&&TLMODUS.story.tut;t.textContent=T&&T.fertig?'· fertig':STUT.on?'· Schritt '+(STUT.i+1)+' ('+STUT_STEPS[STUT.i].id+')':'· aus'}
-}
-(()=>{try{
-  const btn=document.createElement('button');btn.id='tlmTestBtn';btn.textContent='Test';document.body.appendChild(btn);
+#tlmTestBtn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:8;display:block;min-height:40px;padding:0 16px;border-radius:12px;background:rgba(16,18,15,.55);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif;cursor:pointer}
+#tlmTest{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:61;display:none;flex-direction:column;gap:8px;width:250px;padding:12px;border-radius:16px;background:rgba(12,14,12,.66);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff6ea;font:500 15px 'Barlow Condensed',sans-serif}
+#tlmTestSt{opacity:.8;font-size:14px}
+#tlmTest button{display:block;width:100%;min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.09);color:#fff6ea;font:600 17px 'Barlow Condensed',sans-serif;cursor:pointer}
+#tlmTest button small{display:block;font-size:13px;font-weight:500;opacity:.85}
+#tlmTest button.aus{opacity:.45;cursor:default}
+#tlmTest button.klein{min-height:34px;margin-top:4px;font-size:14px;font-weight:500;background:none;border-color:rgba(255,255,255,.16)}
+#tlmTest button.klein.frage{background:rgba(200,70,31,.55);border-color:rgba(255,180,150,.6);font-weight:600}
+body.walk #joyHint,body.pirsch #joyHint{left:calc(max(12px,env(safe-area-inset-left)) + 84px);bottom:22px}
+@media(max-height:480px){#tlmTest{gap:6px;padding:9px;width:230px}#tlmTest button{min-height:38px;font-size:16px}#tlmTest button.klein{min-height:30px;margin-top:0}}
+`;document.head.appendChild(css);
+  const btn=document.createElement('button');btn.id='tlmTestBtn';btn.type='button';btn.textContent='Test';document.body.appendChild(btn);
   const p=document.createElement('div');p.id='tlmTest';
-  p.innerHTML='<h3>Test-Menü (nur Testordner)</h3><div class="st" id="tlmTestSt"></div>'+
-    '<div class="r"><button data-t="xp100">XP +100</button><button data-t="xp1000">XP +1000</button></div>'+
-    '<div class="r"><input id="tlmTestLv" type="number" min="1" max="20" value="15"><button data-t="lv">Level setzen</button></div>'+
-    '<div class="r"><button data-t="fp">Forschungspunkte +5</button></div>'+
-    '<div class="r"><button data-t="alles">Alles erforschen</button><button data-t="null">Forschung zurücksetzen</button></div>'+
-    '<div class="r"><button data-t="geld">Geld +10.000 $</button></div>'+
-    '<div class="st">Jagdschein-Tutorial <span id="tlmTestTut"></span></div>'+
-    '<div class="r"><button data-t="tutZ">◀ Schritt</button><button data-t="tutV">Schritt ▶</button></div>'+
-    '<div class="r"><button data-t="tutNeu">Tutorial neu</button><button data-t="tutFertig">Tutorial fertig</button></div>'+
-    '<div class="r"><button data-t="wahl">Moduswahl neu</button></div>'+
-    '<div class="r"><button data-t="atlas">Atlas (Jahreszeiten)</button></div>'+
-    '<div class="r"><button data-t="reset" class="warn">Spielstand zurücksetzen</button></div>';
-  document.body.appendChild(p);
-  // +XP: Tippen = +500 XP, lange drücken = Zahl eingeben
-  const xb=document.createElement('button');xb.id='tlmXpBtn';xb.textContent='+XP';document.body.appendChild(xb);
-  const xi=document.createElement('div');xi.id='tlmXpIn';xi.innerHTML='<b>XP eingeben</b><div class="r"><input id="tlmXpN" type="number" min="1" step="50" value="1000"><button id="tlmXpOk">Geben</button><button id="tlmXpX">✕</button></div>';document.body.appendChild(xi);
-  ['pointerdown','touchstart','click'].forEach(ev=>xi.addEventListener(ev,e=>e.stopPropagation()));
-  let xT=0,xLang=false;
-  xb.addEventListener('pointerdown',e=>{e.stopPropagation();xLang=false;clearTimeout(xT);xT=setTimeout(()=>{xLang=true;xi.style.display='flex';const n=document.getElementById('tlmXpN');n.focus();n.select()},600)});
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>xb.addEventListener(ev,()=>clearTimeout(xT)));
-  xb.addEventListener('click',e=>{e.stopPropagation();if(xLang){xLang=false;return}if(TLMODUS.modus!=='story'){TLMODUS_toast('Nur im Story-Modus');return}tXp(500)});
-  xb.addEventListener('contextmenu',e=>e.preventDefault());
-  const xGo=()=>{const n=Math.round(+document.getElementById('tlmXpN').value||0);xi.style.display='none';if(TLMODUS.modus!=='story'){TLMODUS_toast('Nur im Story-Modus');return}if(n>0)tXp(n)};
-  document.getElementById('tlmXpOk').addEventListener('click',xGo);document.getElementById('tlmXpX').addEventListener('click',()=>{xi.style.display='none'});
-  document.getElementById('tlmXpN').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')xGo();if(e.key==='Escape')xi.style.display='none'});
-  ['pointerdown','touchstart'].forEach(ev=>{btn.addEventListener(ev,e=>e.stopPropagation());p.addEventListener(ev,e=>e.stopPropagation())});
-  btn.addEventListener('click',e=>{e.stopPropagation();p.style.display=p.style.display==='flex'?'none':'flex';TLMODUS_testRender()});
-  const nurStory=()=>{if(TLMODUS.modus!=='story'){TLMODUS_toast('Nur im Story-Modus');return false}return true};
-  p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const t=b.dataset.t,P=TLPROG;
-    if(t==='xp100'&&nurStory())tXp(100);
-    if(t==='xp1000'&&nurStory())tXp(1000);
-    if(t==='lv'&&nurStory()){tLevel(+document.getElementById('tlmTestLv').value||1);TLMODUS_toast('Level '+P.level()+' gesetzt')}
-    if(t==='fp'&&nurStory()){P.st().fpExtra=(P.st().fpExtra||0)+5;saveSoon('test');TLMODUS_toast('+5 Forschungspunkte')}
-    if(t==='alles'&&nurStory()){P.st().erforscht=P.knoten.filter(k=>!k.bald).map(k=>k.id);saveSoon('test');TLMODUS_toast('Alles erforscht')}
-    if(t==='null'&&nurStory()){P.st().erforscht=[];P.st().fpExtra=0;saveSoon('test');TLMODUS_toast('Forschung zurückgesetzt')}
-    if(t==='tutZ'||t==='tutV'){if(nurStory()){if(!STUT.on){TLMODUS_toast('Tutorial läuft nicht – „Tutorial neu“');return}STUT_go(STUT.i+(t==='tutV'?1:-1),{setup:true})}}
-    if(t==='tutNeu'&&nurStory()){p.style.display='none';P.st().tut={i:0,fertig:0};STUT.on=false;STUT_start();TLMODUS_toast('Tutorial beginnt neu')}
-    if(t==='tutFertig'&&nurStory()){p.style.display='none';if(!STUT.on&&P.st().tut&&P.st().tut.fertig){TLMODUS_toast('Tutorial ist schon fertig');return}STUT_fertig();if(!P.st().tut.geborgen&&P.level()<2)tLevel(2);TLMODUS_toast('Tutorial übersprungen (nur Test)')}
-    if(t==='atlas'){window.open('test/atlas.html'+(typeof JL!=='undefined'?'?monat='+JL.monat:''),'_blank');return}
+  p.innerHTML='<div id="tlmTestSt"></div><button data-t="geld">+10.000 $</button><button data-t="xp">+ Erfahrung<small id="tlmTestXp"></small></button>'+
+    '<button data-t="monat">1 Monat springen</button><button data-t="jahr">1 Jahr springen</button><button data-t="reset" class="klein">Spielstand zurücksetzen</button>';
+  document.body.appendChild(p);const rs=p.querySelector('[data-t=reset]');let rT=0;
+  const ruhe=()=>{clearTimeout(rT);rs.classList.remove('frage');rs.textContent='Spielstand zurücksetzen'};
+  for(const ev of ['pointerdown','touchstart','mousedown'])for(const e of [btn,p])e.addEventListener(ev,x=>x.stopPropagation(),{passive:true});
+  btn.addEventListener('click',e=>{e.stopPropagation();ruhe();p.style.display=p.style.display==='flex'?'none':'flex';TLMODUS_testRender()});
+  p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t!=='reset')ruhe();
     if(t==='geld'){earn(10000);saveSoon('test');TLMODUS_toast('+10.000 $')}
-    if(t==='wahl'){p.style.display='none';TLMODUS_wahl(m=>{if(m===TLMODUS.modus){paused=false;TLMODUS_toast('Modus bleibt: '+(m==='story'?'Story':'Freie Jagd'));return}TLMODUS_wechsel(m)},()=>{})}
-    if(t==='reset'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich? Nochmal tippen';return}
-      TLMODUS.wechselt=true;SAVE.gateDone=false;
-      // nur die Schlüssel des Testordners (Präfix tltest: bzw. im Revier tlrevier:) löschen
-      const raw=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(TL_PRAEFIX)===0)raw.push(k.slice(TL_PRAEFIX.length))}
-      for(const k of raw)localStorage.removeItem(k);
-      try{const rs=[];for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i);if(k&&k.indexOf(TL_PRAEFIX)===0)rs.push(k.slice(TL_PRAEFIX.length))}for(const k of rs)sessionStorage.removeItem(k)}catch(x){}
-      TLMODUS_toast('Spielstand gelöscht – lädt neu',true);setTimeout(()=>location.reload(),700)}
-    TLMODUS_anzeige()});
+    if(t==='xp'){if(TLMODUS.modus!=='story')TLMODUS_toast('Erfahrung gibt es nur im Story-Modus');else tXp(1000)}
+    if(t==='monat')tSpringen(1);
+    if(t==='jahr')tSpringen(12);
+    if(t==='reset'){if(!rs.classList.contains('frage')){rs.classList.add('frage');rs.textContent='Wirklich alles löschen? Nochmal tippen';rT=setTimeout(ruhe,5000);return}ruhe();tReset()}
+    TLMODUS_testRender()});
 }catch(e){console.warn('Test-Menü:',e&&e.message)}})();
-
-// ---------- Jahreszeiten: Monat wählen (Einstellungen → Jagdzeiten, nur im Testordner) ----------
-// Monat-Knopf: springt direkt in den Monat (Umgebung, Geweih, Fell, Jagdzeiten; der Wildbestand altert dabei nicht).
-// „Nächster Monat“: wie Mitternacht (Bestand altert, Setzzeit, Verluste) – zum Testen von Alter und Geweih-Stufen.
-function jzTestRender(){const d=document.getElementById('jzTest');if(!d||typeof JL==='undefined')return;
-  d.innerHTML='<div style="margin:10px 0 4px;font-weight:700;color:#ffb38a">Test: Monat wählen</div><div class="row" style="display:flex;flex-wrap:wrap;gap:5px"></div>';
-  const row=d.lastChild;
-  JL.MON.forEach((n,i)=>{const b=document.createElement('button');b.className='sec';b.textContent=n.slice(0,3);b.style.cssText='min-height:40px;padding:0 10px'+(i+1===JL.monat?';background:#c8461f;border-color:#c8461f':'');
-    b.addEventListener('click',e=>{e.stopPropagation();JL.setzen(i+1,JL.jahr);if(typeof tdRedistribute==='function')tdRedistribute(0);if(typeof saveSoon==='function')saveSoon('test');JZ.render()});row.appendChild(b)});
-  const nx=document.createElement('button');nx.className='sec';nx.textContent='Nächster Monat (wie Mitternacht)';nx.style.cssText='min-height:40px;padding:0 12px';
-  nx.addEventListener('click',e=>{e.stopPropagation();tdNewDay();if(typeof tdRedistribute==='function')tdRedistribute(0);JZ.render()});row.appendChild(nx)
-  // Atlas: jedes Stück und jede Pflanze in jedem Monat ansehen und Werte einstellen (test/atlas.html)
-  const at=document.createElement('a');at.className='sec';at.textContent='Atlas (Jahreszeiten) öffnen';at.href='test/atlas.html?monat='+JL.monat;at.target='_blank';
-  at.style.cssText='display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;margin-top:6px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff6ea;text-decoration:none;font-weight:600';
-  at.addEventListener('click',e=>e.stopPropagation());d.appendChild(at)}
+function TLMODUS_testRender(){const s=document.getElementById('tlmTestSt');if(!s)return;const st=TLMODUS.modus==='story';
+  s.textContent=(st?'Story · Level '+TLPROG.level():'Freie Jagd')+(typeof SH!=='undefined'&&SH?' · '+fmtD(SH.money):'')+(typeof JL!=='undefined'?' · '+JL.name():'');
+  document.getElementById('tlmTestXp').textContent=st?'+1000 XP':'nur im Story-Modus';document.querySelector('#tlmTest [data-t=xp]').classList.toggle('aus',!st)}
