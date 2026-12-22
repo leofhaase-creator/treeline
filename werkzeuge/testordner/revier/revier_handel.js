@@ -121,12 +121,12 @@ function platzHaus(x,z,P){if(S.haus.length>=MAXH)return 'Du hast schon '+MAXH+' 
   for(const p of Q){if(!R0.eigen(p.x,p.z))return 'Nachbarrevier – nur auf eigenen Flächen bauen';const b=R0.belag(p.x,p.z);if(b===BC.WASSER)return 'Im Wasser kannst du nicht bauen';if(R0.imMoor(p.x,p.z))return 'Moor – der Boden ist zu weich';if(R0.ackerAn(p.x,p.z))return 'Auf dem Acker nicht erlaubt';if(R0.lotAn(p.x,p.z,1))return 'Grundstück – hier darfst du nicht bauen';if(R0.strasseAn(p.x,p.z,1))return 'Straße – hier darfst du nicht bauen';if(R0.wegAn(p.x,p.z,.3))return 'Weg im Weg – bitte daneben bauen';
     const pl=R0.platzAn(p.x,p.z,.5);if(pl&&pl.id!=='bauplatz')return 'Dieser Platz ist für ein Gebäude freigehalten'}
   if(B.tafelPos&&Math.hypot(x-B.tafelPos.x,z-B.tafelPos.z)<8)return 'Reviertafel im Weg';for(const f of FZ.list)if(f.ready&&f.owned&&Q.some(p=>fzDist(f,p.x,p.z)<2))return f.t.name+' steht im Weg';
-  let lo=1e9,hi=-1e9;for(const p of Q){const h=heightAt(p.x,p.z);lo=Math.min(lo,h);hi=Math.max(hi,h)}if(hi-lo>1.35)return 'Zu steil';if(Q.some(p=>vehTree(p.x,p.z,.7)))return 'Bäume im Weg';return zufahrt(x,z,ry)?'':'Kein Fahrzeug kommt bis ans Tor'}
+  let lo=1e9,hi=-1e9;for(const p of Q){const h=heightAt(p.x,p.z);lo=Math.min(lo,h);hi=Math.max(hi,h)}if(hi-lo>1.35)return 'Zu steil';if(Q.some(p=>vehTree(p.x,p.z,1.3)))return 'Bäume im Weg';return zufahrt(x,z,ry)?'':'Kein Fahrzeug kommt bis ans Tor'}
 // für alle Bauten: Abstand zu den Häusern, die Einfahrt am Tor bleibt frei
 {const _b=window.REVIER_BAU;window.REVIER_BAU=function(typ,x,z,P){for(const p of P){const e=H.grundAn(p.x,p.z,typ===TYP?2.5:1.2);if(e)return e.name+' im Weg'}for(const h of S.haus)for(const p of P){const q=h.e.lokal(p.x,p.z);if(q.x>-3&&q.x<1.2&&q.z>3&&q.z<9)return 'Einfahrt vom Schlachthaus freihalten'}return typ===TYP?platzHaus(x,z,P):_b.apply(this,arguments)}}
 D.platzHaus=platzHaus;D.zufahrt=zufahrt;
 // Haus aufstellen: höchster Punkt des Bodens bestimmt die Höhe, darunter ein Sockel, vorn eine Rampe
-const HK=[-2.3,-1.35,-.4,.55],HKY=1.97,HKZ=-.55;
+const HK=[-2.3,-1.35,-.4,.55],HKY=2.2,HKZ=-.55;
 function aufstellen(h){const e=h.e=H.neu({id:'haus_'+h.id,typ:'eigenes',name:'Schlachthaus',x:h.x,z:h.z,ry:h.r,festY:true,tore:{tor_links:1,tor_rechts:1},innen:[-3.3,3.3,-2.4,2.3]});let hi=-1e9,lo=1e9;for(let a=-3.7;a<=3.7;a+=1.85)for(let b=-2.8;b<=3.4;b+=1.55){const p=e.welt(a,b),y=heightAt(p.x,p.z);hi=Math.max(hi,y);lo=Math.min(lo,y)}
   e.y=hi-.02;H.stellen(e);h.pv=h.m.slice();e.fort=()=>h.pv.map(n=>n/BEDARF);e.beiNah=()=>hakenBauen(h);const s=new THREE.Group();s.name='rv_sockel';e.G.add(s);h.sockel=s;
   // Sockel aus Beton und Rampe bis auf den Boden
