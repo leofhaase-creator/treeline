@@ -50,5 +50,16 @@ function anstossen(a,kraft,richtung){const T=a.haltung;if(!T||T.art!=='haengen')
   const satz=(vv,nn)=>{const p=T.pose;for(const S of ['L','R'])lauf(H,'v',S,T.w['v'+S].map((x,i)=>x+vv*(i>1?1.5:1)),[T.phv[S],T.phv[S]*.4]);hals(H,{hals:p.ha+nn,haupt:p.ko+nn*1.5,hl:p.hl,kl:p.kl,tau:p.tau})};
   HALTUNG.aktiv.set(a,dt=>{t+=dt;const e=Math.exp(-t/tau)*(1-weich(3.6,4.6,t));if(t>=4.6){satz(0,0);T.setzen();HALTUNG.ruhe(a);return false}
     const s=A0*e*Math.sin(om*t),v=A0*e*Math.sin(om*t-.7)*weich(0,.5,t);T.setzen(dreh(ax,s).multiply(dreh(Y,dr*e*Math.sin(om*.62*t))));satz(-v*.9,v*.8);return true});return true}
-Object.assign(HALTUNG,{haengen,anstossen,spreizhaken});
+// ---------- Platzbedarf je Wildart (Meter), gemessen an den stärksten Stücken über viele Nummern (pruefung/messen.js) ----------
+// liegen: [lang, breit, hoch] mit Geweih · haken: [unter dem Haken, über dem Haken, links, rechts, zur Bauchseite, zur Rückenseite]
+const MASSE={rehbock:[[1.50,.95,.30],[1.46,.22,.22,.23,.46,.45]],ricke:[[1.36,.93,.25],[1.41,.21,.19,.22,.44,.29]],kitz:[[.93,.60,.18],[.96,.12,.13,.15,.29,.19]],
+  hirsch:[[2.61,2.18,1.13],[2.60,.42,.74,.84,.80,1.17]],alttier:[[2.28,1.48,.42],[2.23,.34,.30,.34,.70,.46]],kalb:[[1.55,1.02,.30],[1.55,.24,.20,.23,.49,.32]],
+  damhirsch:[[2.06,1.48,.71],[2.03,.31,.38,.49,.64,.91]],damtier:[[1.64,1.11,.32],[1.68,.25,.22,.26,.52,.34]],
+  keiler:[[1.99,1.06,.53],[2.03,.16,.29,.28,.62,.43]],bache:[[1.66,.92,.46],[1.78,.14,.27,.24,.55,.38]],frischling:[[.90,.48,.27],[.97,.04,.15,.14,.27,.19]],fuchs:[[.80,.47,.17],[.69,.04,.13,.11,.17,.28]]};
+function masse(art){const m=MASSE[art];if(!m)return null;const [l,h]=m,r=x=>Math.round(x*100)/100;
+  return {liegen:{lang:l[0],breit:l[1],hoch:l[2]},haken:{unten:h[0],oben:h[1],links:h[2],rechts:h[3],bauch:h[4],ruecken:h[5],
+    hoehe:r(h[0]+.10),          // so hoch muss der Aufhängepunkt mindestens über dem Boden sein
+    abstand:r(h[2]+h[3]+.12),   // so weit müssen gleich gerichtete Nachbarhaken auseinander sein
+    wand:r(Math.max(h[4],h[5])+.08)}}}   // so viel Platz nach vorn und hinten
+Object.assign(HALTUNG,{haengen,anstossen,spreizhaken,masse});
 })();
