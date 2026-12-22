@@ -49,7 +49,12 @@ function abgleich(){const wo=new Map();for(const g of S.g){g.ids=g.ids.filter(i=
     const mutter={h:'ricke',d:'damtier',s:'bache',r:'alttier'}[a],allein={h:['rehbock'],d:[],s:['keiler'],f:['fuchs']}[a]||[];
     let M;while(mutter&&(M=nimm(x=>kk(x)===mutter,a==='h'?1:a==='s'?ri(1,2):ri(2,3))).length){const G=M.slice();for(const m of M)G.push(...nimm(x=>x.m===m.id&&WB.jg(x,t)<=1&&kk(x)!=='rehbock',8));if(a==='s')G.push(...nimm(x=>kk(x)==='ueberl',ri(0,3)));if(a==='d')G.push(...nimm(x=>kk(x)==='damschmaltier',ri(1,2)));neu(G)}
     let n=0;while(L.length&&n++<200){const x=L[0];if(allein.includes(kk(x))||a==='f'){neu(nimm(q=>q===x,1))}else if(kk(x)==='damhirsch')neu(nimm(q=>kk(q)==='damhirsch',ri(1,3)));else neu(nimm(q=>kk(q)===kk(x),a==='s'?ri(2,5):ri(1,2)))}}
-}
+  teilen(t)}
+// Zu große Gruppen teilen (sonst passen sie nie ins sichtbare Wild): jedes Muttertier behält seine Jungen dieses Jahres, der Rest zieht als neue Gruppe los
+const GMAX={h:4,d:7,s:9,f:3,r:6};
+function teilen(t){for(const g of S.g.slice()){if(g.bau)continue;let q=g;while(q&&q.ids.length>(GMAX[q.a]||6)){const M=q.ids.map(i=>WB.stueck(i)),jung=x=>WB.jg(x,t)===0&&M.some(m=>m.id===x.m),E=M.filter(x=>!jung(x)).map(x=>[x,...M.filter(j=>j.m===x.id&&jung(j))]);
+    const A=[],R=[];for(const e of E)(A.length&&A.length+e.length>(GMAX[q.a]||6)?R:A).push(...e);if(!R.length)break;
+    q.ids=A.map(x=>x.id);const [hx,hz]=heim(q.a),n=neueGruppe(R.map(x=>x.id),q.x,q.z,hx,hz);n.t=0;S.g.push(n);q=n}}}
 WB.nach(()=>{if(S.an)abgleich()});JL.onMonat(()=>{abgleich()});
 // Damhirsch-Schaufeln: Die Vorbereitung fürs Fegen/Bast (geweihwuchs.js, ca. 60 ms je Stück) hängt nur an der Schaufelform → einmal rechnen und merken.
 if(typeof GWW!=='undefined'){const _p=GWW.WG.prep,MERK=new Map();GWW.WG.prep=function(P,I,sd,ax,opt){if(!opt||!opt.schaufel)return _p.apply(this,arguments);let k=P.length+'|'+I.length;for(let i=0;i<12;i++)k+='|'+P[Math.floor(P.length*i/12)].toFixed(4);let W=MERK.get(k);if(!W)MERK.set(k,W=_p.apply(this,arguments));return W}}
@@ -64,6 +69,14 @@ const lebt=a=>a&&!a.removed&&a.state!=='down';let wunsch=null;
 // das alte zufällige Erscheinen aus: Wild kommt nur noch aus den Gruppen
 {const _p=pickGroup;pickGroup=function(){if(!isIsle())return _p.apply(this,arguments);const e=[];e.wbLeer=1;return e}}
 WLICHT.weit=385;
+// Hege-Knopf „Herbeirufen“: die Gruppe des Stücks kommt in die Nähe des Spielers (außer Sicht, im eigenen Revier)
+{const _s=spawnGroup;spawnGroup=function(L){if(!isIsle()||wunsch||!L||!L.wbI||!L.wbI[0])return _s.apply(this,arguments);if(bau)return null;const id=L.wbI[0].id,g=S.g.find(g=>g.ids.includes(id)),p=PL.onFoot?PL:cam.position;if(!g)return null;
+  for(let n=0;n<90;n++){const an=rnd()*6.28,d=70+rnd()*110,x=p.x+Math.cos(an)*d,z=p.z+Math.sin(an)*d;if(!R0.eigen(x,z)||!landOK(x,z)||gesperrt(x,z,5)||n<60&&wgImBlick(x,z))continue;
+    if(!g.da){g.x=g.zx=x;g.z=g.zz=z}g.t=150;g.eil=g.ruf=0;g.weg=false;if(erscheinen(g,x,z)&&bau.L.some(q=>q.id===id))return true;bau=null;g.bau=false;return null}return null}}
+// Wirkung des Futters an der nächsten Kirrung, vor der man gerade sitzt (je Wildart 0…1; null = kein Futter)
+const KART={h:'reh',s:'sau',d:'dam',f:'fuchs',r:'rot'};
+function futter(){if(typeof KIRRUNG==='undefined')return null;let e=null;for(const st of [null,...(KIRRUNG.stellen||[]).filter(s=>s.S&&s.S.kir)])KIRRUNG.mit(st,()=>{if(!KIRRUNG.amSitz()||!(KIRRUNG.trog.length||KIRRUNG.salz))return;const w=KIRRUNG.wirkung();if(KIRRUNG.resteMenge()>.1)w.fuchs=2.2;   // Schlachtreste: vor allem Füchse, wie auf der Insel
+    e=e||{};for(const k in w)e[k]=Math.max(e[k]||0,w[k])});return e}
 // Wild, das wieder verschwindet, gibt seine Skelett-Textur frei (sonst wächst der Grafikspeicher beim Hin- und Herlaufen); wird es doch noch gezeigt, legt three.js sie neu an
 const KNOWN=new Set();
 function aufraeumen(){for(const a of animals)KNOWN.add(a);for(const a of KNOWN){if(!a.removed&&animals.includes(a))continue;KNOWN.delete(a);if(a.g)a.g.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton&&o.skeleton.dispose)o.skeleton.dispose()})}}
@@ -89,8 +102,11 @@ function takt(dt){// einmal je Sekunde
     if(g.weg&&(!g.da||!z||!inZone(z,g,2.2)))g.weg=false;if(!g.da&&!g.bau){const dx=g.zx-g.x,dz=g.zz-g.z,d=Math.hypot(dx,dz),v=(g.eil?5:1.1)*dt;if(d>v){g.x+=dx/d*v;g.z+=dz/d*v}else if(g.eil)g.eil=0;const e=Math.hypot(g.x-p.x,g.z-p.z);g.d=e;if(e<315&&e>50)nah.push(g)}}
   // Auf dem Sitz und die Lichtung leer: eine Gruppe aus der Umgebung zieht heran
   if(z){const c=q=>isleClEll(z.cl||z,q.x,q.z);if(S.g.some(g=>(g.da||g.eil)&&c(g)<2))S.leer=Math.min(S.leer,ph==='tag'?-10:5);
-    if(S.leer>(ph==='tag'?45:22)){S.leer=0;let best=null,bw=1e9;for(const g of S.g){if(g.da||g.bau||ph==='tag'&&(g.a==='s'||g.ids.length>3))continue;const d=Math.hypot(g.x-z.x,g.z-z.z);if(d>520)continue;const w=d*(.6+rnd()*.8)*(g.a==='s'&&ph!=='nacht'?1.7:1);if(w<bw){bw=w;best=g}}
-      if(best){for(let n=0;n<40;n++){const an=rnd()*6.28,k=1.15+rnd()*.35,x=z.x+Math.cos(an)*z.rx*k,y=z.z+Math.sin(an)*z.rz*k;if(landOK(x,y)&&!gesperrt(x,y)&&!wgImBlick(x,y)&&R0.waldAn(x,y)>.5||n===39){best.zx=x;best.zz=y;best.eil=best.ruf=1;best.weg=false;best.t=150+rnd()*120;break}}}}}else S.leer=0;
+    if(S.leer>(ph==='tag'?45:22)){S.leer=0;let best=null,sum=0;const W=[],F=futter(),fb=F?Math.max(...Object.values(F)):0,lockt=F&&fb>.08&&rnd()<Math.min(.85,.15+.75*fb);S.lockt=!!lockt;
+      for(const g of S.g){const fw=lockt?F[KART[g.a]]||0:1;if(g.da||g.bau||fw<=.08||!lockt&&ph==='tag'&&(g.a==='s'||g.ids.length>3))continue;const d=Math.hypot(g.x-z.x,g.z-z.z);if(d>520)continue;W.push([g,Math.pow(fw,1.5)*(!lockt&&g.a==='s'&&ph!=='nacht'?.6:1)/(1+(d/180)*(d/180))])}
+      // auslosen: nahe Gruppen eher; häufige Arten (viele Rehe) verdrängen die seltenen nicht
+      const na={};for(const [g] of W)na[g.a]=(na[g.a]||0)+1;for(const w of W)sum+=w[1]/=Math.sqrt(na[w[0].a]);let los=rnd()*sum;for(const w of W){best=w[0];if((los-=w[1])<=0)break}
+      if(best){for(let n=0;n<40;n++){const an=rnd()*6.28,k=1.15+rnd()*.35,x=z.x+Math.cos(an)*z.rx*k,y=z.z+Math.sin(an)*z.rz*k;if(landOK(x,y)&&!gesperrt(x,y)&&!wgImBlick(x,y)&&R0.waldAn(x,y)>.5||n===39){best.zx=x;best.zz=y;best.eil=best.ruf=1;best.futter=!!lockt;best.weg=false;best.t=150+rnd()*120;break}}}}}else S.leer=0;
   if(!bau&&nah.length){nah.sort((a,b)=>a.d-b.d);const max=Math.min(wgMax(),WG.max);for(const g of nah){if(lebend+g.ids.length>max)continue;if(g.eil&&z&&Math.hypot(g.x-g.zx,g.z-g.zz)>30)continue;
       // nicht vor den Augen des Spielers auftauchen
       if(wgImBlick(g.x,g.z)&&!(g.d>200&&R0.waldAn(g.x,g.z)>.55))continue;if(gesperrt(g.x,g.z,2)||!landOK(g.x,g.z))continue;if(erscheinen(g,g.x,g.z))break}}}
@@ -99,7 +115,7 @@ const inZone=(z,p,k)=>isleClEll(z.cl||z,p.x,p.z)<k;
 function nahe(g,r){for(let n=0;n<14;n++){const an=rnd()*6.28,d=Math.sqrt(rnd())*r,x=g.zx+Math.cos(an)*d,z=g.zz+Math.sin(an)*d;if(landOK(x,z)&&!gesperrt(x,z,3))return new THREE.Vector3(x,0,z)}return new THREE.Vector3(g.zx,0,g.zz)}
 {const _w=wpFor;wpFor=function(a){const g=a.rvG;if(!isIsle()||!g)return _w.apply(this,arguments);const z=isleSeatZone();if(!z||g.weg)return nahe(g,40);
   const drin=inZone(z,a.g.position,1.3);if(drin&&!g.weg)return _w.apply(this,arguments);let n=0;for(const b of animals)if(b.rvG!==g&&lebt(b)&&(inZone(z,b.g.position,1.3)||b.target&&inZone(z,b.target,1.1)))n++;
-  return n+g.ids.length<=(phase()==='tag'?3:7)&&(g.ruf||rnd()<.35)?_w.apply(this,arguments):nahe(g,40)}}
+  return n+g.ids.length<=(g.futter?9:phase()==='tag'?3:7)&&(g.ruf||rnd()<.35)?_w.apply(this,arguments):nahe(g,40)}}
 let tT=0;
 {const _u=updateAnimals;updateAnimals=function(dt){const r=_u.apply(this,arguments);if(isIsle()&&started){if(bau)bauSchritt();if((tT+=dt)>=1){try{takt(tT)}catch(e){if(!S.fehler)console.error('Revier-Wild',S.fehler=e)}tT=0}wildGrenzen()}return r}}
 // Gärten und Häuser meidet das Wild; krankes Wild bleibt im eigenen Revier, damit die Nachsuche möglich ist
@@ -107,7 +123,10 @@ function eigenPunkt(x,z){let b=null,bd=1e9;for(const f of R0.FL)if(R0.besitz.has
 function wildGrenzen(){for(const a of animals){if(a.removed)continue;const p=a.g.position,krank=a.wounded||a.state==='deathrun'||(a.state==='down'&&a.fall<1);
   if(krank&&!R0.eigen(p.x,p.z)&&a.rvIn){const q=eigenPunkt(p.x,p.z);p.x+=(q[0]-p.x)*.5;p.z+=(q[1]-p.z)*.5;p.y=heightAt(p.x,p.z);if(a.state!=='down'){a.target=new THREE.Vector3(...zielEigen(a))}}else if(R0.eigen(p.x,p.z))a.rvIn=true;
   if(a.state==='down')continue;const l=p.z<-420&&R0.lotAn(p.x,p.z,1.2);if(l){const zv=l.sg>0?l.z1+1.4:l.z0-1.4,dl=p.x-l.x0+1.2,dr=l.x1+1.2-p.x,dz=Math.abs(zv-p.z);if(dz<6||l.sg>0&&dz<Math.min(dl,dr))p.z+=(zv-p.z)*.4;else p.x+=dl<dr?-dl*.4:dr*.4;p.y=heightAt(p.x,p.z);if(a.target&&R0.lotAn(a.target.x,a.target.z,2)&&!a.leader)a.target=exitFor(a,a.state==='flee')}}}
-function zielEigen(a){const p=a.g.position;for(let n=0;n<30;n++){const an=rnd()*6.28,d=60+rnd()*120,x=p.x+Math.sin(an)*d,z=p.z+Math.cos(an)*d;if(R0.eigen(x,z)&&!gesperrt(x,z,4)&&landOK(x,z))return [x,0,z]}const q=eigenPunkt(p.x,p.z);return [q[0],0,q[1]]}
+const wegEigen=(p,x,z)=>{for(let i=1;i<=6;i++)if(!R0.eigen(p.x+(x-p.x)*i/6,p.z+(z-p.z)*i/6))return false;return true};
+// Wundbett nur im eigenen Revier und auf einem Weg dorthin, der nicht über die Grenze führt (sonst rennt das Stück an der Grenze auf der Stelle)
+{const _n=nsuBettPlatz;nsuBettPlatz=function(a){if(!isIsle())return _n.apply(this,arguments);for(let n=0;n<12;n++){const v=_n.apply(this,arguments);if(v&&wegEigen(a.g.position,v.x,v.z)&&!gesperrt(v.x,v.z,4))return v}return new THREE.Vector3(...zielEigen(a))}}
+function zielEigen(a){const p=a.g.position;for(let n=0;n<30;n++){const an=rnd()*6.28,d=60+rnd()*120,x=p.x+Math.sin(an)*d,z=p.z+Math.cos(an)*d;if(wegEigen(p,x,z)&&!gesperrt(x,z,4)&&landOK(x,z))return [x,0,z]}const q=eigenPunkt(p.x,p.z);return [q[0],0,q[1]]}
 {const _e=exitFor;exitFor=function(a,flee){let v=_e.apply(this,arguments);if(!isIsle()||!v)return v;if(a.wounded&&!R0.eigen(v.x,v.z)){for(let n=0;n<10;n++){v=_e.apply(this,arguments);if(R0.eigen(v.x,v.z))return v}return new THREE.Vector3(...zielEigen(a))}return v}}
 {const _l=landOK;landOK=function(x,z){if(isIsle()&&(R0.lotAn(x,z,1.5)||R0.strasseAn(x,z,.5)||lodgeFootW(x,z,3)))return false;return _l.apply(this,arguments)}}
 

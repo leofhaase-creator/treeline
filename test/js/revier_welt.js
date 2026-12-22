@@ -127,8 +127,8 @@ function* baumGen(T){const rnd=R0.kZufall(T.i,T.j,1),x0=WE.x0+T.i*K,z0=WE.z0+T.j
   T.baum=yield* saetze(by,rnd);
   // Fernbilder: x, y, z, Größe, Bildnummer
   let nb=0;for(const s of T.baum)if(s.t.baum)nb+=s.n;const F=new Float32Array(nb*5);let o=0;for(const s of T.baum)if(s.t.baum)for(let i=0;i<s.n;i++){const q=i*16,A=s.A;F[o++]=A[q+12];F[o++]=A[q+13];F[o++]=A[q+14];F[o++]=A[q+5];F[o++]=s.t.bild}T.fern=F;
-  if(innen){T.gr=gr;for(const e of gr){const m=e[3]<0?bushGrid:treeGrid,k=Math.floor(e[0]/8)+','+Math.floor(e[1]/8);let c=m.get(k);if(!c)m.set(k,c=[]);c.push(e)}}B.neu=true}
-function baumWeg(T){T.baum=null;T.fern=null;if(T.gr){for(const e of T.gr){const m=e[3]<0?bushGrid:treeGrid,k=Math.floor(e[0]/8)+','+Math.floor(e[1]/8),c=m&&m.get(k);if(c){const i=c.indexOf(e);if(i>=0)c.splice(i,1);if(!c.length)m.delete(k)}}T.gr=null}}
+  if(innen){T.gr=gr;for(const e of gr){const m=e[3]<0?B.bg:B.tg,k=Math.floor(e[0]/8)+','+Math.floor(e[1]/8);let c=m.get(k);if(!c)m.set(k,c=[]);c.push(e)}}B.neu=true}
+function baumWeg(T){T.baum=null;T.fern=null;if(T.gr){for(const e of T.gr){const m=e[3]<0?B.bg:B.tg,k=Math.floor(e[0]/8)+','+Math.floor(e[1]/8),c=m&&m.get(k);if(c){const i=c.indexOf(e);if(i>=0)c.splice(i,1);if(!c.length)m.delete(k)}}T.gr=null}}
 // ---- Bodenbewuchs einer Kachel (Regeln wie auf der Insel, dazu Feldränder und Gärten) ----
 function* bodenGen(T){const rnd=R0.kZufall(T.i,T.j,2),x0=WE.x0+T.i*K,z0=WE.z0+T.j*K,by={},add=(n,x,z,s)=>{if(TYP[n])(by[n]=by[n]||[]).push([x,z,s,rnd()*6.28])},ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),r=(a,b)=>a+rnd()*(b-a);
   const fuss=(x,z)=>lodgeFootW(x,z,1)||ISLE.kanz.some(k=>Math.hypot(x-k.x,z-k.z)<3)||B.hausAn(x,z);const licht=(x,z)=>ISLE.kanz.some(k=>isleClEll(k.cl,x,z)<1.02);
@@ -264,11 +264,13 @@ function kacheln(x,z){ktX=x;ktZ=z;const ci=Math.floor((x-WE.x0)/K),cj=Math.floor
     if(inn&&d<RW.boden[0]&&!T.boden&&!T.qg){T.qg=1;auftrag('g'+T.k,()=>dd(T)*1.2+5,function*(){if(dd(T)<RW.boden[1])yield* bodenGen(T);T.qg=0})}}
   let idx=false;for(const [k,T] of kach){const d=dd(T);if(T.fein&&d>RW.fein[1]){grp.remove(T.fein);T.fein.geometry.index=null;T.fein.geometry.dispose();T.fein=null;T.feinG=null;idx=true}if(T.baum&&d>RW.baum[1])baumWeg(T);if(T.boden&&d>RW.boden[1])T.boden=null;if(!T.fein&&!T.baum&&!T.boden&&!T.qf&&!T.qb&&!T.qg&&d>RW.baum[1])kach.delete(k)}if(idx)grobIndex()}
 // ---------- Aufbau ----------
-function aufbau(){if(B.fertig)return;const t0=now();treeGrid=new Map();bushGrid=new Map();
+// Stämme und Büsche des Reviers merken: der Schießstand ersetzt treeGrid durch seine eigenen Bäume
+function aufbau(){if(B.fertig){treeGrid=B.tg;bushGrid=B.bg;return}const t0=now();treeGrid=B.tg=new Map();bushGrid=B.bg=new Map();
   hausMasse();bodenMat=bodenMaterial();if(typeof JL!=='undefined')JL.patch(bodenMat,'g',{dirt:true});grobBauen();ringBauen();typenAnlegen();festBauen();atlasBauen();AT.namen.forEach((n,i)=>baumBacken(i));
   {const g=cardGeo,uv=new THREE.InstancedBufferAttribute(new Float32Array(9000*2),2);uv.setUsage(THREE.DynamicDrawUsage);g.setAttribute('zelle',uv);FRU.uv=uv;FRU.cap=9000;FRU.karte=new THREE.InstancedMesh(g,AT.mat,9000);FRU.karte.instanceMatrix.setUsage(THREE.DynamicDrawUsage);FRU.karte.count=0;FRU.karte.frustumCulled=false;grp.add(FRU.karte)}
-  ortBauen();tafelBauen();grenzen();for(const _ of feldGen(typeof JL!=='undefined'?JL.monat:9));B.fertig=true;B.stat.aufbauMs=Math.round(now()-t0);
-  if(typeof JL!=='undefined')JL.onMonat(()=>{const mo=JL.monat;if(mo===FRU.mo)return;auftrag('feld',()=>-1,()=>feldGen(mo));for(let i=0;i<AT.namen.length;i++)auftrag('bild'+i,()=>1,function*(){baumBacken(i);yield})})}
+  ortBauen();tafelBauen();grenzen();for(const _ of feldGen(typeof JL!=='undefined'?JL.monat:9));FRU.soll=FRU.mo;B.fertig=true;B.stat.aufbauMs=Math.round(now()-t0);
+  if(typeof JL!=='undefined')JL.onMonat(()=>{// je Auftrag nur einer in der Schlange, der Monat wird erst beim Ausführen gelesen (ein Jahr schlafen = 12 Wechsel auf einmal)
+    if(JL.monat===FRU.soll)return;FRU.soll=JL.monat;const da=k=>Q.some(q=>q.key===k);if(!da('feld'))auftrag('feld',()=>-1,()=>feldGen(JL.monat));for(let i=0;i<AT.namen.length;i++)if(!da('bild'+i))auftrag('bild'+i,()=>1,function*(){baumBacken(i);yield})})}
 // Einmal alles Nötige zur Grafikkarte schicken, solange das Ladebild steht (sonst ruckelt der erste Blick auf den Ort)
 function aufwaermen(){try{const v=[];grp.traverse(o=>{if(o.isMesh||o.isPoints){v.push([o,o.visible,o.frustumCulled,o.isInstancedMesh?o.count:null]);o.visible=true;o.frustumCulled=false;if(o.isInstancedMesh&&!o.count)o.count=1}});const g=[B.ortG,B.ortF,B.pfostenG].map(q=>[q,q.visible]);for(const [q] of g)q.visible=true;
     const rt=new THREE.WebGLRenderTarget(16,16),old=renderer.getRenderTarget();renderer.setRenderTarget(rt);_thRender(scene,cam);renderer.setRenderTarget(old);rt.dispose();for(const [o,s,f,c] of v){o.visible=s;o.frustumCulled=f;if(c!=null)o.count=c}for(const [q,s] of g)q.visible=s}catch(e){console.warn('Revier aufwärmen',e&&e.message)}}

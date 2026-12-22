@@ -1,0 +1,12 @@
+// Jahr überspringen, große Gruppen, Herbeirufen
+const q=e=>S.pg.q(e),o=[];
+await q("travel&&(LODGE.in&&lodgeLeave(true));PL.onFoot=true;PL.x=-60;PL.z=60;window.__k=t=>{const b=document.querySelector('[data-h='+t+']');b.click()};1");await W(1500);
+o.push('vor '+await q("JSON.stringify([JL.monat,JL.jahr,REVIER.WELTB.maisHoch()])"));
+await q("for(let i=0;i<12;i++)JL.weiter()");await W(9000);
+o.push('+1 Jahr '+await q("JSON.stringify([JL.monat,JL.jahr,REVIER.WELTB.maisHoch(),REVIER.WELTB.stat])"));
+await q("JL.weiter()");await W(6000);o.push('+1 Monat '+await q("JSON.stringify([JL.monat,REVIER.WELTB.maisHoch()])"));
+await q("for(let i=0;i<35;i++)JL.weiter()");await W(4000);
+o.push('+3 Jahre '+await q("JSON.stringify([JL.monat,Math.max(...REVIER.SPIEL.g.map(g=>g.ids.length)),REVIER.SPIEL.g.length,WB.S.l.length,new Set(REVIER.SPIEL.g.flatMap(g=>g.ids)).size])"));
+for(let k=0;k<3;k++){await q("(()=>{const da=WB.imSpiel(),x=WB.S.l.filter(x=>!da.has(x.id)&&WB.kk(x,JL.abs())!=='kitz'&&WB.alterM(x,JL.abs())>12)[3+"+k+"*9];window.__x=x;HEGE.rufen(x.id,x.seed)})()");await W(5000);
+o.push('gerufen '+await q("JSON.stringify([WB.kk(__x,JL.abs()),WB.imSpiel().has(__x.id),document.getElementById('msg').textContent,animals.filter(a=>a.wbI&&a.wbI.id===__x.id).map(a=>Math.hypot(a.g.position.x-PL.x,a.g.position.z-PL.z)|0)])"))}
+return o.concat(JSON.stringify(S.pg.errs))
