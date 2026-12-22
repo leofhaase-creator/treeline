@@ -99,10 +99,10 @@ function TLMODUS_testRender(){
     if(t==='wahl'){p.style.display='none';TLMODUS_wahl(m=>{if(m===TLMODUS.modus){paused=false;TLMODUS_toast('Modus bleibt: '+(m==='story'?'Story':'Freie Jagd'));return}TLMODUS_wechsel(m)},()=>{})}
     if(t==='reset'){if(!b.dataset.c){b.dataset.c=1;b.textContent='Wirklich? Nochmal tippen';return}
       TLMODUS.wechselt=true;SAVE.gateDone=false;
-      // nur die Schlüssel des Testordners (Präfix tltest:) löschen
-      const raw=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('tltest:')===0)raw.push(k.slice(7))}
+      // nur die Schlüssel des Testordners (Präfix tltest: bzw. im Revier tlrevier:) löschen
+      const raw=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(TL_PRAEFIX)===0)raw.push(k.slice(TL_PRAEFIX.length))}
       for(const k of raw)localStorage.removeItem(k);
-      try{const rs=[];for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i);if(k&&k.indexOf('tltest:')===0)rs.push(k.slice(7))}for(const k of rs)sessionStorage.removeItem(k)}catch(x){}
+      try{const rs=[];for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i);if(k&&k.indexOf(TL_PRAEFIX)===0)rs.push(k.slice(TL_PRAEFIX.length))}for(const k of rs)sessionStorage.removeItem(k)}catch(x){}
       TLMODUS_toast('Spielstand gelöscht – lädt neu',true);setTimeout(()=>location.reload(),700)}
     TLMODUS_anzeige()});
 }catch(e){console.warn('Test-Menü:',e&&e.message)}})();
