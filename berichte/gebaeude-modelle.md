@@ -66,7 +66,7 @@ Hilfen: `GEBAEUDE.schieben(A, {x,z}, radius, y)` (aus Hindernissen schieben), `G
 - Globale Namen: `GEBAEUDE`; `ANSICHT` nur auf der Ansichtsseite.
 
 ## 4. Geprüft (Testbrowser)
-- Jedes Gebäude außen von zwei Seiten; Hütte, beide Schlachthäuser und Büro innen; Abend außen bei Hütte, Schlachthäusern und Baustoffhandel, innen bei Hütte und Schlachthaus Stadt. Hütte und Schlachthaus Stadt neben die Fotos gelegt und nachgebessert.
+- Jedes Gebäude außen von zwei Seiten, innen, Tag und Abend. Modus ohne echte Schatten bei Hütte, Schlachthaus Stadt und Baustoffhandel. Hütte und Schlachthaus Stadt neben die Fotos gelegt und nachgebessert.
 - Jede Tür in beide Richtungen durchlaufen. Geschlossene Türen halten auf, durch keine Wand kommt man nach innen. Das ist über die Lauf-Funktion gerechnet; mit Finger und Tastatur ist nur das Laufen vor den Schlachthäusern getestet.
 - Flackern: Kamera 2 mm verschoben und Bilder verglichen. Es bleiben nur einzelne Stellen an Kanten und dicht vor der Kamera.
 - Ansichtsseite auf iPad quer, Handy quer (Berührung) und PC: keine Konsolenfehler.
@@ -79,7 +79,7 @@ Hilfen: `GEBAEUDE.schieben(A, {x,z}, radius, y)` (aus Hindernissen schieben), `G
 
 ## 6. Offene Punkte
 - **Bildrate auf dem echten iPad und Handy ist nicht gemessen**, der Testbrowser taugt dafür nicht. Bitte dort einmal ansehen.
-- Der Modus ohne echte Schatten (`A.schatten(false)`) ist eingebaut, aber nicht mit Bildern geprüft.
+- Im Büro des Baustoffhandels sieht man an der rechten Wand aus manchen Winkeln einzelne dunkle Bildpunkte.
 - Die Hüttenwände innen sind etwas streifiger als auf dem Foto, die Halle des Baustoffhandels ist tagsüber hinten recht dunkel.
 - Braucht einen Browser mit `DecompressionStream` (iPadOS ab 16.4), wie schon `gras2.js`.
 - Für den Einbau ins Revier: `testordner.sh` muss den Ordner `gebaeude/` mitnehmen.
