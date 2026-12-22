@@ -49,7 +49,7 @@ function geruest(a){if(a._halt)return a._halt;const G=a.glb;if(!G||!G.root)retur
   const kq=(o)=>{const q=Q();let p=o;while(p&&p!==a.g){q.premultiply(p.quaternion);p=p.parent}return q};
   for(const b of L)H.R.set(b,{p:b.position.clone(),q:b.quaternion.clone(),w:kq(b),pw:kq(b.parent),o:V(0,0,0).setFromMatrixPosition(b.matrixWorld)});
   if(G.mixer)G.mixer.stopAllAction();
-  punkte(H);a._halt=H;return H}
+  punkte(H);H.gruppeVon=b=>gruppe(H,b);a._halt=H;return H}
 // Stützpunkte: je Knochen die äußersten Hautpunkte in vielen Richtungen. Damit wird die Auflage genau gerechnet, ohne alle 7.000 Punkte zu bewegen.
 const RICHT=(()=>{const o=[];for(let i=0;i<64;i++){const y=1-2*(i+.5)/64,r=Math.sqrt(1-y*y),f=i*2.39996;o.push([Math.cos(f)*r,y,Math.sin(f)*r])}return o})(),PCACHE=new Map();
 function gruppe(H,b){const K=H.B;for(let p=b;p&&p.isBone;p=p.parent){if(p===K.ohr[0])return 'o0';if(p===K.ohr[1])return 'o1';if(p===K.kopf)return 'k';if(K.hals.includes(p))return 'n';if(K.wedel.includes(p))return 'w';
