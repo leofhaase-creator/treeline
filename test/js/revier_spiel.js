@@ -71,7 +71,9 @@ if(typeof GWW!=='undefined'){const _p=GWW.WG.prep,MERK=new Map();GWW.WG.prep=fun
 {let L=null;const w=setInterval(()=>{if(typeof DSS==='undefined'||!DSS.ready||typeof GWW==='undefined')return;if(!L){L=[];const d=DSS.data;for(const t of Object.values(d.byT))for(const H of t)if(H&&H.geo&&H.ansatz)L.push(H)}
   const t0=performance.now();while(L.length&&performance.now()-t0<40){const H=L.pop(),P=H.geo.attributes.position.array,ap=H.ansatz.pos,ad=new THREE.Vector3(...H.ansatz.dir).normalize(),h=(x,y,z)=>-((x-ap[0])*ad.x+(y-ap[1])*ad.y+(z-ap[2])*ad.z);let m=1e9;for(let i=0;i<P.length;i+=3)m=Math.min(m,h(P[i],P[i+1],P[i+2]));
     try{GWW.WG.prep(P,H.geo.index.array,(i,x,y,z)=>{const v=h(x,y,z)-m;return v<.6?v:-1},()=>[-ad.x,-ad.y,-ad.z],Object.assign({},GWW.PREP_O.damhirsch))}catch(e){console.warn('Schaufeln vorbereiten',e)}}
-  if(!L.length){clearInterval(w);S.vorgebaut=Math.round(performance.now())}},30)}
+  if(!L.length){clearInterval(w);S.vorgebaut=Math.round(performance.now());
+    // je ein Damhirsch und Rothirsch zur Probe bauen, solange das Ladebild steht: das erste Stück kostet sonst mitten in der Fahrt ein Mehrfaches
+    let n=0;const p=setInterval(()=>{if(!(GLBA.ready&&started&&SAVE.gateDone&&WB.S.l.length))return;const kk=n%4===3?'hirsch':'damhirsch',x=WB.S.l.find(x=>WB.kk(x,JL.abs())===kk);if(x&&!bau){WB.S.q={[kk]:[x]};try{makeAnimal(kk)}catch(e){}finally{WB.S.q=null}}if(++n>=8)clearInterval(p)},60)}},30)}
 // ---------- Wild in 3D holen und wieder wegpacken ----------
 const lebt=a=>a&&!a.removed&&a.state!=='down';let wunsch=null;
 {const _s=spawnPoint0;spawnPoint0=function(){if(wunsch)return new THREE.Vector3(wunsch[0],0,wunsch[1]);return isIsle()?null:_s.apply(this,arguments)}}
