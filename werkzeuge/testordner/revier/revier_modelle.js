@@ -206,7 +206,7 @@ function frucht(art,mo){const P=[],C=[],r=REVIER.zufall(art.length*31+mo),L=2.4;
   return {P,C,h}}
 function fruchtGeo(art,mo){const f=frucht(art,mo);if(!f||!f.P.length)return null;const g=new THREE.BufferGeometry(),n=f.P.length/3,N=new Float32Array(n*3);for(let i=0;i<n;i++){N[i*3]=.0;N[i*3+1]=1;N[i*3+2]=0}
   g.setAttribute('position',new THREE.Float32BufferAttribute(f.P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(f.C,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.computeBoundingSphere();return {geo:g,h:f.h,stoppel:!!f.stoppel}}
-const FRUCHT_MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});addWind(FRUCHT_MAT,.012,1.5);
+const FRUCHT_MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,color:0xb0b2a0});addWind(FRUCHT_MAT,.012,1.5);
 // Blätter von beiden Seiten gleich hell (sonst Rückseiten fast schwarz)
 {const w=FRUCHT_MAT.onBeforeCompile;FRUCHT_MAT.onBeforeCompile=sh=>{if(w)w(sh);for(const [k,a] of [['vLightBack','vLightFront'],['vIndirectBack','vIndirectFront']])sh.fragmentShader=sh.fragmentShader.split(': '+k).join(': '+a);}}
 return {kasten,fbox,lage,V,T,MAT,HAUS,FARBEN,garage,schuppen,auto,zaunfeld,leitpfosten,laterne,grenzpfahl,grenzschild,ortsschild,reviertafel,jagdhuette,fruchtGeo,FRUCHT_MAT};
