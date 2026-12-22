@@ -26,7 +26,7 @@ let lichtAn=-1,schAn=null;
 function bauNah(e){const A0=GEBAEUDE[e.typ].bauen({schatten:schattenAn(),tore:e.tore||undefined,licht:abendlicht()});e.nah=A0;e.A=A0.userData.gebaeude;if(e.typ==='eigenes'&&e.fort)e.A.fortschritt(...e.fort());if(e.beiNah)e.beiNah(e);
   A0.traverse(o=>{if(o.isMesh)o.matrixAutoUpdate=false});e.G.add(A0);e.G.updateMatrixWorld(true);A0.traverse(o=>{if(o.isMesh){o.updateMatrix()}})}
 const schattenAn=()=>!!(typeof renderer!=='undefined'&&renderer.shadowMap.enabled&&typeof sun!=='undefined'&&sun.castShadow);
-function takt(){if(!isIsle()||typeof isleG==='undefined'||!B.fertig)return;if(!H.steht){H.steht=true;H.liste.forEach(stellen)}const c=cam.position,f=cam.fov<35?ZOOM:1,a=abendlicht(),sch=schattenAn(),lichtNeu=Math.abs(a-lichtAn)>.004||sch!==schAn;if(lichtNeu){lichtAn=a;schAn=sch}
+function takt(){if(!isIsle())klasse();if(!isIsle()||typeof isleG==='undefined'||!B.fertig)return;if(!H.steht){H.steht=true;H.liste.forEach(stellen)}const c=cam.position,f=cam.fov<35?ZOOM:1,a=abendlicht(),sch=schattenAn(),lichtNeu=Math.abs(a-lichtAn)>.004||sch!==schAn;if(lichtNeu){lichtAn=a;schAn=sch}
   for(const e of H.liste){if(e.G.parent!==isleG)isleG.add(e.G);const d=Math.hypot(c.x-e.x,c.z-e.z);
     if(!e.da){if(d<(e.typ==='huette'?1e9:LADEN)&&!e.laedt&&performance.now()>e.zeit){e.laedt=true;GEBAEUDE[e.typ].laden().then(()=>{e.da=true;e.laedt=false},x=>{e.laedt=false;e.zeit=performance.now()+4000;console.warn('Gebäude nicht geladen, neuer Versuch',e.typ,x)})}continue}
     const fertig=!e.fort||e.fort().every(q=>q>=1),nah=d<(e.nah&&e.nah.visible?NAH[1]:NAH[0])*f||!fertig&&d<240;
@@ -64,7 +64,7 @@ H.fahrFest=fahrFest;
 H.fahrzeugeFrei=()=>{for(const f of FZ.list){if(!f.ready||f.driving)continue;const s=Math.sin(f.h),c=Math.cos(f.h);if(!fzCircles(f).some(([o])=>fahrFest(f.x+s*o,f.z+c*o)))continue;const p=fzParkSpot(f.id);f.x=p.x;f.z=p.z;f.h=p.h;f.v=0;vehPose(1,f)}};
 // ---------- Im Haus: Waffe weg ----------
 const WEG='In der Hütte ist die Waffe weggesteckt',imHaus=()=>H.drin&&isIsle()?H.drin:null;
-let kl=null;function klasse(){const e=imHaus(),k=e?(e.typ==='huette'?'rvDrin':'rvDrin2'):'';if(k===kl)return;if(kl)document.body.classList.remove(kl);if(k)document.body.classList.add(k);kl=k;
+let kl=null;function klasse(){const e=isIsle()?imHaus():null,k=e?(e.typ==='huette'?'rvDrin':'rvDrin2'):'';if(k===kl)return;if(kl)document.body.classList.remove(kl);if(k)document.body.classList.add(k);kl=k;
   if(e&&(optWant||optKind&&optP>.02)){optWant=null;try{zl=1}catch(x){}}if(e&&typeof setProne==='function'&&PL.prone)setProne(false)}
 const nein=()=>{const e=imHaus();if(!e)return false;msg(e.typ==='huette'?WEG:'Hier drin ist die Waffe weggesteckt',2);return true};
 {const _u=updateViewmodel;updateViewmodel=function(){const r=_u.apply(this,arguments);if(imHaus())rifle.visible=false;return r}}
@@ -135,6 +135,7 @@ const K=KIRRUNG,ALT={plaetze:K.plaetze.map(p=>p.slice()),lager:Object.assign({},
 K.lager.x=LG[0];K.lager.z=LG[1];K.plaetze=ALT.plaetze.map(([x,z])=>[x-ALT.lager.x+LG[0],z-ALT.lager.z+LG[1]]);K.palette=[6.0,-1.5];K.orderTabs=null;K.orderExtra=null;K.orderKlick=null;   // Holz und Baupläne gibt es beim Baustoffhandel
 KLEIN.push([L.x+LG[0],L.z+LG[1],1.75,1.45],[L.x+6.0,L.z-1.5,.65,.6]);
 Object.assign(FZ_PARK,{quad:[18.4,-4.9],carry:[21.6,-4.4],truck:[25.2,-3.8]});
+for(const p of Object.values(FZ_PARK))for(let n=0;n<4&&R0.ALTBAU.some(o=>Math.hypot(o[0]-L.x-p[0],o[1]-L.z-p[1])<5);n++)p[0]+=10.5;   // alter Hochsitz auf dem Parkplatz: daneben parken
 // kleines Schleppdach über der Futter-Palette (einfache Formen, passt zum Holzschuppen)
 function futterDach(){const b=R0.M.kasten(),y0=heightAt(L.x+LG[0],L.z+LG[1]),h=2.35,n=2.0,w=1.75,d=1.45;for(const [x,z,q] of [[-w,-d,n],[w,-d,n],[-w,d,h],[w,d,h]])b.box('holz',.12,q,.12,x,q/2-.05,z,0x7a5a3c);
   b.box('holz',2*w+.3,.12,.12,0,h,d,0x6d4f34);b.box('holz',2*w+.3,.12,.12,0,n,-d,0x6d4f34);const a=Math.atan2(h-n,2*d);b.box('schindel',2*w+.7,.06,2*d+.9,0,(h+n)/2+.12,0,0x6a5a4a,0,-a);
