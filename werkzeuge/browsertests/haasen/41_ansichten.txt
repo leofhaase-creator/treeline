@@ -1,0 +1,5 @@
+// Lodge von außen und innen (ohne Knöpfe im Bild): VIEWS vorher setzen, z. B. window.__v=['a','b']
+await S.pg.evaluate("(()=>{let c=document.getElementById('ohneHud');if(!c){c=document.createElement('style');c.id='ohneHud';document.head.appendChild(c)}c.textContent='body>*:not(#lgPan):not(#lgFl),body>*:not(#lgPan):not(#lgFl) *{visibility:hidden}';renderer.domElement.style.visibility='visible';renderer.setPixelRatio(.6);paused=false})()");
+const V={a:[16,1.7,30,0,4,0],b:[.5,1.7,13,0,2.5,0],c:[-2.6,2.38,4.6,.5,2.6,-3],d:[4,5.48,-3.35,-3,2,3],e:[-8.2,2.38,1.2,-14,1.8,0],f:[7.9,2.38,2.2,14,1.8,2.6],g:[-2,5.48,-3.4,-4.6,4.4,-5],h:[-1,5.48,-3.4,1.7,5,-5.2]};
+for(const k of await S.pg.evaluate("window.__v||['a','b']")){await S.pg.evaluate("__sicht("+V[k]+")");await W(2500);await S.bild('v_'+k)}
+return await S.pg.evaluate("JSON.stringify([!!REVIER.HAUS.drin,REVIER.HAUS.stand,!!REVIER.LODGE.PR,String(REVIER.LODGE.fehler||'')])")+S.pg.fehler()

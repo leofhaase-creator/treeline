@@ -7,6 +7,7 @@ REVIER.HANDEL=(()=>{
 const R0=REVIER,H=R0.HAUS,B=R0.WELTB,BC=R0.BC,PR=REVIER_PREISE,D={},fmt=n=>fmtD(Math.round(n)),frei=H.frei,TYP='schlachthaus',BEDARF=10,MAXH=3;
 const ART=[['Steine','Paket Steine',PR.steine],['Balken','Paket Balken',PR.balken],['Dachziegel','Paket Dachziegel',PR.ziegel]];   // Reihenfolge überall: [Steine, Balken, Ziegel]
 const CAP={carry:12,truck:9,quad:5},KG=22,HOFMAX=60,HOLZMAX=120,summe=m=>m[0]+m[1]+m[2];                                      // Pakete je Fahrt, Gewicht je Paket, Lagerplatz auf dem Hof
+D.mehr=[];                                                                     // weitere Baustellen (Lodge): Funktion → [Steine, Balken, Ziegel], die noch fehlen, oder null
 const S=D.S={plan:false,holz:0,mat:[0,0,0],lad:{},haus:[],zettel:null,next:1};
 // Holz: gleiche Pakete je Fahrt wie Baumaterial, kleiner Sitz 9, großer Sitz 18 (nur im Revier; js/bauen.js bleibt unverändert)
 Object.assign(BAU.LAD,CAP);const HOLZ_NEU={salzlecke:2,schale:4,hs_wellblech:9,hs_spitzdach:9,turm:18,turm_hoch:18};for(const t in HOLZ_NEU)BAU.TYP[t].holz=HOLZ_NEU[t];
@@ -75,7 +76,7 @@ const imHof=()=>{const p=handel.lokal(PL.x,PL.z);return Math.abs(p.x)<13.5&&Math
 const hofFz=()=>FZ.list.filter(f=>{if(!f.ready||!f.owned||f.driving)return false;const p=handel.lokal(f.x,f.z);return Math.abs(p.x)<14&&p.z>-10&&p.z<14}).sort((a,b)=>fzDist(a,PL.x,PL.z)-fzDist(b,PL.x,PL.z));
 const baustelle=()=>S.haus.filter(h=>!h.f&&summe(rest(h))>0).sort((a,b)=>summe(rest(a))-summe(rest(b)))[0]||null;
 // Was den Baustellen noch fehlt, ohne das, was schon auf Fahrzeugen liegt
-function offen(){const m=[0,0,0];for(const h of S.haus)if(!h.f)rest(h).forEach((n,k)=>m[k]+=n);for(const id in S.lad)S.lad[id].forEach((n,k)=>m[k]=Math.max(0,m[k]-n));return m}
+function offen(){const m=[0,0,0];for(const h of S.haus)if(!h.f)rest(h).forEach((n,k)=>m[k]+=n);for(const f of D.mehr){const q=f();if(q)q.forEach((n,k)=>m[k]+=n)}for(const id in S.lad)S.lad[id].forEach((n,k)=>m[k]=Math.max(0,m[k]-n));return m}
 const fehlt=()=>offen().map((n,k)=>Math.max(0,n-S.mat[k]));
 function zahlen(p){shopLoad();if(SH.money<p){msg('Nicht genug Geld ('+fmt(p)+')',2.4);return false}earn(-p);return true}
 const platzMat=k=>Math.max(0,HOFMAX-S.mat[k]),platzHolz=()=>Math.max(0,HOLZMAX-S.holz);
@@ -84,7 +85,7 @@ function darf(f,holz,dann){const a=andere(f),mein=holz?a==='Holz':!a;if(mein||!a
   msg(f.t.der+' hat '+(a||'Baumaterial')+' geladen – '+(a==='Wild'?'erst beim Metzger oder am eigenen Schlachthaus abladen':'erst abladen'),3);return false}
 function ladeMat(f,k,n){if(n<0){const l=lad(f.id),q=Math.min(-n,l[k],HOFMAX-S.mat[k]);if(q<=0)return 0;l[k]-=q;S.mat[k]+=q;dirty();saveSoon('material zurück');return q}
   if(!darf(f,false,()=>ladeMat(f,k,n)))return 0;const q=Math.min(n,S.mat[k],CAP[f.id]-geladen(f.id));if(q<=0){msg(S.mat[k]?f.t.der+' ist voll ('+CAP[f.id]+' Pakete)':'Davon steht nichts auf dem Hof – erst kaufen',2.4);return 0}lad(f.id)[k]+=q;S.mat[k]-=q;dirty();saveSoon('material laden');return q}
-function vollLaden(f){if(!darf(f,false,()=>vollLaden(f)))return;let n=0;const o=offen(),bau=S.haus.some(h=>!h.f);for(let k=0;k<3;k++){const q=Math.min(bau?o[k]:99,S.mat[k],CAP[f.id]-geladen(f.id));if(q>0)n+=ladeMat(f,k,q)}
+function vollLaden(f){if(!darf(f,false,()=>vollLaden(f)))return;let n=0;const o=offen(),bau=S.haus.some(h=>!h.f)||D.mehr.some(q=>q());for(let k=0;k<3;k++){const q=Math.min(bau?o[k]:99,S.mat[k],CAP[f.id]-geladen(f.id));if(q>0)n+=ladeMat(f,k,q)}
   msg(n?n+' Pakete '+f.t.auf+' geladen ('+geladen(f.id)+'/'+CAP[f.id]+') – fahr zur Baustelle':geladen(f.id)>=CAP[f.id]?f.t.der+' ist voll':bau&&!summe(o)?'Für die Baustelle ist schon alles unterwegs':'Es fehlt Material auf dem Hof – erst kaufen',2.8)}
 function ladeHolz(f){if(!darf(f,true,()=>ladeHolz(f)))return;const q=Math.min(S.holz,BAU.LAD[f.id]-(BAU.lad[f.id]||0));if(q<=0){msg(S.holz?f.t.der+' ist voll ('+BAU.LAD[f.id]+' Holz)':'Kein Holz auf dem Hof – erst kaufen',2.4);return}BAU.lad[f.id]=(BAU.lad[f.id]||0)+q;S.holz-=q;BAU.dirty=true;dirty();msg(q+' Holz '+f.t.auf+' geladen ('+BAU.lad[f.id]+'/'+BAU.LAD[f.id]+')',2.4);saveSoon('holz laden')}
 function holzZurueck(f){const q=Math.min(BAU.lad[f.id]||0,HOLZMAX-S.holz);if(q<=0)return;BAU.lad[f.id]-=q;if(!BAU.lad[f.id])delete BAU.lad[f.id];S.holz+=q;BAU.dirty=true;dirty();saveSoon('holz zurück')}

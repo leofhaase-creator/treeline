@@ -82,7 +82,7 @@ body.walk #joyHint,body.pirsch #joyHint{left:calc(max(12px,env(safe-area-inset-l
   const p=document.createElement('div');p.id='tlmTest';
   p.innerHTML='<div id="tlmTestSt"></div><button data-t="geld">+10.000 $</button><button data-t="xp">+ Erfahrung<small id="tlmTestXp"></small></button>'+
     '<div class="zwei"><button data-t="lvm">Level −1</button><button data-t="lvp">Level +1</button></div><button data-t="alles">Alles erforschen</button><button data-t="tutNeu">Tutorial neu starten</button>'+
-    '<button data-t="monat">1 Monat springen</button><button data-t="jahr">1 Jahr springen</button><button data-t="reset" class="klein">Spielstand zurücksetzen</button>';
+    ''+(window.TL_REVIER?'<button data-t="lodge">Lodge-Material bringen</button>':'')+'<button data-t="monat">1 Monat springen</button><button data-t="jahr">1 Jahr springen</button><button data-t="reset" class="klein">Spielstand zurücksetzen</button>';
   document.body.appendChild(p);const rs=p.querySelector('[data-t=reset]');let rT=0;
   const ruhe=()=>{clearTimeout(rT);rs.classList.remove('frage');rs.textContent='Spielstand zurücksetzen'};
   for(const ev of ['pointerdown','touchstart','mousedown'])for(const e of [btn,p])e.addEventListener(ev,x=>x.stopPropagation(),{passive:true});
@@ -94,6 +94,7 @@ body.walk #joyHint,body.pirsch #joyHint{left:calc(max(12px,env(safe-area-inset-l
     else if(t==='lvm'||t==='lvp'){tLevel(TLPROG.level()+(t==='lvp'?1:-1));TLMODUS_toast('Level '+TLPROG.level()+' · '+TLPROG.fp()+' Forschungspunkte')}
     else if(t==='alles'){tTest('alles');TLMODUS_toast('Alles erforscht')}
     else if(t==='tutNeu'){p.style.display='none';if(window.TL_REVIER)REVIER.MODUS.neuStarten();else tTest('tutNeu')}
+    if(t==='lodge')TLMODUS_toast(REVIER.LODGE.testMaterial());
     if(t==='monat')tSpringen(1);
     if(t==='jahr')tSpringen(12);
     if(t==='reset'){if(!rs.classList.contains('frage')){rs.classList.add('frage');rs.textContent='Wirklich alles löschen? Nochmal tippen';rT=setTimeout(ruhe,5000);return}ruhe();tReset()}
