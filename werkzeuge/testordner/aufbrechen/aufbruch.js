@@ -33,7 +33,7 @@ function* vorarbeit(a,boden,sz){const R={a,boden,sz},h=HALTUNG._;
   {const s1=.12,p=a.g.position,n=V(boden(p.x-s1,p.z)-boden(p.x+s1,p.z),2*s1,boden(p.x,p.z-s1)-boden(p.x,p.z+s1)).normalize(),vor=V(0,0,1).applyQuaternion(a.g.quaternion),bau=V(0,-1,0).applyQuaternion(a.g.quaternion),dr=Math.sign(bau.clone().cross(vor).dot(n))||1;
    for(const [k,w] of [['v',R.H.src==='boar'?26:40],['h',-14]])for(const S of ['L','R']){const b=H.B[k][S][1];if(!b)continue;const e=H.B[k][S][4],m=V(0,0,0).setFromMatrixPosition(b.matrixWorld),t=V(0,0,0).setFromMatrixPosition(e.matrixWorld).sub(m),ist=Math.atan2(t.dot(vor),t.dot(bau))/GR,ziel=k==='v'?Math.max(ist,w):Math.min(ist,ist+w,-22),pq=new THREE.Quaternion();b.parent.getWorldQuaternion(pq);const q=new THREE.Quaternion().setFromAxisAngle(n,(ziel-ist)*GR*dr);b.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq));b.updateMatrixWorld(true)}
    R.S2=foto();stell(R.S0)}
-  const B=_.bauen(a.kk);R.B=B;yield;R.sch=yield* _.schnitt(a);HALTUNG.wach(a);R.sch.U.uAuf.value=0;yield;
+  const B=yield* _.bauenG(a.kk);R.B=B;yield;R.sch=yield* _.schnitt(a);HALTUNG.wach(a);R.sch.U.uAuf.value=0;yield;
   const ur=foto();const it=_.rueckenlage(a,T.ry,T.ort,T.seite,boden);let e;do{e=it.next();if(!e.done){const z=foto();stell(ur);yield;for(const [b,q] of z.b)b.quaternion.copy(q);h.basis(H)}}while(!e.done);const r=e.value;a.g.position.copy(r.P);a.g.quaternion.copy(r.Q);a._haltNeu=true;a.g.updateMatrixWorld(true);R.S1=foto();
   // Raum des Jägers: Lv zum Haupt, Qv zum Jäger (Bauchseite beim Liegen), Uv nach oben
   const s=a.g.scale.x,Lv=V(0,0,1).applyQuaternion(R.S1.q);Lv.y=0;Lv.normalize();const Qv=V(0,-1,0).applyQuaternion(R.S0.q);Qv.y=0;Qv.addScaledVector(Lv,-Qv.dot(Lv)).normalize();const M=R.M=s*B.Lb,mi=a.g.localToWorld(V(B.D.M.cx((B.D.land.Hh.z+B.D.land.S.z)/2),0,(B.D.land.Hh.z+B.D.land.S.z)/2));mi.y=boden(mi.x,mi.z);
@@ -56,7 +56,7 @@ function* vorarbeit(a,boden,sz){const R={a,boden,sz},h=HALTUNG._;
     R.fleck=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x3a0c0a,roughness:.5,metalness:0,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));R.fleck.position.copy(G.position).negate();R.fleck.receiveShadow=true;R.fleckM=c.clone();G.add(R.fleck)}
   // dunkler Grund im Körper für die Endlage: das Stück liegt leicht im Gras, durch den Schnitt sähe man sonst den Boden. Nur dort, wo der Boden wirklich im Körper liegt
   {stell(R.S2);R.sch.U.uAuf.value=1;const p=[],ix=[],n=18,m=9,D=B.D.M,ok=[],o=V(0,0,0);for(let i=0;i<=n;i++){const w=R.sch.punkt(mix(.04,.96,i/n),0);for(let j=0;j<=m;j++){const q=w.clone().addScaledVector(Qv,-M*j*.04);q.y=boden(q.x,q.z)+.014;p.push(q.x-G.position.x,q.y-G.position.y,q.z-G.position.z);a.g.worldToLocal(o.copy(q));const h=D.D(o.z);ok.push(o.y>D.B(o.z)+.01*h&&o.y<D.T(o.z)-.08*h&&Math.abs(o.x-D.cx(o.z))<D.hw(o.z,o.y)*.98)}}
-   for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j,b=a+1,c=a+m+1,d=c+1;if(ok[a]&&ok[b]&&ok[c]&&ok[d])ix.push(a,b,c,b,d,c)}R.sch.U.uAuf.value=0;stell(R.S0);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);R.grund=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x240706,side:THREE.DoubleSide}));R.grund.visible=false;R.grund.raycast=()=>{};G.add(R.grund)}
+   for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j,b=a+1,c=a+m+1,d=c+1;if(ok[a]&&ok[b]&&ok[c]&&ok[d])ix.push(a,b,c,b,d,c)}R.sch.U.uAuf.value=0;stell(R.S0);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);R.grund=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x240706,side:THREE.DoubleSide}));R.grund.visible=false;G.userData.grund=R.grund;R.grund.raycast=()=>{};G.add(R.grund)}
   // Innenwand der Höhle
   R.hoehle=new THREE.Mesh(_.hoehle(a.kk),_.stoff('hoehle'));R.hoehle.visible=false;R.hoehle.raycast=()=>{};R.hoehle.userData.aufbruch=1;a.g.add(R.hoehle);
   R.satz=H.satz.filter((x,i)=>x.g[0]!=='n'||i%2===0).concat(H.geweih||[]);stell(R.S0);yield;return R}
@@ -116,7 +116,7 @@ function setze(i,u){const R=L.R,{sch,Lv,Qv,M,rs}=R,U=sch.U,sau=SAUER(R.a);L.i=i;
   if(offen){bewege(R,R.darm,mD);bewege(R,R.milz,s3[0]);bewege(R,R.leber,s3[1]);bewege(R,R.niereA,s3[2]);bewege(R,R.niereB,s3[2]);bewege(R,R.zwerch,mZ);bewege(R,R.lunge,mL);
     // was noch im geschlossenen Bauch steckt, bleibt unsichtbar
     const inn=U.uWeit.value>.02||i===1&&cut>.05;for(const b of R.bu){const z=b.m>0||inn;for(const t of b.teile)t.m.visible=z}}
-  R.grund.visible=i===6&&u>.5;R.fleck.material.opacity=i===6?.62*weich(.30,.75,u):0;R.fleck.visible=i===6&&u>.3;const f=i===6?mix(.4,1,weich(.30,.85,u)):1;R.fleck.scale.set(f,1,f);R.fleck.position.set(R.fleckM.x*(1-f)-R.gruppe.position.x,-R.gruppe.position.y,R.fleckM.z*(1-f)-R.gruppe.position.z);
+  R.grund.visible=i===6&&u>.84;R.fleck.material.opacity=i===6?.62*weich(.30,.75,u):0;R.fleck.visible=i===6&&u>.3;const f=i===6?mix(.4,1,weich(.30,.85,u)):1;R.fleck.scale.set(f,1,f);R.fleck.position.set(R.fleckM.x*(1-f)-R.gruppe.position.x,-R.gruppe.position.y,R.fleckM.z*(1-f)-R.gruppe.position.z);
   kamera(i,u);if(HAND.da)haende(i,u)}
 
 // ---------- Kamera: hinunter, je Schritt an die Arbeitsstelle, zurück ----------
@@ -125,8 +125,12 @@ const BLICK=[[.0,0],[-.04,0],[-.06,.08],[.02,0],[.12,0],[.25,.10],[.02,.30]];   
 function kniend(R,i,folge){const [l,z]=BLICK[i],{M}=R,g=R.boden(R.mi.x,R.mi.z),hoch=R.oben-g,p=R.at(l,0),d=.20+M*(.44+z*.6)+folge*M*.20,h=hoch+.30+M*(.22+z*.3);const o=p.clone().addScaledVector(R.Qv,d).addScaledVector(R.Lv,-R.rs*.02);o.y=Math.max(p.y+h,R.boden(o.x,o.z)+.6);const ziel=p.clone().addScaledVector(R.Qv,M*(.04+z*.4));ziel.y=p.y+hoch*(.78-z);if(folge)ziel.lerp(R.haufenMitte.clone().addScaledVector(R.Qv,-.10*M).setY(R.boden(R.haufenMitte.x,R.haufenMitte.z)+.15*M),folge*.72);return {o,ziel}}
 const folgt=(i,u)=>i===2||i===5?weich(.40,.80,u):i===3?Math.max(...[[.07,.29],[.38,.62],[.71,.94]].map(([a,b],k)=>weich(mix(a,b,.45),mix(a,b,.8),u)*(k<2?1-weich(b,b+.09,u):1)))*.8:i===4?weich(.72,.90,u)*.8:0;
 const _m=new THREE.Matrix4();const richt=k=>new THREE.Quaternion().setFromRotationMatrix(_m.lookAt(k.o,k.ziel,U0));
+// Weg vom Stand zum Knien und zurück: im Bogen um das Stück herum, der Blick bleibt dabei auf dem Stück (auch wenn man auf der Rückenseite steht)
+const dreh=x=>Math.atan2(Math.sin(x),Math.cos(x)),blickAuf=(o,z)=>{const d=z.clone().sub(o);return [Math.atan2(-d.x,-d.z),Math.atan2(d.y,Math.hypot(d.x,d.z))]};
+function herum(R,S,o,z,e){const c=R.mi,pol=p=>[Math.atan2(p.x-c.x,p.z-c.z),Math.hypot(p.x-c.x,p.z-c.z)],A=pol(S.p),B=pol(o),dw=dreh(B[0]-A[0]),um=Math.abs(dw)/Math.PI;L.um=um;const w=A[0]+dw*e,r=mix(A[1],B[1],e)+Math.sin(Math.PI*e)*um*.9*R.M,p=V(c.x+Math.sin(w)*r,mix(S.p.y,o.y,e),c.z+Math.cos(w)*r);if(e>0)p.y=Math.max(p.y,mix(S.p.y,R.boden(p.x,p.z)+.6,Math.min(1,e*4)));
+  const s=new THREE.Euler().setFromQuaternion(S.q,'YXZ'),b0=blickAuf(S.p,z),b=blickAuf(p,z),k=1-weich(0,.55,e);return [p,new THREE.Quaternion().setFromEuler(new THREE.Euler(b[1]+(s.x-b0[1])*k,b[0]+dreh(s.y-b0[0])*k,s.z*k,'YXZ'))]}
 function kamera(i,u){const R=L.R,K=L.K,S=L.K0,j=Math.max(0,i-1),t=weich(0,.24,u),A=kniend(R,i===0?0:j,i===0?0:folgt(j,1)),B=kniend(R,i,folgt(i,u));let o=A.o.clone().lerp(B.o,t),z=A.ziel.clone().lerp(B.ziel,t),q=richt({o,ziel:z}),fov=54;
-  const ein=i===0?weich(0,.40,u):i===6?1-weich(.66,1,u):1;if(ein<1){o.lerpVectors(S.p,o,ein);q=S.q.clone().slerp(q,ein);fov=mix(S.fov,fov,ein)}K.position.copy(o);K.quaternion.copy(q);if(Math.abs(K.fov-fov)>1e-3){K.fov=fov;K.updateProjectionMatrix()}K.updateMatrixWorld(true);L.ein=ein}
+  const ein=i===0?weich(0,.40,u):i===6?1-weich(.66,1,u):1;if(ein<1){[o,q]=herum(R,S,o,z,ein);fov=mix(S.fov,fov,ein)}K.position.copy(o);K.quaternion.copy(q);if(Math.abs(K.fov-fov)>1e-3){K.fov=fov;K.updateProjectionMatrix()}K.updateMatrixWorld(true);L.ein=ein}
 
 // ---------- Hände ----------
 function haende(i,u){const R=L.R,K=L.K,{Lv,Qv,M,rs,sch}=R,re=Lv.clone().multiplyScalar(rs),vo=Qv.clone().negate(),U=(x,y,z)=>V(0,z,0).addScaledVector(re,x).addScaledVector(vo,y);   // x rechts, y vom Jäger weg, z oben
@@ -196,7 +200,7 @@ function rechnen(ms){if(L.R)return true;const t0=performance.now();let e;do e=L.
 function tick(dt){if(!L)return false;L.uhr+=dt;
   // Während die Lage noch gerechnet wird, geht die Kamera schon in Ruhe los (Anzeige bleibt am Anfang)
   if(!rechnen(4)){return true}if(HAND.da&&!HAND.H.mesh.parent)HAND.zeigen(L.sz,true);if(!HAND.da&&L.uhr<4&&L.i===0&&L.u>.2){return true}
-  const S=SCHRITTE[L.i];let du=dt/S.d*L.tempo;L.kern=-1;
+  const S=SCHRITTE[L.i];let du=dt/S.d*L.tempo;L.kern=-1;if(!L.schnell&&L.um>.25&&(L.i===0&&L.u<.4||L.i===6&&L.u>.66))du/=1+1.4*L.um;   // langer Weg um das Stück: etwas mehr Zeit
   if(!L.wartet){if(L.ablauf==='finger'&&!L.schnell){const k=S.kern.findIndex(q=>L.u<q[1]-1e-6);if(k>=0){const [a,b]=S.kern[k];if(L.kNr!==L.i*10+k){L.kNr=L.i*10+k;L.g=L.gz=0}
           if(L.u<a)L.u=Math.min(a,L.u+du);else{L.kern=k;const v=Math.max(dt*1.0,Math.abs(L.gz-L.g)*dt*9);L.g=Math.min(L.gz,L.g+Math.min(v,dt*(b-a)*0+dt*1.5));L.u=a+(b-a)*L.g;if(L.g>=1)L.u=b}}else L.u+=du}
     else L.u+=du;
