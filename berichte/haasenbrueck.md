@@ -166,3 +166,18 @@ Alter Stand mit angefangenen Baustellen: 11 von 16 Holz ergibt einen fertigen Ho
 **Dateien:** neu `werkzeuge/testordner/haus_basis.js`, `insel_haus.js`; geändert `revier/revier_haus.js`, `revier/revier_lodge.js`, `testhilfen.js`, `testordner.sh`. In `js/` nichts. Neue globale Namen: `HAUSBASIS`, `INSELHAUS`.
 
 **Rückweg vor Block 5:** `entwicklung` = `5c60056`, `main` = `4a58afc`.
+
+## Abschlussprüfung (alles zusammen, Stand nach Block 5)
+- **Neuer Spieler im Revier:** Moduswahl, Pflicht-Tutorial mit Neuladen mittendrin bis zur Urkunde. Danach Level über den Test-Knopf auf 5 gesetzt, „Bauen“ und Quad erforscht und Hochsitze gebaut. Der Weg von Level 2 bis 5 wurde nicht erspielt.
+- **Fahrten:** jede Bauart mit Carry, Truck und Quad genau wie in der Tabelle. Lodge 5, 7 und 12 Fahrten, zusammen 25.000 $.
+- **Alter Stand mit angefangenen Baustellen:** Übriges liegt auf dem Hof, zweimal geladen bleibt es gleich.
+- **Lodge:** Neuladen mitten im Bau, Hirsch aus der Freien Jagd aufgehängt, nach dem Neuladen noch da, Geld unverändert.
+- **Schnee, Insel und Story:** siehe Block 5.
+- **Online:** alle neuen Dateien des Testordners sind erreichbar. Der Hauptordner von `main` ist gegenüber `fc6841d` unverändert.
+
+**Offen über alle Blöcke**
+- Nichts davon lief auf einem echten iPad. Ob das Bild in der eingerichteten Lodge flüssig bleibt, zeigt erst dein Gerät.
+- Das Revier-Tutorial ist nur auf 844×390 durchgespielt, nicht auf 1180×820. Die Insel ist auf beiden Größen angesehen.
+- Der Testordner ist um 43 MB gewachsen. Die Lodge lädt erst ab etwa 250 m Entfernung.
+
+**Vorschlag „Was ist neu“:** Neues Revier Haasenbrück mit Tutorial, Werkstoffhof, eigenem Schlachthaus und großer Jagdlodge für deine Trophäen. Auf der Insel stehen eine neue begehbare Jagdhütte und ein neues Schlachthaus.
