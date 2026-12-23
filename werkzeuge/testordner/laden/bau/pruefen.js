@@ -27,7 +27,7 @@ for(const [w,h] of ALLE?[[844,390]]:[[1180,820],[844,390]]){const ctx=await b.ne
      if(document.documentElement.scrollWidth>W||document.documentElement.scrollHeight>H)R.push('Seite scrollt');
      return [...new Set(R)].slice(0,8)},ALLE);
     for(const f of fund)alle.push(name+': '+f);
-    if(O&&!ALLE&&geld+sp==='viel0'||O&&geld==='wenig'&&a==='liste')await p.screenshot({path:O+'/'+name+'.jpg',type:'jpeg',quality:70});}}}
+    if(O&&!ALLE&&(geld+sp==='viel0'||geld==='wenig'&&a==='liste'))await p.screenshot({path:O+'/'+name+'.jpg',type:'jpeg',quality:70});}}}
  const echt=await p.evaluate(()=>localStorage.getItem('ansitz-shop1')+'|'+localStorage.length);if(echt!=='ECHT|1')alle.push('localStorage verändert: '+echt);
  alle.push(...F.slice(0,20));await ctx.close()}
 await b.close();console.log(n,'Ansichten · längstes Öffnen',Math.round(zeit),'ms ·',alle.length,'Funde');const kurz={};for(const f of alle){const k=f.replace(/^.*?: /,'');(kurz[k]=kurz[k]||[]).push(f.split(': ')[0])}for(const k of Object.keys(kurz).slice(0,ALLE?80:60))console.log(kurz[k].length+'×',k,'  z.B.',kurz[k][0])})();
