@@ -44,7 +44,7 @@ AUFBRUCH.laeuft · AUFBRUCH.vorbauen(art) · AUFBRUCH.hell(0..1) für Abend und 
 
 ## Stellen für den Einbau (später, eigener Auftrag)
 1. `haltung.js` und die sechs `aufbruch*.js` nach `js/anatomie.js`, `arms.js` und `wildkammer.js` laden. Voraussetzung: `HALTUNG` ist dort auch da.
-2. `js/wildkammer.js:110` `wkAufbrechen`: statt der Formen aus `WK_ORG` (Zeile 99) `AUFBRUCH.start(a,{ablauf,fertig})`; die bisherigen Folgen (Meldung, `dann`) in `fertig`, wenn gelungen. `aufgebrochen` setzt `AUFBRUCH` selbst, der übrige Spielstand bleibt Sache von `wkAufbrechen`.
+2. `js/wildkammer.js:110` `wkAufbrechen`: statt der Formen aus `WK_ORG` (Zeile 99) `AUFBRUCH.start(a,{ablauf,fertig})`; die bisherigen Folgen (Meldung, `dann`) in `fertig`, wenn gelungen. `aufgebrochen` setzt `AUFBRUCH` selbst; `a.wkItem.aufg`, `WK.aufbrLauf`/`WK.aufbrA` und `saveSoon` bleiben Sache von `wkAufbrechen`. Achtung: `aufgebrochen` darf vor `start` noch nicht gesetzt sein, sonst startet nichts.
 3. `js/ui.js` `loop()`: `AUFBRUCH.tick(dt)`. Solange `AUFBRUCH.laeuft`, müssen Laufen, Umsehen, Waffe und Knopf-Reihe ruhen und das Gewehr mit seinen Armen aus sein.
 4. Vor dem ersten Mal `AUFBRUCH.vorbauen(art)` in einer ruhigen Sekunde (einmal je Wildart rund 0,2 bis 0,35 s).
 5. Röntgen-Ansicht: `js/anatomie.js:470` `attach` und `:557` `review` – beim Zeichnen `geo` und `mat` aus `AUFBRUCH.organe/knochen` nehmen (gleiche `key`, `side`, `bone`). `kindData` und `shot` nicht anfassen. Getroffene Teile brauchen dort noch eine Farbe zum Hervorheben.
