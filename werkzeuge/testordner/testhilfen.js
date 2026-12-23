@@ -3,7 +3,7 @@
 // Diese Datei liegt bewusst NICHT in js/. werkzeuge/testordner.sh kopiert sie nach test/js/ und lädt sie nur in test/index.html.
 // Im echten Spiel (Hauptordner) gibt es dadurch: keinen Gast-Start, kein Testgeld, keinen Test-Knopf.
 // Enthält: Start ohne Anmeldung (eigener Speicher tltest:, kein Server), 100.000 $ Startgeld, Testgeld-Trick
-// (5× schnell auf die Kontoanzeige tippen) und EIN Knopf „Test“ unten links: Geld, Erfahrung, 1 Monat / 1 Jahr springen, Spielstand zurücksetzen.
+// (5× schnell auf die Kontoanzeige tippen) und EIN Knopf „Test“ unten links: Geld, Erfahrung, Level, alles erforschen, Tutorial neu starten, 1 Monat / 1 Jahr springen, Spielstand zurücksetzen.
 // Alle weiteren Abkürzungen gibt es nur noch als Funktionen für automatische Prüfungen: tXp, tLevel, tTest('fp'|'alles'|'null'|'tutV'|…), HEGE, TRR.
 if(!window.TL_TESTORDNER)throw new Error('testhilfen.js gehört nur in den Testordner');
 
@@ -71,15 +71,17 @@ function tReset(){TLMODUS.wechselt=true;SAVE.gateDone=false;
 #tlmTestSt{opacity:.8;font-size:14px}
 #tlmTest button{display:block;width:100%;min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.09);color:#fff6ea;font:600 17px 'Barlow Condensed',sans-serif;cursor:pointer}
 #tlmTest button small{display:block;font-size:13px;font-weight:500;opacity:.85}
+#tlmTest .zwei{display:flex;gap:8px}
 #tlmTest button.aus{opacity:.45;cursor:default}
 #tlmTest button.klein{min-height:34px;margin-top:4px;font-size:14px;font-weight:500;background:none;border-color:rgba(255,255,255,.16)}
 #tlmTest button.klein.frage{background:rgba(200,70,31,.55);border-color:rgba(255,180,150,.6);font-weight:600}
 body.walk #joyHint,body.pirsch #joyHint{left:calc(max(12px,env(safe-area-inset-left)) + 84px);bottom:22px}
-@media(max-height:480px){#tlmTest{gap:6px;padding:9px;width:230px}#tlmTest button{min-height:38px;font-size:16px}#tlmTest button.klein{min-height:30px;margin-top:0}}
+@media(max-height:480px){#tlmTest{gap:6px;padding:9px;width:430px;display:none;flex-flow:row wrap}#tlmTestSt{flex:1 0 100%}#tlmTest>button,#tlmTest>.zwei{flex:1 0 45%;width:auto}#tlmTest button{min-height:44px;font-size:16px}#tlmTest button.klein{min-height:30px;margin-top:0}}
 `;document.head.appendChild(css);
   const btn=document.createElement('button');btn.id='tlmTestBtn';btn.type='button';btn.textContent='Test';document.body.appendChild(btn);
   const p=document.createElement('div');p.id='tlmTest';
   p.innerHTML='<div id="tlmTestSt"></div><button data-t="geld">+10.000 $</button><button data-t="xp">+ Erfahrung<small id="tlmTestXp"></small></button>'+
+    '<div class="zwei"><button data-t="lvm">Level −1</button><button data-t="lvp">Level +1</button></div><button data-t="alles">Alles erforschen</button><button data-t="tutNeu">Tutorial neu starten</button>'+
     '<button data-t="monat">1 Monat springen</button><button data-t="jahr">1 Jahr springen</button><button data-t="reset" class="klein">Spielstand zurücksetzen</button>';
   document.body.appendChild(p);const rs=p.querySelector('[data-t=reset]');let rT=0;
   const ruhe=()=>{clearTimeout(rT);rs.classList.remove('frage');rs.textContent='Spielstand zurücksetzen'};
@@ -87,12 +89,16 @@ body.walk #joyHint,body.pirsch #joyHint{left:calc(max(12px,env(safe-area-inset-l
   btn.addEventListener('click',e=>{e.stopPropagation();ruhe();p.style.display=p.style.display==='flex'?'none':'flex';TLMODUS_testRender()});
   p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t!=='reset')ruhe();
     if(t==='geld'){earn(10000);saveSoon('test');TLMODUS_toast('+10.000 $')}
-    if(t==='xp'){if(TLMODUS.modus!=='story')TLMODUS_toast('Erfahrung gibt es nur im Story-Modus');else tXp(1000)}
+    if(t==='xp'){if(TLMODUS.modus!=='story')TLMODUS_toast('Erfahrung gibt es nur im Revier und im Story-Modus');else tXp(1000)}
+    if((t==='lvm'||t==='lvp'||t==='alles'||t==='tutNeu')&&TLMODUS.modus!=='story')TLMODUS_toast('Nur im Revier und im Story-Modus');
+    else if(t==='lvm'||t==='lvp'){tLevel(TLPROG.level()+(t==='lvp'?1:-1));TLMODUS_toast('Level '+TLPROG.level()+' · '+TLPROG.fp()+' Forschungspunkte')}
+    else if(t==='alles'){tTest('alles');TLMODUS_toast('Alles erforscht')}
+    else if(t==='tutNeu'){p.style.display='none';if(window.TL_REVIER)REVIER.MODUS.neuStarten();else tTest('tutNeu')}
     if(t==='monat')tSpringen(1);
     if(t==='jahr')tSpringen(12);
     if(t==='reset'){if(!rs.classList.contains('frage')){rs.classList.add('frage');rs.textContent='Wirklich alles löschen? Nochmal tippen';rT=setTimeout(ruhe,5000);return}ruhe();tReset()}
     TLMODUS_testRender()});
 }catch(e){console.warn('Test-Menü:',e&&e.message)}})();
 function TLMODUS_testRender(){const s=document.getElementById('tlmTestSt');if(!s)return;const st=TLMODUS.modus==='story';
-  s.textContent=(st?'Story · Level '+TLPROG.level():'Freie Jagd')+(typeof SH!=='undefined'&&SH?' · '+fmtD(SH.money):'')+(typeof JL!=='undefined'?' · '+JL.name():'');
+  s.textContent=(st?(window.TL_REVIER?'Revier':'Story')+' · Level '+TLPROG.level():'Freie Jagd')+(typeof SH!=='undefined'&&SH?' · '+fmtD(SH.money):'')+(typeof JL!=='undefined'?' · '+JL.name():'');
   document.getElementById('tlmTestXp').textContent=st?'+1000 XP':'nur im Story-Modus';document.querySelector('#tlmTest [data-t=xp]').classList.toggle('aus',!st)}

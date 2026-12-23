@@ -1,0 +1,2 @@
+// nach 39_zurueck: Modus in den Einstellungen wechseln
+const q=e=>S.pg.q(e),o=[];await q("document.getElementById('gearBtn').click()");await W(500);o.push(await q("document.getElementById('tlmSetT').textContent+' | '+document.getElementById('tlmSetW').textContent"));await q("document.getElementById('tlmSetW').click()");await W(400);await S.bild('v5');return o.concat(S.pg.fehler())
