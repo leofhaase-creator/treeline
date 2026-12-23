@@ -56,11 +56,11 @@ def schrift(im,xy,t,font,gr,c,schatten=None,anker='mm'):
     d.text(xy,t,font=f,fill=c,anchor=anker)
 def rahmen(im,c,w,ab=6): ImageDraw.Draw(im).rectangle((ab,ab,im.width-ab-1,im.height-ab-1),outline=c,width=w)
 s=holzbild(384,128,(.74,.55,.36));schrift(s,(192,62),'Jagdhütte',FRAK,86,(52,30,16),(214,170,120));A.paste(s,(0,0))
-s=holzbild(640,128,(.17,.21,.16));rahmen(s,(206,178,112),4);schrift(s,(320,40),'Wildschlachterei',SERI,54,(232,210,150),(10,14,10));schrift(s,(320,90),'Hollerbrück',SERI,46,(232,210,150),(10,14,10));A.paste(s,(384,0))
+s=holzbild(640,128,(.17,.21,.16));rahmen(s,(206,178,112),4);schrift(s,(320,40),'Wildschlachterei',SERI,54,(232,210,150),(10,14,10));schrift(s,(320,90),'Haasenbrück',SERI,46,(232,210,150),(10,14,10));A.paste(s,(384,0))
 s=Image.new('RGB',(640,128),(232,226,208));rahmen(s,(150,52,34),7,5);d=ImageDraw.Draw(s)
 for i in range(3):
     for j in range(3-i): d.rectangle((30+j*26+i*13,88-i*19,53+j*26+i*13,104-i*19),fill=(168,70,46))
-schrift(s,(370,64),'Baustoffe Hollerbrück',SERI,54,(70,40,28));A.paste(s,(384,128))
+schrift(s,(370,40),'Werkstoffhof',SERI,54,(70,40,28));schrift(s,(370,90),'Haasenbrück',SERI,46,(70,40,28));A.paste(s,(384,128))
 # Karo-Vorhang (0,128,192,192)
 y,x=np.mgrid[0:192,0:192];k=lambda q:((q//16)%2)*.5+((q//4)%8==0)*.35;v=(k(x)+k(y))/1.7;c=np.array([.90,.86,.74])*(1-v[...,None])+np.array([.62,.24,.17])*v[...,None];c*=(1+.05*R.randn(192,192))[...,None];A.paste(Image.fromarray((np.clip(c,0,1)*255).astype(np.uint8)),(0,128))
 # Kissen blau (192,128,192,192)

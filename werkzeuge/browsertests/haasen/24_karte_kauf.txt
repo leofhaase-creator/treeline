@@ -1,0 +1,5 @@
+// Block 2: Fläche auf der großen Karte kaufen (mit Rückfrage), nicht angrenzende Fläche
+const q=e=>S.pg.q(e),o=[];await q("REVIER.HAUS.zu();SH.money=200000;shopSave();toggleMap(true)");await W(1200);
+const tap=id=>q("(()=>{const f=REVIER.BY['"+id+"'],[a,b]=mapW2S(f.mx+25,f.mz+60),c=document.getElementById('mapCv'),r=c.getBoundingClientRect();for(const t of ['pointerdown','pointerup'])c.dispatchEvent(new PointerEvent(t,{bubbles:true,clientX:r.left+a,clientY:r.top+b,pointerId:7}));document.getElementById('mpKauf').click();const F=document.getElementById('knFrage');return (F?F.innerText:'').replace(/\\s+/g,' ')})()");
+const kl=t=>q("(()=>{const b=[...document.querySelectorAll('#knFrage button')].find(b=>b.textContent==='"+t+"');if(b)b.click();return !!b})()");
+o.push(await tap('moor'),await kl('Verstanden'),await tap('feld'));await S.bild('m_frage');o.push(await kl('Kaufen'));await W(1500);o.push(await q("JSON.stringify([[...REVIER.besitz],SH.money])"));await q("toggleMap(false)");return o.concat(S.pg.fehler())

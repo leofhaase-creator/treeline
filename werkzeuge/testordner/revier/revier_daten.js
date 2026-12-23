@@ -73,7 +73,7 @@ const umriss=L=>{const o=[];for(const s of L){const r=s[0]==='-',l=KANTEN[r?s.sl
 const FL=[
   {id:'wald',name:'Waldstück',mitte:[-62,-92],k:['wn','wf','ws','wr'],text:'Mischwald mit kleiner Lichtung, Kanzel und Jagdhütte.',viel:'Rehwild',wenig:'Sauen',bes:'ruhig, kurze Schüsse, einige Füchse'},
   {id:'feld',name:'Feldflur',k:['fs','fn','fo','fu','fm','fw','-wf'],text:'Mais, Weizen, Raps, Rüben und Wiesen mit Hecken und Feldwegen.',viel:'Damwild, Rehwild',wenig:'Fuchs',bes:'Sauen im Sommer im hohen Mais, nach der Ernte sind sie weg'},
-  {id:'stadt',name:'Stadtrand',k:['sw','swn','sn','so','-fs'],text:'Wiesen und Feldgehölze am Ortsrand von Hollerbrück.',viel:'Rehwild, Fuchs',wenig:'Sauen, kein Rotwild',bes:'tags kaum Wild zu sehen, ab der Dämmerung viel'},
+  {id:'stadt',name:'Stadtrand',k:['sw','swn','sn','so','-fs'],text:'Wiesen und Feldgehölze am Ortsrand von Haasenbrück.',viel:'Rehwild, Fuchs',wenig:'Sauen, kein Rotwild',bes:'tags kaum Wild zu sehen, ab der Dämmerung viel'},
   {id:'moor',name:'Moor',k:['mn','mw','mu','mo','fm'],text:'Birken, Schilf und dunkle Wasserlöcher. Feste Wege – daneben sinken Fahrzeuge ein.',viel:'Sauen',wenig:'Rehwild',bes:'die stärksten Keiler'},
   {id:'rotwild',name:'Rotwild-Wald',k:['rn','rw','ru','rus','wr'],text:'Hoher Altwald mit Dickungen und einer Waldwiese als Brunftplatz.',viel:'Rotwild',wenig:'Rehwild, etwas Damwild',bes:'sehr scheu; Brunft im September und Oktober auf der Waldwiese'},
   {id:'guts',name:'Gutsfelder',mitte:[-330,-462],k:['gn','-sw','-wn','rn','gw'],text:'Große Felder unter der Landstraße mit Gehölzen, einer stillen Wiese und dem Grundstück für deine spätere Jagdlodge.',viel:'Damwild mit starken Schauflern',wenig:'Rehwild, Sauen',bes:'Damwild-Brunft im Oktober und November auf der Brunftwiese; abends wechselt manchmal Rotwild herüber'},
@@ -93,9 +93,9 @@ ISL=1200;
 const PLAETZE=[
   {id:'lodge',name:'Lodge-Grundstück',x:-34,z:-432,w:60,d:50,dreh:.05},
   {id:'schlachthaus',name:'Schlachthaus-Grundstück',x:594,z:-463,w:35,d:30,dreh:-.16,eben:1},
-  {id:'handel',name:'Baustoffhandel',x:604.5,z:-508.5,w:27,d:21,dreh:-.18,eben:1},
+  {id:'handel',name:'Werkstoffhof',x:604.5,z:-508.5,w:27,d:21,dreh:-.18,eben:1},
   {id:'bauplatz',name:'Bauplatz an der Hütte',x:-85,z:98,w:15,d:12,dreh:-.08}];
-// Steht im gespeicherten Stand schon etwas (Hochsitz, Holzstapel, eigenes Schlachthaus) auf dem Platz des Baustoffhandels, zieht der Handel um – nie der Hochsitz. Ausweichplätze liegen an derselben Straße.
+// Steht im gespeicherten Stand schon etwas (Hochsitz, Holzstapel, eigenes Schlachthaus) auf dem Platz des Werkstoffhofs, zieht der Handel um – nie der Hochsitz. Ausweichplätze liegen an derselben Straße.
 const ALTBAU=(()=>{try{const s=JSON.parse(localStorage.getItem('treeline-gast')||'null')||{},b=s.bauen||{},h=s.revier&&s.revier.h||{};return [].concat(b.obj||[],b.stapel||[],h.haus||[]).filter(o=>o&&isFinite(o.x)&&isFinite(o.z)).map(o=>[o.x,o.z])}catch(e){return []}})();
 const HP=PLAETZE.find(p=>p.id==='handel');
 {const frei=([x,z,dr])=>!ALTBAU.some(o=>{const dx=o[0]-x,dz=o[1]-z,c=Math.cos(dr),s=Math.sin(dr);return Math.abs(dx*c+dz*s)<HP.w/2+3.5&&Math.abs(-dx*s+dz*c)<HP.d/2+3.5}),a=[[HP.x,HP.z,HP.dreh],[640,-515.2,-.192],[700,-527.2,-.202],[730,-533.4,-.205]].find(frei);if(a)[HP.x,HP.z,HP.dreh]=a}
@@ -170,8 +170,8 @@ const BRUNFTWIESE={x:-268,z:-320,rx:42,rz:33};                             // st
 const WECHSEL=[{id:'w1',feld:'suedwest',p:[[-46,424],[-92,412],[-140,404],[-178,398],[-208,392],[-238,384],[-262,372]]},{id:'w2',feld:'suedwest',p:[[-62,492],[-108,494],[-152,486],[-196,470],[-222,456],[-244,440],[-268,430]]},
   {id:'w3',feld:'suedwest2',p:[[-52,604],[-98,592],[-144,580],[-180,584],[-208,592],[-236,604],[-262,612]]}].map((w,i)=>Object.assign(w,{l:natur(w.p,5,2.2,90+i)}));
 const dickung=(x,z)=>fbm(x/44+31,z/44-17,2);                              // > 0,6 = Dickung (junger, dichter Bestand)
-// ---------- Ort Hollerbrück: Grundstücke an der Straße, leicht verschieden ----------
-const ORT={name:'Hollerbrück',x0:336,x1:618,lots:[]};
+// ---------- Ort Haasenbrück: Grundstücke an der Straße, leicht verschieden ----------
+const ORT={name:'Haasenbrück',x0:336,x1:618,lots:[]};
 {const B=[22.5,23,22,23.5,22],form=[[0,3,1,2,0],[2,0,3,1,0]],rnd=zufall(77);
   for(const s of [0,1]){let x=ORT.x0+(s?3:0);for(let i=0;i<5;i++){const w=B[i]*1.95,xm=x+w/2,sg=s?-1:1,zS=strZ(xm),z0=zS+sg*4.6,z1=zS+sg*(38.5+rnd()*5);   // s=0: Südseite (zur Jagd hin), s=1: Nordseite
     ORT.lots.push({x0:x+.4,x1:x+w-.4,z0:Math.min(z0,z1),z1:Math.max(z0,z1),sg,form:form[s][i],hx:xm+(rnd()-.5)*4,hz:zS+sg*(17+rnd()*4),nr:ORT.lots.length});x+=w}}}

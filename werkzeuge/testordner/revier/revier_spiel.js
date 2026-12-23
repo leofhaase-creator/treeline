@@ -7,8 +7,8 @@ REVIER.SPIEL=(()=>{
 const R0=REVIER,B=R0.WELTB,BC=R0.BC,FLUR=R0.FLUR,$=id=>document.getElementById(id),S={g:[],stat:{}};
 const frei=()=>started&&!ended&&!paused&&isIsle();
 // ---------- Namen, Grundeinstellungen ----------
-MAPS.insel.name='Revier (Test)';MAPS.insel.sub='Hütte · Kanzel · Flächen kaufen';MAPS.insel.desc='Ein Revier auf dem Festland. Du startest mit einem Waldstück und kaufst Flächen dazu.';
-TRAVEL[0]=['insel','Zurück zur Hütte','Revier (Test)'];scene.fog.near=140;scene.fog.far=800;MAPS.insel.fog=[140,800];
+MAPS.insel.name='Revier Haasenbrück';MAPS.insel.sub='Hütte · Kanzel · Flächen kaufen';MAPS.insel.desc='Ein Revier auf dem Festland. Du startest mit einem Waldstück und kaufst Flächen dazu.';
+TRAVEL[0]=['insel','Zurück zur Hütte','Revier Haasenbrück'];scene.fog.near=140;scene.fog.far=800;MAPS.insel.fog=[140,800];
 // Immer Freie Jagd (keine Moduswahl): der Story-Modus hängt an der Insel
 {const _w=TLMODUS_wahl;TLMODUS_wahl=function(fertig){TLMODUS.wahlOffen=false;fertig('frei')}}
 // ---------- Speicher ----------
@@ -191,7 +191,7 @@ function zielEigen(a){const p=a.g.position;for(let n=0;n<30;n++){const an=rnd()*
 {const _l=landOK;landOK=function(x,z){if(isIsle()&&(!R0.drin(x,z)||R0.belag(x,z)===BC.WASSER||R0.lotAn(x,z,1.5)||R0.strasseAn(x,z,.5)||lodgeFootW(x,z,3)))return false;return _l.apply(this,arguments)}}
 
 // Hütte, Schuppen und alle anderen Gebäude: revier_haus.js
-{const _u=updateReview;updateReview=function(){const r=_u.apply(this,arguments),e=$('revSub');if(e&&e.textContent.startsWith('Insel Treeline'))e.textContent=e.textContent.replace('Insel Treeline','Revier (Test)');return r}}
+{const _u=updateReview;updateReview=function(){const r=_u.apply(this,arguments),e=$('revSub');if(e&&e.textContent.startsWith('Insel Treeline'))e.textContent=e.textContent.replace('Insel Treeline','Revier Haasenbrück');return r}}
 // Überall „Jagdhütte“ statt „Lodge“: Meldungen direkt, alle anderen Texte der Seite beim Einsetzen
 const huette=t=>t.replace(/\bLodge\b/g,'Jagdhütte');
 {const nur=n=>{if(n.nodeType===3){if(n.data.includes('Lodge'))n.data=huette(n.data)}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)&&n.textContent.includes('Lodge'))for(const k of n.childNodes)nur(k)};
@@ -297,11 +297,17 @@ function beschriften(x,P,z,k){x.textAlign='center';for(const f of R0.FL){const m
   x.drawImage=function(im){if(im===MAPV.img){const {w,h}=mapSize();KB().zeichnen(x,mapW2S,MAPV.z,w,h,'karte',di);KB().plan(x,mapW2S,MAPV.z);flaechen(x,mapW2S,w,h,MAPV.z);beschriften(x,mapW2S,MAPV.z);return}return di.apply(this,arguments)};
   try{_r.apply(this,arguments)}finally{delete x.fillText;delete x.strokeText;delete x.drawImage}
   for(const p of MAPV.pins)if(p.t==='lodge')p.name='Jagdhütte';
-  for(const f of R0.FL)if(!R0.besitz.has(f.id)){const X=f.mx,Z=f.mz,[px,py]=mapW2S(X,Z);MAPV.pins.push({t:'fl',f,px,py,name:f.name,sub:fmtD(f.preis),x:X,z:Z})}
+  for(const f of R0.FL)if(!R0.besitz.has(f.id)){const X=f.mx,Z=f.mz,[px,py]=mapW2S(X,Z);MAPV.pins.push({t:'fl',f,px,py,name:f.name,x:X,z:Z})}
   if(B.tafelPos){const [px,py]=mapW2S(B.tafelPos.x,B.tafelPos.z);MAPV.pins.push({t:'tafel',px,py,name:'Reviertafel',x:B.tafelPos.x,z:B.tafelPos.z})}
   kaufLeiste()}}
 {const _p=mapPopShow;mapPopShow=function(p,fresh){const r=_p.apply(this,arguments);let b=$('mpKauf');if(!b){b=document.createElement('button');b.id='mpKauf';b.className='sec';b.textContent='Kaufen';$('mpDel').parentNode.insertBefore(b,$('mpDel'));b.addEventListener('click',()=>{const f=MAPV.sel&&MAPV.sel.f;if(f)kaufen(f.id,()=>{mapPopHide();if($('mapOv').style.display==='flex')mapRender()})})}
-  b.style.display=p.t==='fl'?'block':'none';if(p.t==='fl'&&fresh)$('mpD').textContent='Viel: '+p.f.viel+'. Wenig: '+p.f.wenig+'. Besonders: '+p.f.bes+'.';return r}}
+  b.style.display=p.t==='fl'&&!R0.besitz.has(p.f.id)?'block':'none';if(p.t==='fl'&&fresh){const f=p.f,mein=R0.besitz.has(f.id),k=kaufbar(f);$('mpT').textContent=f.name+(mein?' · gehört dir':' · '+fmtD(f.preis));$('mpC').textContent='Größe: '+groesse(f)+' Hektar';$('mpD').textContent='Wild: viel '+f.viel+' · wenig '+f.wenig+'. '+(mein||k?'Besonders: '+f.bes+'.':'Erst kaufen: '+zuerst(f)+'.');
+    b.style.opacity=k?1:.55}
+  if(fresh){const w=$('mapPop');w.classList.toggle('rvFl',p.t==='fl');const {w:W,h:H2}=mapSize(),[px,py]=mapW2S(p.x,p.z),pw=w.offsetWidth,ph=w.offsetHeight;w.style.left=clamp(px-pw/2,8,Math.max(8,W-pw-8))+'px';w.style.top=clamp(py-ph-22<8?py+22:py-ph-22,8,Math.max(8,H2-ph-8))+'px'}return r}}
+const groesse=f=>Math.round(f.ha);
+// Fläche auf der großen Karte antippen: überall in der Fläche, nicht nur auf dem Namen. Zeichen auf der Karte (Kanzel, Fahrzeug …) gehen vor.
+{let ab=null;const cv=()=>$('mapCv');addEventListener('pointerdown',e=>{ab=e.target===cv()&&isIsle()?[e.offsetX,e.offsetY]:null},true);
+  addEventListener('pointerup',e=>{if(!ab||e.target!==cv()||Math.hypot(e.offsetX-ab[0],e.offsetY-ab[1])>6||MAPV.sel&&MAPV.sel.t!=='fl')return;const [x,z]=mapS2W(e.offsetX,e.offsetY),id=R0.flaeche(x,z),f=id&&(R0.BY[id]||R0.BY[id.id]);if(f)mapPopShow({t:'fl',f,name:f.name,x,z},true)})}
 // Knopf auf der großen Karte
 function kaufLeiste(){let b=$('rvKaufB');if(!b){b=document.createElement('button');b.id='rvKaufB';$('mapWrap').appendChild(b);b.addEventListener('click',()=>tafelAuf());}const n=R0.FL.filter(f=>!R0.besitz.has(f.id)).length;b.textContent=n?'Flächen kaufen ('+n+')':'Mein Revier';b.style.display='block'}
 // beim Öffnen: alle Flächen mit Preisen im Blick
