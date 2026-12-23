@@ -57,5 +57,5 @@ const HAND=()=>_.HAND.laden();
   if((T-=dt)<=0){T=.4;for(const G of WK.aufbr){const a=G.userData.tier;if(!a)continue;G.visible=Math.hypot(G.position.x-cam.position.x,G.position.z-cam.position.z)<WEIT;if(G.userData.grund)G.userData.grund.visible=!a.removed&&a.g.visible}}
   return r}}
 // neuer Monat: alte Aufbrüche sind weg
-if(typeof tdNewDay==='function'){const _n=tdNewDay;tdNewDay=function(){const r=_n.apply(this,arguments);stellen.length=0;for(const G of WK.aufbr.splice(0))if(G.userData.tier)weg(G);else if(G.parent)G.parent.remove(G);return r}}
+if(typeof tdNewDay==='function'){const _n=tdNewDay;tdNewDay=function(){const r=_n.apply(this,arguments);if(typeof SPURALTER!=='undefined'&&SPURALTER.tut())return r;stellen.length=0;for(const G of WK.aufbr.splice(0))if(G.userData.tier)weg(G);else if(G.parent)G.parent.remove(G);return r}}
 })()}
