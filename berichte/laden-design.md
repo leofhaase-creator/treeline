@@ -2,7 +2,7 @@
 
 Testseite: https://leofhaase-creator.github.io/treeline/test/laden/
 Noch **nicht** ins Spiel eingebaut. Die Seite rechnet nur mit Spielgeld, sie speichert nichts.
-Rückweg: `main` vor diesem Stand = `efac2c2` (auf `main` kommt nur der neue Ordner `test/laden/`).
+Rückweg: `main` vor diesem Stand = `970cea8` (auf `main` kommt nur der neue Ordner `test/laden/`).
 
 ## Was an den heutigen Fenstern unübersichtlich ist
 - **Waffenladen:** Neun Reiter in einer Zeile, rechts abgeschnitten. Jede Karte hat so viel Text und Balken, dass nur vier Waffen (am Handy keine ganze) zu sehen sind. Was zu teuer oder gesperrt ist, erkennt man erst beim genauen Lesen.
