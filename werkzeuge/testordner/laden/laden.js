@@ -10,12 +10,12 @@ const geld=n=>Math.round(n).toLocaleString('de-DE')+' $';
 const PFAD={schloss:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',haken:'<path d="M4 12.5l5 5L20 6.5"/>',korb:'<path d="M3 4h2l2.5 11h10l2-8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
   zu:'<path d="M6 6l12 12M18 6L6 18"/>',links:'<path d="M15 5l-7 7 7 7"/>',rechts:'<path d="M9 5l7 7-7 7"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',dreh:'<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4h-4"/>',liste:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const icon=n=>h('i',{class:'ic',html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+PFAD[n]+'</svg>'});
-const ohneDreh=id=>/^(wild_|karte_)/.test(id);
+const ohneDreh=id=>/^(wild_|karte_|plan_lodge$)/.test(id);
 let ctx=null;
 function kontext(laden,o){
   const W=o.daten.waren,st=()=>o.daten.stand,nach=Object.fromEntries(W.waren.map(w=>[w.id,w]));
   const c={laden,o,W,h,icon,geld,nach,ui:{kat:W.laeden[laden].kats[0][0],wahl:null,korb:{},waffe:null},name:W.laeden[laden].name,tasten:null};
-  c.konto=()=>st().geld;c.level=()=>st().level;
+  c.konto=()=>st().geld;c.level=()=>st().sperrAlles?1:st().level;
   c.einmal=w=>!w.menge&&!w.abgabe&&!w.paket&&!w.info;
   c.hat=(id,korb)=>!!st().hat[id]||!!(korb&&korb[id]);
   // ---------- Listen ----------
@@ -31,6 +31,9 @@ function kontext(laden,o){
     return L2};
   c.kats=()=>W.laeden[laden].kats.map(([id,name])=>({id,name,n:id==='ruesten'?'':c.waren(id).filter(w=>!w.info&&!w.paket).length}));
   c.finde=id=>nach[id]||W.laeden[laden].kats.flatMap(([k])=>k==='ruesten'?[]:c.waren(k)).find(w=>w.id===id);
+  // Passt alles aus dem Korb noch auf den Hof? (Holz 120, sonst 60 je Sorte)
+  c.voll=korb=>{const n=Object.assign({},st().hof),dazu=(k,m)=>n[k]=(n[k]||0)+m;for(const id in korb){const w=c.finde(id);if(!w)continue;if(w.lager)dazu(w.lager,w.menge*korb[id]);else if(w.menge_)for(const k in w.menge_)dazu(k,w.menge_[k]*korb[id])}
+    return Object.entries({holz:120,steine:60,balken:60,ziegel:60}).some(([k,max])=>(n[k]||0)>max)};
   // ---------- Zustand einer Ware: info · weg · hat · zu (gesperrt) · teuer · kauf ----------
   c.status=(w,korb)=>{const s=st();
     if(w.info)return {t:'info',kurz:'offen'};
@@ -38,10 +41,10 @@ function kontext(laden,o){
     if(w.fertig)return {t:'hat',kurz:'alles da'};
     if(c.einmal(w)&&s.hat[w.id])return {t:'hat',kurz:w.karte?'Dein Revier':'Gehört dir'};
     const lv=s.sperrAlles?(w.lv||2):w.lv||0;
-    if(!w.paket&&(s.sperrAlles||lv>s.level))return {t:'zu',kurz:'ab Level '+Math.max(lv,s.level+1),lang:'Gesperrt – ab Level '+Math.max(lv,s.level+1)+' (du hast Level '+s.level+')'};
+    if(!w.paket&&lv>c.level())return {t:'zu',kurz:'ab Level '+lv,lang:'Gesperrt – ab Level '+lv+' (du hast Level '+c.level()+')'};
     for(const b of w.braucht||[])if(!c.hat(b,korb)){const x=nach[b],t=x.laden==='land'?x.name+' kaufen':x.kat==='plaene'?'Bauplan davor':'erst '+(x.kat==='waffen'?'die Waffe':'das Fahrzeug');return {t:'zu',kurz:x.laden==='land'?'erst '+x.name:t,lang:'Zuerst: '+x.name}}
     if(w.nachbarn&&!w.nachbarn.some(n=>c.hat(n,korb)))return {t:'zu',kurz:'erst Nachbarfläche',lang:'Grenzt noch nicht an dein Revier. Zuerst: '+w.nachbarn.map(n=>nach[n].name).join(' oder ')};
-    const grenze={holz:120,steine:60,balken:60,ziegel:60}[w.lager];if(grenze&&(s.hof[w.lager]||0)+w.menge>grenze)return {t:'zu',kurz:'Hof voll',lang:'Auf dem Hof ist kein Platz mehr – erst abholen.'};
+    if((w.lager||w.menge_)&&!(korb&&korb[w.id])&&c.voll(Object.assign({},korb,{[w.id]:1})))return {t:'zu',kurz:'Hof voll',lang:'Auf dem Hof ist kein Platz mehr – erst abholen.'};
     if(w.preis>s.geld)return {t:'teuer',fehlt:w.preis-s.geld,kurz:'es fehlen '+geld(w.preis-s.geld)};
     return {t:'kauf',kurz:geld(w.preis)}};
   c.titel=w=>w.titel||w.kurz||w.name;
@@ -74,7 +77,7 @@ function kontext(laden,o){
   c.kontoFeld=()=>h('div',{class:'ld-konto'},h('b',null,geld(c.konto())),h('span',null,'Konto · Level '+c.level()));
   c.ruesten=()=>ausruesten(c);
   c.neu=()=>{const sc=c.wurzel.querySelector('[data-scroll]'),pos=sc?[sc.dataset.scroll,sc.scrollTop,sc.scrollLeft]:null;c.wurzel.textContent='';c.tasten=null;c.design(c);
-    const n=c.wurzel.querySelector('[data-scroll]');if(n&&pos&&pos[0]===n.dataset.scroll){n.scrollTop=pos[1];n.scrollLeft=pos[2]}const r=c.wurzel.querySelector('[data-reiter] .an');if(r&&r.parentNode.scrollWidth>r.parentNode.clientWidth)r.parentNode.scrollLeft=r.offsetLeft-r.parentNode.clientWidth/2+r.offsetWidth/2};
+    const n=c.wurzel.querySelector('[data-scroll]');if(n&&c.ui.kat==='wild'&&!c.waren('wild').length)n.append(h('p',{class:'ld-leer'},'Alles abgegeben – du hast kein Wild mehr dabei.'));if(n&&pos&&pos[0]===n.dataset.scroll){n.scrollTop=pos[1];n.scrollLeft=pos[2]}const r=c.wurzel.querySelector('[data-reiter] .an');if(r&&r.parentNode.scrollWidth>r.parentNode.clientWidth)r.parentNode.scrollLeft=r.offsetLeft-r.parentNode.clientWidth/2+r.offsetWidth/2};
   return c}
 // ---------- Ausrüsten (alle Designs, je Design nur anders gefärbt) ----------
 function ausruesten(c){const s=c.o.daten.stand,W=c.W,N=c.nach,meine=W.waren.filter(w=>w.kat==='waffen'&&s.hat[w.id]);if(!meine.some(w=>w.id===c.ui.waffe))c.ui.waffe=s.pair[0];

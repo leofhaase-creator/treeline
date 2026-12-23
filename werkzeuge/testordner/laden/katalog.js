@@ -1,7 +1,7 @@
 'use strict';
 // Design 2 „Katalog“: aufgeschlagener Jagdkatalog auf dem Tisch. Lesezeichen = Fächer, Inhalt-Seite zum Antippen, Doppelseite je Ware zum Blättern.
 (()=>{
-const css=`
+let css=`
 .d-katalog{--f:'EB Garamond',Georgia,serif;--t:#f3e9d6;--m:#cbbb9f;--ink:#2a2016;--im:#6d5c45;background:radial-gradient(120% 100% at 50% 0%,#33261c,#130e0a 75%);font-size:16px}
 .d-katalog button{font-family:var(--f)}
 .d-katalog header{display:flex;align-items:center;gap:14px;padding:8px 18px}.d-katalog .titel{font-size:24px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -31,8 +31,9 @@ const css=`
 .d-katalog .ruestseite{flex:1;padding:10px 22px}
 @media (max-width:900px){.d-katalog .inhalt{column-gap:30px}.d-katalog .eintrag .mini{width:70px;flex-basis:70px}}
 @media (min-height:700px){.d-katalog .inhalt{column-gap:52px}.d-katalog .eintrag{min-height:84px}.d-katalog .eintrag .mini{width:150px;height:74px;flex-basis:150px}.d-katalog .eintrag .n{font-size:19px}.d-katalog .eintrag .p{font-size:18px}.d-katalog .txt,.d-katalog table{font-size:18px}}
-@media (max-height:520px){.d-katalog header{padding:2px 12px}.d-katalog .titel{font-size:19px}.d-katalog .ld-konto b{font-size:21px}.d-katalog nav{padding:0 16px}.d-katalog .buch{margin:0 10px}.d-katalog .seite{padding:8px 18px;gap:3px}.d-katalog h2{font-size:20px}.d-katalog .txt{font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.d-katalog .unter{font-size:14px;line-height:1.15}.d-katalog table{font-size:14px}.d-katalog td{padding:0}.d-katalog .abb{display:none}.d-katalog .blatt{padding:6px 10px 3px}.d-katalog .kaufknopf,.d-katalog .zust{min-height:46px}}
+@media (max-height:520px){.d-katalog header{padding:2px 12px}.d-katalog .titel{font-size:19px}.d-katalog .ld-konto b{font-size:21px}.d-katalog nav{padding:0 16px}.d-katalog .buch{margin:0 10px}.d-katalog .seite{padding:8px 18px;gap:3px}.d-katalog h2{font-size:20px}.d-katalog .txt{font-size:14px;line-height:1.2}.d-katalog .unter{font-size:14px;line-height:1.15}.d-katalog table{font-size:14px}.d-katalog td{padding:0}.d-katalog .abb{display:none}.d-katalog .blatt{padding:6px 10px 3px}.d-katalog .kaufknopf,.d-katalog .zust{min-height:46px}}
 `;
+css+=`.d-katalog .seite+.seite{overflow-y:auto}.d-katalog .seite+.seite>*{flex-shrink:0}.d-katalog .seite .fuss{position:sticky;bottom:0;background:#e9ddc2;padding-top:4px}`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 LADEN.designs.katalog=c=>{const {h,ui}=c,root=c.wurzel,kats=c.kats(),kat=kats.find(k=>k.id===ui.kat);
   root.append(h('header',null,h('div',{class:'titel'},c.name+' – Jagdkatalog'),c.kontoFeld(),c.kopfKnoepfe()));

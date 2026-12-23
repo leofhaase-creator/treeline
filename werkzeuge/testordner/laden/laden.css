@@ -34,3 +34,4 @@
 .ld .ropts{display:flex;gap:6px;flex-wrap:wrap}
 .ld .ropt{display:flex;align-items:center;gap:8px;text-align:left;padding:2px 12px;min-height:46px}.ld .ropt b{display:block;font-size:16px}.ld .ropt em{display:block;font-style:normal;font-size:14px;opacity:.75;font-weight:500}
 .ld .ropt img{width:56px;height:36px}.ld .ropt.an{background:var(--ok);border-color:var(--ok);color:#10200a}.ld .ropt:disabled:not(.an){opacity:.42}
+.ld .ld-leer{grid-column:1/-1;column-span:all;padding:28px 16px;font-size:18px;text-align:center;margin:0}

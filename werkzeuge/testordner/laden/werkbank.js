@@ -1,7 +1,7 @@
 'use strict';
 // Design 4 „Werkbank“: links schmale Liste, Mitte das drehbare Modell, rechts Werte im Vergleich zur eigenen Ausrüstung.
 (()=>{
-const css=`
+let css=`
 .d-werkbank{--li:rgba(255,255,255,.09);--t:#e9e7e3;--m:#8f8b84;background:#0c0c0d}
 .d-werkbank header{display:flex;align-items:center;gap:12px;padding:6px 12px;border-bottom:1px solid var(--li)}
 .d-werkbank header nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
@@ -23,8 +23,9 @@ const css=`
 .d-werkbank .kaufknopf,.d-werkbank .zust{border-radius:4px}
 .d-werkbank .ruestfeld{flex:1;min-height:0;padding:12px 18px}
 @media (max-width:900px){.d-werkbank .drei{grid-template-columns:206px minmax(0,1fr) 252px}.d-werkbank .z{grid-template-columns:44px minmax(0,1fr)}.d-werkbank .buehne{padding:8px}.d-werkbank .ldn{display:none}}
-@media (max-height:520px){.d-werkbank header{padding:0 8px}.d-werkbank .ld-konto b{font-size:21px}.d-werkbank .buehne h2{font-size:21px;line-height:1.05}.d-werkbank .kopf{top:6px}.d-werkbank .unter{font-size:14px;line-height:1.1}.d-werkbank .werteS{gap:4px;padding:6px 10px}.d-werkbank .txt{font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:0 0 auto}.d-werkbank .wz{font-size:14px;gap:0 8px;line-height:1.15}.d-werkbank .vgl{display:none}.d-werkbank .kaufknopf,.d-werkbank .zust{min-height:46px;font-size:17px;padding:0 10px}}
+@media (max-height:520px){.d-werkbank header{padding:0 8px}.d-werkbank .ld-konto b{font-size:21px}.d-werkbank .buehne h2{font-size:21px;line-height:1.05}.d-werkbank .kopf{top:6px}.d-werkbank .unter{font-size:14px;line-height:1.1}.d-werkbank .werteS{gap:4px;padding:6px 10px}.d-werkbank .txt{font-size:14px;line-height:1.2;flex:0 0 auto}.d-werkbank .wz{font-size:14px;gap:0 8px;line-height:1.15}.d-werkbank .vgl{display:none}.d-werkbank .kaufknopf,.d-werkbank .zust{min-height:46px;font-size:17px;padding:0 10px}}
 `;
+css+=`.d-werkbank .werteS{min-height:0;overflow-y:auto}.d-werkbank .werteS>*{flex-shrink:0}.d-werkbank .werteS .fuss{position:sticky;bottom:0;background:#111113;padding-top:4px}.d-werkbank .z b{white-space:normal}`;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 LADEN.designs.werkbank=c=>{const {h,ui}=c,root=c.wurzel,kats=c.kats(),s0=c.o.daten.stand,N=c.nach;
   root.append(h('header',null,h('div',{class:'ldn'},c.name),h('nav',{'data-reiter':1},kats.map(k=>h('button',{class:ui.kat===k.id?'an':'',onclick:()=>{ui.kat=k.id;ui.wahl=null;c.neu()}},k.name))),c.kontoFeld(),c.kopfKnoepfe()));

@@ -40,6 +40,8 @@ Bild je Design: oben Waffen am iPad, unten Land und Baustoffe am Handy.
 - Waren und Preise sind aus `shop.html`, `revier_preise.js`, `magazine.js` und dem laufenden Revier ausgelesen (105 Waren). Ändert sich ein Preis, muss `waren.js` neu erzeugt werden.
 - Die Bilder sind aus den Spielmodellen vorab gerendert, „Drehen“ sind 20 Ansichten je Stück. Für Kipplaufbüchse, Munition, Magazine, Seilwinde, Heu und Salz gibt es kein Spielmodell, sie sind einfach nachgebaut.
 - **Ohne echte Marken:** Die Waffen und Fahrzeuge haben auf der Testseite neutrale Namen (z. B. „Leichte Büchse .222 Rem“ statt Remington). Im Spiel stehen die Marken noch.
+- Bei „Jetzt im Spiel“ zeigt „Land“ die Reviertafel; das kleine Kauf-Fenster auf der großen Karte ist nicht als Bild dabei.
+- Das Bild der Jagdlodge ist ein Foto des fertigen Hauses aus dem Spiel.
 - Beispiele, keine echten Stände: die sechs Wildstücke beim Metzger (Werte vom Spiel gerechnet) und die zwei Baustellen der Einkaufsliste.
 - „Alles gesperrt“ sperrt zum Ansehen auch Dinge, die im Spiel immer frei sind.
 
@@ -49,8 +51,9 @@ Bild je Design: oben Waffen am iPad, unten Land und Baustoffe am Handy.
 - Neue Spielstand-Felder: keine.
 
 ## Geprüft (Testbrowser, 1180×820 und 844×390)
-- `bau/pruefen.js`: 760 Ansichten (4 Designs × 4 Läden × alle Fächer, viel/wenig/kein Geld, gesperrt): 0 Funde bei Knopfgröße, Schriftgröße, Abschneiden, doppeltem Scrollen und Konsolenfehlern; längstes Öffnen 19 ms.
-- `bau/bedienen.js`: in jedem Design Kaufen mit zwei Tipps in allen vier Läden, Ausrüsten, Esc; dazu Pfeiltasten. Der echte Spielstand bleibt unberührt.
+- `bau/pruefen.js`: 760 Ansichten (4 Designs × 4 Läden × alle Fächer, viel/wenig/kein Geld, gesperrt): 0 Funde bei Knopfgröße, Schriftgröße, Abschneiden, doppeltem Scrollen und Konsolenfehlern; längstes Öffnen unter 30 ms.
+- `bau/pruefen.js … alle`: jede der 105 Waren einzeln in jedem Design am Handy (1968 Ansichten): kein gekürzter oder abgeschnittener Text.
+- `bau/bedienen.js`: auf beiden Größen Kaufen mit zwei Tipps in allen Designs und Läden, Ausrüsten, Esc (erst Einzelansicht zu, dann Laden zu); dazu Pfeiltasten, voller Warenkorb (Hof nimmt nicht mehr als 60 Pakete). Der echte Spielstand bleibt unberührt.
 - Nicht geprüft: echtes iPad (Wischen und Drehen nur im Testbrowser).
 
 ## Für den Einbau (späterer Auftrag)
