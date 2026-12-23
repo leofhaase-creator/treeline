@@ -1,0 +1,5 @@
+// nach 71 und Neuladen: alles noch da, Haken im neuen Haus, Trophäen an der Wand
+const q=e=>S.pg.q(e),o=[];await S.pg.until("LODGE.ready&&INSELHAUS.huette.A&&HT.ready",30).catch(()=>o.push('nicht bereit'));o.push(await q("localStorage.getItem('prfAlt')"),await q("JSON.stringify([SH.money,WK.hooks.map(h=>h&&h.id),WK.lager.length,WK.ql.length,KIRRUNG.ware.map(w=>[w.art,w.x,w.z]),BAU.holz,SH.trophaeen.length])"));
+await q("(()=>{const h=INSELHAUS.huette,p=h.welt(-1.2,2.2),c=h.welt(-1.6,-3.3);__blick(p.x,p.z,c.x,c.z,.12)})()");await S.pg.until("INSELHAUS.trophaeen().wand",20).catch(()=>o.push('keine Wand'));await W(1200);await S.bild('n13');o.push(await q("JSON.stringify([INSELHAUS.trophaeen().wandKey,__knopf(),WK.models.map(m=>m.it.kk)])"));
+await q("(()=>{const h=INSELHAUS.huette,p=h.welt(1,.5),c=h.welt(-4,0);__blick(p.x,p.z,c.x,c.z,.12)})()");await W(800);await S.bild('n14');await q("(()=>{const h=INSELHAUS.huette,p=h.welt(-1.5,-1.2),c=h.welt(-1.5,-3.3);__blick(p.x,p.z,c.x,c.z)})()");await W(300);await q("__tipp('Trophäen')");await W(2500);await S.bild('n15');
+return o.concat(S.pg.fehler())

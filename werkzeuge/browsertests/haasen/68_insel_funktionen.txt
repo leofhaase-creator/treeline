@@ -1,0 +1,7 @@
+// Insel: Schlachthaus-Fenster, Zerwirken, Verkauf, Fahrzeug abladen, Neuladen des Stands
+const q=e=>S.pg.q(e),o=[],s="INSELHAUS.e";
+await q(`(()=>{const p=${s}.welt(-.9,1.6),a=${s}.welt(-1.35,-.55);__blick(p.x,p.z,a.x,a.z,-.1)})()`);await W(1500);await S.bild('n5');o.push(await q("JSON.stringify(__knopf())"));await q("__tipp('zerwirken')");await W(1500);await S.bild('n6');
+o.push(await q("JSON.stringify([WK.sel,WK.ov,SH.money,WK.lager.length])"));
+await q("(()=>{const it=WK.hooks[WK.sel];wkRows(it).forEach(r=>wkQueue(it,r.k));for(let i=0;i<40&&(WK.job||WK.jobs.length);i++){if(WK.job)WK.job.t0=-1e9;wkJobTick()}return 1})()");await W(1200);
+o.push(await q("JSON.stringify([WK.hooks.map(h=>h&&h.name),WK.lager.length,SH.money,document.getElementById('wkOv').innerText.replace(/\\s+/g,' ').slice(0,260)])"));
+await q("wkOvClose();1");return o.concat(S.pg.fehler())

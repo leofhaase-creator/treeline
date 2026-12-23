@@ -66,7 +66,7 @@ function tReset(){TLMODUS.wechselt=true;SAVE.gateDone=false;
 
 // ---------- Der eine Knopf „Test“ ----------
 (()=>{try{const css=document.createElement('style');css.textContent=`
-#tlmTestBtn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:8;display:block;min-height:40px;padding:0 16px;border-radius:12px;background:rgba(16,18,15,.55);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif;cursor:pointer}
+#tlmTestBtn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:8;display:block;min-height:44px;padding:0 16px;border-radius:12px;background:rgba(16,18,15,.55);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif;cursor:pointer}
 #tlmTest{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);z-index:61;display:none;flex-direction:column;gap:8px;width:250px;padding:12px;border-radius:16px;background:rgba(12,14,12,.66);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff6ea;font:500 15px 'Barlow Condensed',sans-serif}
 #tlmTestSt{opacity:.8;font-size:14px}
 #tlmTest button{display:block;width:100%;min-height:44px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.09);color:#fff6ea;font:600 17px 'Barlow Condensed',sans-serif;cursor:pointer}
@@ -78,7 +78,8 @@ function tReset(){TLMODUS.wechselt=true;SAVE.gateDone=false;
 body.walk #joyHint,body.pirsch #joyHint{left:calc(max(12px,env(safe-area-inset-left)) + 84px);bottom:22px}
 @media(max-height:480px){#tlmTest{gap:6px;padding:9px;width:430px;display:none;flex-flow:row wrap}#tlmTestSt{flex:1 0 100%}#tlmTest>button,#tlmTest>.zwei{flex:1 0 45%;width:auto}#tlmTest button{min-height:44px;font-size:16px}#tlmTest button.klein{min-height:30px;margin-top:0}}
 `;document.head.appendChild(css);
-  const btn=document.createElement('button');btn.id='tlmTestBtn';btn.type='button';btn.textContent='Test';document.body.appendChild(btn);
+  const btn=document.createElement('button');btn.id='tlmTestBtn';btn.type='button';btn.textContent='Test';document.body.appendChild(btn);setInterval(()=>{const d=typeof isStand==='function'&&isStand()?'none':'block';if(btn.style.display!==d)btn.style.display=d},500);   // am Schießstand läge er auf den Scheiben-Knöpfen
+  
   const p=document.createElement('div');p.id='tlmTest';
   p.innerHTML='<div id="tlmTestSt"></div><button data-t="geld">+10.000 $</button><button data-t="xp">+ Erfahrung<small id="tlmTestXp"></small></button>'+
     '<div class="zwei"><button data-t="lvm">Level −1</button><button data-t="lvp">Level +1</button></div><button data-t="alles">Alles erforschen</button><button data-t="tutNeu">Tutorial neu starten</button>'+

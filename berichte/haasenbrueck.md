@@ -8,8 +8,8 @@ Alles gilt nur im Testordner: `test/` (Insel) und `test/?revier=1` (Revier). Das
 | 1 Fehler | fertig |
 | 2 Werkstoffhof, Bauen, Karte | fertig |
 | 3 Modus, Tutorial, Skilltree | fertig |
-| 4 Große Jagdlodge | offen |
-| 5 Alte Karte (Insel) | offen |
+| 4 Große Jagdlodge | fertig |
+| 5 Alte Karte (Insel) | fertig |
 
 Wird die Sitzung unterbrochen: beim ersten offenen Block weitermachen.
 
@@ -135,3 +135,34 @@ Alter Stand mit angefangenen Baustellen: 11 von 16 Holz ergibt einen fertigen Ho
 - Der Rancher-Zaun vor dem Haus ist nur Aussehen, man kann hindurchgehen.
 
 **Neu:** `praeparieren.js`, `revier/revier_lodge.js`, `revier/revier_praep.js`, `revier/lodge/` (43 MB, wird nur in der Nähe geladen). **Neue globale Namen:** `PRAEPARATE`. **Spielstand:** `revier.lodge` (darf fehlen) und eigener Test-Schlüssel `treeline-praep`.
+
+## Block 5: Alte Karte, die Insel (`feature/haasen-5-insel`)
+**Gebaut**
+- **Jagdhütte statt Lodge:** begehbar durch die offene Tür, ohne Ladebild. Waffenschrank, Bett, Fernseher, Trophäen und die Hintertür zum Schießstand gehen wie bisher. An der Wand hängen die drei stärksten Hirsche und drei Rehböcke, „Trophäen ansehen“ zeigt alle.
+- **Neues Schlachthaus:** das Modell des eigenen Schlachthauses, ebenfalls begehbar. Haken, Kühlhaus, Zerwirken und 100 % Erlös kommen unverändert aus dem Spiel. Der Spielstand hat dafür keine neuen Felder.
+- **Futter und Holz** bleiben an ihrem Platz. Statt des alten Anbaus stehen dort ein Holzschuppen und ein Dach über der Futter-Palette.
+- In Texten und im Tutorial heißt die Lodge auf der Insel jetzt „Jagdhütte“.
+- Wild hinter der Kamera wird auf der Insel nicht mehr gezeichnet, wie schon im Revier.
+- Test-Knopf: 44 Punkte hoch und am Schießstand ausgeblendet, er lag dort auf einem anderen Knopf.
+
+![Insel](bilder_haasen/5_insel.jpg)
+
+**Entscheidungen**
+- Insel und Revier teilen sich denselben Code für begehbare Häuser: `haus_basis.js`. Im Revier ändert sich dadurch nichts Sichtbares.
+- Steht ein alter Hochsitz auf dem Platz des Schlachthauses, rückt das Schlachthaus 9 m nach hinten oder vorn. Seit es das Bauen gibt, darf man dort aber gar nicht bauen (26 m um die Hütte).
+- Vor der Veranda bleibt der Knopf „Jagdhütte betreten“ als Abkürzung.
+
+**Geprüft**
+- Laufen in Hütte und Schlachthaus, alle Stellen mit ihren Knöpfen, Laden, Schlaffenster, Trophäen-Ansicht, Fernseher mit einem Schuss, Schießstand hin und zurück.
+- Reh von Hand und Wild vom Carry aufhängen, auch über die Frage beim Aussteigen. Zerwirken bis zum leeren Haken, 16 Teile im Kühlhaus.
+- Alter Stand mit drei Stücken am Haken, Ladung auf dem Carry, Mais, Salz, Holz und vier Trophäen: nach dem Neuladen alles gleich.
+- Story-Tutorial von Anfang bis Urkunde. **Dabei gefunden und behoben:** Die Tür zum Schießstand reiste mitten im Tutorial wirklich dorthin, und in der Hütte fehlte die kleine Karte für den Schritt „Dein Level“.
+- Schnee: in Hütte, Schlachthaus und Schuppen der Insel, in Hütte, Schuppen, Metzger und eigenem Schlachthaus des Reviers fällt nichts, davor schon.
+- Zeichenaufrufe höchstens 256, Dreiecke höchstens 2,8 Mio. (vier Stücke am Haken). Keine Konsolenfehler.
+
+**Offen**
+- Nicht auf einem echten iPad gespielt.
+
+**Dateien:** neu `werkzeuge/testordner/haus_basis.js`, `insel_haus.js`; geändert `revier/revier_haus.js`, `revier/revier_lodge.js`, `testhilfen.js`, `testordner.sh`. In `js/` nichts. Neue globale Namen: `HAUSBASIS`, `INSELHAUS`.
+
+**Rückweg vor Block 5:** `entwicklung` = `5c60056`, `main` = `4a58afc`.
