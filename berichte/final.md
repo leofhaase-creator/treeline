@@ -7,7 +7,7 @@ Alles gilt nur im Testordner. Der Hauptordner von `main` (echtes Spiel) bleibt u
 |---|---|
 | 1 Röntgen-Ansicht | fertig |
 | 2 Lodge drehen, Bett und Schrank | fertig |
-| 3 Anschüsse verschwinden | offen |
+| 3 Anschüsse verschwinden | fertig |
 | 4 Sichtweite, Felder, Gras | offen |
 | 5 Durchspielen | offen |
 
@@ -44,3 +44,19 @@ Rückweg davor: `entwicklung` = `add5a06`, `main` = `27248d5`.
 - Quad, Carry und Truck fahren von der Straße auf ihren Platz und rückwärts wieder weg.
 - Alle vier Baustufen, Fahrten 5/7/12, alter Stand mit fertiger und halb gebauter Lodge, 41 belegte Plätze nach dem Neuladen da.
 - Volles Haus: höchstens 259 Zeichenaufrufe und 2,35 Mio. Dreiecke. Keine Konsolenfehler.
+
+## Schritt 3: Anschüsse verschwinden (`feature/final-3-anschuesse`)
+Rückweg davor: `entwicklung` = `994ea03`, `main` = `b3b6ae1`.
+- Der Fleck am Anschuss und sein Zeichen auf den Karten werden nach einem Monat blass („Alter Anschuss“) und sind nach zwei Monaten weg, Wundbetten ebenso. Mitternacht, Schlafen und der Test-Sprung zählen gleich.
+- Schweiß auf der Fährte verschwindet weiter nach 3 Spielstunden, mit „Spuren lesen“ nach bis zu 8.
+- Eine offene Nachsuche bleibt mit Anschuss, Fährte und krankem Stück, auch über das Schlafen. Vorher war das kranke Stück nach dem Schlafen weg und nach 10 Minuten kam trotzdem die Strafe. Das ist behoben.
+- Im Tutorial verschwindet nichts, auch keine Aufbrüche.
+
+![Anschuss frisch und nach einem Monat](bilder_final/3_anschuss.jpg)
+
+**Entscheidungen**
+- Offen ist eine Suche, bis der Jäger beim liegenden Stück war (7 m) oder das Stück weg ist. Verdirbt es beim Schlafen (davor warnt das Schlaf-Fenster), ist die Suche ohne Strafe vorbei.
+- Bei offener Suche werden die Tropfen nach der Zeit aus „Spuren lesen“ kleiner, verschwinden aber nicht. So lohnt sich der Skill weiter.
+- Anschüsse und kranke Stücke stehen wie bisher nicht im Spielstand. Nach dem Neuladen ist nichts davon da, auch keine offene Suche.
+
+**Geprüft** auf Insel und Revier: krankes, verschwundenes und verendetes Stück über Mitternacht, 1 Monat, 2 Monate und 1 Jahr Schlaf, Stück gefunden, Tutorial, Neuladen. Keine Strafe, keine Konsolenfehler.

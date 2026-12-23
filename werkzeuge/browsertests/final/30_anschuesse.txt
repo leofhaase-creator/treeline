@@ -1,0 +1,17 @@
+// Schritt 3: Anschüsse, Fährte, Wundbett über Monate, Schlafen, Jahr. Vorher Spiel starten (Insel ../haasen/64_insel_start.txt oder Revier 39_start.txt + Tutorial fertig)
+const q=e=>S.pg.evaluate(e),o=[];
+await q(`(()=>{if(STUT.on){STUT.on=false}TUT.on=false;clearAnschuss();clearBlood();for(const d of decals)scene.remove(d);decals.length=0;SH.money=50000;tdSet(720,true);
+window.__tier=(kk,zone,dx)=>{const a=makeAnimal(kk),x=PL.x+dx,z=PL.z+40;a.g.position.set(x,heightAt(x,z),z);if(!a.g.parent)scene.add(a.g);animals.push(a);const d=new THREE.Vector3(0,0,1),p=new THREE.Vector3(x,heightAt(x,z)+.8,z);hpHit(a,zone,0);a.wounded=true;a.shotDist='40 m';a.hitWhat='krank';anschuss(a,p,d,zone==='keule'?'leg':'body');addAnschuss(a,a.anschuss.x,a.anschuss.z,zone);a.state='flee';a.target=new THREE.Vector3(x+200,0,z+60);for(let i=0;i<30;i++){a.g.position.x+=1;bloodTrail(a,3)}return a};
+window.__A=__tier('rehbock','keule',-20);window.__B=__tier('alttier','keule',0);window.__C=__tier('keiler','keule',20);
+window.__z=n=>{const f=a=>{const s=ANSCHUSS.find(s=>s.a===a);return (s?'Anschuss st'+SPURALTER.stufe(s)+' '+(s.fleck?s.fleck.material.opacity.toFixed(2):'-'):'kein')+' Tropfen '+decals.filter(d=>d.userData.tier===a).length+' da '+animals.includes(a)+' offen '+SPURALTER.offen(a)};return n+': krank['+f(__A)+'] weg['+f(__B)+'] tot['+f(__C)+'] NSU '+NSU.liste.length+' Betten '+NSU.betten.length+' '+JL.name()+' '+SH.money}})()`);
+await W(3000);o.push(await q("__z('frisch')"));
+await q("__B.removed=true;scene.remove(__B.g);animals.splice(animals.indexOf(__B),1);for(let i=NSU.liste.length-1;i>=0;i--)if(NSU.liste[i].a===__B)NSU.liste.splice(i,1)");
+await q("TD.min+=200");await q('for(let i=0;i<7;i++)SPURALTER.lauf()');o.push(await q("__z('+200 min')"));
+const schlaf=(a,p)=>q(`sleepGo('${a}','${p}')`).then(()=>W(5000));
+await q("tdNewDay()");await q('for(let i=0;i<7;i++)SPURALTER.lauf()');o.push(await q("__z('Mitternacht')"));await q("window.__k=isleShots().filter(q=>q.kind==='ans').map(q=>q.label+(q.blass||0)).join()");o.push(await q("__k"));
+await q("hpDown(__C);knockDown(__C,'fold')");await W(800);const g0=await q("SH.money");await schlaf('monat','morgen');o.push(await q("__z('1 Monat geschlafen')"));
+await schlaf('monat','morgen');o.push(await q("__z('2 Monate geschlafen')"));await schlaf('jahr');o.push(await q("__z('1 Jahr geschlafen')"));
+o.push('Meldungen Strafe: '+await q("report.filter(r=>r.bad).map(r=>r.how).join()"));
+await q("hpDown(__A);knockDown(__A,'fold');PL.onFoot=true;PL.x=__A.g.position.x+3;PL.z=__A.g.position.z");await q('for(let i=0;i<7;i++)SPURALTER.lauf()');o.push(await q("__z('gefunden')"));await q('for(let i=0;i<7;i++)SPURALTER.lauf()');o.push(await q("__z('danach')"));
+await q("STUT.on=true;window.E1=__tier('rehbock','keule',5);E1.removed=true;for(let i=0;i<4;i++)tdNewDay()");await q('for(let i=0;i<7;i++)SPURALTER.lauf()');o.push('Tutorial: '+await q("ANSCHUSS.length+' Tropfen '+decals.length"));await q("STUT.on=false");await q('for(let i=0;i<7;i++)SPURALTER.lauf()');o.push('nach dem Tutorial: '+await q("ANSCHUSS.length+' Tropfen '+decals.length"));
+return o.join('\n')+S.pg.fehler()

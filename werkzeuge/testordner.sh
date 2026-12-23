@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 # Nur die Spiel-Kopie ersetzen – Prüfseiten anderer Aufträge (test/organe.html, test/trophaeen.html …) bleiben.
 rm -rf test/js test/index.html test/shop.html test/app && mkdir -p test/js
 cp js/*.js test/js/
-cp werkzeuge/testordner/testhilfen.js werkzeuge/testordner/trophaeenraum.js werkzeuge/testordner/hegetest.js werkzeuge/testordner/schneefrei.js werkzeuge/testordner/haus_basis.js werkzeuge/testordner/insel_haus.js werkzeuge/testordner/monate.js werkzeuge/testordner/moduswahl.js werkzeuge/testordner/praeparieren.js test/js/
+cp werkzeuge/testordner/testhilfen.js werkzeuge/testordner/trophaeenraum.js werkzeuge/testordner/hegetest.js werkzeuge/testordner/schneefrei.js werkzeuge/testordner/haus_basis.js werkzeuge/testordner/insel_haus.js werkzeuge/testordner/monate.js werkzeuge/testordner/spurenalter.js werkzeuge/testordner/moduswahl.js werkzeuge/testordner/praeparieren.js test/js/
 cp werkzeuge/testordner/revier/*.js test/js/
 # Wild-Haltung (liegen, umfallen, hängen): Insel und Revier
 cp werkzeuge/testordner/haltung/*.js test/js/
@@ -47,7 +47,7 @@ if f=='index.html':
     s=s.replace(w,w+'\n'+rev('revier_preise','revier_daten','revier_modelle','revier_frucht','revier_schilf','revier_welt'),1)
     j=s.rindex('</body>')
     # testhilfen.js zuerst; Trophäenraum und Hege-Test brauchen das fertige Spiel (HT, WB) und kommen danach
-    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+''.join('<script src="test/js/'+k+'.js"></script>\n' for k in ('haltung','haltung_haken','haltung_zustand','haltung_spiel','aufbruch_teile','aufbruch_organe','aufbruch_knochen','aufbruch_haende','aufbruch_bauch','aufbruch','aufbruch_spiel','aufbruch_roentgen','schneefrei','monate','praeparieren','gebaeude/gebaeude','haus_basis'))+insel('insel_haus')+rev('revier_flur','revier_spiel','revier_moor','revier_karte','revier_haus','revier_handel','revier_kasse','revier_bauholz','revier_praep','revier_lodge','revier_modus')+'<script src="test/js/moduswahl.js"></script>\n'+s[j:]
+    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+''.join('<script src="test/js/'+k+'.js"></script>\n' for k in ('haltung','haltung_haken','haltung_zustand','haltung_spiel','aufbruch_teile','aufbruch_organe','aufbruch_knochen','aufbruch_haende','aufbruch_bauch','aufbruch','aufbruch_spiel','aufbruch_roentgen','schneefrei','monate','spurenalter','praeparieren','gebaeude/gebaeude','haus_basis'))+insel('insel_haus')+rev('revier_flur','revier_spiel','revier_moor','revier_karte','revier_haus','revier_handel','revier_kasse','revier_bauholz','revier_praep','revier_lodge','revier_modus')+'<script src="test/js/moduswahl.js"></script>\n'+s[j:]
 else:
     ende='\n}\n</script>'   # Ende des gekapselten Laden-Skripts
     j=s.rindex(ende)
