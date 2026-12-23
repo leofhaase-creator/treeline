@@ -1,0 +1,2 @@
+// Seite neu laden und warten, bis das Spiel wieder läuft
+await S.pg.reload();await S.pg.until("typeof started!==\"undefined\"&&started&&SAVE.gateDone&&HS.ready&&(typeof REVIER===\"undefined\"||REVIER.WELTB.erst)",55).catch(()=>0);await W(2500);return await S.pg.evaluate("JSON.stringify({an:STUT.on,schritt:STUT_STEPS[STUT.i].id,lv:TLPROG.level(),geld:SH.money})")

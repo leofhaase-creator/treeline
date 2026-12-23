@@ -1,0 +1,2 @@
+// nach 38_alt
+const q=e=>S.pg.q(e),o=[];await S.pg.reload();await S.pg.until("typeof started!=='undefined'&&started&&SAVE.gateDone&&REVIER.WELTB.erst",50).catch(()=>0);await W(4500);await S.bild('v4');o.push(await q("JSON.stringify([STUT.on,TLPROG.level(),TLPROG.fp(),TLPROG.st(),SH.money,SH.vehicles,TLPROG.sperre('vehicles','carry')])"));return o.concat(S.pg.fehler())

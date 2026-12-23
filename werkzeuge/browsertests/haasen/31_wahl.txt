@@ -1,0 +1,5 @@
+// Block 3: Moduswahl beim ersten Start (844×390), Wechsel ins Revier, Start mit Tutorial und 3.000 $
+const o=[];await S.oeffne('http://localhost:8000/test/index.html',{w:844,h:390,touch:true});await S.pg.until("!!document.getElementById('tlmRevier')",40);await W(600);await S.bild('w1');
+o.push(await S.pg.q("JSON.stringify([...document.querySelectorAll('#tlBox button')].map(b=>{const r=b.getBoundingClientRect();return [b.id,Math.round(r.top),Math.round(r.bottom),Math.round(r.height)]}))"));
+await S.pg.q("document.getElementById('tlmRevier').click()");await S.pg.until("location.search==='?revier=1'",20);await S.pg.until("typeof started!=='undefined'&&started&&SAVE.gateDone&&typeof STUT!=='undefined'&&STUT.on",55).catch(()=>o.push('Tutorial nicht gestartet'));await W(1500);await S.bild('w2');
+o.push(await S.pg.q("JSON.stringify([SH.money,TLMODUS.modus,TLPROG.level(),TLPROG.fp(),STUT.on,STUT.i,STUT_STEPS.length,ISLE.cur,STUT_STEPS.map(s=>s.id).join()])"));return o.concat(S.pg.fehler())

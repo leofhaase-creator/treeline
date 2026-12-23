@@ -1,0 +1,6 @@
+// Teil 6: Kirrung, Level, Forschung, Urkunde
+const R=process.mainModule.require,D=process.cwd()+'/../spielmodi/',{tap,st,lookAt,shoot}=R(D+'s2.js'),pg=S.pg,o=[],id=()=>pg.evaluate('STUT_STEPS[STUT.i].id'),wart=(x,t)=>pg.until('STUT.i>=STUT_STEPS.findIndex(s=>s.id==="'+x+'")',t||30).catch(async()=>{throw new Error('hängt vor '+x+' bei '+await id()+' '+JSON.stringify(o))});await pg.evaluate(()=>{window.__hin=(x,z,l,p)=>{PL.onFoot=true;PL.x=x;PL.z=z;cam.position.x=x;cam.position.z=z;yaw=Math.atan2(-(l[0]-x),-(l[1]-z));pitch=p==null?-.1:p};const N=document.getElementById('tlNews');if(N&&N.classList.contains('on'))[...N.querySelectorAll('button')].pop().click()});
+const T=async(a,n,b)=>{if(b){await W(700);await S.bild(b)}await tap(pg,a);await wart(n)};const ring=async n=>{const r=await pg.evaluate('(()=>{const r=STUT_target(STUT_STEPS[STUT.i]);return r&&[r.left+r.width/2,r.top+r.height/2]})()');if(!r)throw new Error('kein Ziel');await pg.touchscreen.tap(r[0],r[1]);await wart(n)};
+if(await id()==='rKarteZu')await T('mapX','rKirrung');await T('stBtn','level','u6');await T('tlmLv','forschen','u7');await W(900);await S.bild('u8');
+return [o,S.pg.fehler()]
+o.push(await pg.evaluate('JSON.stringify({on:STUT.on,tut:TLPROG.st().tut,lv:TLPROG.level(),xp:TLPROG.xp(),fp:TLPROG.fp(),erf:TLPROG.st().erforscht})'));return [o,S.pg.fehler()]

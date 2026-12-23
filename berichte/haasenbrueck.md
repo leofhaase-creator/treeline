@@ -7,7 +7,7 @@ Alles gilt nur im Testordner: `test/` (Insel) und `test/?revier=1` (Revier). Das
 |---|---|
 | 1 Fehler | fertig |
 | 2 Werkstoffhof, Bauen, Karte | fertig |
-| 3 Modus, Tutorial, Skilltree | offen |
+| 3 Modus, Tutorial, Skilltree | fertig |
 | 4 Große Jagdlodge | offen |
 | 5 Alte Karte (Insel) | offen |
 
@@ -67,3 +67,31 @@ Alter Stand mit angefangenen Baustellen: 11 von 16 Holz ergibt einen fertigen Ho
 - Fahrzeuge, die nach alter Regel zu voll waren, werden beim ersten Laden auf die neue Menge gebracht, der Rest liegt auf dem Hof.
 
 **Neu:** `monate.js`, `revier/revier_kasse.js`, `revier/revier_bauholz.js`. **Neue globale Namen:** `MONATE`. **Spielstand:** nur im Feld `revier` (`h`), keine neuen Felder außerhalb.
+
+## Block 3: Modus, Tutorial, Skilltree (`feature/haasen-3-modus`)
+**Rückweg vor diesem Block:** `entwicklung` = `a9e2f53`, `main` = `a3e8dcc`.
+
+**Gebaut**
+- **Moduswahl:** Revier Haasenbrück groß mit „Empfohlen“, darunter Freie Jagd und Story. Beim ersten Start, über den neuen Knopf „Modus“ oben rechts (statt „Revier (Test)“) und in den Einstellungen. Jeder Modus behält seinen eigenen Stand.
+- **Level und Forschung im Revier:** wie Story. Quad ab Level 5 (2 Punkte), „Bauen“ ab Level 5 (2 Punkte) für alle Hochsitze, Türme, Schlachthaus und Lodge, Carry ab Level 9, Truck ab Level 12. Land kostet nur Geld.
+- **Pflicht-Tutorial:** 48 Schritte. Jagdschein an der Kanzel Waldlichtung, Weg zur Hütte, Schrank, Bett, Fernseher, dann neu: Wildhändler und Metzger, Fläche auf der Karte antippen, Werkstoffhof, Kirrung, Level und Forschung.
+- **Jagdschein schon da?** Dann nur die 13 neuen Schritte.
+- **Alte Revier-Stände:** Tutorial erledigt, Level 5 mit 13 freien Punkten, Gekauftes gilt als erforscht (kostet keine Punkte).
+- **Test-Knopf:** Level −1 und +1, alles erforschen, Tutorial neu starten.
+
+![Moduswahl, Tutorial, Test-Knopf](bilder_haasen/3_modus.jpg)
+
+**Geprüft (Testbrowser, 844×390):** Tutorial von der Moduswahl bis zur Urkunde über die echten Knöpfe, dreimal zwischendurch neu geladen. Stand mit Jagdschein, alter Stand, Wechsel Revier → Freie Jagd (Story bleibt erhalten).
+
+**Dabei gefunden und behoben**
+- In der Hütte ist die kleine Karte weg, das Tutorial wäre dort hängen geblieben.
+- Das Fernglas misst keine Blätter. Der Text zeigt jetzt auf die Wiese.
+- Im Testordner kam ein Wechsel Freie Jagd ↔ Story nach dem Neuladen nicht an.
+
+**Entscheidungen**
+- Ein neuer Revier-Stand beginnt mit 3.000 $ wie die Story (vorher 100.000 $ Testgeld). Geld gibt es über den Test-Knopf.
+- Futterschale und Salzlecke gehören zur Kirrung und sind von Anfang an kaufbar, nicht erst mit „Bauen“.
+- Wer `test/?revier=1` direkt öffnet, landet ohne Auswahl im Revier.
+- Bricht man mitten in Prüfung, Nachsuche oder Weg ab, beginnt dieser Abschnitt neu (wie in der Story).
+
+**Neu:** `moduswahl.js`, `revier/revier_modus.js`. Entfernt: `revier/revier_knopf.js` (ersetzt). In `js/` nur `storytut.js`: die Kanzel des Tutorials steht jetzt in `STUT.kanzel` (Standard wie bisher). **Neue globale Namen:** `MODUSWAHL`. **Spielstand:** `revier.modus`.
