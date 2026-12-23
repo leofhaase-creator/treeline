@@ -8,7 +8,7 @@ Alles gilt nur im Testordner. Der Hauptordner von `main` (echtes Spiel) bleibt u
 | 1 Röntgen-Ansicht | fertig |
 | 2 Lodge drehen, Bett und Schrank | fertig |
 | 3 Anschüsse verschwinden | fertig |
-| 4 Sichtweite, Felder, Gras | offen |
+| 4 Sichtweite, Felder, Gras | fertig |
 | 5 Durchspielen | offen |
 
 Wird die Sitzung unterbrochen: beim ersten offenen Schritt weitermachen.
@@ -60,3 +60,45 @@ Rückweg davor: `entwicklung` = `994ea03`, `main` = `b3b6ae1`.
 - Anschüsse und kranke Stücke stehen wie bisher nicht im Spielstand. Nach dem Neuladen ist nichts davon da, auch keine offene Suche.
 
 **Geprüft** auf Insel und Revier: krankes, verschwundenes und verendetes Stück über Mitternacht, 1 Monat, 2 Monate und 1 Jahr Schlaf, Stück gefunden, Tutorial, Neuladen. Keine Strafe, keine Konsolenfehler.
+
+## Schritt 4: Sichtweite, Felder und Gras (`feature/final-4-sichtweite`)
+Rückweg davor: `entwicklung` = `d81ecbf`, `main` = `312f1ca`.
+- **Gras:** drei Stufen wie beim Schilf auf festen Plätzen: feine Halme, einfache Halme bis 60 m, Büschel als Bild bis 270 m. Mit Rispen, trockenen Halmen, Farbflecken und Wind. Boden und Gras rechnen dieselbe Farbe.
+- **Felder:** Büschel aus den echten Pflanzen, ausgefranster Rand, Fahrgassen und platt gefahrene Bahnen auch in der Ferne. Erst dahinter die Decke mit Struktur.
+- **Büsche und Hecken** sind bis 430 m zu sehen (vorher 200 m). Baumbilder blenden weich ein.
+- **Einstellung** Grafik → „Sichtweite und Gras“: Niedrig, Mittel (Start), Hoch. Unter 28 Bildern je Sekunde über mehr als 5 Sekunden schaltet das Spiel eine Stufe herunter und meldet es.
+- **Test-Menü:** „Leistung messen“ (60 Sekunden, erst alt, dann neu, „Ergebnis kopieren“) und „Darstellung: neu/alt“.
+
+![Vorher und nachher](bilder_final/4_vergleich.jpg)
+
+**Messwerte im Juli mit 24 Stück Wild, vorher → Mittel** (Zeichenzeit im Testbrowser ohne Grafikkarte, nur zum Vergleich)
+
+| Blickpunkt | Aufrufe | Tsd. Dreiecke | Zeichenzeit ms |
+|---|---|---|---|
+| Mais | 165 → 151 | 2071 → 1830 | 596 → 596 |
+| Weizen | 168 → 166 | 2070 → 1526 | 528 → 468 |
+| Gutsfelder | 190 → 188 | 1864 → 1560 | 586 → 552 |
+| Rübenfeld | 177 → 171 | 1997 → 1533 | 519 → 488 |
+| Moor | 146 → 140 | 1767 → 1446 | 467 → 424 |
+| Moorfelder | 187 → 176 | 2153 → 1568 | 556 → 491 |
+| Wald | 163 → 162 | 1388 → 1294 | 773 → 772 |
+| Brunftwiese | 180 → 176 | 1911 → 1498 | 560 → 543 |
+| Stadt | 285 → 279 | 2464 → 2200 | 426 → 407 |
+| Lodge | 242 → 233 | 2760 → 2140 | 676 → 615 |
+| Turm | 187 → 186 | 1564 → 1273 | 592 → 582 |
+| Zielfernrohr | 122 → 114 | 1725 → 1542 | 454 → 437 |
+
+- Grafikspeicher 429 → 435 MB (+1,5 %). „Niedrig“ ist überall sparsamer als vorher. „Hoch“ bleibt unter 280 Aufrufen und 2,8 Mio. Dreiecken.
+- Rechenzeit bei Fahrt mit dem Truck (Mitte / 95 %): 0,9 / 1,9 bis 1,3 / 4,8 vorher, 0,9 / 2,5 bis 0,9 / 3,3 jetzt. Kein Bild über 16 ms.
+- Wild, gezählte Bildpunkte: stehend auf jeder Stufe etwa gleich (−8 bis +9 %), liegend etwas besser zu sehen als vorher.
+- Platt gefahrene Bahn, niedergetretenes Gras, Monat und Jahr springen, Einstellung gemerkt: geprüft. Keine Konsolenfehler.
+
+**Unabhängiger Test:** ein Prüfer, der nicht mitgebaut hat, hat zweimal gemessen und Bilder verglichen, ohne zu wissen, welche Fassung neu ist. Sein Urteil: die neue ist klar schöner und sparsamer (19 bis 40 % weniger Dreiecke bei Fahrten).
+- Behoben: Löcher im Maisrand, Wild vom Weizenrand verdeckt, Gras auf den Stellplätzen der Lodge, weiße Halme im Winterwald, gelbe Klötzchen am Weizenrand, Büschel nach einem Monatswechsel erst nach 9 m Bewegung nachgefüllt, Weizenkante ohne Halme.
+- Offen, klein: von oben (über 20 m) wirkt fernes Gras etwas gestrichelt und die Wiese wolkig. Kahle Hecken in der Ferne sehen im Winter klotzig aus. Ferne Rüben stehen in lichten Reihen. Ganz dicht am Weizen mit leichtem Zoom sind es 3,1 Mio. Dreiecke (vorher 3,5).
+- Zeichenaufrufe in der Stadt: 279 ohne Waffe im Bild. Mit Waffe im Bild und 24 Stück Wild hat der Prüfer 302 gemessen (vorher 305). Diese Grenze war dort schon vorher überschritten.
+
+**Entscheidungen**
+- Zwei alte Grasbüschel („wiese_gross“ und „trocken“) entfallen in der neuen Darstellung, die neuen Halme ersetzen sie. Das spart die Zeit, die das dichtere Gras braucht.
+- Gras wird auf den höheren Stufen etwas niedriger, damit dichteres Gras nicht mehr Wild verdeckt.
+- Die Einstellung liegt im eigenen Test-Schlüssel `treeline-ferne`. Neuer Name: `REVIER.FERNE`, `REVIER.GRAFIK` (keine neuen globalen Namen).
