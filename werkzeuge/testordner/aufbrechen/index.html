@@ -15,7 +15,7 @@ button.an{background:rgba(214,140,52,.88);border-color:rgba(255,220,160,.5);colo
 #unten{bottom:calc(10px + env(safe-area-inset-bottom));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));align-items:center;pointer-events:none}#unten>*{pointer-events:auto}
 #unten .weit{margin-left:auto}
 #hang{height:44px;align-items:center;padding:0 13px;display:flex;gap:9px}#hang input{width:min(120px,14vw);height:42px;margin:0;accent-color:#d68c34;touch-action:none}#hang output{width:30px;text-align:right;font-variant-numeric:tabular-nums}
-#schritt{left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);padding:9px 20px;display:none;flex-direction:column;align-items:center;gap:2px;text-align:center;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#schritt{z-index:5;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);padding:9px 20px;display:none;flex-direction:column;align-items:center;gap:2px;text-align:center;pointer-events:none;transition:opacity .25s;white-space:nowrap}
 #schritt b{font-size:19px;font-weight:600}#schritt span{font-size:13px;opacity:.8}
 #lade{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 22px;display:block;text-align:center}
 @media(max-height:430px){body{font-size:13px}button,select{padding:0 9px}select{padding-right:22px}#schritt{top:calc(57px + env(safe-area-inset-top));padding:5px 15px}#schritt b{font-size:16px}#schritt span{font-size:12px}}
