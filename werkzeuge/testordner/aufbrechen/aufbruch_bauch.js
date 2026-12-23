@@ -24,10 +24,10 @@ AUFBRUCH._.rueckenlage=function*(a,ry,ort,seite,boden){const h=HALTUNG._,H=h.ger
 
 // ---------- Schnitt: gleiche Lage und gleicher Endzustand wie HALTUNG.zustand(tier,'auf'), dazu Länge, Weite und Einfallen einzeln ----------
 // Halbe Weite (Anteil der Rumpflänge uSW) an der Stelle f
-const GW=`float saum(float f){float g=f/max(uLang,.02);if(f<=0.||g>=1.)return 0.;float e=smoothstep(0.,.09,g)*smoothstep(1.,.86,g);return (.012+.026*sin(g*3.14159))*e*uAuf+.0010*sin(f*31.)*e*uAuf+uWeit*.155*pow(max(0.,sin(3.14159*pow(g,.85))),.75)*mix(1.,.62,smoothstep(.45,.85,f));}
+const GW=`float saum(float f){float g=(f-.035)/max(uLang-.035,.001);if(g<=0.||g>=1.||uLang<.06)return 0.;float e=smoothstep(0.,.09,g)*smoothstep(1.,.86,g)*min(1.,uLang/.3);return (.012+.026*sin(g*3.14159))*e*uAuf+.0010*sin(f*31.)*e*uAuf+uWeit*.155*pow(max(0.,sin(3.14159*pow(g,.85))),.75)*mix(1.,.62,smoothstep(.45,.85,f));}
  vec3 klaff(float f,float q,float h){float w=saum(f),zone=smoothstep(-.02,.25,f)*(1.-smoothstep(.55,.95,f))*smoothstep(-.42,-.02,h)*smoothstep(.36,.10,abs(q));float n=clamp(1.-(abs(q)-w-.05)/.15,0.,1.)*step(-.30,h)*uWeit*smoothstep(0.,.03,w);n*=n;
   float lippe=smoothstep(.10,.0,abs(q))*smoothstep(-.12,.0,h)*smoothstep(.0,.12,f)*(1.-smoothstep(.88,1.,f));return -uSU*zone*uLeer*uAuf*uSW*.065+uSQ*sign(q)*(lippe*uAuf*.022*step(.001,w)+n*.030)*uSW+uSU*n*.026*uSW;}`;
-const wJS=(U,f)=>{const g=f/Math.max(U.uLang.value,.02);if(f<=0||g>=1)return 0;const e=weich(0,.09,g)*weich(1,.86,g),A=U.uAuf.value;return (.012+.026*Math.sin(g*Math.PI))*e*A+U.uWeit.value*.155*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(g,.85))),.75)*mix(1,.62,weich(.45,.85,f))};
+const wJS=(U,f)=>{const g=(f-.035)/Math.max(U.uLang.value-.035,.001);if(g<=0||g>=1||U.uLang.value<.06)return 0;const e=weich(0,.09,g)*weich(1,.86,g)*Math.min(1,U.uLang.value/.3),A=U.uAuf.value;return (.012+.026*Math.sin(g*Math.PI))*e*A+U.uWeit.value*.155*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(g,.85))),.75)*mix(1,.62,weich(.45,.85,f))};
 const KOPF='uniform float uAuf,uSW,uLang,uWeit,uLeer;uniform vec3 uSA,uSB,uSQ,uSU;\n'+GW+'\n';
 const FKOPF='uniform float uAuf,uLang,uWeit;varying vec4 vSch;varying float vSaum;\n';
 const TAB=new Map();

@@ -42,7 +42,7 @@ function* vorarbeit(a,boden,sz){const R={a,boden,sz},h=HALTUNG._;
   R.sch.U.uAuf.value=1;R.sch.U.uLang.value=1;R.sch.U.uWeit.value=0;
   {stell(R.S2);let q=-9;for(const f of [.15,.3,.45,.6,.75,.9])for(const x of [-.14,-.07,0,.07,.14])q=Math.max(q,R.sch.punkt(f,x).sub(mi).dot(Qv));const d=q-.36*M,y0=boden(mi.x,mi.z);mi.addScaledVector(Qv,d);mi.y=boden(mi.x,mi.z);R.S1.p.addScaledVector(Qv,d);R.S1.p.y+=mi.y-y0;stell(R.S1)}
   R.nah=Math.sign(R.sch.punkt(.35,.12).sub(R.sch.punkt(.35,-.12)).dot(Qv))||1;R.oben=Math.max(R.sch.punkt(.2,0).y,R.sch.punkt(.4,0).y,R.sch.punkt(.6,0).y);
-  R.naht=Array.from({length:21},(_,i)=>R.sch.punkt(kl(i/20,.005,.995),0));R.sch.U.uAuf.value=0;const MW=a.g.matrixWorld.clone();
+  R.naht=Array.from({length:21},(_,i)=>R.sch.punkt(kl(i/20,.035,.995),0));R.sch.U.uAuf.value=0;const MW=a.g.matrixWorld.clone();
   R.hq=.57;stell(R.S0);yield;
   // Organe aus dem Körper-Raum in die Welt; je Bündel eine gemeinsame Mitte
   const sau=SAUER(a),O=k=>B.organe.filter(e=>k.includes(e.key)),nie=x=>B.organe.filter(e=>(e.key==='niere'||e.key==='nierenfett')&&e.side===x),seitW=x=>V(x,0,0).applyQuaternion(R.S1.q).dot(Lv.clone().multiplyScalar(R.rs).cross(U0))||1;
@@ -131,27 +131,27 @@ function kamera(i,u){const R=L.R,K=L.K,S=L.K0,j=Math.max(0,i-1),t=weich(0,.24,u)
 // ---------- Hände ----------
 function haende(i,u){const R=L.R,K=L.K,{Lv,Qv,M,rs,sch}=R,re=Lv.clone().multiplyScalar(rs),vo=Qv.clone().negate(),U=(x,y,z)=>V(0,z,0).addScaledVector(re,x).addScaledVector(vo,y);   // x rechts, y vom Jäger weg, z oben
   const kr=V(1,0,0).applyQuaternion(K.quaternion),kv=V(0,0,-1).applyQuaternion(K.quaternion),ku=V(0,1,0).applyQuaternion(K.quaternion),cam=(x,y,z)=>K.position.clone().addScaledVector(kr,x).addScaledVector(ku,y).addScaledVector(kv,z);
-  const weg=s=>()=>hp(cam(s*.36,-.62,.22),U(-s*.3,.2,-1),U(-s*.1,1,-.1),.35),ruh=s=>()=>hp(cam(s*.25,-.27,.44),U(-s*.35,.15,-1),U(-s*.25,1,-.25),.38);
+  const weg=s=>()=>hp(cam(s*.36,-.62,.22),U(-s*.3,.2,-1),U(-s*.1,1,-.1),.35),hol=()=>hp(cam(.30,-.44,.30),U(-.3,.2,-1),U(-.1,1,-.1),.7),ruh=s=>()=>hp(cam(s*.25,-.27,.44),U(-s*.35,.15,-1),U(-s*.25,1,-.25),.38);
   const an=(b,n,s,ab)=>()=>{const g=griff(R,b,n),z=n==='oben',gr=b.hb.y>.055,nn=g.n.clone().negate().lerp(z?U(0,.15,-1):gr?U(-s*.8,.05,-.75):U(-s,.12,-.12),gr?.75:.6).normalize();const f=z?U(-s*.22,.86,-.42):gr?U(-s*.22,1,-.12):U(-s*.10,.75,-.62);// tief im Körper: von oben hineingreifen, damit der Arm über die Bauchwand geht
     const tf=(z||b.name==='darm'?0:weich(.03,.11,(R.oben-g.p.y)/M)*(1-weich(.36,.60,b.m)));if(tf>0){f.normalize().lerp(U(-s*.05,.22,-1),tf*.92).normalize();nn.lerp(U(-s*.55,.75,-.1),tf*.8).normalize()}
     f.addScaledVector(nn,-f.dot(nn)).normalize();return hp(g.p.clone().addScaledVector(nn,-(ab||0)-(gr?.010:.004)).add(V(0,(ab||0)*1.4,0)),nn,f,gr?.40:z?.62:.44,gr?.25:z?.6:.35)};
   // Lauf fassen
-  const lauf=(k,s)=>()=>{const n=R.seite>0?'L':'R',l=R.H.B[k][n],p=V(0,0,0).setFromMatrixPosition(l[3].matrixWorld),q=V(0,0,0).setFromMatrixPosition(l[4].matrixWorld),d=q.clone().sub(p).normalize(),m=p.lerp(q,.42),nn=U(0,.55,-.8);nn.addScaledVector(d,-nn.dot(d)).normalize();let f=d.clone().cross(nn).normalize();if(f.dot(U(-s*.4,1,-.2))<0)f.negate();f.addScaledVector(U(0,1,-.2),.25);return hp(m.addScaledVector(nn,-.022),nn,f,.92,.8)};
+  const lauf=(k,s)=>()=>{const n=R.seite>0?'L':'R',l=R.H.B[k][n],p=V(0,0,0).setFromMatrixPosition(l[3].matrixWorld),q=V(0,0,0).setFromMatrixPosition(l[4].matrixWorld),d=q.clone().sub(p).normalize(),m=p.lerp(q,.42),nn=U(0,.55,-.8);nn.addScaledVector(d,-nn.dot(d)).normalize();const f=U(-s*.4,1,-.2);f.addScaledVector(d,-f.dot(d)*.6).addScaledVector(nn,-f.dot(nn)).normalize();return hp(m.addScaledVector(nn,-.022),nn,f,.92,.8)};
   let lh=ruh(-1),rh=ruh(1),mess=false;const vk=rs>0?'v':'h',vl=rs>0?'h':'v';
   if(i===0){const M0=(k,s)=>[[.10,weg(s)],[.26,ruh(s)],[.40,lauf(k,s)],[.88,lauf(k,s)],[1,ruh(s)]];lh=()=>spur(u,M0(vl,-1));rh=()=>spur(u,M0(vk,1))}
   else if(i===1){const c=phase(u,.20,.70),fs=kl(c,.01,.985),wo=t=>{const x=kl(t,0,1)*20,k=Math.min(19,Math.floor(x));return R.naht[k].clone().lerp(R.naht[k+1],x-k)};
     const messer=(ab)=>()=>{const f=U(-.32,.80,-.50).addScaledVector(Lv,.22).normalize(),n=U(-.12,-.30,-.95),z={f,n},t=wo(fs);t.y+=-.006+ab;return hp(t.sub(HAND.spitze({f,n:n.clone()})),n,f,.80,.55)};
     // linke Hand hält die Bauchdecke gespannt und zieht sie danach auf
     const fh=rs<0?Math.min(c+.20,.80):Math.max(c-.24,.10),halt=(f0,q0,ab)=>()=>{const p=sch.punkt(f0,R.nah*q0);p.y+=.016+ab;return hp(p,U(.25,.20,-1),U(.30,1,-.35),.20,.1)},zieh=()=>{const f0=rs<0?.44:.24,p=sch.punkt(f0,R.nah*(sch.weite(f0)+.035));p.y+=.014;return hp(p,U(.18,.35,-1),U(.18,1,-.55),.42,.2)};
-    rh=()=>spur(u,[[0,weg(1)],[.10,messer(.10)],[.20,messer(0)],[.70,messer(0)],[.76,messer(.12)],[.86,weg(1)],[1,ruh(1)]]);lh=()=>spur(u,[[0,ruh(-1)],[.16,halt(fh,.13,0)],[.70,halt(fh,.13,0)],[.78,zieh],[.94,zieh],[1,ruh(-1)]]);mess=u<.86}
+    rh=()=>spur(u,[[0,ruh(1)],[.05,hol],[.17,messer(.05)],[.20,messer(0)],[.70,messer(0)],[.76,messer(.12)],[.86,weg(1)],[1,ruh(1)]]);lh=()=>spur(u,[[0,ruh(-1)],[.16,halt(fh,.13,0)],[.70,halt(fh,.13,0)],[.78,zieh],[.94,zieh],[1,ruh(-1)]]);mess=u>.05&&u<.86}
   else if(i===2||i===5){const b=i===2?R.darm:R.lunge,e=i===2?.88:.90;const S=(n,s)=>[[0,ruh(s)],[.10,an(b,n,s,.10)],[.19,an(b,n,s,0)],[e,an(b,n,s,0)],[e+.05,an(b,n,s,.05)],[1,ruh(s)]];lh=()=>spur(u,S('links',-1));rh=()=>spur(u,S('rechts',1))}
   else if(i===3){const nA=R.niereA,nB=R.niereB,S=(b,s,a,e)=>{const n=s>0?'rechts':'links';return [[a-.06,ruh(s)],[a-.025,an(b,n,s,.08)],[a,an(b,n,s,0)],[e,an(b,n,s,0)],[e+.03,an(b,n,s,.05)],[e+.07,ruh(s)]]};
     // die Niere, die weiter links liegt, nimmt die linke Hand
-    const li=nA.cA.dot(re)<nB.cA.dot(re)?nA:nB,rr=li===nA?nB:nA;lh=()=>u<.5?spur(u,S(R.milz,-1,.07,.29)):spur(u,S(li,-1,.71,.94));rh=()=>u<.66?spur(u,S(R.leber,1,.38,.62)):spur(u,S(rr,1,.71,.94))}
+    const li=nA.cA.dot(re)<nB.cA.dot(re)?nA:nB,rr=li===nA?nB:nA;lh=()=>u<.5?spur(u,S(R.milz,-1,.07,.29)):spur(u,S(li,-1,.71,.94));rh=()=>spur(u,S(R.leber,1,.38,.62).slice(0,-1).concat(S(rr,1,.71,.94).slice(1)))}
   else if(i===4){const c=phase(u,.16,.52),t=R.zwerch.teile[0],wo=x=>{const j=Math.round(mix(12,32,x)),k=9*45+j,p=V(0,0,0).fromArray(t.g.attributes.position.array,k*3),m=V(0,0,0).fromArray(t.g.attributes.position.array,0);return p.lerp(m,.10).add(R.gruppe.position)},stel=x=>{const a=wo(Math.floor(x*20)/20),b=wo(Math.min(1,(Math.floor(x*20)+1)/20));return a.lerp(b,x*20-Math.floor(x*20))};if(R.zwerch.m===0||!R.zwP)R.zwP=Array.from({length:21},(_,k)=>wo(k/20));
     const rp=x=>{if(!R.zwP)return stel(0);const y=x*20,k=Math.min(19,Math.floor(y));return R.zwP[k].clone().lerp(R.zwP[k+1],y-k)};
     const messer=ab=>()=>{const f=U(-.25,.66,-.72),n=U(-.45,-.35,-.8);const q=rp(c);q.y+=ab;return hp(q.sub(HAND.spitze({f:f.clone(),n:n.clone()})),n,f,.80,.55)};
-    rh=()=>spur(u,[[0,weg(1)],[.10,messer(.12)],[.16,messer(0)],[.52,messer(0)],[.58,messer(.14)],[.72,weg(1)],[1,ruh(1)]]);lh=()=>spur(u,[[0,ruh(-1)],[.10,an(R.zwerch,'links',-1,.08)],[.17,an(R.zwerch,'links',-1,0)],[.93,an(R.zwerch,'links',-1,0)],[.96,an(R.zwerch,'links',-1,.05)],[1,ruh(-1)]]);mess=u<.72}
+    rh=()=>spur(u,[[0,ruh(1)],[.04,hol],[.15,messer(.05)],[.17,messer(0)],[.52,messer(0)],[.58,messer(.14)],[.72,weg(1)],[1,ruh(1)]]);lh=()=>spur(u,[[0,ruh(-1)],[.10,an(R.zwerch,'links',-1,.08)],[.17,an(R.zwerch,'links',-1,0)],[.93,an(R.zwerch,'links',-1,0)],[.96,an(R.zwerch,'links',-1,.05)],[1,ruh(-1)]]);mess=u>.05&&u<.72}
   else if(i===6){const S=(k,s)=>[[0,ruh(s)],[.16,lauf(k,s)],[.56,lauf(k,s)],[.66,ruh(s)],[.80,weg(s)]];lh=()=>spur(u,S(vl,-1));rh=()=>spur(u,S(vk,1))}
   HAND.H.mesh.visible=L.ein>.35;HAND.stellen(K,raus(lh()),raus(rh()),mess&&L.ein>.35)}
 
@@ -195,7 +195,7 @@ function start(a,o){o=o||{};if(L)abbrechen();if(!a||!a.glb||a.kk==='fuchs'||a.au
 function rechnen(ms){if(L.R)return true;const t0=performance.now();let e;do e=L.it.next();while(!e.done&&performance.now()-t0<ms);if(e.done){L.R=e.value;L.sz.add(L.R.gruppe);if(HAND.da)HAND.zeigen(L.sz,true)}return e.done}
 function tick(dt){if(!L)return false;L.uhr+=dt;
   // Während die Lage noch gerechnet wird, geht die Kamera schon in Ruhe los (Anzeige bleibt am Anfang)
-  if(!rechnen(7)){return true}if(HAND.da&&!HAND.H.mesh.parent)HAND.zeigen(L.sz,true);if(!HAND.da&&L.uhr<4&&L.i===0&&L.u>.2){return true}
+  if(!rechnen(4)){return true}if(HAND.da&&!HAND.H.mesh.parent)HAND.zeigen(L.sz,true);if(!HAND.da&&L.uhr<4&&L.i===0&&L.u>.2){return true}
   const S=SCHRITTE[L.i];let du=dt/S.d*L.tempo;L.kern=-1;
   if(!L.wartet){if(L.ablauf==='finger'&&!L.schnell){const k=S.kern.findIndex(q=>L.u<q[1]-1e-6);if(k>=0){const [a,b]=S.kern[k];if(L.kNr!==L.i*10+k){L.kNr=L.i*10+k;L.g=L.gz=0}
           if(L.u<a)L.u=Math.min(a,L.u+du);else{L.kern=k;const v=Math.max(dt*1.0,Math.abs(L.gz-L.g)*dt*9);L.g=Math.min(L.gz,L.g+Math.min(v,dt*(b-a)*0+dt*1.5));L.u=a+(b-a)*L.g;if(L.g>=1)L.u=b}}else L.u+=du}
