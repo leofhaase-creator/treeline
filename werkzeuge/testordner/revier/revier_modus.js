@@ -28,7 +28,6 @@ const nr=id=>STUT_STEPS.findIndex(s=>s.id===id);
   if(M.gehoben){M.gehoben=false;setTimeout(()=>TLMODUS_toast('Neu im Revier: Level und Forschung. Du startest mit Level '+P.level()+' – alles Gekaufte bleibt nutzbar.',true),4000)}return r}}
 // ---------- Tutorial: Kanzel, Texte, Reihenfolge ----------
 STUT.kanzel=0;
-{const c=document.createElement('style');c.textContent='body.stOn.stLv #mmBox{display:block!important}';document.head.appendChild(c)}   // in der Hütte ist die kleine Karte sonst weg
 const satz=t=>typeof t!=='string'?t:t.replace(/Kanzel Waldwiese/g,'Kanzel Waldlichtung').replace(/die Lodge \(das Haus\)/g,'die Jagdhütte').replace(/Lodge/g,'Jagdhütte');
 for(const s of STUT_STEPS)for(const k of ['t','d','pc'])if(s[k])s[k]=satz(s[k]);
 {const a=STUT_STEPS.find(s=>s.id==='messen');if(a)a.d=a.d.replace(/Schau auf einen Baum am Waldrand\./,'Schau auf den Boden der Wiese vor dir.')}   // Blätter misst das Glas nicht

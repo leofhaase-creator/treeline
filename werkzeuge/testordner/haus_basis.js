@@ -75,7 +75,8 @@ const nein=()=>{const e=imHaus();if(!e)return false;msg(e.typ==='huette'?WEG:'Hi
 {const _s=swpTo;swpTo=function(){if(nein())return;return _s.apply(this,arguments)}}
 {const _f=fire;fire=function(){if(nein())return;return _f.apply(this,arguments)}}
 {const _p=setProne;setProne=function(an){if(an&&imHaus())return;return _p.apply(this,arguments)}}
-{const c=document.createElement('style');c.textContent=`body.rvDrin #fire,body.rvDrin #zoom,body.rvDrin #stick,body.rvDrin #glass,body.rvDrin #wpn,body.rvDrin #ammo,body.rvDrin #prone,body.rvDrin #swBtn,body.rvDrin #call,body.rvDrin #breath,body.rvDrin #mmBox,body.rvDrin #bauBtn,body.rvDrin #lampBtn,body.rvDrin #schBtn,body.rvDrin #wpLayer,
+{const c=document.createElement('style');c.textContent=`body.stOn.stLv.stLv #mmBox{display:block!important}   /* Jagdschein: Level an der kleinen Karte auch in der Hütte */
+body.rvDrin #fire,body.rvDrin #zoom,body.rvDrin #stick,body.rvDrin #glass,body.rvDrin #wpn,body.rvDrin #ammo,body.rvDrin #prone,body.rvDrin #swBtn,body.rvDrin #call,body.rvDrin #breath,body.rvDrin #mmBox,body.rvDrin #bauBtn,body.rvDrin #lampBtn,body.rvDrin #schBtn,body.rvDrin #wpLayer,
 body.rvDrin2 #fire,body.rvDrin2 #zoom,body.rvDrin2 #stick,body.rvDrin2 #glass,body.rvDrin2 #prone,body.rvDrin2 #swBtn,body.rvDrin2 #call,body.rvDrin2 #breath,body.rvDrin2 #bauBtn{display:none!important}
 #rvFen{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(600px,94vw);max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;border-radius:16px;background:rgba(16,20,18,.74);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff6ea;font:16px/1.25 'Barlow Condensed',sans-serif;box-sizing:border-box}
 #rvFen h2{margin:0;font-size:22px}#rvFen .sub{opacity:.78;font-size:14px}#rvFen .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#rvFen .x{margin-left:auto}
@@ -116,7 +117,7 @@ const STELLEN=[
   {x:3.44,z:2.35,r:2.3,label:'Schlafen',tun:()=>openSleep()},
   {x:-4.0,z:2.55,r:2.4,label:'Fernseher: alle Schüsse',tun:()=>{if(!reviews.length){msg('Noch keine Schüsse auf Wild',2.5);return}alsDrinnen(()=>openReview(null,null,true))}},
   {x:-1.5,z:-3.3,r:2.7,label:'Trophäen ansehen',tun:()=>{if(typeof HT!=='undefined'&&HT.ansicht)HT.ansicht();else msg('Trophäen werden noch geladen – gleich nochmal',2.4)}},
-  {x:3.46,z:-3.4,r:1.7,label:'Zum Schießstand',tun:()=>fadeDo(()=>travel('stand'))}];
+  {x:3.46,z:-3.4,r:1.7,label:'Zum Schießstand',tun:()=>{if(typeof STUT!=='undefined'&&STUT.on){STUT.f.tuer=true;msg('Den Schießstand probierst du nach dem Jagdschein aus',2.6);return}fadeDo(()=>travel('stand'))}}];
 H.STELLEN=STELLEN;
 isleLoadAssets=async function(){if(LODGE.loading||LODGE.ready)return;LODGE.loading=true;LODGE.t0=performance.now();
   for(let n=0;n<40&&!LODGE.ready;n++){try{await GEBAEUDE.huette.laden();huette.da=true;LODGE.ready=true}catch(e){console.warn('Hütte nicht geladen, neuer Versuch',e);await new Promise(r=>setTimeout(r,3000))}}

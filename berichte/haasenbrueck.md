@@ -9,7 +9,7 @@ Alles gilt nur im Testordner: `test/` (Insel) und `test/?revier=1` (Revier). Das
 | 2 Werkstoffhof, Bauen, Karte | fertig |
 | 3 Modus, Tutorial, Skilltree | fertig |
 | 4 Große Jagdlodge | fertig |
-| 5 Alte Karte (Insel) | offen |
+| 5 Alte Karte (Insel) | fertig |
 
 Wird die Sitzung unterbrochen: beim ersten offenen Block weitermachen.
 
@@ -153,7 +153,15 @@ Alter Stand mit angefangenen Baustellen: 11 von 16 Holz ergibt einen fertigen Ho
 - Vor der Veranda bleibt der Knopf „Jagdhütte betreten“ als Abkürzung.
 
 **Geprüft**
-@@G@@
+- Laufen in Hütte und Schlachthaus, alle Stellen mit ihren Knöpfen, Laden, Schlaffenster, Trophäen-Ansicht, Fernseher mit einem Schuss, Schießstand hin und zurück.
+- Reh von Hand und Wild vom Carry aufhängen, auch über die Frage beim Aussteigen. Zerwirken bis zum leeren Haken, 16 Teile im Kühlhaus.
+- Alter Stand mit drei Stücken am Haken, Ladung auf dem Carry, Mais, Salz, Holz und vier Trophäen: nach dem Neuladen alles gleich.
+- Story-Tutorial von Anfang bis Urkunde. **Dabei gefunden und behoben:** Die Tür zum Schießstand reiste mitten im Tutorial wirklich dorthin, und in der Hütte fehlte die kleine Karte für den Schritt „Dein Level“.
+- Schnee: in Hütte, Schlachthaus und Schuppen der Insel, in Hütte, Schuppen, Metzger und eigenem Schlachthaus des Reviers fällt nichts, davor schon.
+- Zeichenaufrufe höchstens 256, Dreiecke höchstens 2,8 Mio. (vier Stücke am Haken). Keine Konsolenfehler.
+
+**Offen**
+- Nicht auf einem echten iPad gespielt.
 
 **Dateien:** neu `werkzeuge/testordner/haus_basis.js`, `insel_haus.js`; geändert `revier/revier_haus.js`, `revier/revier_lodge.js`, `testhilfen.js`, `testordner.sh`. In `js/` nichts. Neue globale Namen: `HAUSBASIS`, `INSELHAUS`.
 
