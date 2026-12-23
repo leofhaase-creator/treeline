@@ -1,6 +1,6 @@
 // Schnellreise Lodge → Hütte → Lodge, Sperre mit Wild auf der Schulter, Einrichten speichern
 const q=e=>S.pg.evaluate(e),o=[],akt=()=>q("JSON.stringify(REVIER.HAUS.aktionen().map(a=>a.label))"),ort=()=>q("JSON.stringify([REVIER.HAUS.drin?REVIER.HAUS.drin.typ:null,Math.round(PL.x),Math.round(PL.z),LODGE.in,document.body.className])"),tu=t=>q("(()=>{const a=REVIER.HAUS.aktionen().find(a=>a.label==="+JSON.stringify(t)+");a&&a.rv();return !!a})()");
-await q("typeof closeShop==='function'&&closeShop()");await W(1500);await q("__sicht(-1.5,2.38,4.6,-1.5,2,5.5)");await W(900);o.push(await akt());
+await q("typeof closeShop==='function'&&closeShop()");await W(1500);await q("__sicht(1.2,2.38,3.9,1.5,2,5.5)");await W(900);o.push(await akt());
 await q("WK.carry=window.__t={}");o.push('mit Wild: '+await q("String(REVIER.LODGE.zurHuette(true))")+' '+await q("document.getElementById('msg').textContent"));await q("WK.carry=null");
 o.push(await tu('Zur Jagdhütte gehen'));await W(4500);o.push(await ort(),await akt());await S.bild('r_huette');await q("(()=>{const z=REVIER.HAUS.drin,s=REVIER.HAUS.STELLEN.find(s=>/Jagdlodge/.test(s.label)),p=z.welt(s.x,s.z);PL.x=p.x;PL.z=p.z;updatePirsch(.03)})()");await W(900);o.push(await akt());
 o.push(await q("String(REVIER.LODGE.zurLodge())"));await W(4500);o.push(await ort());await S.bild('r_lodge');return o.join('\n')+S.pg.fehler()

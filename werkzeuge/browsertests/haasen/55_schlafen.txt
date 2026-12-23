@@ -1,5 +1,5 @@
 // Nach 54: 1 Monat schlafen, Ort danach, Schrank-Stelle, Reise
 const q=e=>S.pg.evaluate(e),o=[],akt=()=>q("JSON.stringify(REVIER.HAUS.aktionen().map(a=>a.label))"),ort=()=>q("(()=>{const p=REVIER.LODGE.e.lokal(PL.x,PL.z);return JSON.stringify([p.x.toFixed(1),p.z.toFixed(1),REVIER.HAUS.stand,REVIER.HAUS.drin?REVIER.HAUS.drin.typ:null,Math.round(PL.x),Math.round(PL.z)])})()");
 o.push(await q("(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^Mittag/.test(b.textContent));if(b)b.click();return !!b+' '+SH.money})()"));await W(6000);o.push('nach Schlaf '+await ort()+' '+await q("SH.money+' '+JL.monat+' '+document.body.className"));
-await q("__sicht(1.6,5.48,-3.9,1.64,4.8,-5.2)");await W(900);o.push('Schrank '+await akt());await q("(()=>{const a=REVIER.HAUS.aktionen().find(a=>/chrank/.test(a.label));a&&a.rv()})()");await W(2500);await S.bild('s_schrank');
+await q("__sicht(0,2.38,4.6,-1.4,1.9,4.78)");await W(900);o.push('Schrank '+await akt());await q("(()=>{const a=REVIER.HAUS.aktionen().find(a=>/chrank/.test(a.label));a&&a.rv()})()");await W(2500);await S.bild('s_schrank');
 return o.join('\n')+S.pg.fehler()

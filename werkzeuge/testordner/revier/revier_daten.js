@@ -109,7 +109,7 @@ const WEGE=[
   {b:1.55,p:[[-35,116],[-62,124.5],[-112,122],[-160,134],[-212,170],[-232,262],[-206,356],[-222,470],[-210,560],[-204,646],[-226,740],[-176,816],[-40,824],[120,832],[280,826],[440,834],[548,792],[604,690],[640,560],[728,470],[776,350],[790,210],[782,80],[790,-60],[778,-210],[768,-350],[772,-518]]},   // Hütte – Süden – um das Moor – Osten – Landstraße
   {b:1.5,p:[[-160,134],[-252,98],[-340,74],[-430,24],[-520,-8],[-596,-78],[-634,-168],[-604,-252],[-548,-330],[-506,-430],[-476,-552]]},   // Hütte – Rotwild-Wald – Landstraße
   {b:1.35,p:[[-112,122],[-146,60],[-152,-40],[-128,-128],[-112,-206],[-86,-290],[-106,-372],[-96,-450],[-92,-516]]},                    // Waldweg nach Norden – Landstraße
-  {b:1.75,p:[[-34,-508],[-31,-486],[-29,-468],[-20,-455],[-14.5,-447],[-14,-438]],zu:'lodge'},                                                                            // Zufahrten zu den drei Plätzen
+  {b:1.75,p:[[-34,-508],[-31,-486],[-29,-468],[-30.5,-457.5],[-27,-450],[-17.5,-448.6]],zu:'lodge'},                                                                            // Zufahrten zu den drei Plätzen
   {b:1.75,p:[[592,-486.5],[593,-476]],zu:'schlachthaus'},{b:1.2,p:[[-84,124],[-85,106]],zu:'bauplatz'},
   {b:1.3,p:[[-430,24],[-450,86],[-505,118],[-566,112],[-604,60],[-596,-78]]},                                                       // Schleife im Rotwild-Wald (zur Waldwiese)
   // Moorwege (Revier 2b): Westen – Südosten und Norden – Süden, kreuzen sich mit dem alten Damm in der Mitte des Moors. Immer am Ende der Liste, damit alle anderen Wege ihre Form behalten.
@@ -262,6 +262,7 @@ function waldRoh(x,z){const n=fbm(x/60+13,z/60-8,3),kante=(fbm(x/21+4,z/21+2,2)-
   const o=oBE(x,z);if(o>=0&&DW){const a=DW[o]/20;if(a<6)f*=smooth(2,6,a);if(FS[o]>8)f=Math.min(f,.1);else for(const [i,j] of [[6,0],[-6,0],[0,6],[0,-6]]){const q=FS[o+j*BE.w+i];if(q>100)f=Math.min(f,.5)}if(BE.a[o]===BC.WASSER)f=0}
   if(lotAn(x,z,9))f=Math.min(f,.1);const pl=platzAn(x,z,8);if(pl)f=Math.min(f,platzAn(x,z,3)?0:.3);
   if(x>-10&&x<34&&z>-466&&z<-402)f=Math.min(f,.1);                          // freier Blick vom Lodge-Grundstück aufs Feld
+  if(x>-66&&x<-2&&z>-512&&z<-455)f=Math.min(f,.1);                          // und von der Landstraße auf die Vorderseite der Lodge
   return Math.max(0,Math.min(1,f))}
 // Nachbar-Felder außerhalb der Karte (nur Farbe, grob): Streifen-Muster, damit die Ferne nach Kulturlandschaft aussieht
 const NF=[[.55,.5,.25],[.62,.55,.3],[.33,.42,.16],[.42,.5,.2],[.36,.29,.2],[.5,.52,.24]];
