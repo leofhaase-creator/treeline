@@ -1,0 +1,5 @@
+// Schritt 4: alte Darstellung und die drei Stufen im selben Browser vergleichen (nach 40_messhelfer.txt). window.__v = {monat, nur:[Blickpunkte], arten:['alt',0,1,2]}
+// Zeile: Name | je Art: Aufrufe/Dreiecke (Tsd.)/Grafikzeit Mitte (ms, reiner Prozessor-Zeichner)/Rechenzeit Mitte
+const q=e=>S.pg.evaluate(e),o=[];const v=await q("window.__v");await q(`renderer.setPixelRatio(1);if(JL.monat!==${v.monat})JL.setzen(${v.monat},1);1`);
+for(const i of v.nur){const z=[await q(`__P[${i}][0]`)];for(const a of v.arten){z.push(await q(`(()=>{const F=REVIER.FERNE;F.alt=${a==='alt'};if(!F.alt)F.stufe=${+a||0};F.frisch();tdSet(720,true);__stell(__P[${i}],1);const L=[];for(let k=0;k<7;k++)L.push(__bild());const m=k=>L.map(b=>b[k]).sort((a,b)=>a-b)[3];return m('rufe')+'/'+Math.round(m('dreiecke')/1000)+'/'+Math.round(m('gpu'))+'/'+m('rechen').toFixed(1)})()`))}o.push(z.join(' | '))}
+return o.join('\n')+' Speicher '+JSON.stringify(await q('__speicher()'))+S.pg.fehler()
