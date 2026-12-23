@@ -193,8 +193,8 @@ function zielEigen(a){const p=a.g.position;for(let n=0;n<30;n++){const an=rnd()*
 // Hütte, Schuppen und alle anderen Gebäude: revier_haus.js
 {const _u=updateReview;updateReview=function(){const r=_u.apply(this,arguments),e=$('revSub');if(e&&e.textContent.startsWith('Insel Treeline'))e.textContent=e.textContent.replace('Insel Treeline','Revier Haasenbrück');return r}}
 // Überall „Jagdhütte“ statt „Lodge“: Meldungen direkt, alle anderen Texte der Seite beim Einsetzen
-const huette=t=>t.replace(/\bLodge\b/g,'Jagdhütte');
-{const nur=n=>{if(n.nodeType===3){if(n.data.includes('Lodge'))n.data=huette(n.data)}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)&&n.textContent.includes('Lodge'))for(const k of n.childNodes)nur(k)};
+const huette=t=>t.replace(/\bLodge\b(?!-Material)/g,'Jagdhütte');
+{const nur=n=>{if(n.nodeType===3){const t=n.data;if(t.includes('Lodge')&&huette(t)!==t)n.data=huette(t)}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName)&&n.textContent.includes('Lodge'))for(const k of n.childNodes)nur(k)};
   new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')nur(m.target);else for(const n of m.addedNodes)nur(n)}}).observe(document.body,{childList:true,characterData:true,subtree:true});nur(document.body)}
 // Auf fremdem Land und im Ort wird nicht gejagt: dort auch keine Meldung über Wind und Wild
 const jagdMeldung=t=>/^Das Wild hat Wind/.test(t),imLand=()=>{const p=PL.onFoot?PL:cam.position;return R0.eigen(p.x,p.z)};

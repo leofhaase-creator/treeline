@@ -1,0 +1,4 @@
+// Neuer Browser: Revier öffnen, Tutorial als erledigt setzen, Level 12 (Größe über window: 844×390)
+await S.oeffne('http://localhost:8000/test/index.html?revier=1',{w:844,h:390,touch:true});await S.pg.until("(document.getElementById('tlmRevier')||started)",40).catch(()=>0);
+await S.pg.q("document.getElementById('tlmRevier')&&document.getElementById('tlmRevier').click()");await S.pg.until("started&&SAVE.gateDone&&REVIER.WELTB.erst",50).catch(()=>0);
+return JSON.stringify([await S.pg.q("JSON.stringify([started,STUT.on,REVIER.WELTB.erst])"),S.pg.fehler()])

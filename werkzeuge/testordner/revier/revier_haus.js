@@ -15,7 +15,7 @@ function stellen(e){if(!e.festY){let h=0,n=0;for(const [a,b] of [[0,0],[3,0],[-3
 function weg(e){const i=H.liste.indexOf(e);if(i>=0)H.liste.splice(i,1);if(e.A)e.A.weg();if(e.G.parent)e.G.parent.remove(e.G);e.tot=true}
 // Grundfläche (lokal) mit Rand m
 const FL={huette:[-5.3,5.3,-4.3,6.6],schuppen:[-1.95,1.95,-1.55,1.65],schlachthaus:[-10.4,10.4,-4.5,5.2],handel:[-12.5,12.5,-9,9],eigenes:[-3.8,3.8,-2.9,3.6]};
-function grund(e,x,z,m){const f=FL[e.typ];if(!f||Math.abs(x-e.x)>18+m||Math.abs(z-e.z)>18+m)return false;const p=e.lokal(x,z);return p.x>f[0]-m&&p.x<f[1]+m&&p.z>f[2]-m&&p.z<f[3]+m}
+function grund(e,x,z,m){const f=FL[e.typ];if(!f||e.leer||Math.abs(x-e.x)>18+m||Math.abs(z-e.z)>18+m)return false;const p=e.lokal(x,z);return p.x>f[0]-m&&p.x<f[1]+m&&p.z>f[2]-m&&p.z<f[3]+m}
 H.grundAn=(x,z,m)=>{for(const e of H.liste)if(grund(e,x,z,m||0))return e;return null};
 let fahrFrage=false;
 lodgeFoot=()=>false;lodgeFootW=(x,z,m)=>{if(fahrFrage)return false;if(H.grundAn(x,z,m||0)||H.pflaster&&H.pflaster(x,z))return true;for(const q of KLEIN)if(Math.abs(x-q[0])<q[2]+(m||0)&&Math.abs(z-q[1])<q[3]+(m||0))return true;return false};
@@ -27,7 +27,7 @@ function bauNah(e){const A0=GEBAEUDE[e.typ].bauen({schatten:schattenAn(),tore:e.
   A0.traverse(o=>{if(o.isMesh)o.matrixAutoUpdate=false});e.G.add(A0);e.G.updateMatrixWorld(true);A0.traverse(o=>{if(o.isMesh){o.updateMatrix()}})}
 const schattenAn=()=>!!(typeof renderer!=='undefined'&&renderer.shadowMap.enabled&&typeof sun!=='undefined'&&sun.castShadow);
 function takt(){if(!isIsle())klasse();if(!isIsle()||typeof isleG==='undefined'||!B.fertig)return;if(!H.steht){H.steht=true;H.liste.forEach(stellen)}const c=cam.position,f=cam.fov<35?ZOOM:1,a=abendlicht(),sch=schattenAn(),lichtNeu=Math.abs(a-lichtAn)>.004||sch!==schAn;if(lichtNeu){lichtAn=a;schAn=sch}
-  for(const e of H.liste){if(e.G.parent!==isleG)isleG.add(e.G);const d=Math.hypot(c.x-e.x,c.z-e.z);
+  for(const e of H.liste){if(e.eigen)continue;if(e.G.parent!==isleG)isleG.add(e.G);const d=Math.hypot(c.x-e.x,c.z-e.z);
     if(!e.da){if(d<(e.typ==='huette'?1e9:LADEN)&&!e.laedt&&performance.now()>e.zeit){e.laedt=true;GEBAEUDE[e.typ].laden().then(()=>{e.da=true;e.laedt=false},x=>{e.laedt=false;e.zeit=performance.now()+4000;console.warn('Gebäude nicht geladen, neuer Versuch',e.typ,x)})}continue}
     const fertig=!e.fort||e.fort().every(q=>q>=1),nah=d<(e.nah&&e.nah.visible?NAH[1]:NAH[0])*f||!fertig&&d<240;
     if(nah&&!e.nah){if(H.bauBild===renderer.info.render.frame&&d>30)continue;H.bauBild=renderer.info.render.frame;bauNah(e);e.A.licht(a);e.A.schatten(sch)}   // je Bild höchstens ein Gebäude aufbauen
@@ -44,18 +44,18 @@ const RADIUS=.22;let boden=0;                                                 //
 function nahe(x,z,r){for(const e of H.liste)if(e.A&&e.nah&&Math.abs(x-e.x)<r&&Math.abs(z-e.z)<r)return e;return null}
 function laufen(px,pz,dt){const e=nahe(PL.x,PL.z,19);if(!e){H.drin=H.bei=H.stand=null;boden=0;return}
   const A=e.A,gel=(x,z)=>heightAt(x,z)-e.y;let y=H.stand==null?gel(px,pz):H.stand;let dx=PL.x-px,dz=PL.z-pz,d=Math.hypot(dx,dz);if(e!==H.bei||Math.hypot(px-H.lx,pz-H.lz)>1.5)d=99;H.bei=e;   // neu angekommen (gereist, versetzt)
-  if(d>3){y=H.ankunft!=null?H.ankunft:gel(PL.x,PL.z);H.ankunft=null;const p=e.lokal(PL.x,PL.z),b=GEBAEUDE.bodenHoehe(A,p.x,p.z,y+.4);H.stand=b!=null&&b>y?b:y}
+  if(d>3){y=H.ankunft!=null?H.ankunft:gel(PL.x,PL.z);H.ankunft=null;const p=e.lokal(PL.x,PL.z),b=e.boden?e.boden(p.x,p.z,y+.4):GEBAEUDE.bodenHoehe(A,p.x,p.z,y+.4);H.stand=b!=null&&b>y?b:y}
   else{const n=Math.max(1,Math.ceil(d/.14));let x=px,z=pz;for(let i=0;i<n;i++){x+=dx/n;z+=dz/n;const p=e.lokal(x,z);GEBAEUDE.schieben(A,p,RADIUS,y);if(e.extra)GEBAEUDE.schieben({hindernisse:()=>e.extra},p,RADIUS,y);const w=e.welt(p.x,p.z);
       const b=boedenHoehe(e,p.x,p.z,y),g=gel(w.x,w.z);if(b!=null&&b>g-.05)y=b;else if(g<=y+.6)y=g;else{x-=dx/n;z-=dz/n;continue}   // Boden im Haus oder Gelände
       x=w.x;z=w.z}
     PL.x=x;PL.z=z;H.stand=y}H.lx=PL.x;H.lz=PL.z;
-  const p=e.lokal(PL.x,PL.z),f=e.innen;H.drin=f&&p.x>f[0]&&p.x<f[1]&&p.z>f[2]&&p.z<f[3]?e:null;
+  const p=e.lokal(PL.x,PL.z),f=e.innen;H.drin=f&&(typeof f==='function'?f(p):p.x>f[0]&&p.x<f[1]&&p.z>f[2]&&p.z<f[3])?e:null;
   const ziel=H.stand-gel(PL.x,PL.z);boden+=(ziel-boden)*Math.min(1,dt*11);if(Math.abs(ziel-boden)<.002||d>3)boden=ziel;
   cam.position.x=PL.x;cam.position.z=PL.z;cam.position.y+=boden}
-function boedenHoehe(e,x,z,y){let b=GEBAEUDE.bodenHoehe(e.A,x,z,y);if(e.rampe){const q=e.rampe;if(x>q.x0&&x<q.x1&&z>q.z0&&z<=q.z1){const h=q.y0+(q.y1-q.y0)*(z-q.z0)/(q.z1-q.z0);if(b==null||h>b)b=h}}return b}
+function boedenHoehe(e,x,z,y){if(e.boden)return e.boden(x,z,y);let b=GEBAEUDE.bodenHoehe(e.A,x,z,y);if(e.rampe){const q=e.rampe;if(x>q.x0&&x<q.x1&&z>q.z0&&z<=q.z1){const h=q.y0+(q.y1-q.y0)*(z-q.z0)/(q.z1-q.z0);if(b==null||h>b)b=h}}return b}
 {const _u=updatePirsch;updatePirsch=function(dt){const px=PL.x,pz=PL.z,r=_u.apply(this,arguments);if(isIsle()&&PL.onFoot&&!LODGE.in&&!(typeof FZ!=='undefined'&&FZ.driving))laufen(px,pz,dt);else{H.drin=H.bei=H.stand=null;boden=0}klasse();return r}}
 // ---------- Fahrzeuge stoßen an Wände, Tische, Pfosten; auf Hausböden wird nicht gefahren ----------
-function fahrFest(x,z){for(const e of H.liste){const f=FL[e.typ];if(Math.abs(x-e.x)>16||Math.abs(z-e.z)>16)continue;const p=e.lokal(x,z);
+function fahrFest(x,z){for(const e of H.liste){if(e.leer)continue;const f=FL[e.typ];if(Math.abs(x-e.x)>19||Math.abs(z-e.z)>19)continue;const p=e.lokal(x,z);
     if(!e.A){if(e.typ!=='handel'&&p.x>f[0]-.5&&p.x<f[1]+.5&&p.z>f[2]-.5&&p.z<f[3]+.5)return e.name;continue}
     for(const b of e.A.daten.boeden)if(b.y>.1&&p.x>b.x0-.35&&p.x<b.x1+.35&&p.z>b.z0-.35&&p.z<b.z1+.35)return e.name;
     for(const q of e.A.hindernisse().concat(e.extra||[]))if(q.y0<1.9&&q.y1>.35&&p.x>q.x0-.55&&p.x<q.x1+.55&&p.z>q.z0-.55&&p.z<q.z1+.55)return e.name}
@@ -66,7 +66,7 @@ H.fahrFest=fahrFest;
 H.fahrzeugeFrei=()=>{for(const f of FZ.list){if(!f.ready||f.driving)continue;const s=Math.sin(f.h),c=Math.cos(f.h);if(!fzCircles(f).some(([o])=>fahrFest(f.x+s*o,f.z+c*o)))continue;const p=fzParkSpot(f.id);f.x=p.x;f.z=p.z;f.h=p.h;f.v=0;vehPose(1,f)}};
 // ---------- Im Haus: Waffe weg ----------
 const WEG='In der Hütte ist die Waffe weggesteckt',imHaus=()=>H.drin&&isIsle()?H.drin:null;
-let kl=null;function klasse(){const e=isIsle()?imHaus():null,k=e?(e.typ==='huette'?'rvDrin':'rvDrin2'):'';if(k===kl)return;if(kl)document.body.classList.remove(kl);if(k)document.body.classList.add(k);kl=k;
+let kl=null;function klasse(){const e=isIsle()?imHaus():null,k=e?(e.typ==='huette'||e.typ==='lodge'?'rvDrin':'rvDrin2'):'';if(k===kl)return;if(kl)document.body.classList.remove(kl);if(k)document.body.classList.add(k);kl=k;
   if(e&&(optWant||optKind&&optP>.02)){optWant=null;try{zl=1}catch(x){}}if(e&&typeof setProne==='function'&&PL.prone)setProne(false)}
 const nein=()=>{const e=imHaus();if(!e)return false;msg(e.typ==='huette'?WEG:'Hier drin ist die Waffe weggesteckt',2);return true};
 {const _u=updateViewmodel;updateViewmodel=function(){const r=_u.apply(this,arguments);if(imHaus())rifle.visible=false;return r}}
@@ -98,7 +98,7 @@ H.ziele=[];H.aktionen=()=>{const L=[];if(frei()&&PL.onFoot&&!FZ.driving&&!F.auf&
 H.stelle=function(e,L){const d=lookDir(),hl=Math.hypot(d.x,d.z)||1;let b=null;for(const s of L){const w=e.welt(s.x,s.z),vx=w.x-PL.x,vz=w.z-PL.z,di=Math.hypot(vx,vz);if(di>s.r)continue;const an=di<.35?.9:Math.acos(Math.max(-1,Math.min(1,(vx*d.x+vz*d.z)/(di*hl))));if(an>1)continue;const sc=an+di*.25;if(!b||sc<b.sc)b={s,sc}}return b&&b.s};
 function zeige(t){const b=$('act');if(!t){actTarget=null;if(b.style.display!=='none')b.style.display='none';return}actTarget={k:'rv',rv:t.tun||t.rv,label:t.label};if(b.textContent!==t.label)b.textContent=t.label;if(b.style.display!=='grid')b.style.display='grid';document.body.classList.remove('aktReihe')}
 {const _u=updateInteract;updateInteract=function(){const r=_u.apply(this,arguments);try{if(!frei()||LODGE.in||FZ.driving||!PL.onFoot||optKind==='scope'||optKind==='glass'||F.auf||BAU.plan)return r;
-    if(H.drin&&H.drin.typ==='huette'){const s=H.stelle(H.drin,STELLEN);zeige(s);return r}
+    if(H.drin&&H.drin.typ==='huette'){const s=H.stelle(H.drin,STELLEN.filter(q=>!q.wenn||q.wenn()));zeige(s);return r}
     const L=H.aktionen();if(L.length&&!document.body.classList.contains('aktReihe'))zeige(L[0])}catch(e){if(!H.fehler2){H.fehler2=e;console.error('Revier-Ziel',e)}}return r}}
 {const _d=doAct;doAct=function(){const t=actTarget;if(t&&t.k==='rv')return t.rv();return _d.apply(this,arguments)}}
 // ===================== Jagdhütte =====================
@@ -172,7 +172,7 @@ const text=t=>{for(const [a,b] of TEXTE)t=t.replace(a,b);return t};H.text=text;
 {const nur=n=>{if(n.nodeType===3){const t=text(n.data);if(t!==n.data)n.data=t}else if(n.nodeType===1&&!/^(SCRIPT|STYLE)$/.test(n.tagName))for(const k of n.childNodes)nur(k)};
   const mo=new MutationObserver(L=>{for(const m of L){const o=m.target.nodeType===1?m.target:m.target.parentElement;if(!o||!o.closest('#krgOv,#bauOv,#bauBar,#sleepOv,#wkHinw,#wkWahl,#wkOv,#revOv,#review,#revWrap,#revSub'))continue;for(const n of m.addedNodes)nur(n);if(m.type==='characterData')nur(m.target)}});mo.observe(document.body,{childList:true,characterData:true,subtree:true})}
 // ---------- Karte: Dächer ----------
-const DACH={huette:[112,82,58,6.4],schuppen:[120,92,66,2.7],schlachthaus:[176,82,58,5.2],handel:[128,132,136,5],eigenes:[176,82,58,3.9]},DFL={huette:[-4.9,4.9,-4,6.2],handel:[-12.2,7,-8.6,-1.2]};
+const DACH={huette:[112,82,58,6.4],schuppen:[120,92,66,2.7],schlachthaus:[176,82,58,5.2],handel:[128,132,136,5],eigenes:[176,82,58,3.9],lodge:[104,78,54,9]},DFL={huette:[-4.9,4.9,-4,6.2],handel:[-12.2,7,-8.6,-1.2],lodge:[-15.6,15.2,-6.2,8.8]};
 H.daecher=()=>H.liste.filter(e=>!e.fort||e.fort()[2]>=1).map(e=>{const f=DFL[e.typ]||FL[e.typ],p=e.welt((f[0]+f[1])/2,(f[2]+f[3])/2),D=DACH[e.typ];return {x:p.x,z:p.z,w:f[1]-f[0]-.7,d:f[3]-f[2]-.8,h:D[3],far:D.slice(0,3),rot:-e.ry}});
 Object.assign(H,{neu,weg,stellen,grund,FL,KLEIN,frei,boedenHoehe,bauNah,abendlicht,schmuck,loesen,wareUmziehen,get boden(){return boden}});
 return H})();

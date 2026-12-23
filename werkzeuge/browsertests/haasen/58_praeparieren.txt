@@ -1,0 +1,4 @@
+// Nach 15 (mit Ricke): Auswertung, „Präparieren lassen“ antippen, Geld, Eintrag, Knopf danach, Stück in der Lodge
+const q=e=>S.pg.evaluate(e),o=[];await q("renderer.setPixelRatio(.8);SH.money=4000;shopSave();const r=reviews[reviews.length-1];r.animal.aufgebrochen=true;if(!revOpen)openReview(r,[r],true);1");await W(1500);await S.bild('p1');
+o.push(await q("(()=>{const b=document.querySelector('#prBox button');if(!b)return 'kein Knopf '+(__a&&__a.state)+' '+!!document.getElementById('revLP');const n=PRAEPARATE.alle().length,t=b.textContent,r=b.getBoundingClientRect();b.click();return t+' '+Math.round(r.height)+' px, '+n+' → '+PRAEPARATE.alle().length+', Geld '+SH.money+', danach: '+document.getElementById('prBox').textContent})()"));await W(800);await S.bild('p2');
+o.push(await q("__a.htPrep+' nochmal '+PRAEPARATE.machen(__a)+' '+SH.money"));return o.join('\n')+S.pg.fehler()

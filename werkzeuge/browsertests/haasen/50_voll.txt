@@ -1,0 +1,4 @@
+// Alle 22 Stücke verteilen (Vorschlag aus praeparate.js), warten; Bilder w1–w4, Dreiecke und Aufrufe je Ansicht (ein ganzes Bild), Rechenzeit ohne Grafik
+const q=e=>S.pg.evaluate(e),o=[];await q("document.getElementById('ohneHud')||(()=>{const c=document.createElement('style');c.id='ohneHud';c.textContent='body>*:not(#lgPan):not(#lgFl),body>*:not(#lgPan):not(#lgFl) *{visibility:hidden}';document.head.appendChild(c)})();renderer.domElement.style.visibility='visible';renderer.setPixelRatio(.6)");
+if(!await q("window.__vorg")){await q("window.__vorg=1;REVIER.LODGE.PR.allesVorschlagen();1");}await S.pg.until("REVIER.LODGE.PR.ruhe()",35).catch(()=>o.push('lädt noch'));
+o.push(await q("JSON.stringify([Object.entries(REVIER.LODGE.PR.AUF).map(([k,a])=>k+':'+a.form+' '+a.items.map(i=>i.id+'/'+i.art).join(',')),REVIER.LODGE.PR.fehler])"));return o.join('\n')+S.pg.fehler()

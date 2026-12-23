@@ -1,0 +1,4 @@
+// 1180×820: Übersicht „Lodge einrichten“, Platz mit Hirsch, große Karte
+const q=e=>S.pg.evaluate(e);await S.pg.setViewportSize({width:1180,height:820});await q("document.getElementById('ohneHud')&&document.getElementById('ohneHud').remove();JL.setzen(9,2,true);tdSet(620,true);renderer.setPixelRatio(.6);__sicht(-1,2.38,3.6,.5,1.6,0)");await W(2500);
+await q("REVIER.HAUS.aktionen().find(a=>a.label==='Jagdlodge einrichten').rv()");await W(1800);await S.bild('gr1');await q("REVIER.LODGE.PR.oeffne('p0')");await W(5000);await S.bild('gr2');await q("REVIER.LODGE.PR.schliesse()");await W(800);
+await q("toggleMap(true)");await W(2500);await S.bild('gr3');return S.pg.fehler()

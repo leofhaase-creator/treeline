@@ -1,0 +1,2 @@
+// Uhrzeit setzen: window.__min (Minuten)
+return await S.pg.evaluate("tdSet(window.__min||1290,true);for(let i=0;i<5;i++)tdTick(.05);String([dayT,hemi.intensity,sun.intensity,REVIER.HAUS.abendlicht()])")

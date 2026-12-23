@@ -1,0 +1,4 @@
+// Karte mit Lodge-Nadel, Fahrzeug am Stellplatz und Zufahrt, nichts im Haus parken
+const q=e=>S.pg.evaluate(e),o=[];await q("if(!REVIER.besitz.has('guts')){REVIER.besitz.add('guts')};for(const id of ['carry','truck','quad']){const f=FZ.by[id];f.owned=true;f.ready=true;const p=REVIER.LODGE.e.welt(id==='carry'?0:id==='truck'?-9:10,0);f.x=p.x;f.z=p.z}REVIER.HAUS.fahrzeugeFrei&&REVIER.HAUS.fahrzeugeFrei()");
+o.push(await q("JSON.stringify(FZ.list.map(f=>[f.id,f.x.toFixed(1),f.z.toFixed(1)]))"));await q("typeof fzPlace==='function'&&0;__sicht(14,3.2,40,-6,1,14)");await W(3500);await S.bild('hof');
+await q("toggleMap(true);MAPV.x=-36;MAPV.z0=0;1");await W(2000);await S.bild('karte');await q("toggleMap(false)");return o.join()+S.pg.fehler()

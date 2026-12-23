@@ -12,12 +12,14 @@ cd "$(dirname "$0")/.."
 # Nur die Spiel-Kopie ersetzen – Prüfseiten anderer Aufträge (test/organe.html, test/trophaeen.html …) bleiben.
 rm -rf test/js test/index.html test/shop.html test/app && mkdir -p test/js
 cp js/*.js test/js/
-cp werkzeuge/testordner/testhilfen.js werkzeuge/testordner/trophaeenraum.js werkzeuge/testordner/hegetest.js werkzeuge/testordner/schneefrei.js werkzeuge/testordner/monate.js werkzeuge/testordner/moduswahl.js test/js/
+cp werkzeuge/testordner/testhilfen.js werkzeuge/testordner/trophaeenraum.js werkzeuge/testordner/hegetest.js werkzeuge/testordner/schneefrei.js werkzeuge/testordner/monate.js werkzeuge/testordner/moduswahl.js werkzeuge/testordner/praeparieren.js test/js/
 cp werkzeuge/testordner/revier/*.js test/js/
 # Wild-Haltung (liegen, umfallen, hängen): Insel und Revier
 cp werkzeuge/testordner/haltung/*.js test/js/
 # Gebäude-Modelle fürs Revier: nur Lader, Daten und Texturen (ohne bau/ und pruefung/)
 mkdir -p test/js/gebaeude && cp -r werkzeuge/testordner/revier/gebaeude/gebaeude.js werkzeuge/testordner/revier/gebaeude/daten werkzeuge/testordner/revier/gebaeude/texturen test/js/gebaeude/
+# Jagdlodge: Haus, Texturen, Wildmodelle für die Präparate (ohne bau/)
+mkdir -p test/js/lodge && cp -r werkzeuge/testordner/revier/lodge/daten test/js/lodge/
 rm -rf test/app && cp -r werkzeuge/testordner/app test/app
 SHIM='<base href="../"><script>window.TL_TESTORDNER=true;window.TL_REVIER=/[?&]revier=1(&|$)/.test(location.search);try{if(!window.TL_REVIER&&window.parent!==window&&window.parent.TL_REVIER)window.TL_REVIER=true}catch(e){}window.TL_PRAEFIX=window.TL_REVIER?"tlrevier:":"tltest:";(function(){var P=window.TL_PRAEFIX,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent=window.TL_REVIER?"TEST · REVIER":"TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script>'
 for f in index.html shop.html; do
@@ -42,7 +44,7 @@ if f=='index.html':
     s=s.replace(w,w+'\n'+rev('revier_preise','revier_daten','revier_modelle','revier_frucht','revier_schilf','revier_welt'),1)
     j=s.rindex('</body>')
     # testhilfen.js zuerst; Trophäenraum und Hege-Test brauchen das fertige Spiel (HT, WB) und kommen danach
-    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+''.join('<script src="test/js/'+k+'.js"></script>\n' for k in ('haltung','haltung_haken','haltung_zustand','haltung_spiel','schneefrei','monate'))+rev('revier_flur','revier_spiel','revier_moor','revier_karte','gebaeude/gebaeude','revier_haus','revier_handel','revier_kasse','revier_bauholz','revier_modus')+'<script src="test/js/moduswahl.js"></script>\n'+s[j:]
+    s=s[:j]+'<script src="test/js/testhilfen.js"></script>\n<script src="test/js/trophaeenraum.js"></script>\n<script src="test/js/hegetest.js"></script>\n'+''.join('<script src="test/js/'+k+'.js"></script>\n' for k in ('haltung','haltung_haken','haltung_zustand','haltung_spiel','schneefrei','monate','praeparieren'))+rev('revier_flur','revier_spiel','revier_moor','revier_karte','gebaeude/gebaeude','revier_haus','revier_handel','revier_kasse','revier_bauholz','revier_praep','revier_lodge','revier_modus')+'<script src="test/js/moduswahl.js"></script>\n'+s[j:]
 else:
     ende='\n}\n</script>'   # Ende des gekapselten Laden-Skripts
     j=s.rindex(ende)
