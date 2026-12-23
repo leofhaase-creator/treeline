@@ -95,3 +95,43 @@ Alter Stand mit angefangenen Baustellen: 11 von 16 Holz ergibt einen fertigen Ho
 - Bricht man mitten in Prüfung, Nachsuche oder Weg ab, beginnt dieser Abschnitt neu (wie in der Story).
 
 **Neu:** `moduswahl.js`, `revier/revier_modus.js`. Entfernt: `revier/revier_knopf.js` (ersetzt). In `js/` nur `storytut.js`: die Kanzel des Tutorials steht jetzt in `STUT.kanzel` (Standard wie bisher). **Neue globale Namen:** `MODUSWAHL`. **Spielstand:** `revier.modus`.
+
+## Block 4: Große Jagdlodge (`feature/haasen-4-lodge`)
+**Rückweg vor diesem Block:** `entwicklung` = `4eb0aa8`, `main` = `c53051f`.
+
+**Gebaut**
+- **Haus** aus `material/jagdlodge` auf dem Lodge-Grundstück der Gutsfelder, mit verlängerter Zufahrt und drei Stellplätzen.
+- **Vier Baupläne** zu je 4.250 $ an der Kasse, der Reihe nach. Material 60 Pakete für 8.000 $. Zusammen 25.000 $.
+- **Bauen:** Material ab dem ersten Plan gemischt und im Voraus. Jede Stufe wächst sichtbar, Überschuss liegt auf Paletten.
+- **In der fertigen Lodge:** Bett und Waffenschrank auf der Galerie, Kamin und Lampen am Abend, Fußweg zur Hütte und zurück (nicht mit Wild oder Futter auf der Schulter).
+- **Einrichten:** 45 Plätze mit den eigenen präparierten Stücken aus Freier Jagd, Story und Revier. Schädel und Schaufeln sind die echten Trophäen aus dem Spiel.
+- **Präparieren** für alle übrigen Wildarten in der Auswertung.
+- **Test-Knopf:** „Lodge-Material bringen“ gibt Plan und Material der nächsten Stufe.
+
+![Rohbau, fertig, Halle, Einrichten](bilder_haasen/4_lodge.jpg)
+
+**Geprüft (Testbrowser, 844×390 und 1180×820)**
+- Fahrten genau 5 (Carry), 7 (Truck), 12 (Quad), Kosten genau 25.000 $. „Noch 24 von 60 Paketen, etwa 2 Fahrten mit dem Carry“.
+- 48 Wegpunkte im ganzen Haus und 660 Zufallsschritte ohne Hängenbleiben. Vor der Fertigstellung kommt man nicht hinein.
+- Schlafen, Schrank, Schnellreise in beide Richtungen, auch direkt nach dem Laden.
+- 22 Stücke aus drei Modi, keins doppelt, kein Geld abgezogen, Insel-Stand unverändert. Einrichtung bleibt nach dem Neuladen.
+- Ricke präpariert: einmal 250 $, danach gesperrt.
+- Schnee: im Haus und unter dem Vordach keine Flocke, draußen schon.
+- Randvoll eingerichtet (50 Stücke) in Halle, Galerie und vor der Tür höchstens 271 Zeichenaufrufe und 2,7 Mio. Dreiecke.
+
+**Dabei gefunden und behoben**
+- Wild hinter der Kamera wurde im Revier trotzdem gezeichnet, auch als Schatten. Jetzt nicht mehr, das hilft im ganzen Revier.
+- Die Umbenennung „Lodge“ → „Jagdhütte“ lief beim Text „Lodge-Material“ endlos.
+- Am Kaminplatz der Halle ragten große Geweihe durch den Galerieboden. Dort passen jetzt nur niedrigere Stücke.
+
+**Entscheidungen**
+- Keiler präparieren 800 $ (stand nicht im Auftrag), Damschmaltier wie Damtier 400 $, Damkalb wie Kalb 300 $.
+- Überläufer nutzen das kleinere Modell der Bache, ein eigenes gab es nicht.
+- Das Haus lädt ab 250 m, das Innenleben erscheint erst ab etwa 60 m, Trophäen von draußen erst ab 26 m.
+- Im Spiel heißt das Haus „Jagdlodge“, damit es nicht mit der Hütte verwechselt wird.
+
+**Offen**
+- Auf einem echten iPad nicht gemessen, der Testbrowser hat keine Grafikkarte.
+- Der Rancher-Zaun vor dem Haus ist nur Aussehen, man kann hindurchgehen.
+
+**Neu:** `praeparieren.js`, `revier/revier_lodge.js`, `revier/revier_praep.js`, `revier/lodge/` (43 MB, wird nur in der Nähe geladen). **Neue globale Namen:** `PRAEPARATE`. **Spielstand:** `revier.lodge` (darf fehlen) und eigener Test-Schlüssel `treeline-praep`.

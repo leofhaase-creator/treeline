@@ -1,0 +1,3 @@
+// Direkt nach dem Laden zur Lodge reisen, wenn ihre Dateien noch nicht da sind: nicht unter dem Boden, nicht in der Wand
+const q=e=>S.pg.evaluate(e),o=[];o.push(await q("JSON.stringify([!!REVIER.LODGE.netze.length,Math.round(PL.x),Math.round(PL.z),REVIER.HAUS.drin&&REVIER.HAUS.drin.typ])"));await q("REVIER.LODGE.zurLodge()");
+for(const t of [1500,4000,9000]){await W(t);o.push(await q("(()=>{const p=REVIER.LODGE.e.lokal(PL.x,PL.z);return JSON.stringify([p.x.toFixed(1),p.z.toFixed(1),REVIER.HAUS.stand,(cam.position.y-REVIER.LODGE.e.y).toFixed(2),REVIER.HAUS.drin&&REVIER.HAUS.drin.typ,REVIER.LODGE.netze.length])})()"));if(t===1500)await S.bild('kalt1')}await S.bild('kalt2');return o.join('\n')+S.pg.fehler()
