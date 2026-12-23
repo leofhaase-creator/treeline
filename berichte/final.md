@@ -9,7 +9,7 @@ Alles gilt nur im Testordner. Der Hauptordner von `main` (echtes Spiel) bleibt u
 | 2 Lodge drehen, Bett und Schrank | fertig |
 | 3 Anschüsse verschwinden | fertig |
 | 4 Sichtweite, Felder, Gras | fertig |
-| 5 Durchspielen | offen |
+| 5 Durchspielen | fertig |
 
 Wird die Sitzung unterbrochen: beim ersten offenen Schritt weitermachen.
 
@@ -102,3 +102,26 @@ Rückweg davor: `entwicklung` = `d81ecbf`, `main` = `312f1ca`.
 - Zwei alte Grasbüschel („wiese_gross“ und „trocken“) entfallen in der neuen Darstellung, die neuen Halme ersetzen sie. Das spart die Zeit, die das dichtere Gras braucht.
 - Gras wird auf den höheren Stufen etwas niedriger, damit dichteres Gras nicht mehr Wild verdeckt.
 - Die Einstellung liegt im eigenen Test-Schlüssel `treeline-ferne`. Neuer Name: `REVIER.FERNE`, `REVIER.GRAFIK` (keine neuen globalen Namen).
+
+## Schritt 5: Alles einmal durchspielen (`feature/final-5-durchspielen`)
+Rückweg davor: `entwicklung` = `25e7763`, `main` = `efd5f3b`.
+
+**Gefunden und behoben**
+- **Lodge:** In der Fernansicht fehlten zwei Streifen im Dach (die Verkleinerung hielt sie für „innen“). Weil der Schutz vor Schnee dieselbe Form nutzt, schneite es dort auch ins Haus. `lodge/bau/fern.py` verbessert, `fern.bin` neu erzeugt.
+- **Handy:** Der Knopf unter der Urkunde lag unter dem Bildrand, jetzt bleibt er unten sichtbar. „Ablegen“ und „Wildhändler“ an der Trage-Leiste sind jetzt 44 Punkte hoch.
+- Prüfskripte: fester Pfad und längere Wartezeiten für den langsamen Testbrowser.
+
+![Urkunde](bilder_final/5_urkunde.jpg)
+
+**Geprüft** (Testbrowser, ohne Konsolenfehler)
+- Beide Tutorials mit echtem Ablauf bis zur Urkunde, mit dem neuen Aufbrechen und Neuladen dazwischen. Die Texte stimmen noch.
+- Rehbock, Hirsch und Keiler: Schuss, Anschuss, Aufbrechen, Röntgen-Ansicht, Aufnehmen bzw. Aufladen auf den Truck. Danach mit eigenen Teststücken: Metzger mit Quad, Carry, Truck und getragen (immer 75 %), am eigenen Haken aufhängen. Zerwirkt und verkauft wurde der Rehbock.
+- Bauen mit jedem Fahrzeug über Kasse und Hof (Hochsitze, Türme, Salzlecke, Futterschale, Schlachthaus); Lodge-Pläne und Fahrten (5/7/12). Schlafen, Schrank, Schnellreise, Einrichten.
+- Alte Stände: Baustellen und Ladung nach zweimal Neuladen gleich, Stand ohne Level kommt auf Level 5, halb gebaute und fertige Lodge.
+- Wechsel Revier, Story, Freie Jagd: Das Revier behält sein Geld. Winter: im Haus kein Schnee, draußen schon.
+- 1180×820, 844×390 und 1440×900: Spiel, Einstellungen, Moduswahl, Schlafen und Einrichten ohne Knopf unter 44 Punkten, Metzger im Bild nur auf 844×390 angesehen. PC: Laufen mit Tasten und Taste E.
+
+**Nicht ganz echt geprüft**
+- Den Weg entlang der Fährte bin ich nicht gelaufen, das Prüfskript stellt sich ans Stück. In den Tutorials lief die Nachsuche mit.
+- Auf dem PC bin ich im langsamen Testbrowser nur wenige Schritte weit gekommen.
+- Kein echtes iPad oder Handy.
