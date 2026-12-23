@@ -1,0 +1,3 @@
+const q=e=>S.pg.q(e),o=[];await S.pg.until("LODGE.ready",30).catch(()=>o.push('nicht bereit'));
+for(const [n,a] of [['n1','-1,20,4,0,.05'],['n2','13,13,14,0,0'],['n3','25,8,22,-2,0'],['n4','-5.6,9,-5.6,-4,0']]){await q('__blick('+a+')');await W(3500);await S.bild(n);o.push(await q("JSON.stringify([__knopf(),INSELHAUS.liste.map(e=>e.typ+(e.nah&&e.nah.visible?'+':'-')).join(),renderer.info.render.calls,renderer.info.render.triangles])"))}
+return o.concat(S.pg.fehler())

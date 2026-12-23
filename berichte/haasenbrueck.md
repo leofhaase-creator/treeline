@@ -8,7 +8,7 @@ Alles gilt nur im Testordner: `test/` (Insel) und `test/?revier=1` (Revier). Das
 | 1 Fehler | fertig |
 | 2 Werkstoffhof, Bauen, Karte | fertig |
 | 3 Modus, Tutorial, Skilltree | fertig |
-| 4 Große Jagdlodge | offen |
+| 4 Große Jagdlodge | fertig |
 | 5 Alte Karte (Insel) | offen |
 
 Wird die Sitzung unterbrochen: beim ersten offenen Block weitermachen.
@@ -135,3 +135,26 @@ Alter Stand mit angefangenen Baustellen: 11 von 16 Holz ergibt einen fertigen Ho
 - Der Rancher-Zaun vor dem Haus ist nur Aussehen, man kann hindurchgehen.
 
 **Neu:** `praeparieren.js`, `revier/revier_lodge.js`, `revier/revier_praep.js`, `revier/lodge/` (43 MB, wird nur in der Nähe geladen). **Neue globale Namen:** `PRAEPARATE`. **Spielstand:** `revier.lodge` (darf fehlen) und eigener Test-Schlüssel `treeline-praep`.
+
+## Block 5: Alte Karte, die Insel (`feature/haasen-5-insel`)
+**Gebaut**
+- **Jagdhütte statt Lodge:** begehbar durch die offene Tür, ohne Ladebild. Waffenschrank, Bett, Fernseher, Trophäen und die Hintertür zum Schießstand gehen wie bisher. An der Wand hängen die drei stärksten Hirsche und drei Rehböcke, „Trophäen ansehen“ zeigt alle.
+- **Neues Schlachthaus:** das Modell des eigenen Schlachthauses, ebenfalls begehbar. Haken, Kühlhaus, Zerwirken und 100 % Erlös kommen unverändert aus dem Spiel. Der Spielstand hat dafür keine neuen Felder.
+- **Futter und Holz** bleiben an ihrem Platz. Statt des alten Anbaus stehen dort ein Holzschuppen und ein Dach über der Futter-Palette.
+- In Texten und im Tutorial heißt die Lodge auf der Insel jetzt „Jagdhütte“.
+- Wild hinter der Kamera wird auf der Insel nicht mehr gezeichnet, wie schon im Revier.
+- Test-Knopf: 44 Punkte hoch und am Schießstand ausgeblendet, er lag dort auf einem anderen Knopf.
+
+![Insel](bilder_haasen/5_insel.jpg)
+
+**Entscheidungen**
+- Insel und Revier teilen sich denselben Code für begehbare Häuser: `haus_basis.js`. Im Revier ändert sich dadurch nichts Sichtbares.
+- Steht ein alter Hochsitz auf dem Platz des Schlachthauses, rückt das Schlachthaus 9 m nach hinten oder vorn. Seit es das Bauen gibt, darf man dort aber gar nicht bauen (26 m um die Hütte).
+- Vor der Veranda bleibt der Knopf „Jagdhütte betreten“ als Abkürzung.
+
+**Geprüft**
+@@G@@
+
+**Dateien:** neu `werkzeuge/testordner/haus_basis.js`, `insel_haus.js`; geändert `revier/revier_haus.js`, `revier/revier_lodge.js`, `testhilfen.js`, `testordner.sh`. In `js/` nichts. Neue globale Namen: `HAUSBASIS`, `INSELHAUS`.
+
+**Rückweg vor Block 5:** `entwicklung` = `5c60056`, `main` = `4a58afc`.
