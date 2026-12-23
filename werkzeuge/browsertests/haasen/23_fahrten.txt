@@ -1,0 +1,10 @@
+// Block 2: jede Bauart mit Carry, Truck und Quad bauen – über Kasse („Alles Fehlende kaufen“), Hof und Baustelle; zählt Fahrten und Geld
+await S.pg.evaluate(()=>{window.__R=null;(async()=>{const o={},H=REVIER.HAUS,D=REVIER.HANDEL,C=REVIER.KASSE;try{SH.vehicles=['quad','carry','truck'];SH.money=900000;shopSave();vehSync();for(let i=0;i<60&&!FZ.list.every(f=>f.ready);i++)await __w(200);
+BAU.obj.length=0;D.S.holz=0;D.S.mat=[0,0,0];BAU.lad={};for(const k in D.S.lad)D.S.lad[k]=[0,0,0];BAU.planEnde();const h=D.handel;for(const t of BAU.REIHE)if(BAU.TYP[t].art!=='haus')BAU.laden(t);for(let i=0;i<60&&!BAU.REIHE.every(t=>BAU.TYP[t].art==='lodge'||BAU.M[t]&&BAU.M[t].ready);i++)await __w(200);
+let P=null;for(let x=-150;x<60&&!P;x+=5)for(let z=20;z<200&&!P;z+=5)if(!BAU.gueltig('schlachthaus',x,z,0))P=[x,z];o.platz=P;
+for(const id of ['carry','truck','quad']){const f=FZ.by[id];for(const q of FZ.list)if(q!==f){q.owned=false}f.owned=true;const park=(x,z)=>{f.x=x;f.z=z;f.v=0;vehPose(1,f)};
+ for(const typ of BAU.REIHE){const T=BAU.TYP[typ];if(T.art==='lodge')continue;let b,q=null;BAU.obj.push(b={id:'t'+typ+id,typ,x:P[0],z:P[1],yaw:0,holz:0,fertig:false});if(T.art==='haus'){saveSoon('baustelle');q=D.S.haus[D.S.haus.length-1]}
+  const g0=SH.money,L=C.liste(),k=h.welt(9.6,-4.4);H.ankunft=.22;__setz(k.x,k.z,h.ry);C.kaufAlles();const geld=g0-SH.money;let n=0;const fertig=()=>q?q.m.every(v=>v>=D.BEDARF):b.holz>=T.holz;
+  while(!fertig()&&n<20){const p=h.welt(2,3),s=h.welt(-.5,3);park(p.x,p.z);__setz(s.x,s.z,0);D.hofFenster();if(!(q?__ov('voll laden'):__ov('Holz laden'))){o.E=typ+' laden';break}H.zu();n++;park(P[0]+(q?-.9:4),P[1]+7.5);__setz(P[0]-3.4,P[1]+7,0);if(q)D.abladen(q);else BAU.verbauenAlles(b)}
+  o[id+' '+typ]=[n,L.fahrten,geld];if(q){D.S.haus.splice(D.S.haus.indexOf(q),1);H.weg(q.e)}else BAU.obj.splice(BAU.obj.indexOf(b),1);if(D.S.holz||D.S.mat.some(Boolean)||D.geladen(id)||BAU.lad[id])o.uebrig=[typ,id]}}
+o.fe=[D.fehler,H.fehler].map(e=>e&&e.stack)}catch(e){o.E=e.stack}window.__R=o})()});await S.pg.until('!!window.__R',48).catch(()=>0);return [await S.pg.q('JSON.stringify(window.__R)'),S.pg.fehler()]

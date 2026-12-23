@@ -4,7 +4,7 @@
 const GEBAEUDE=(()=>{
 const S=(typeof document!=='undefined'&&document.currentScript&&document.currentScript.src)||'';
 let BASIS=S?S.replace(/[^/]*$/,''):'';
-const NAMEN={huette:'Jagdhütte',schuppen:'Holzschuppen',schlachthaus:'Schlachthaus Stadt',eigenes:'Eigenes Schlachthaus',handel:'Baustoffhandel'};
+const NAMEN={huette:'Jagdhütte',schuppen:'Holzschuppen',schlachthaus:'Schlachthaus Stadt',eigenes:'Eigenes Schlachthaus',handel:'Werkstoffhof'};
 const MATERIAL=['palette_holz','palette_holz_teil','palette_steine','palette_steine_teil','palette_ziegel','palette_ziegel_teil','paket_steine','paket_ziegel'];
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x)),daten={},warten={};
 // ---- Datei lesen (gzip, Differenzen, getrennte Bytes)
