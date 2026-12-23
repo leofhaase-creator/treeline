@@ -31,12 +31,12 @@ const starr=(p0,p1,R)=>M4().makeTranslation(p1.x,p1.y,p1.z).multiply(R).multiply
 function arm(S,Z,schulter,hinter){const s=H.seite[S],B=H.B,R=H.R,f=Z.f.clone().normalize(),n=Z.n.clone();
   // Hand
   const RH=basis(f,n).multiply(basis(s.f,s.n).transpose()),MH=starr(s.fl,Z.p,RH),W=s.w.clone().applyMatrix4(MH);
-  // Schulter rückt nach, wenn das Ziel zu weit weg ist (liegt außerhalb des Bildes)
-  const L=s.La+s.Lb,d=W.clone().sub(schulter);let l=d.length();const Sx=schulter.clone();if(l>L*.97){Sx.copy(W).addScaledVector(d,-L*.97/l);l=L*.97}if(l<.16){Sx.copy(W).addScaledVector(d,-.16/Math.max(l,1e-4));l=.16}d.copy(W).sub(Sx).normalize();
-  const x=(s.La*s.La-s.Lb*s.Lb+l*l)/(2*l),y=Math.sqrt(Math.max(0,s.La*s.La-x*x)),pol=hinter.clone().addScaledVector(d,-hinter.dot(d)).normalize(),E=Sx.clone().addScaledVector(d,x).addScaledVector(pol,y);
+  // Ist das Ziel zu weit weg, wird nur der Oberarm länger: die Schulter bleibt hinter der Kamera, so sieht man nie in den Ärmel
+  let La=s.La;const L=s.La+s.Lb,d=W.clone().sub(schulter);let l=d.length();const Sx=schulter.clone();if(l>L*.97)La=l/.97-s.Lb;if(l<.16){Sx.copy(W).addScaledVector(d,-.16/Math.max(l,1e-4));l=.16}d.copy(W).sub(Sx).normalize();
+  const x=(La*La-s.Lb*s.Lb+l*l)/(2*l),y=Math.sqrt(Math.max(0,La*La-x*x)),pol=hinter.clone().addScaledVector(d,-hinter.dot(d)).normalize(),E=Sx.clone().addScaledVector(d,x).addScaledVector(pol,y);
   // Unterarm folgt der Hand halb in der Drehung, Oberarm dem Ellenbogen
   const up0=s.n,nh=n.clone(),fd=W.clone().sub(E).normalize(),nf=nh.addScaledVector(fd,-nh.dot(fd));if(nf.lengthSq()<.02)nf.copy(pol);nf.normalize().addScaledVector(pol,.35).normalize();
-  const RF=basis(fd,nf).multiply(basis(s.w.clone().sub(s.e),up0).transpose()),MF=starr(s.e,E,RF),ud=E.clone().sub(Sx).normalize(),RU=basis(ud,pol).multiply(basis(s.e.clone().sub(s.s),up0).transpose()),MU=starr(s.s,Sx,RU);
+  const RF=basis(fd,nf).multiply(basis(s.w.clone().sub(s.e),up0).transpose()),MF=starr(s.e,E,RF),ud=E.clone().sub(Sx).normalize(),RU=basis(ud,pol).multiply(basis(s.e.clone().sub(s.s),up0).transpose()),MU=starr(s.s,Sx,RU);if(La>s.La){const u=s.e.clone().sub(s.s).normalize(),k=La/s.La-1,D=M4().set(1+k*u.x*u.x,k*u.x*u.y,k*u.x*u.z,0,k*u.x*u.y,1+k*u.y*u.y,k*u.y*u.z,0,k*u.x*u.z,k*u.y*u.z,1+k*u.z*u.z,0,0,0,0,1);MU.multiply(M4().makeTranslation(s.s.x,s.s.y,s.s.z)).multiply(D).multiply(M4().makeTranslation(-s.s.x,-s.s.y,-s.s.z))}
   const set=(i,M)=>{B[i].matrixWorld.multiplyMatrices(M,R[i])};set(s.i.arm,MU);set(s.i.elb,MF);set(s.i.wri,MH);for(const i of s.alle)set(i,MH);
   // Finger krümmen: Gelenk für Gelenk, Achse quer zur Hand
   const ax=s.f.clone().cross(s.n).normalize(),k=Z.k==null?.3:Z.k,dreh=(M,o,a,w)=>M.multiply(M4().makeTranslation(o.x,o.y,o.z)).multiply(M4().makeRotationAxis(a,w)).multiply(M4().makeTranslation(-o.x,-o.y,-o.z));
@@ -53,6 +53,6 @@ function spitze(Z){const s=H.seite.R,RH=basis(Z.f.clone().normalize(),Z.n).multi
 AUFBRUCH._.HAND={laden,get da(){return !!H},get H(){return H},spitze,
   zeigen(sz,an){if(!H)return;if(an){sz.add(H.mesh,H.messer);H.mesh.visible=true}else{H.mesh.visible=H.messer.visible=false;if(H.mesh.parent)H.mesh.parent.remove(H.mesh);if(H.messer.parent)H.messer.parent.remove(H.messer)}},
   // K = Kamera; L, R = Vorgaben; mess = Messer in der rechten Hand
-  stellen(K,L,R,mess){if(!H)return;const r=V(1,0,0).applyQuaternion(K.quaternion),v=V(0,0,-1).applyQuaternion(K.quaternion);v.y=0;v.normalize();const o=V(0,1,0),S=x=>K.position.clone().addScaledVector(r,x).addScaledVector(o,-.27).addScaledVector(v,-.10),po=x=>V(0,-1,0).addScaledVector(r,x).addScaledVector(v,-.25).normalize();
+  stellen(K,L,R,mess){if(!H)return;const r=V(1,0,0).applyQuaternion(K.quaternion),v=V(0,0,-1).applyQuaternion(K.quaternion);v.y=0;v.normalize();const o=V(0,1,0),S=x=>K.position.clone().addScaledVector(r,x).addScaledVector(o,-.33).addScaledVector(v,-.24),po=x=>V(0,-.55,0).addScaledVector(r,x).addScaledVector(v,-.25).normalize();
     arm('L',L,S(-.24),po(-.75));const a=arm('R',R,S(.24),po(.75));H.messer.visible=!!mess;if(mess)messerAn(a,R)}};
 })();
