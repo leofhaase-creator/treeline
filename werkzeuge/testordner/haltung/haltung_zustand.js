@@ -8,7 +8,9 @@ const {V,geruest,grund,basis}=HALTUNG._,M4=()=>new THREE.Matrix4(),FC=new Map();
 // (cutAt aus anatomie.js) wie Gewicht und Wert. Wirbel, Rippen und Filet bekommen die Knochen-Gewichte der Haut an ihrer Stelle. Alle Teile tragen dieselben
 // Kennzeichen (userData.cut/mus/ana/part): wkLook aus wildkammer.js versteckt und färbt sie weiter, danach nachLook(tier) für die Fleischfarbe.
 const STARR=/^(schaedel|gehirn|keule|vlauf|becken)$/,INNEN=/^(herz|lungeL|lungeR|drossel|zwerch|leber|magen|milz|niere|gescheide|gehirn)$/;
-function fleisch(a){if(a._fleisch)return a._fleisch;if(typeof ANA==='undefined')return null;const H=geruest(a);if(!H)return null;ANA.attach(a);if(!a.anaParts)return null;
+// Am Haken hängt eine eigene Kopie, auf die nie geschossen wird: dort die neuen Knochen vom Aufbrechen statt der alten Formen (ohne AUFBRUCH, z. B. auf der Prüfseite, bleiben die alten)
+function neueKnochen(a){const R=typeof AUFBRUCH!=='undefined'&&AUFBRUCH._.roentgen;if(!R||!R.tauschen(a.g))return;a.anaParts=[];a.g.traverse(o=>{if(o.isMesh&&o.userData.neu)a.anaParts.push(o)})}
+function fleisch(a){if(a._fleisch)return a._fleisch;if(typeof ANA==='undefined')return null;const H=geruest(a);if(!H)return null;ANA.attach(a);if(!a.anaParts)return null;neueKnochen(a);
   const jetzt=new Map(H.L.map(b=>[b,[b.position.clone(),b.quaternion.clone()]])),haut=H.haut,sk=haut.skeleton,g=haut.geometry,key=g.uuid+a.kk;let C=FC.get(key);
   if(!C){grund(H);basis(H);const P=g.attributes.position,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,n=P.count,F=['X','Y','Z','W'];
     const BM=sk.bones.map((b,i)=>M4().multiplyMatrices(b.matrixWorld,sk.boneInverses[i]).multiply(haut.bindMatrix)),pos=new Float32Array(n*3),v=V(0,0,0),t=V(0,0,0),o=V(0,0,0);
@@ -59,7 +61,7 @@ function fleisch(a){if(a._fleisch)return a._fleisch;if(typeof ANA==='undefined')
     const filet=a.musParts.filter(m=>m.userData.cut==='filet');
     for(const m of [...filet,...a.anaParts])if(!STARR.test(m.userData.part||'')&&!INNEN.test(m.userData.part||''))mach(m);
     FC.set(key,C);for(const [b,[p,q]] of jetzt){b.position.copy(p);b.quaternion.copy(q)}}
-  const um=m=>{const G=C[m.geometry.uuid];if(!G)return m;const s=new THREE.SkinnedMesh(G,m.material.clone());s.material.skinning=true;s.userData=Object.assign({},m.userData,{haltung:1});s.visible=false;s.frustumCulled=false;s.renderOrder=m.renderOrder;s.raycast=()=>{};s.layers.mask=m.layers.mask;s.position.copy(haut.position);s.quaternion.copy(haut.quaternion);s.scale.copy(haut.scale);haut.parent.add(s);s.bind(sk,haut.bindMatrix);if(m.parent)m.parent.remove(m);return s};
+  const um=m=>{const G=C[m.geometry.uuid];if(!G)return m;const s=new THREE.SkinnedMesh(G,m.userData.neu?AUFBRUCH._.stoff('knochen',true):m.material.clone());s.material.skinning=true;s.userData=Object.assign({},m.userData,{haltung:1});s.visible=false;s.frustumCulled=false;s.renderOrder=m.renderOrder;s.raycast=()=>{};s.layers.mask=m.layers.mask;s.position.copy(haut.position);s.quaternion.copy(haut.quaternion);s.scale.copy(haut.scale);haut.parent.add(s);s.bind(sk,haut.bindMatrix);if(m.parent)m.parent.remove(m);return s};
   HALTUNG.wach(a);const fl=a.musParts.filter(m=>m.userData.cut==='filet'||!C.teile.length);for(const m of a.musParts)if(!fl.includes(m)&&m.parent)m.parent.remove(m);
   const lo=[];for(const S of ['L','R'])for(const k of ['v','h'])lo.push(...H.B[k][S].slice(3));
   a.anaParts=a.anaParts.filter(m=>{if(lo.includes(m.parent)&&m.parent){m.parent.remove(m);return false}return true});   // untere Läufe sind abgetrennt
