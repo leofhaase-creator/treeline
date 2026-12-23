@@ -1,0 +1,5 @@
+// Schnellreise hin und zurück, Sperre mit getragenem Wild, Bett und Schrank über ihre Stellen, Karte
+const q=e=>S.pg.evaluate(e),o=[],akt=()=>q("JSON.stringify(REVIER.HAUS.aktionen().map(a=>a.label))");
+await q("__sicht(-4.6,5.48,-3.8,-4.6,4.4,-5)");await W(1200);o.push('Bett: '+await akt());o.push(await q("(()=>{const a=REVIER.HAUS.aktionen().find(a=>/chlafen|Bett/.test(a.label));if(!a)return 'kein Bett';a.rv();return 'geklickt'})()"));await W(1200);await S.bild('s_bett');
+o.push(await q("(()=>{const f=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&/Schließen|✕|Zurück|Abbrechen/.test(b.textContent));return f.map(b=>b.id+':'+b.textContent).join()+' uhr '+clock+' Monat '+(typeof JL!=='undefined'?JL.monat:'')})()"));
+return o.join('\n')+S.pg.fehler()

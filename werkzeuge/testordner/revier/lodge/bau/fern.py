@@ -30,7 +30,26 @@ for stufe in range(3):
     P=np.vstack(P);I=np.vstack(I);C=np.vstack(C)
     # doppelte Ecken an den Nähten zusammenlegen, damit das Verkleinern greift
     k=np.round(P/.03).astype(np.int64);_,erst,um=np.unique(k,axis=0,return_index=True,return_inverse=True);um=um.ravel();Q=P[erst];I=um[I];I=I[(I[:,0]!=I[:,1])&(I[:,1]!=I[:,2])&(I[:,0]!=I[:,2])]
-    ziel=[1200,4200,5200][stufe];q,t=fs.simplify(Q.astype(np.float32),I.astype(np.int32),target_count=ziel,agg=6)
+    if stufe==2:
+        # Das Dach besteht aus vielen einzelnen Schindeln, das Verkleinern reißt Löcher. Deshalb: höchste Dachpunkte in ein Raster (0,1 m), daraus eine geschlossene Fläche mit 0,4-m-Feldern
+        r=.1;x0,z0=Q[:,0].min()-r,Q[:,2].min()-r;nx,nz=int((Q[:,0].max()-x0)/r)+2,int((Q[:,2].max()-z0)/r)+2;Y=np.full((nx,nz),-1.)
+        T3=Q[I];oben=np.abs(np.cross(T3[:,1]-T3[:,0],T3[:,2]-T3[:,0])[:,1])>1e-5
+        for t3 in T3[oben]:
+            w=np.linalg.norm(t3-t3.mean(0),axis=1).max();m=max(2,int(w/r*2)+1);uv=np.array([(i/m,j/m) for i in range(m+1) for j in range(m+1-i)])
+            pt=t3[0]+uv[:,:1]*(t3[1]-t3[0])+uv[:,1:]*(t3[2]-t3[0]);np.maximum.at(Y,(((pt[:,0]-x0)/r).astype(int),((pt[:,2]-z0)/r).astype(int)),pt[:,1])
+        s=4;ax,az=np.arange(0,nx,s),np.arange(0,nz,s);H2=np.full((len(ax)+1,len(az)+1),-1.);
+        for i in range(len(ax)+1):
+            for j in range(len(az)+1):
+                a=Y[max(0,i*s-2):i*s+2,max(0,j*s-2):j*s+2];a=a[a>0]
+                if a.size:H2[i,j]=np.median(a)
+        nr=np.full(H2.shape,-1);q=[];t=[]
+        for i,j in np.argwhere(H2>0):nr[i,j]=len(q);q.append((x0+i*s*r,H2[i,j],z0+j*s*r))
+        for i in range(len(ax)):
+            for j in range(len(az)):
+                e=[nr[i,j],nr[i+1,j],nr[i+1,j+1],nr[i,j+1]]
+                if min(e)>=0:t+=[(e[0],e[2],e[1]),(e[0],e[3],e[2])]
+        q=np.array(q);t=np.array(t)
+    else:q,t=fs.simplify(Q.astype(np.float32),I.astype(np.int32),target_count=[1200,4200][stufe],agg=6)
     from numpy.linalg import norm
     fc=[]
     for i in range(0,len(q),256):

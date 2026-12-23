@@ -1,0 +1,3 @@
+// Belastung: 90 Trophäen dazu, alle Plätze voll, dann 51_messen
+const q=e=>S.pg.evaluate(e);await q(`(()=>{const B=SH.trophaeen.slice();window.__troAlt=B;const L=B.slice();for(let i=0;i<90;i++){const b=B[i%B.length];L.push(Object.assign({},b,{id:'v'+i}))}SH.trophaeen=L;const P=REVIER.LODGE.PR;P.neuLesen();P.allesVorschlagen()})()`);
+await S.pg.until("REVIER.LODGE.PR.ruhe()",45).catch(()=>0);return await q("JSON.stringify([Object.keys(REVIER.LODGE.PR.AUF).length,Object.values(REVIER.LODGE.PR.AUF).reduce((s,a)=>s+a.items.length,0),REVIER.LODGE.PR.fehler])")

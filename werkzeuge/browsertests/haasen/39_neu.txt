@@ -1,2 +1,4 @@
-// Neu laden, Helfer müssen danach noch einmal geladen werden
-await S.pg.reload();await S.pg.until("started&&SAVE.gateDone&&REVIER.WELTB.erst",52).catch(()=>0);await S.pg.evaluate("renderer.setPixelRatio(.5)");return await S.pg.evaluate("JSON.stringify([started,TLPROG.level(),STUT.on,REVIER.LODGE.S])")+S.pg.fehler()
+// Neu laden mit demselben Speicher in einem frischen Fenster (reload hängt im Testbrowser manchmal); Helfer danach neu laden
+const st=await S.pg.evaluate("(()=>{if(typeof started!=='undefined'&&started)saveNow('Test');return JSON.stringify(localStorage)})()"),v=S.pg.viewportSize(),url=S.pg.url();
+await S.pg.evaluate("document.body.innerHTML=''").catch(()=>0);await S.oeffne('http://localhost:8000/manifest.webmanifest',{w:v.width,h:v.height,touch:true});await S.pg.evaluate("(s=>{const o=JSON.parse(s);for(const k in o)localStorage.setItem(k,o[k])})("+JSON.stringify(st)+")");
+S.pg.goto(url).catch(()=>0);await W(3000);await S.pg.until("started&&SAVE.gateDone&&REVIER.WELTB.erst",52).catch(()=>0);await S.pg.evaluate("renderer.setPixelRatio(.5)");return await S.pg.evaluate("JSON.stringify([started,TLPROG.level(),STUT.on,REVIER.LODGE.S])")+S.pg.fehler()
