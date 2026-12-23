@@ -29,7 +29,7 @@ const drin=()=>H.drin===e;X.drin=drin;
 e.fort=()=>[S.f>=1?1:0,S.f>=2?1:0,S.f>=3?1:0];                                 // Dach auf der Karte erst ab Stufe 3
 // ===================== Aussehen =====================
 // Der Shader des Hauses rechnet in linearem Licht; das Spiel gibt ohne Umrechnung aus. Belichtung, Filmkurve und sRGB stecken deshalb hier im Material (vor dem Nebel).
-const U={uTag:{value:new THREE.Color(1,1,1)},uLampe:{value:new THREE.Color()},uZeit:{value:0},uAbend:{value:0},uL:{value:new THREE.Vector3()},uFlack:{value:1},uHI:{value:new THREE.Matrix3()},uBI:{value:2},uBA:{value:.9},uNacht:{value:new THREE.Color(1,1,1)}};X.U=U;
+const U={uTag:{value:new THREE.Color(1,1,1)},uLampe:{value:new THREE.Color()},uZeit:{value:0},uAbend:{value:0},uL:{value:new THREE.Vector3()},uFlack:{value:1},uHI:{value:new THREE.Matrix3()},uBI:{value:2},uBA:{value:.9},uNacht:{value:new THREE.Color(1,1,1)},uRoh:{value:0}};X.U=U;
 const TON='vec3 lgTon(vec3 c,float b){c*=b/.6;mat3 a=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777),o=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return pow(clamp(o*c,0.,1.),vec3(1./2.2));}\n';
 const INNEN='float lgInnen(vec3 p){float ax=abs(p.x),h=ax<7.2?12.2-ax*.62:6.1-abs(p.z)*.55;bool r=ax<7.02&&abs(p.z)<5.52||p.x<-7.&&p.x>-15.02&&p.z>-4.02&&p.z<3.62||p.x>7.&&p.x<14.42&&p.z>-4.42&&p.z<4.62;return r&&p.y>.66&&p.y<h?1.:0.;}\n';
 // innen=true: Präparate (nie Sonne, immer Innen-Belichtung) · false: Hausteile, je Stelle innen oder außen
@@ -43,12 +43,12 @@ const TL=new THREE.TextureLoader(),TC={},T=(f,srgb,rep=true)=>{if(TC[f])return T
 const MA={stamm:['stamm','stamm_n',.8,.9,.35],eiche:['eiche','eiche_n',.5,.6,.8],dielen:['dielen','dielen_n',.42,.8,.9],fels:['fels','fels_n',.9,.9,.2],putz:['putz','putz_n',.95,.7,.05],leder:['leder','leder_n',.38,.55,1],hirn:['hirn',null,.85,0,.2],teppich:['teppich',null,1,0,0],bild0:['bild0',null,.6,0,.4],bild1:['bild1',null,.6,0,.4],eisen:[null,null,.45,0,1.4],messing:[null,null,.3,0,2.4],stoff:[null,null,.95,0,.05],laub:[null,null,.7,0,.35],erde:['erde','erde_n',1,1,0],glut:[null,null,1,0,0],schirm:[null,null,1,0,0]};
 const FARBE={eisen:0x25252a,messing:0xc79a48,stoff:0xd2c3a0,laub:0x41602a,glut:0x2a1208,schirm:0xf2dcae};
 function mat(k){const [c,n,r,ns,gl]=MA[k],m=new THREE.MeshStandardMaterial({color:FARBE[k]||0xffffff,roughness:r,metalness:0});if(c)m.map=T(c+'.jpg',true,!/bild|teppich/.test(k));if(n){m.normalMap=T(n+'.jpg');m.normalScale.set(ns,ns)}if(k==='laub'||k==='schirm'||k==='stoff')m.side=THREE.DoubleSide;
-  const u={uTs:{value:1}};m.userData.u=u;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uTag:U.uTag,uLampe:U.uLampe,uL:U.uL,uZeit:U.uZeit,uFlack:U.uFlack},u);
+  const u={uTs:{value:1}};m.userData.u=u;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uTag:U.uTag,uLampe:U.uLampe,uL:U.uL,uZeit:U.uZeit,uFlack:U.uFlack,uRoh:U.uRoh},u);
     s.vertexShader='attribute vec3 aT;attribute vec4 aB;varying vec3 vT;varying vec4 vB;varying vec3 vGN;uniform float uTs;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=aT*uTs;vB=aB;vGN=normalMatrix*normal;');
-    s.fragmentShader='varying vec3 vT;varying vec4 vB;varying vec3 vGN;uniform vec3 uTag,uLampe,uL;uniform float uZeit,uFlack;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vT;')
+    s.fragmentShader='varying vec3 vT;varying vec4 vB;varying vec3 vGN;uniform vec3 uTag,uLampe,uL;uniform float uZeit,uFlack,uRoh;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=vT;')
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    {vec3 gn=normalize(vGN)*(gl_FrontFacing?1.:-1.);float re=clamp(1.+1.15*dot(normal-gn,uL),.25,1.9);
-   vec3 tg=uTag*mix(uNacht,vec3(1.),lgI),irr=vB.rgb*vB.rgb*2.2*tg+vB.a*vB.a*5.*uLampe;irr+=.026*tg;irr=pow(irr,vec3(.72))*.74*re;
+   vec3 tg=uTag*mix(uNacht,vec3(1.),lgI),irr=vB.rgb*vB.rgb*2.2*tg+vB.a*vB.a*5.*uLampe;irr+=.026*tg+lgI*uRoh*uTag*uNacht;irr=pow(irr,vec3(.72))*.74*re;
    reflectedLight.indirectDiffuse+=irr*material.diffuseColor;
    vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,V),0.,1.),4.);vec3 rv=reflect(-V,normal);float hot=pow(clamp(dot(rv,normalize(vec3(uL.xy*1.1,.55))),0.,1.),${(2+18*(1-r)).toFixed(1)});
    reflectedLight.indirectSpecular+=irr*(fr*.32+hot*.30)*${gl.toFixed(2)}*${k==='messing'?'vec3(1.,.74,.36)':'vec3(1.)'};}`)
@@ -87,7 +87,7 @@ function licht(dt){const a=H.abendlicht(),k=1-a;U.uZeit.value=(U.uZeit.value+dt)
   // draußen folgt das Haus der Helligkeit des Spiels (Himmelslicht), drinnen der eigenen Belichtung
   const hl=typeof hemi!=='undefined'?hemi:X.himmel||(X.himmel=scene.children.find(o=>o.isHemisphereLight)),q=hl?clamp(hl.intensity/.9,.02,1.2):1;U.uNacht.value.setScalar(clamp(q/(.35+.65*k),.05,1.2));
   const iz=drin()||X.ein?2.2-.75*a:1.35-.1*a;bel=bel?bel+(iz-bel)*Math.min(1,dt*2.2):iz;U.uBI.value=bel;U.uBA.value=.9+.45*a;
-  FGLAS.emissiveIntensity=fertig()?a*.75:0;}
+  FGLAS.emissiveIntensity=fertig()?a*.75:0;U.uRoh.value=zeig<3?.55*(3-Math.max(2,zeig))+.12:zeig<4?.12*(4-zeig):0;}   // Rohbau ohne Dach: Tageslicht fällt bis auf den Boden
 function vorBild(){if(!NA.visible||!NA.parent)return;cam.updateMatrixWorld();vL.set(.45,.75,.55).transformDirection(e.G.matrixWorld).transformDirection(cam.matrixWorldInverse);U.uL.value.copy(vL)}
 let schildG=null,schildK='';
 function schilder(){const da=R0.besitz.has('guts');if(B.lodgeS)B.lodgeS.visible=da&&!S.p;const k=S.p&&da?(fertig()?'f':'b'):'';if(k===schildK)return;schildK=k;if(schildG){schildG.parent.remove(schildG);schildG=null}if(!k)return;const p=PLATZ,x=p.x+5.5,z=p.z-p.d/2-1.6;schildG=k==='f'?R0.M.holzschild('Deine Jagdlodge','Willkommen'):R0.M.holzschild('Baustelle','Jagdlodge');schildG.position.set(x,heightAt(x,z)-.06,z);schildG.rotation.y=Math.PI-.12;schildG.traverse(o=>{o.castShadow=o.isMesh});isleG.add(schildG);schildG.updateMatrixWorld(true)}
@@ -110,7 +110,7 @@ let langT=0;function takt(dt){if(!B.fertig||typeof isleG==='undefined')return;co
   const nah=haus===2&&(d<(NA.visible?135:115)*z);if(nah)innen=d<(innen?72:62)*z;NA.visible=nah;stand();
   if(fern===2){FE.visible=d<1400;for(const m of FE.children){const g=m.userData.eigenM===FGLAS;m.visible=m.userData.stufe<=zeig+.001&&!(nah&&g);m.material=nah?NURSCH:m.userData.eigenM;m.castShadow=!g&&d<150&&!!sun.castShadow}}
   if(nah)licht(dt);else if(fertig())FGLAS.emissiveIntensity=H.abendlicht()*.75;
-  if(fertig()&&nah&&d<62&&!X.pLaeuft)praepStart();if(X.PR&&nah)sichtbar(d)}
+  if(fertig()&&nah&&d<62&&!X.pLaeuft)praepStart();if(X.PR)sichtbar(nah?d:1e9)}
 X.takt=takt;
 {let l=0;const _r=renderer.render;renderer.render=function(s,c){if(s===scene&&c===cam&&started&&isIsle()){const t=performance.now(),dt=Math.min(.05,(t-l)/1000||.016);l=t;try{takt(dt);if(X.ein&&X.PR){const v=cam.position.clone();X.PR.kamera(dt)}vorBild()}catch(x){if(!X.fehler){X.fehler=x;console.error('Lodge',x)}}}return _r.apply(this,arguments)}}
 function stufeFertig(){S.f++;zeig=S.f;standK='';D.dirty();msg(S.f>=4?'Deine Jagdlodge ist fertig! Die Tür steht offen – komm rein.':STUFE[S.f-1]+' fertig! '+(S.p>S.f?restText():'Den nächsten Bauplan („'+STUFE[S.f]+'“) gibt es an der Kasse im Werkstoffhof.'),5);saveSoon('lodge')}
@@ -132,10 +132,10 @@ const restMat=()=>'Material zusammen '+fmt(JE*(PR.steine+PR.balken+PR.ziegel));
 const amBau=()=>S.p>0&&S.f<4&&(Math.hypot(PL.x-LP.x,PL.z-LP.z)<20||Math.hypot(PL.x-e.x-12,PL.z-e.z)<17),bauFz=()=>FZ.list.filter(f=>f.ready&&f.owned&&!f.driving&&D.geladen(f.id)&&(fzDist(f,LP.x,LP.z)<24||fzDist(f,e.x+12,e.z)<20));
 function bringen(m){let n=0;for(let k=0;k<3;k++){const q=Math.min(m[k],JE-S.m[k]);S.m[k]+=q;m[k]-=q;n+=q}return n}
 X.abladen=function(){let n=0;for(const f of bauFz())n+=bringen(D.S.lad[f.id]);if(!n){msg('Kein passendes Material hier – fahr mit dem beladenen Fahrzeug an die Baustelle',3);return 0}langT=0;D.dirty();const w=!kann(S.f)&&S.f<4&&S.p===S.f?' Für „'+STUFE[S.f]+'“ fehlt noch der Bauplan.':'';msg(n+' Pakete abgeladen – '+restText()+'.'+w,4);saveSoon('lodge');return n};
-function fenster(){H.auf(()=>{if(!amBau())return null;const fz=bauFz(),n=fz.reduce((s,f)=>s+D.geladen(f.id),0),r=summe(rest());let h='<div class="row"><h2>Baustelle Jagdlodge</h2><button class="x" data-a="zu">✕ Schließen</button></div><div class="row"><div class="bar"><b style="width:'+Math.round((60-r)/60*100)+'%"></b></div><span>'+(60-r)+' / 60</span></div><div class="sub">'+restText()+'</div>';
+function fenster(){H.auf(()=>{if(!amBau())return null;const fz=bauFz(),n=fz.reduce((s,f)=>s+D.geladen(f.id),0),r=summe(rest());let h='<div class="row"><h2>Baustelle Jagdlodge</h2><button class="x" data-a="zu">✕ Schließen</button></div><div class="row"><div class="bar"><b style="width:'+Math.round((60-r)/60*100)+'%"></b></div><span>'+(60-r)+' / 60</span></div><div class="sub">'+restText()+'</div>'+(r?'<button class="big" data-a="ab"'+(n?'':' disabled')+'>Material abladen'+(n?' ('+n+' Pakete geladen)':'')+'</button>':'');
     D.ART.forEach(([a],k)=>{h+='<div class="it"><div class="t"><b>'+a+'</b></div><div class="geld">'+S.m[k]+' von '+JE+'</div></div>'});
     STUFE.forEach((a,i)=>{const u=soll(i+1),f=u.map((q,k)=>Math.max(0,q-S.m[k])),t=S.f>i?'fertig ✓':zeig>i?'wird gebaut …':[S.p>i?'':'Bauplan fehlt (Kasse, '+fmt(PR.lodgePlan)+')',f.map((q,k)=>q?'noch '+q+' '+D.ART[k][0]:'').filter(Boolean).join(', ')].filter(Boolean).join(' · ')||'wartet auf die Stufe davor';h+='<div class="it"><div class="t"><b>'+(i+1)+'. '+a+'</b><div class="sub">'+t+'</div></div></div>'});
-    return h+'<button class="big" data-a="ab"'+(n&&r?'':' disabled')+'>Material abladen'+(n?' ('+n+' Pakete geladen)':'')+'</button>'},a=>{if(a==='ab')X.abladen()})}
+    return h},a=>{if(a==='ab')X.abladen()})}
 X.fenster=fenster;
 H.ziele.push(()=>{if(!amBau()||WK.carry||KIRRUNG.carry)return [];const L=[];if(bauFz().length&&summe(rest()))L.push({label:'Material abladen',tun:()=>X.abladen()});L.push({label:'Baustelle Jagdlodge',tun:fenster});return L});
 // ===================== In der Lodge =====================
@@ -190,7 +190,7 @@ function moebel(P){const raum=P.PL.find(p=>p.gal).raum,G=new THREE.Group();G.nam
   setz({id:'schrank',x:1.64,y:3.8,z:-5.24,w:.9},b=>{b('h',[0,.98,-.03],[.84,1.9,.44],.42,1);b('h',[0,1.96,0],[.9,.07,.52],.5);b('h',[0,.05,0],[.88,.1,.5],.5);for(const s of [-1,1]){b('h',[s*.21,1.0,.2],[.39,1.72,.03],.62,1);b('h',[s*.21,1.42,.222],[.27,.74,.015],.5,1);b('h',[s*.21,.52,.222],[.27,.6,.015],.5,1);b('m',[s*.045,1.0,.23],[.02,.16,.025])}});
   NA.add(G);G.updateMatrixWorld(true);X.moebel=G}
 // Nur zeigen, was man sehen kann: in der Halle alles Nahe, in den Seitenräumen nicht den gegenüberliegenden
-function sichtbar(d){const P=X.PR,c=e.G.worldToLocal(va.copy(cam.position)),in0=drin()||X.ein,an=innen&&d<62;if(X.moebel)X.moebel.visible=an;for(const k in P.SZ){const o=P.P(k),w=o.raum[1]<-7.2?-1:o.raum[1]>7.2?1:0;let v=an;if(in0){const h=c.x<-7.2?-1:c.x>7.2?1:0;if(w&&h&&w!==h)v=false}P.SZ[k].visible=v}}
+function sichtbar(d){const P=X.PR,c=e.G.worldToLocal(va.copy(cam.position)),in0=drin()||X.ein,an=innen&&d<62&&fertig();if(X.moebel)X.moebel.visible=an;for(const k in P.SZ){const o=P.P(k),w=o.raum[1]<-7.2?-1:o.raum[1]>7.2?1:0;let v=an;if(in0){const h=c.x<-7.2?-1:c.x>7.2?1:0;if(w&&h&&w!==h)v=false}P.SZ[k].visible=v}}
 // ---------- Fahrzeuge auf dem Hof nie im Haus ----------
 {const _p=H.fahrzeugeFrei;H.fahrzeugeFrei=function(){if(S.f)for(const f of FZ.list)if(f.ready&&!f.driving&&imWeg(f.x,f.z))parken(f);return _p.apply(this,arguments)}}
 // ---------- Test-Knopf: Plan und Material für die nächste Stufe ----------

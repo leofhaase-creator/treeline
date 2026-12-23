@@ -1,0 +1,5 @@
+// Zufallslauf in der Lodge (3 Ebenen): nirgends hängen bleiben – an jeder Stelle muss man in mindestens eine von 8 Richtungen weiterkommen
+return await S.pg.evaluate(`(()=>{const L=REVIER.LODGE,H=REVIER.HAUS;let fest=0,n=0,r=0,s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,o=[],T=[[0,3,.7],[-9,1,.7],[9,1.6,.7],[9,-2,.7],[0,-3.7,3.8],[0,7.4,.67]],bes={};
+for(const t of T){const p=L.e.welt(t[0],t[1]);PL.x=p.x;PL.z=p.z;H.stand=null;H.ankunft=t[2];joy.y=0;updatePirsch(.033);for(let i=0;i<110;i++){yaw=rnd()*6.283;joy.y=-1;const a=[PL.x,PL.z];for(let k=0;k<9;k++)updatePirsch(.045);n++;const q=L.e.lokal(PL.x,PL.z);bes[Math.round(q.x)+','+Math.round(q.z)+','+Math.round(H.stand||0)]=1;
+ if(Math.hypot(PL.x-a[0],PL.z-a[1])<.05){let g=0;for(let d=0;d<8;d++){const b=[PL.x,PL.z,H.stand];yaw=d*.785;for(let k=0;k<9;k++)updatePirsch(.045);if(Math.hypot(PL.x-b[0],PL.z-b[1])>.2){g=1;break}}if(!g){fest++;o.push(q.x.toFixed(2)+','+q.z.toFixed(2)+' h'+H.stand)}}}}
+joy.y=0;return JSON.stringify({schritte:n,fest,o,felder:Object.keys(bes).length})})()`)
