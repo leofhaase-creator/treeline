@@ -30,7 +30,7 @@ function weg(G){if(G.parent)G.parent.remove(G);const a=G.userData.tier;if(!a)ret
   return r}}
 // ---------- Gras an der Stelle ist niedergetreten, sonst verdeckt es Hände und Aufbruch ----------
 // Greift kurz vor dem Zeichnen in die gestreuten Pflanzen ein (Insel, Revier und altes Gras gleich); Bäume und große Büsche bleiben stehen
-const stellen=[];let netze=[],netzT=-1e9,neu=false;const gesehen=new WeakMap(),hoch=new WeakMap();
+const stellen=AUFBRUCH.tritt=[];let netze=[],netzT=-1e9,neu=false;const gesehen=new WeakMap(),hoch=new WeakMap();
 function niedertreten(){const l=_.lauf();if(!l||!l.R||l.tritt)return;l.tritt=true;const R=l.R,k=R.at(0,.75),h=R.haufenMitte;stellen.push([R.mi.x,R.mi.z,R.M*.62+.25],[h.x,h.z,R.M*.5+.35],[k.x,k.z,.55+R.M*.2]);while(stellen.length>18)stellen.shift();neu=true}
 function flach(){if(!stellen.length||!stellen.some(s=>Math.hypot(s[0]-cam.position.x,s[1]-cam.position.z)<45))return;const t=performance.now();
   if(neu||t-netzT>4000){netzT=t;netze=[];scene.traverse(o=>{if(o.isInstancedMesh&&Math.abs(o.matrixWorld.elements[12])+Math.abs(o.matrixWorld.elements[14])<.01)netze.push(o)})}
