@@ -90,9 +90,11 @@ const ringe=(g,n,s,o,je)=>Array.from({length:n},(_,i)=>{const c=V(0,0,0);for(let
 const _={V,kl,mix,weich,zuf,rausch,stoff,STOFF,HELL,kugel,roh,dazu,fertig,weite,mitteVon,stern,zug,kurve,ball,fm,bezug,stabZahl,stab,ringe,textur};
 // ---------- Zusammenstellen je Wildart (einmal gebaut, gemerkt) ----------
 const FERTIG=new Map();
-function bauen(kk){if(FERTIG.has(kk))return FERTIG.get(kk);const D=ANA.kindData(kk),B=D&&bezug(kk);if(!D||!B)return null;const Lb=D.Lb,alt=D.entries.map(e=>{const g=e.geo.clone(),b=e.bone&&B.B[e.bone];if(b)g.applyMatrix4(b.matrixWorld);return {key:e.key,side:e.side,bone:e.bone,g}});
+// in kleinen Schritten (Generator), damit das Spiel nebenher vorbauen kann; bauen() macht alles auf einmal
+function* bauenG(kk){if(FERTIG.has(kk))return FERTIG.get(kk);const D=ANA.kindData(kk),B=D&&bezug(kk);if(!D||!B)return null;const Lb=D.Lb,alt=D.entries.map(e=>{const g=e.geo.clone(),b=e.bone&&B.B[e.bone];if(b)g.applyMatrix4(b.matrixWorld);return {key:e.key,side:e.side,bone:e.bone,g}});
   const T={art:kk,src:D.src,Lb,D,B,alt,rumi:D.src==='deer',von:(k,s)=>alt.find(e=>e.key===k&&(s==null||e.side===s)),organe:[],knochen:[]};
-  const setz=(L,key,alt0,g,mat,mehr)=>{if(!g||!g.p.length)return;const G=fertig(g,Lb),bone=alt0.bone,b=bone&&B.B[bone],geo=G.clone();if(b){const M=new THREE.Matrix4().copy(b.matrixWorld).invert();geo.applyMatrix4(M);geo.computeBoundingSphere()}L.push(Object.assign({key,side:alt0.side||0,bone,geo,koerper:G,mat:stoff(mat),stoff:mat,dreiecke:G.index.count/3},mehr))};
-  _.organeBauen(T,(k,a,g,m,x)=>setz(T.organe,k,a,g,m,x));_.knochenBauen(T,(k,a,g,m,x)=>setz(T.knochen,k,a,g,m,x));T.dreiecke=[...T.organe,...T.knochen].reduce((s,e)=>s+e.dreiecke,0);FERTIG.set(kk,T);return T}
-return {organe:kk=>{const T=bauen(kk);return T?T.organe:[]},knochen:kk=>{const T=bauen(kk);return T?T.knochen:[]},_:Object.assign(_,{bauen,FERTIG})};
+  yield;const W=[],setz=(...x)=>W.push(x),mach=(L,key,alt0,g,mat,mehr)=>{if(!g||!g.p.length)return;const G=fertig(g,Lb),bone=alt0.bone,b=bone&&B.B[bone],geo=G.clone();if(b){const M=new THREE.Matrix4().copy(b.matrixWorld).invert();geo.applyMatrix4(M);geo.computeBoundingSphere()}L.push(Object.assign({key,side:alt0.side||0,bone,geo,koerper:G,mat:stoff(mat),stoff:mat,dreiecke:G.index.count/3},mehr))};
+  _.organeBauen(T,(k,a,g,m,x)=>setz(T.organe,k,a,g,m,x));yield;_.knochenBauen(T,(k,a,g,m,x)=>setz(T.knochen,k,a,g,m,x));yield;for(const w of W){mach(...w);yield}T.dreiecke=[...T.organe,...T.knochen].reduce((s,e)=>s+e.dreiecke,0);FERTIG.set(kk,T);return T}
+function bauen(kk){const it=bauenG(kk);let e;do e=it.next();while(!e.done);return e.value}
+return {organe:kk=>{const T=bauen(kk);return T?T.organe:[]},knochen:kk=>{const T=bauen(kk);return T?T.knochen:[]},_:Object.assign(_,{bauen,bauenG,FERTIG})};
 })();
