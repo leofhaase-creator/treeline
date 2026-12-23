@@ -112,13 +112,7 @@ let langT=0;function takt(dt){if(!B.fertig||typeof isleG==='undefined')return;co
   if(nah)licht(dt);else if(fertig())FGLAS.emissiveIntensity=H.abendlicht()*.75;
   if(fertig()&&nah&&d<62&&!X.pLaeuft)praepStart();if(X.PR)sichtbar(nah?d:1e9)}
 X.takt=takt;
-// Wild im Revier: Stücke hinter der Kamera werden nicht gezeichnet, Schatten nur bis 80 m (die Spielmodelle haben keine eigene Sichtprüfung). Nur für dieses Bild, danach ist alles wie vorher
-const wf=new THREE.Frustum(),wm=new THREE.Matrix4(),wk=new THREE.Sphere(new THREE.Vector3(),3.5),aus=[];
-function wildSicht(){if(typeof animals==='undefined')return;cam.updateMatrixWorld();wf.setFromProjectionMatrix(wm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));const t=performance.now();
-  for(const a of animals){const g=a.g;if(!g||!g.visible)continue;wk.center.setFromMatrixPosition(g.matrixWorld);wk.center.y+=.8;const d=wk.center.distanceTo(cam.position),fern=d>80;
-    if(a.rvFern!==fern||t>(a.rvT||0)){a.rvFern=fern;a.rvT=t+3000;g.traverse(o=>{if(o.isMesh){if(o.userData.rvSch===undefined)o.userData.rvSch=o.castShadow;o.castShadow=o.userData.rvSch&&!fern}})}
-    if(fern&&!wf.intersectsSphere(wk)){g.visible=false;aus.push(g)}}}
-{let l=0;const _r=renderer.render;renderer.render=function(s,c){if(s===scene&&c===cam&&started&&isIsle()){wildSicht();try{const t=performance.now(),dt=Math.min(.05,(t-l)/1000||.016);l=t;try{takt(dt);if(X.ein&&X.PR){const v=cam.position.clone();X.PR.kamera(dt)}vorBild()}catch(x){if(!X.fehler){X.fehler=x;console.error('Lodge',x)}}return _r.apply(this,arguments)}finally{for(const g of aus)g.visible=true;aus.length=0}}return _r.apply(this,arguments)}}
+{let l=0;const _r=renderer.render;renderer.render=function(s,c){if(s===scene&&c===cam&&started&&isIsle()){H.wildSicht();try{const t=performance.now(),dt=Math.min(.05,(t-l)/1000||.016);l=t;try{takt(dt);if(X.ein&&X.PR){const v=cam.position.clone();X.PR.kamera(dt)}vorBild()}catch(x){if(!X.fehler){X.fehler=x;console.error('Lodge',x)}}return _r.apply(this,arguments)}finally{H.wildZurueck()}}return _r.apply(this,arguments)}}
 function stufeFertig(){S.f++;zeig=S.f;standK='';D.dirty();msg(S.f>=4?'Deine Jagdlodge ist fertig! Die Tür steht offen – komm rein.':STUFE[S.f-1]+' fertig! '+(S.p>S.f?restText():'Den nächsten Bauplan („'+STUFE[S.f]+'“) gibt es an der Kasse im Werkstoffhof.'),5);saveSoon('lodge')}
 // Bevor der Sockel wächst: Fahrzeuge vom Bauplatz auf die Stellplätze, der Spieler vor das Haus
 const imWeg=(x,z)=>{const p=e.lokal(x,z);return p.x>-16.4&&p.x<16&&p.z>-7&&p.z<11.5};
