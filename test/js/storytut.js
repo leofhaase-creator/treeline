@@ -6,7 +6,7 @@
 // Fortschritt im Spielstand: story.tut = {i: Schritt, fertig: 0|1, kitz:{x,z}, anschuss:{x,z}, dist, geborgen}
 // Globale Namen: STUT, STUT_STEPS und Funktionen STUT_… (vorher gesucht: frei)
 
-const STUT={on:false,i:0,f:{},t:0,okT:0,ex:false,kitz:null,ricke:null,allow:false,mark:null,failT:0,geld:null,punkte:null,lookOk:0,ziel:null};
+const STUT={on:false,i:0,f:{},t:0,okT:0,ex:false,kitz:null,ricke:null,allow:false,mark:null,failT:0,geld:null,punkte:null,lookOk:0,ziel:null,kanzel:1};
 const STUT_TOUCH_ID={hr:'hrC',vis:'visC',wind:'wind'};
 
 // ---------- Hilfen ----------
@@ -14,7 +14,7 @@ const stEl=id=>document.getElementById(id);
 const stVis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'};
 const stOv=id=>{const e=stEl(id);return !!e&&getComputedStyle(e).display!=='none'};
 const stTut=()=>{const s=TLPROG.st();return s.tut||(s.tut={i:0,fertig:0})};
-const STUT_K=()=>ISLE.kanz[1];   // Kanzel Waldwiese (mittlere Entfernung)
+const STUT_K=()=>ISLE.kanz[STUT.kanzel];   // Kanzel Waldwiese (mittlere Entfernung)
 function STUT_examSpot(){const k=STUT_K(),D=62;return {x:k.x-Math.sin(k.yaw)*D,z:k.z-Math.cos(k.yaw)*D}}
 function STUT_dist(p){const me=PL.onFoot?{x:PL.x,z:PL.z}:{x:cam.position.x,z:cam.position.z};return Math.hypot(p.x-me.x,p.z-me.z)}
 function STUT_ans(){if(!STUT.kitz)return null;return ANSCHUSS.find(s=>s.a===STUT.kitz)||null}
@@ -138,8 +138,8 @@ function STUT_setup(sec){
 function STUT_aufKanzel(){
   if(!HS.ready){setTimeout(STUT_aufKanzel,700);return}
   if(LODGE.in)lodgeLeave(true);
-  if(!PL.onFoot&&ISLE.cur===1&&Math.hypot(cam.position.x-STUT_K().x,cam.position.z-STUT_K().z)<3)return;
-  ISLE.cur=1;ISLE.arrive=null;isleSetup();if(typeof hsSeat==='function')try{hsSeat()}catch(e){}
+  if(!PL.onFoot&&ISLE.cur===STUT.kanzel&&Math.hypot(cam.position.x-STUT_K().x,cam.position.z-STUT_K().z)<3)return;
+  ISLE.cur=STUT.kanzel;ISLE.arrive=null;isleSetup();if(typeof hsSeat==='function')try{hsSeat()}catch(e){}
 }
 function STUT_zuFuss(x,z){
   PL.onFoot=true;PL.x=x;PL.z=z;PL.moving=false;yaw=Math.atan2(-(ISLE.lodge.x-x),-(ISLE.lodge.z-z))+1.2;pitch=-.05;optWant=null;
