@@ -1,0 +1,2 @@
+// Insel: Schlachtreste am Schlachthaus gratis; Texte in Monaten
+const q=e=>S.pg.q(e),o=[];o.push(await q("(()=>{const g=SH.money,n=KIRRUNG.ware.length;KIRRUNG.bestellen('reste');return JSON.stringify([g-SH.money,KIRRUNG.ware.length-n,typeof MONATE])})()"));await q("(()=>{const p=KIRRUNG.palette,L=ISLE.lodge;__setz(L.x+p[0],L.z+p[1]+1.6,0)})()");await W(500);o.push(await q("JSON.stringify(__knopf())"));await q("doAct()");await W(500);o.push(await q("(document.getElementById('krgOv')||{innerText:''}).innerText.replace(/\\s+/g,' ')"));return o.concat(S.pg.fehler())

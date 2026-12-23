@@ -1,0 +1,11 @@
+// Block 2: Futter am Hof von Hand und aufs Fahrzeug, Schlachtreste an allen Schlachtereien, Bilder 844×390
+const q=e=>S.pg.q(e),o=[];await S.pg.setViewportSize({width:844,height:390});
+await q("SH.vehicles=['quad','carry','truck'];SH.money=90000;shopSave();vehSync()");await S.pg.until("FZ.list.every(f=>f.ready)",20).catch(()=>0);
+await q("for(const a of ['mais','mais','heu'])KIRRUNG.bestellen(a);(()=>{const h=REVIER.HANDEL.handel,p=h.welt(2,3),s=h.welt(4.4,2.2);__fz('quad',p.x,p.z,0);__setz(s.x,s.z,h.ry-Math.PI/2);pitch=-.3})()");await W(1600);o.push(await q("JSON.stringify(__knopf())"));await S.bild('f1');
+o.push(await q("(()=>{const r=__tipp('Ware verladen');return r+' '+document.getElementById('rvFen').innerText.replace(/\\s+/g,' ')})()"));await W(300);await S.bild('f2');
+o.push(await q("(()=>{REVIER.HANDEL.futterLaden(FZ.by.quad);REVIER.HAUS.zu();return JSON.stringify([KIRRUNG.ware.length,KIRRUNG.ql.length,__knopf(),!!KIRRUNG.carry])})()"));
+await q("(()=>{const m=REVIER.HANDEL.handel,h=REVIER.HAUS.liste?REVIER.HAUS.liste.find(e=>e.id==='metzger'):null;window.__m=h||REVIER.HANDEL.metzger})()");
+await q("KIRRUNG.bestellen('mais')");o.push(await q("JSON.stringify([__knopf()])"));
+await q("BAU.obj.push({id:'zz',typ:'turm',x:-80,z:100,yaw:0,holz:3,fertig:false});(()=>{const h=REVIER.HANDEL.handel,k=h.welt(9.6,-4.4);REVIER.HAUS.ankunft=.22;__setz(k.x,k.z,h.ry-.6);REVIER.KASSE.fenster('liste')})()");await W(900);await S.bild('f3');await q("REVIER.KASSE.fenster('mat')");await W(300);await S.bild('f4');
+o.push(await q("JSON.stringify([...document.querySelectorAll('#rvFen button')].map(b=>{const r=b.getBoundingClientRect();return [b.textContent,Math.round(r.width),Math.round(r.height)]}).filter(a=>a[1]<44||a[2]<44))"));
+await q("REVIER.HAUS.zu();toggleMap(true)");await W(1500);await q("mapPopShow({t:'fl',f:REVIER.BY.feld,name:'Feldflur',x:REVIER.BY.feld.mx,z:REVIER.BY.feld.mz},true)");await W(500);await S.bild('f5');await q("toggleMap(false);openSleep()");await W(600);await S.bild('f6');return o.concat(S.pg.fehler())

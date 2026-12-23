@@ -6,7 +6,7 @@ Alles gilt nur im Testordner: `test/` (Insel) und `test/?revier=1` (Revier). Das
 | Block | Stand |
 |---|---|
 | 1 Fehler | fertig |
-| 2 Werkstoffhof, Bauen, Karte | offen |
+| 2 Werkstoffhof, Bauen, Karte | fertig |
 | 3 Modus, Tutorial, Skilltree | offen |
 | 4 Große Jagdlodge | offen |
 | 5 Alte Karte (Insel) | offen |
@@ -35,3 +35,35 @@ Wird die Sitzung unterbrochen: beim ersten offenen Block weitermachen.
 
 **Dateien:** neu `werkzeuge/testordner/haltung/haltung_spiel.js`, `werkzeuge/testordner/schneefrei.js`, `werkzeuge/browsertests/haasen/`. Geändert `haltung.js`, `pruefen.js`, `revier_haus.js`, `revier_handel.js`, `testordner.sh`. Anschlüsse in `js/` (ohne Haltung ohne Wirkung): `animals.js`, `glbassets.js`, `wildkammer.js`, `blood.js`, `jahreslauf.js` (nur `JL.fall`).
 **Neue globale Namen:** `SCHNEEFREI`, im Spiel jetzt auch `HALTUNG` (nur Testordner). **Neue Spielstand-Felder:** keine.
+
+## Block 2: Werkstoffhof, Bauen, Karte (`feature/haasen-2-hof`)
+**Rückweg vor diesem Block:** `entwicklung` = `1c0e867`, `main` = `feb9fab`.
+
+**Gebaut**
+- **Namen:** Revier Haasenbrück, Stadt Haasenbrück, Werkstoffhof Haasenbrück, Wildschlachterei Haasenbrück (Texte, Karte, Schilder).
+- **Kasse** im Büro des Werkstoffhofs: Einkaufsliste mit „Alles Fehlende kaufen“, Holz, Baumaterial, Futter und Salz, Baupläne. Draußen auf dem Hof heißt es nur noch „Ware verladen“.
+- **Futter** nur noch dort. Alte Säcke an der Hütte bleiben liegen und abholbar.
+- **Schlachtreste** kostenlos an Metzger, eigenen Schlachthäusern und auf der Insel, immer eine Bütt.
+- **Neuer Spielstand:** zwei Säcke Mais im Trog der ersten Kirrung, Salzleckstein auf dem Pfahl daneben.
+- **Monate** statt Tage in allen Fenstern und Meldungen (Insel und Revier).
+- **Holz** der Hochsitze, Futterschalen und Salzlecken wie an der Hütte. Blech bleibt Blech.
+- **Große Karte:** Fläche irgendwo antippen, dann Größe, Wild, Preis und „Kaufen“ mit Rückfrage.
+
+![Kasse, Hochsitze, Karte](bilder_haasen/2_werkstoffhof.jpg)
+
+**Geprüft (Testbrowser):** alle 7 Bauarten mit allen 3 Fahrzeugen:
+
+| Bau | Carry | Truck | Quad | Material |
+|---|---|---|---|---|
+| Kleiner Sitz (beide) | 1 | 1 | 2 | 225 $ |
+| Großer Sitz (beide) | 2 | 2 | 4 | 450 $ |
+| Schlachthaus | 3 | 4 | 6 | 4.000 $ |
+
+Alter Stand mit angefangenen Baustellen: 11 von 16 Holz ergibt einen fertigen Hochsitz (9) und 2 Holz auf dem Hof, 20 Steine ergeben 10 verbaut und 10 auf dem Hof, zu volle Fahrzeuge geben den Rest an den Hof. Ein zweites Laden ändert nichts mehr. Sack von Hand, Futter aufs Quad, zwei Bütten nacheinander, Kauf auf der Karte: in Ordnung. Keine Knöpfe unter 44 Punkten in den Fenstern (844×390).
+
+**Entscheidungen**
+- Beim Einfüllen ersetzt neues Futter das alte im Trog. Das war schon immer so und bleibt.
+- Holz auf dem Hof: höchstens 120 beim Kaufen. Zurückgegebenes Material darf darüber liegen.
+- Fahrzeuge, die nach alter Regel zu voll waren, werden beim ersten Laden auf die neue Menge gebracht, der Rest liegt auf dem Hof.
+
+**Neu:** `monate.js`, `revier/revier_kasse.js`, `revier/revier_bauholz.js`. **Neue globale Namen:** `MONATE`. **Spielstand:** nur im Feld `revier` (`h`), keine neuen Felder außerhalb.
