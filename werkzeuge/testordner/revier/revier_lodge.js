@@ -70,7 +70,8 @@ async function fernLaden(){fern=1;const b=await (await fetch(BASIS+'daten/fern.b
   for(const p of K){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,o+p.p,p.nv*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(b,o+p.c,p.nv*4),4,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(o+p.i,o+p.i+p.ni*2)),1));g.computeVertexNormals();
     const m=new THREE.Mesh(g,p.k==='glas'?FGLAS:FARBM);m.userData.stufe=p.stufe;m.userData.eigenM=m.material;m.castShadow=p.k!=='glas';m.receiveShadow=false;m.matrixAutoUpdate=false;FE.add(m)}
   fern=2;FE.updateMatrixWorld(true)}
-async function hausLaden(){haus=1;const [m,b]=await Promise.all([fetch(BASIS+'daten/haus.json').then(r=>{if(!r.ok)throw Error('haus.json '+r.status);return r.json()}),fetch(BASIS+'daten/haus.bin').then(r=>{if(!r.ok)throw Error('haus.bin '+r.status);return r.arrayBuffer()})]);
+// ?v= hochzählen, wenn haus.json/haus.bin neu erzeugt sind (sonst mischt der Zwischenspeicher alt und neu)
+async function hausLaden(){haus=1;const [m,b]=await Promise.all([fetch(BASIS+'daten/haus.json?v=2').then(r=>{if(!r.ok)throw Error('haus.json '+r.status);return r.json()}),fetch(BASIS+'daten/haus.bin?v=2').then(r=>{if(!r.ok)throw Error('haus.bin '+r.status);return r.arrayBuffer()})]);
   if(b.byteLength<m.size*.98)throw Error('haus.bin unvollständig');const MC={},L=[];
   for(const p of m.parts){if(p.k==='gras')continue;const g=new THREE.BufferGeometry(),n=p.nv,q=new Uint16Array(b,p.p,n*3),P=new Float32Array(n*3);for(let i=0;i<n*3;i++){const d=i%3;P[i]=q[i]/65535*p.ex[d]+p.lo[d]}g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,p.n,n*3),3,true));
     const uv=new Uint16Array(b,p.u,n*2),f=new Float32Array(n*2);for(let i=0;i<n*2;i++)f[i]=uv[i]/65535*p.us;g.setAttribute('uv',new THREE.BufferAttribute(f,2));g.setAttribute('aT',new THREE.BufferAttribute(new Uint8Array(b,p.t,n*3),3,true));g.setAttribute('aB',new THREE.BufferAttribute(new Uint8Array(b,p.b,n*4),4,true));
@@ -114,7 +115,7 @@ let langT=0;function takt(dt){if(!B.fertig||typeof isleG==='undefined')return;co
   if(fertig()&&nah&&d<62&&!X.pLaeuft)praepStart();if(X.PR)sichtbar(nah?d:1e9)}
 X.takt=takt;
 {let l=0;const _r=renderer.render;renderer.render=function(s,c){if(s===scene&&c===cam&&started&&isIsle()){H.wildSicht();try{const t=performance.now(),dt=Math.min(.05,(t-l)/1000||.016);l=t;try{takt(dt);if(X.ein&&X.PR){const v=cam.position.clone();X.PR.kamera(dt)}vorBild()}catch(x){if(!X.fehler){X.fehler=x;console.error('Lodge',x)}}return _r.apply(this,arguments)}finally{H.wildZurueck()}}return _r.apply(this,arguments)}}
-function stufeFertig(){S.f++;zeig=S.f;standK='';D.dirty();msg(S.f>=4?'Deine Jagdlodge ist fertig! Die Tür steht offen – komm rein.':STUFE[S.f-1]+' fertig! '+(S.p>S.f?restText():'Den nächsten Bauplan („'+STUFE[S.f]+'“) gibt es an der Kasse im Werkstoffhof.'),5);saveSoon('lodge')}
+function stufeFertig(){S.f++;zeig=S.f;if(S.f===1)allesRaus();standK='';D.dirty();msg(S.f>=4?'Deine Jagdlodge ist fertig! Die Tür steht offen – komm rein.':STUFE[S.f-1]+' fertig! '+(S.p>S.f?restText():'Den nächsten Bauplan („'+STUFE[S.f]+'“) gibt es an der Kasse im Werkstoffhof.'),5);saveSoon('lodge')}
 // Bevor der Sockel wächst: Fahrzeuge vom Bauplatz auf die Stellplätze, der Spieler vor das Haus
 const imWeg=(x,z)=>{const p=e.lokal(x,z);return p.x>-16.4&&p.x<16&&p.z>-7&&p.z<11.5};
 function parken(f){const i=Math.max(0,['quad','carry','truck'].indexOf(f.id)),p=STELL[i];f.x=p[0];f.z=p[1];f.h=Math.PI;f.v=0;vehPose(1,f)}
