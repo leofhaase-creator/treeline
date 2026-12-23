@@ -13,7 +13,7 @@ STEU.TAB_ID.stFerne='grafik';
 let ruhe=0,letzt=0,n=0,sek=0,zeit=0;const GRENZE=28;
 S.pruefe=dt=>{// dt in ms; Rückgabe true = heruntergeschaltet
   if(!S.wache||S.misst||FE.alt||!started||paused||document.hidden||dt>400||now()<ruhe){n=0;sek=0;zeit=0;return false}
-  n++;sek+=dt;if(sek<1000)return false;const fps=n*1000/sek;zeit=fps<GRENZE?zeit+sek:0;n=0;sek=0;if(zeit<=5000)return false;zeit=0;if(FE.stufe<1)return false;S.stufe(FE.stufe-1,true);msg('Das Spiel lief zu langsam – Sichtweite und Gras jetzt „'+NAMEN[FE.stufe]+'“',4);return true};
+  n++;sek+=dt;if(sek<1000)return false;const fps=n*1000/sek;zeit=fps<GRENZE?zeit+sek:0;n=0;sek=0;if(zeit<=5500)return false;zeit=0;if(FE.stufe<1)return false;S.stufe(FE.stufe-1,true);msg('Das Spiel lief zu langsam – Sichtweite und Gras jetzt „'+NAMEN[FE.stufe]+'“',4);return true};
 (function takt(){const t=now();if(letzt)S.pruefe(t-letzt);letzt=t;requestAnimationFrame(takt)})();
 // ---------- Leistung messen ----------
 // Sechs Stellen, je 5 Sekunden Kamerafahrt, erst alte, dann neue Darstellung (zusammen 60 Sekunden). Das Spiel steht so lange, der Spieler bleibt, wo er ist.
@@ -24,10 +24,10 @@ const bild=()=>new Promise(r=>requestAnimationFrame(r));
 S.auswerten=L=>{const a=L.map(q=>q[1]).sort((x,y)=>x-y);if(!a.length)return null;let tief=1e9,stelle='';for(let i=0;i<L.length;i++){let t=0,k=i;while(k<L.length&&L[k][0]===L[i][0]&&t<1000)t+=L[k++][1];if(t>=900||L.length<20){const f=(k-i)*1000/t;if(f<tief){tief=f;stelle=L[i][0]}}}return {mitte:1000/a[a.length>>1],tief:tief>1e8?1000/a[a.length-1]:tief,stelle,ruckler:a.filter(t=>t>50).length,laengstes:a[a.length-1]}};
 S.messen=async function(o){o=Object.assign({sek:5,stellen:STRECKE},o);if(S.misst||!W.fertig||LODGE.in)return null;S.misst=true;S.halt=false;const alt0=FE.alt,p0=paused,y0=yaw,rv=rifle.visible;paused=true;const deko=[],erg={};
   const D=document.createElement('div');D.id='rvMess';D.innerHTML='<div class="kopf"><span></span><button type="button">Abbrechen</button></div>';document.body.appendChild(D);const T=D.querySelector('span');for(const e of ['pointerdown','touchstart','mousedown','click','wheel'])D.addEventListener(e,x=>x.stopPropagation(),{passive:true});D.querySelector('button').onclick=()=>{S.halt=true};
-  const weg=()=>{for(const a of deko.splice(0))scene.remove(a.g)};
+  const weg=()=>{for(const a of deko)scene.remove(a.g)};for(let k=0;k<12;k++)deko.push(makeAnimal(['ricke','rehbock','bache','damtier','hirsch','frischling'][k%6]));
   try{for(const art of ['alt','neu']){FE.alt=art==='alt';FE.frisch();const L=[];
-      for(const [i,[name,x,z,g,v]] of o.stellen.entries()){if(S.halt)break;blick=[x,z,g];yaw=g;T.textContent=(art==='alt'?'Alte':'Neue')+' Darstellung · '+name+' ('+(i+1)+'/'+o.stellen.length+')';placeSun(x,z);weg();
-        for(let k=0;k<12;k++){const a=makeAnimal(['ricke','rehbock','bache','damtier','hirsch','frischling'][k%6]),w=g+(k%6-2.5)*.16,d=40+(k%4)*22,X=x-Math.sin(w)*d,Z=z-Math.cos(w)*d;a.g.position.set(X,heightAt(X,Z),Z);a.g.rotation.y=k;scene.add(a.g);deko.push(a)}
+      for(const [i,[name,x,z,g,v]] of o.stellen.entries()){if(S.halt)break;blick=[x,z,g];yaw=g;T.textContent=(art==='alt'?'Alte':'Neue')+' Darstellung · '+name+' ('+(i+1)+'/'+o.stellen.length+')';placeSun(x,z);
+        for(let k=0;k<12;k++){const a=deko[k],w=g+(k%6-2.5)*.16,d=40+(k%4)*22,X=x-Math.sin(w)*d,Z=z-Math.cos(w)*d;a.g.position.set(X,heightAt(X,Z),Z);a.g.rotation.y=k;scene.add(a.g)}
         const e0=now();do await bild();while(!S.halt&&(W.arbeitet()||now()-e0<500)&&now()-e0<6000);for(let k=0;k<4;k++)await bild();
         let t0=now(),t=t0;while(!S.halt&&t-t0<o.sek*1000){await bild();const q=now();L.push([name,q-t]);t=q;const s=(t-t0)/1000,b=g+Math.sin(s/o.sek*6.283)*.5;blick=[x-Math.sin(g)*v*s,z-Math.cos(g)*v*s,b];yaw=b}}
       erg[art]=S.auswerten(L)}}

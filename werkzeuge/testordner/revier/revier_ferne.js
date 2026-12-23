@@ -9,7 +9,7 @@ REVIER.FERNE=(()=>{
 const R0=REVIER,BC=R0.BC,FR=R0.FRUCHT,S={alt:false,stufe:1,stat:{},an:()=>!S.alt&&!!grp};
 let W=null,grp=null;const now=()=>performance.now();
 // D0: bis hierher volle Dichte · N: feine Halme bis · M: einfache Halme bis · bis: Büschel-Bilder bis · busch: Büsche als Bild bis · g2: Reichweite der alten Gras-Büschel · feld: Reichweite echter Feldpflanzen
-const STUFEN=[{D0:11,N:9,M:42,bis:200,busch:330,g2:.5,feld:.72,dicht:.8},{D0:20,N:13,M:60,bis:270,busch:430,g2:.62,feld:.8,dicht:1},{D0:28,N:17,M:72,bis:330,busch:520,g2:.8,feld:1,dicht:1}];
+const STUFEN=[{D0:11,N:9,M:42,bis:200,busch:330,g2:.42,feld:.7,dicht:.8,h:1.04},{D0:20,N:13,M:60,bis:270,busch:430,g2:.46,feld:.76,dicht:1,h:.95},{D0:26,N:15,M:70,bis:330,busch:520,g2:.6,feld:.88,dicht:1,h:.88}];
 const P=()=>STUFEN[S.stufe];S.P=P;
 // ---------- Farbflecken der Wiese: ein kleines Rauschbild für Boden und Halme (dadurch immer dieselbe Farbe) ----------
 const flT=(()=>{const n=128,d=new Uint8Array(n*n*4),r=R0.zufall(8841),lage=(p)=>{const g=Array.from({length:p*p},()=>r());return (x,y)=>{const u=x*p,v=y*p,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,s=a*a*(3-2*a),t=b*b*(3-2*b),G=(q,w)=>g[((w+p)%p)*p+(q+p)%p];return (G(i,j)*(1-s)+G(i+1,j)*s)*(1-t)+(G(i,j+1)*(1-s)+G(i+1,j+1)*s)*t}};
@@ -35,11 +35,11 @@ function halme(seed,n,rad,o){const r=R0.zufall(seed),p=[],h=[],t=[],ix=[];
   for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r())*rad,x=Math.cos(a)*d,z=Math.sin(a)*d,u=r();halm(x,z,(o.h0+r()*(o.h1-o.h0))*(u<.12?1.5:1),o.br*(.7+r()*.6),r()*6.283,.03+r()*o.le,i/n,0,.82+r()*.36,o.seg)}
   for(let i=0;i<o.rispen;i++){const a=r()*6.283,d=Math.sqrt(r())*rad,x=Math.cos(a)*d,z=Math.sin(a)*d,e=(i+.5)/o.rispen,w=r()*6.283,ho=.34+r()*.26,k=.85+r()*.3,q=halm(x,z,ho,o.br*.55,w,.05+r()*.09,e,1,k,o.seg);
     // Rispe: schmale Raute, bei feinen Halmen zwei über Kreuz
-    for(let m=0;m<(o.seg>1?2:1);m++){const b=w+m*1.57,br=o.br*(o.seg>1?1.7:1.5),sx=Math.cos(b)*br/2,sz=Math.sin(b)*br/2,c=Math.cos(w)*.03,s=Math.sin(w)*.03,l=.1+r()*.07,A=punkt(q[0]-c,q[1]-l*.45,q[2]-s,0,0,e,3,k),B1=punkt(q[0],q[1]+l*.1,q[2],-sx,-sz,e,3,k*1.1),C=punkt(q[0],q[1]+l*.1,q[2],sx,sz,e,3,k*.9),D=punkt(q[0]+c,q[1]+l*.6,q[2]+s,0,0,e,3,k*1.15);ix.push(A,B1,C,B1,C,D)}}
+    for(let m=0;m<(o.seg>1?2:1);m++){const b=w+m*1.57,br=o.br*(o.seg>1?1.15:1.2),sx=Math.cos(b)*br/2,sz=Math.sin(b)*br/2,c=Math.cos(w)*.03,s=Math.sin(w)*.03,l=.1+r()*.07,A=punkt(q[0]-c,q[1]-l*.45,q[2]-s,0,0,e,3,k),B1=punkt(q[0],q[1]+l*.1,q[2],-sx,-sz,e,3,k*1.1),C=punkt(q[0],q[1]+l*.1,q[2],sx,sz,e,3,k*.9),D=punkt(q[0]+c,q[1]+l*.6,q[2]+s,0,0,e,3,k*1.15);ix.push(A,B1,C,B1,C,D)}}
   for(let i=0;i<o.trocken;i++){const a=r()*6.283,d=Math.sqrt(r())*rad;halm(Math.cos(a)*d,Math.sin(a)*d,.18+r()*.28,o.br*.8,r()*6.283,.06+r()*.16,(i+.5)/o.trocken,2,.85+r()*.35,o.seg)}
   return {p:new Float32Array(p),h:new Float32Array(h),t:new Float32Array(t),ix:new Uint16Array(ix)}}
-const FEIN=()=>halme(11,230,.8,{h0:.06,h1:.22,br:.0125,le:.13,seg:2,rispen:7,trocken:7}),EINF=()=>halme(12,30,.95,{h0:.11,h1:.27,br:.03,le:.15,seg:1,rispen:4,trocken:4});
-const FARBE_GL=`vec3 halmFarbe(vec3 c,float a,float l){vec3 q=a<.5?c:a<1.5?c*vec3(1.12,1.,1.05):a<2.5?c*vec3(1.42,1.1,1.12):c*vec3(1.3,1.,1.5);return q*l;}\n`;
+const FEIN=()=>halme(11,125,.8,{h0:.06,h1:.22,br:.0175,le:.13,seg:2,rispen:7,trocken:7}),EINF=()=>halme(12,24,.95,{h0:.11,h1:.27,br:.034,le:.15,seg:1,rispen:4,trocken:4});
+const FARBE_GL=`vec3 halmFarbe(vec3 c,float a,float l){vec3 q=a<.5?c:a<1.5?c*vec3(1.12,1.,1.05):a<2.5?c*vec3(1.42,1.1,1.12):c*vec3(1.2,1.02,1.25);return q*l;}\n`;
 // ---------- Instanzen: 8 Zahlen je Platz: x, y, z, Farbe (24 Bit) · Rang, Gefälle x/z, Bildnummer*4 + Höhe ----------
 function netz(name,cap,F,mat){const g=new THREE.InstancedBufferGeometry();if(F.p){g.setAttribute('position',new THREE.BufferAttribute(F.p,3));g.setAttribute('hal',new THREE.BufferAttribute(F.h,4));g.setAttribute('ton',new THREE.BufferAttribute(F.t,1));const no=new Float32Array(F.p.length);for(let i=1;i<no.length;i+=3)no[i]=1;g.setAttribute('normal',new THREE.BufferAttribute(no,3));g.setIndex(new THREE.BufferAttribute(F.ix,1))}
   else{const q=new THREE.PlaneGeometry(1,1);q.translate(0,.5,0);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);const no=new Float32Array(12);for(let i=0;i<4;i++)no[i*3+1]=1;g.setAttribute('normal',new THREE.BufferAttribute(no,3))}
@@ -87,7 +87,7 @@ function zelle(c,g,w,h){const X=c%4*PX,Y=(c>>2)*PX,C=BILD.cam,old=renderer.getRe
 // Gras-Büschel: dieselben Halme, mit halber Helligkeit gezeichnet (die Farbe des Platzes kommt im Spiel dazu)
 const BMAT=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false});
 function grasBacken(k){const F=halme(40+k,[190,150,140,170][k],1.05,{h0:.1,h1:[.26,.28,.3,.2][k],br:.03,le:.15,seg:2,rispen:[8,34,10,3][k],trocken:[8,12,44,4][k]}),n=F.t.length,p=new Float32Array(n*3),c=new Float32Array(n*3);
-  const TO=[[1,1,1],[1.12,1,1.05],[1.42,1.1,1.12],[1.3,1,1.5]];for(let i=0;i<n;i++){p[i*3]=F.p[i*3]+F.h[i*4];p[i*3+1]=F.p[i*3+1];p[i*3+2]=F.p[i*3+2]+F.h[i*4+1];const t=TO[F.h[i*4+3]];for(let e=0;e<3;e++)c[i*3+e]=Math.min(1,.5*F.t[i]*t[e])}
+  const TO=[[1,1,1],[1.12,1,1.05],[1.42,1.1,1.12],[1.2,1.02,1.25]];for(let i=0;i<n;i++){p[i*3]=F.p[i*3]+F.h[i*4];p[i*3+1]=F.p[i*3+1];p[i*3+2]=F.p[i*3+2]+F.h[i*4+1];const t=TO[F.h[i*4+3]];for(let e=0;e<3;e++)c[i*3+e]=Math.min(1,.5*F.t[i]*t[e])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(F.ix,1));zelle(k,new THREE.Mesh(g,BMAT),2.3,.76);g.dispose();MA[k].set(2.3,.76,0,0)}
 function fruchtBacken(art,mo){const h=FR.hoehe(art,mo);if(FR.stoppel(art,mo)||!(h>=.3)){MA[ART[art]].set(1,0,1e6,1);return}const M0=FR.MASS[art],G=new THREE.Group(),w=M0.L+2;for(let i=0;i<5;i++){const p=FR.patch(art,mo,i%3,0),m=new THREE.Mesh(p.geo,FR.BILDMAT);m.position.set((i-2)*.23,0,(i%2)*.5-.25);m.scale.setScalar(.92+.16*((i*7)%5)/4);G.add(m)}zelle(ART[art],G,w,h*1.3);MA[ART[art]].set(w,h*1.3,82,0)}
 function buschBacken(n){const t=W.TYP[n];if(!t)return;if(!t.mass){const b=new THREE.Box3();for(const im of t.ims){im.geometry.computeBoundingBox();b.union(im.geometry.boundingBox)}t.mass=[2*Math.max(-b.min.x,b.max.x)*1.02,b.max.y*1.02]}const G=new THREE.Group();for(const im of t.ims)G.add(new THREE.Mesh(im.geometry,im.material));zelle(BUSCH[n],G,t.mass[0],t.mass[1]);MA[BUSCH[n]].set(t.mass[0],t.mass[1],0,0)}
@@ -101,7 +101,7 @@ function platz(x,z,rang,A,o){const b=R0.belag(x,z);if(b===BC.STR||b===BC.WASSER)
   if(f){// Feld: Büschel der Frucht, nie in einer Fahrgasse; am Rand bleibt mehr stehen (ausgefranst)
     const e=W.stand(f);if(!e||e.st||!(e.h>=.3)||R0.gasseAn(f,x,z))return 0;const fs=R0.FS[R0.oBE(x,z)];if(fs<118)return 0;v=ART[e.a];h=.86+.34*R0.zufall(((x*31|0)*7919^(z*31|0)*104729)>>>0)();farbe=8355711;if(fs<215){rang*=.3;farbe=8355710}}
   else{if(b>0&&b<BC.WIESE||W.imHaus(x,z)||R0.SCHILF.dicht(x,z)>.35)return 0;const wa=R0.wegAbst(x,z);if(wa<1.7||R0.strasseAn(x,z,1.2)&&b!==BC.GARTEN)return 0;const F=R0.waldAn(x,z);
-    const di=W.bodenFarbe(x,z,fc),rnd=fbm(x/9+7,z/9-4,2);let d=(1-di*.95);if(F>.55)d*=F>.62?.1:.35;if(R0.imMoor(x,z))d*=.55;if(rang>d*1.02)return 0;rang/=Math.max(.2,d);
+    const di=W.bodenFarbe(x,z,fc),rnd=fbm(x/9+7,z/9-4,2);let d=(1-di*.95);if(F>.55)d*=F>.62?.1:.35;if(R0.imMoor(x,z))d*=.55;else if(b===BC.GARTEN||b===BC.PLATZ)d*=.5;if(rang>d*1.02)return 0;rang/=Math.max(.2,d);
     for(const q of FREI)if((x-q[0])**2+(z-q[1])**2<q[2]*q[2])return 0;
     if(b===BC.GARTEN){h=.42;v=3}else if(W.licht(x,z)||b===BC.PLATZ){h=.62;v=3}else{h=.62+.9*Math.max(0,Math.min(1,(rnd-.25)*1.7));if(wa<3.4)h*=.8;v=F>.55?3:rnd>.55?1:fbm(x/13-3,z/13+9,2)>.52?2:0}
     farbe=(Math.min(255,fc[0]*232|0)<<16)+(Math.min(255,fc[1]*232|0)<<8)+Math.min(255,fc[2]*232|0)}
@@ -111,7 +111,7 @@ function* fuelle(c,soll){let k=c.k,n=c.n;if(!c.A||c.A.length<soll*8){const a=new
   for(;k<soll;k++){const x=c.x0+((c.s+k*.7548776662)%1)*ZG,z=c.z0+((c.t+k*.5698402910)%1)*ZG;n+=platz(x,z,(k+.5)/NZ,c.A,n*8);if(k%60===59){c.k=k+1;c.n=n;yield}}c.k=soll;c.n=n}
 const grenze=d=>Math.min(1,P().dicht*Math.pow(P().D0/Math.max(d,P().D0),1.1));
 let FREI=[],FK='',freiT=0,laeuft=false,lx=1e9,lz=1e9;
-function freiLesen(){const F=[];try{for(const b of BAU.obj||[])F.push([b.x,b.z,/^hs_/.test(b.typ)?2.2:2.6]);const K1=typeof KIRRUNG!=='undefined'&&(KIRRUNG.liste||KIRRUNG.obj);if(K1&&K1.forEach)K1.forEach(k=>k&&k.x!=null&&F.push([k.x,k.z,2.2]))}catch(e){}const k=F.map(q=>q.map(v=>v.toFixed(1)).join()).join(';');if(k===FK)return false;FK=k;FREI=F;return true}
+function freiLesen(){const F=[];try{for(const b of BAU.obj||[])F.push([b.x,b.z,/^hs_/.test(b.typ)?2.2:2.6]);for(const st of KIRRUNG.stellen||[])if(isFinite(st.x))F.push([st.x,st.z,2.4]);const m=KIRRUNG.stelle&&KIRRUNG.stelle();if(m&&isFinite(m.x))F.push([m.x,m.z,2.4])}catch(e){}const k=F.map(q=>q.map(v=>v.toFixed(1)).join()).join(';');if(k===FK)return false;FK=k;FREI=F;return true}
 S.leeren=(x,z,r)=>{for(const [k,c] of ZE)if(x==null||Math.hypot(c.x0+10-x,c.z0+10-z)<r+15)ZE.delete(k);lx=1e9};
 // Zellen um den Spieler füllen: nächste zuerst, höchstens bis zur gebrauchten Dichte
 function* zellenGen(cx,cz){const R=P().bis+10,i0=Math.floor((cx-R)/ZG),i1=Math.floor((cx+R)/ZG),j0=Math.floor((cz-R)/ZG),j1=Math.floor((cz+R)/ZG),L=[];
@@ -136,7 +136,8 @@ S.reichBusch=(fahr,zoom)=>fahr?72:zoom?230:112;
 S.sortieren=function(cx,cz,fx,fz,thr,fahr,zoom,kach,cosW){if(!NF)return 0;const an=!S.alt;uNeu.value=an?1:0;if(!an){for(const n of [NF,NM,NB])n.m.visible=false;return 0}
   const p=P(),hoch=Math.max(0,cam.position.y-heightAt(cx,cz)),N=fahr?p.N*.6:p.N,M=fahr?p.M*.8:p.M,ab=M*.8,bB=S.reichBusch(fahr,zoom),RA=fahr?12:15;
   // Auge dicht am Boden (liegend): Gras in der Ferne niedriger, damit es Wild nicht mehr verdeckt als bisher
-  U.uE.value.set(p.dicht,jahrH*(.5+.5*Math.min(1,Math.max(0,(hoch-.35)/.9))),1,RA);U.uD.value.set(p.D0,N,M,p.bis);
+  // h: gleicht aus, dass dichteres Gras mehr verdeckt – Wild ist auf allen Stufen gleich gut zu sehen
+  U.uE.value.set(p.dicht,p.h*jahrH*(.5+.5*Math.min(1,Math.max(0,(hoch-.35)/.9))),1,RA);U.uD.value.set(p.D0,N,M,p.bis);
   for(let k=0;k<4;k++){MA[k].z=ab;MA[k].w=p.bis}for(let k=4;k<8;k++)MA[k].w=p.bis+20;for(let k=8;k<14;k++){MA[k].z=bB*.86;MA[k].w=p.busch}for(let k=4;k<8;k++)if(MA[k].y>0)MA[k].z=FR.MASS[['mais','weizen','raps','rueben'][k-4]].B*p.feld*(fahr?.72:zoom?1.35:1)*.8;
   {const st=typeof AUFBRUCH!=='undefined'&&AUFBRUCH.tritt||[],V=U.uTr.value;for(let i=0;i<6;i++){const s=st[st.length-1-i];s?V[i].set(s[0],s[1],s[2]):V[i].set(1e6,1e6,0)}}
   let a=0,b=0,c=0;const F=NF.a,G=NM.a,H=NB.a,R=p.bis+5;
@@ -146,7 +147,7 @@ S.sortieren=function(cx,cz,fx,fz,thr,fahr,zoom,kach,cosW){if(!NF)return 0;const 
       let n=Math.min(Z.n,Math.ceil(Z.n*Math.min(1,lim*NZ/Z.k))+1);if(c+n>NB.cap)n=NB.cap-c;if(n>0){H.set(A.subarray(0,n*8),c*8);c+=n}continue}
     for(let i=0,o=0;i<Z.n;i++,o+=8){const x=A[o]-cx,z=A[o+2]-cz,d2=x*x+z*z;if(d2>9&&x*fx+z*fz<thr*Math.sqrt(d2)-1.2)continue;const d=Math.sqrt(d2);if(A[o+4]>grenze(Math.max(0,d-4)))continue;const v=A[o+7]>>2;
       if(v>3){if(d>(A[o+3]===8355710&&v<7?RA:MA[v].z)*.95&&MA[v].y>0&&c<NB.cap)lege(H,A,o,c++);continue}
-      if(d<N+4&&a<NF.cap)lege(F,A,o,a++);if(d>N-10&&d<M+4&&b<NM.cap)lege(G,A,o,b++);if(d>ab-4&&c<NB.cap)lege(H,A,o,c++)}}
+      if(d<N+(fahr?4:2.2)&&a<NF.cap)lege(F,A,o,a++);if(d>N-10&&d<M+4&&b<NM.cap)lege(G,A,o,b++);if(d>ab-4&&c<NB.cap)lege(H,A,o,c++)}}
   // Büsche
   for(const T of kach.values()){const L=T.busch;if(!L||!L.length)continue;const mx=T.x-cx,mz=T.z-cz,m=Math.hypot(mx,mz);if(m>p.busch+72||m+72<bB*.8||m>75&&mx*fx+mz*fz<Math.cos(Math.min(3.14,cosW+Math.asin(Math.min(1,72/m))))*m)continue;
     for(let o=0;o<L.length&&c<NB.cap;o+=8){const x=L[o]-cx,z=L[o+2]-cz,d2=x*x+z*z;if(d2<bB*bB*.7||d2>p.busch*p.busch||x*fx+z*fz<thr*Math.sqrt(d2))continue;lege(H,L,o,c++)}}

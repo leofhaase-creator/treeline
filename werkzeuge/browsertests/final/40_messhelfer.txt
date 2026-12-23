@@ -1,8 +1,8 @@
 // Schritt 4, Messhelfer: Bilder einzeln weiterschalten (kein eigener Takt mehr), feste Zufallszahlen, 12 Blickpunkte. Nach ../haasen/40_helfer.txt laden (Revier, Lodge fertig, alle Flächen eigen)
 return await S.pg.evaluate(`(()=>{if(window.__bild)return 'schon da';
-if(REVIER.GRAFIK)REVIER.GRAFIK.wache=false;window.__q=[];window.requestAnimationFrame=f=>{__q.push(f);return __q.length};
+if(REVIER.GRAFIK){REVIER.GRAFIK.wache=false;REVIER.GRAFIK.stufe(1,true)}window.__q=[];window.requestAnimationFrame=f=>{__q.push(f);return __q.length};
 const saat=n=>{let s=n>>>0;Math.random=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
-const gl=renderer.getContext(),px=new Uint8Array(4);let zeich=0;{const r=renderer.render;renderer.render=function(){const t=performance.now();try{return r.apply(this,arguments)}finally{zeich+=performance.now()-t}}}
+const gl=renderer.getContext(),px=new Uint8Array(4);let zeich=0;{const r=renderer.render;renderer.render=function(){if(window.__ohne)return;const t=performance.now();try{return r.apply(this,arguments)}finally{zeich+=performance.now()-t}}}
 window.__bild=()=>{const L=__q.splice(0),i=renderer.info;i.autoReset=false;i.reset();zeich=0;const t0=performance.now();for(const f of L)try{f(performance.now())}catch(e){console.error('Bild',e)}const t1=performance.now();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const t2=performance.now();return {rechen:t1-t0-zeich,gpu:t2-t1+zeich,rufe:i.render.calls,dreiecke:i.render.triangles}};
 // [Name, x, z, Blick, Neigung, Augenhöhe, Sichtfeld]
 const mw=REVIER.WEGE.find(w=>w.moor).l,mi=mw.length>>1,MW=[mw[mi][0],mw[mi][1],Math.atan2(-(mw[mi+6][0]-mw[mi][0]),-(mw[mi+6][1]-mw[mi][1]))+.25];window.__P=[['Feldflur Mais',300,95,Math.PI*0,-.03,1.7,60],['Feldflur Weizen',388,-130,-1.45,-.03,1.7,60],['Gutsfelder',-240,-455,2.2,-.04,1.7,60],['Gutsfelder Rübenfeld',-245,-300,1.2,-.03,1.7,60],['Moor',MW[0],MW[1],MW[2],-.03,1.7,60],['Moorfelder',-190,330,1.1,-.03,1.7,60],['Rotwild-Wald',-300,-150,.6,-.03,1.7,60],['Brunftwiese',-262,-288,.2,-.03,1.7,60],['Stadt',430,-430,-.9,-.02,1.7,60],['Lodge',-34,-470,2.9,-.03,1.7,60],['Turm',165,70,-1.5,-.1,12,60],['Zielfernrohr',250,175,-.6,-.01,1.7,14]];
@@ -11,7 +11,8 @@ window.__wild=(x,z,g)=>{saat(77);ruhe();const L=['ricke','rehbock','kitz','bache
 let fest=null;{const _u=updateAnimals;updateAnimals=function(dt){if(!fest)return _u.apply(this,arguments);return _u.call(this,1e-6)}}
 // Kamera nach dem Spieltakt festhalten
 {const _b=updateBdc;updateBdc=function(){const r=_b.apply(this,arguments);if(fest){const p=fest;cam.position.set(p[1],heightAt(p[1],p[2])+p[5],p[2]);cam.rotation.set(p[4],p[3],0,'YXZ');if(cam.fov!==p[6]){cam.fov=p[6];cam.updateProjectionMatrix()}cam.updateMatrixWorld();rifle.visible=false}return r}}
-window.__stell=(p,wild)=>{fest=p;PL.onFoot=true;PL.x=p[1];PL.z=p[2];yaw=p[3];pitch=p[4];REVIER.HAUS.stand=null;if(wild)__wild(p[1],p[2],p[3]);for(let i=0;i<400;i++){__bild();if(i>5&&!REVIER.WELTB.Q.length)break}for(let i=0;i<6;i++)__bild()};
+window.__stell=(p,wild)=>{fest=p;PL.onFoot=true;PL.x=p[1];PL.z=p[2];yaw=p[3];pitch=p[4];REVIER.HAUS.stand=null;if(wild)__wild(p[1],p[2],p[3]);for(let i=0;i<400;i++){__bild();if(i>5&&!REVIER.WELTB.Q.length&&!(REVIER.WELTB.arbeitet&&REVIER.WELTB.arbeitet()))break}for(let i=0;i<6;i++)__bild()};
+window.__setz=p=>{fest=p;PL.x=p[1];PL.z=p[2]};
 window.__los=()=>{fest=null};
 // Grafikspeicher (MB), gerechnet aus allen Formen, Bildern und Zeichenflächen der Szene
 window.__speicher=()=>{const G=new Set(),T=new Set(),A=new Set();let b=0,tx=0;const bild=t=>{if(!t||!t.isTexture||T.has(t))return;T.add(t);const i=t.image;if(!i)return;const w=i.width||i.videoWidth||0,h=i.height||0,k=t.format===THREE.LuminanceFormat?1:4;tx+=w*h*k*(t.generateMipmaps?1.333:1)};const at=a=>{const q=a&&a.isInterleavedBufferAttribute?a.data:a;if(!q||A.has(q))return;A.add(q);b+=q.array.byteLength};
