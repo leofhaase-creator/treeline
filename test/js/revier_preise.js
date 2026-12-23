@@ -19,6 +19,7 @@ const REVIER_PREISE={
   holz:25,
   bauplanHaus:1000,
   steine:200,balken:100,ziegel:100,
+  lodgePlan:4250,         // Jagdlodge: Bauplan je Stufe (4 Stufen = 17.000 $, dazu 60 Pakete Material = 8.000 $, zusammen 25.000 $)
   // Flurschaden: bis „frei“ Prozent platter Fläche kostenlos, danach je Stufe [bis Prozent, $ je m²]
   flurFrei:2,
   flurStaffel:[[5,1],[10,2],[100,4]]
