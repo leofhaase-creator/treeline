@@ -182,7 +182,7 @@ function* bodenGen(T){const rnd=R0.kZufall(T.i,T.j,2),x0=WE.x0+T.i*K,z0=WE.z0+T.
     // Gelbe Blumen: eigene Modelle mit echten Blütenblättern statt der flachen Bilder und der eckigen Kugeln
     if(n[0]==='F'&&n.startsWith('Flowers')){n='hahnenfuss'+(n==='Flowers-01'?0:1)}else if(n==='gras2_loewenzahn'){n='loewe'+((x*7|0)&1);s=.7+s*.2}
     if(TYP[n])(by[n]=by[n]||[]).push([x,z,s,rnd()*6.28])},ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),r=(a,b)=>a+rnd()*(b-a);
-  const fuss=(x,z)=>lodgeFootW(x,z,1)||ISLE.kanz.some(k=>Math.hypot(x-k.x,z-k.z)<3)||B.hausAn(x,z);const licht=(x,z)=>ISLE.kanz.some(k=>isleClEll(k.cl,x,z)<1.02);
+  const fuss=(x,z)=>lodgeFootW(x,z,1)||B.stellAn(x,z)||ISLE.kanz.some(k=>Math.hypot(x-k.x,z-k.z)<3)||B.hausAn(x,z);const licht=(x,z)=>ISLE.kanz.some(k=>isleClEll(k.cl,x,z)<1.02);
   const g2=nur=>{const L=GRAS2.types;let su=0;for(const t of L)if(!nur||nur.includes(t.name))su+=t.w;let q=rnd()*su;for(const t of L)if(!nur||nur.includes(t.name)){if((q-=t.w)<=0)return t}return L[0]};
   const G2=typeof GRAS2!=='undefined'&&GRAS2.ready,kGr=(t,s)=>{const m=GRAS2.scaleOf;return t.h?(MASS[t.name]||[1,1.5])[0]*s+((MASS[t.name]||[1,1.5])[1]-(MASS[t.name]||[1,1.5])[0])*rnd()*s:s};
   for(let z=0;z<K;z+=2.2){for(let x=0;x<K;x+=2.2){const px=x0+x+rnd()*2.2,pz=z0+z+rnd()*2.2,p=rnd(),b=R0.belag(px,pz);if(b>0&&b<BC.WIESE||b===BC.STR||b===BC.WASSER||R0.wegAbst(px,pz)<1.5||fuss(px,pz))continue;const f=R0.waldAn(px,pz),wr=R0.wegAbst(px,pz)<3.4;
@@ -273,8 +273,8 @@ function deckeBauen(){const P=[],K2=[],ix=[],w=R0.BE.w,id=MASKE.id,FS=R0.FS,at=(
       vec3 c=vD.rgb*(.74+.5*n1)*(uDh<.9?.86+.28*n2:1.)*(1.-.2*(1.-re)*rk)*(.965+.05*rb);
       if(vE.y>.5)c=mix(c,vec3(.36,.46,.14),.35*(1.-smoothstep(.3,.62,n1)));
       float ga=rvGasse(vV.y,.1+fw*.75)*(1.-smoothstep(.5,2.6,fw)*.75);c=mix(c,c*.5+vec3(.05,.04,.02),ga*.8*ob);
-      if(ob<.5){float st=vn(vec2(vV.x*3.1+vV.y*2.7,vD.w*2.))*.6+vn(vec2((vV.x+vV.y)*9.,vD.w*3.))*.4;c*=(.42+.5*vD.w)*(.7+.55*st);}
-      if(ob<.5&&dd<(uDh<.9?62.+14.*dh:uDe.y*.5+8.*dh))discard;c*=mix(.8,1.,smoothstep(uDe.y*.5,uDe.z,dd));diffuseColor.rgb=c;`)};
+      if(ob<.5){float st=vn(vec2(vV.x*3.1+vV.y*2.7,vD.w*2.))*.6+vn(vec2((vV.x+vV.y)*9.,vD.w*3.))*.4;c*=uDh<.9?(.6+.42*vD.w)*(.78+.42*st):(.42+.5*vD.w)*(.7+.55*st);}
+      if(ob<.5&&dd<(uDh<.9?26.+10.*dh:uDe.y*.5+8.*dh))discard;c*=mix(.8,1.,smoothstep(uDe.y*.5,uDe.z,dd));diffuseColor.rgb=c;`)};
   m.customProgramCacheKey=()=>'revier-decke';const me=FRU.decke=new THREE.Mesh(g,m);me.frustumCulled=false;me.receiveShadow=false;me.matrixAutoUpdate=false;grp.add(me);B.stat.decke=ix.length/3}
 // ---------- Nachsortieren: nur Sichtbares in die Instanzen ----------
 const L0={x:1e9,z:1e9,yaw:0,pitch:0,fov:0,t:0};
@@ -306,7 +306,10 @@ function sortieren(){const cx=cam.position.x,cz=cam.position.z;L0.x=cx;L0.z=cz;L
   tris+=FE.sortieren(cx,cz,fx,fz,thr,fahr,zoom,kach,wi);
   fertigIm(AT.mesh,nf);AT.uv.updateRange.offset=0;AT.uv.updateRange.count=Math.max(2,nf*2);AT.uv.needsUpdate=true;B.stat.pflanzenDreiecke=Math.round(tris+nf*2);B.stat.fernbilder=nf}
 // ---------- Ort, Hütte, Tafel, Zäune, Pfähle ----------
-B.arbeitet=()=>!!(Q.length||lauf);B.haeuser=[];B.hausAn=(x,z,m)=>{m=m||0;for(const h of B.haeuser)if(Math.abs(x-h.x)<h.w/2+m&&Math.abs(z-h.z)<h.d/2+m)return h;return null};
+B.arbeitet=()=>!!(Q.length||lauf);B.haeuser=[];
+// Stellplätze der Lodge: dort wächst nichts
+B.stellAn=(x,z)=>!!R0.LODGE&&R0.LODGE.STELL.some(s=>Math.abs(x-s[0])<2.1&&Math.abs(z-s[1])<3.1);
+B.hausAn=(x,z,m)=>{m=m||0;for(const h of B.haeuser)if(Math.abs(x-h.x)<h.w/2+m&&Math.abs(z-h.z)<h.d/2+m)return h;return null};
 function hausMasse(){for(const l of R0.ORT.lots){const w=[11.2,13.2,9.6,13.6][l.form],d=[8.6,9.2,9,8.8][l.form],seite=l.nr%2?1:-1;l.gx=l.form===1?l.hx-seite*(w/2-2.6):seite>0?l.x1-3.6:l.x0+3.6;l.hx=l.form===1?l.hx:l.hx-seite*2.2;if(l.form!==1)l.hx=Math.max(l.x0+w/2+(seite<0?6.2:1.6),Math.min(l.x1-w/2-(seite>0?6.2:1.6),l.hx));if(l.form===1)l.gx=seite>0?Math.min(l.x1-2.4,l.hx+w/2+2.8):Math.max(l.x0+2.4,l.hx-w/2-2.8);B.haeuser.push({x:l.hx,z:l.hz,w,d,h:[7.2,5.2,8,8.6][l.form],l});l.gar=l.form!==1;if(l.gar)B.haeuser.push({x:l.gx,z:l.hz-l.sg*.4,w:3.4,d:6,h:2.9,l,g:1})}}
 function instanzen(geos,L,opt){opt=opt||{};const o=[];for(const k in geos){const im=new THREE.InstancedMesh(geos[k],opt.mat&&opt.mat[k]||M.MAT[k],L.length);L.forEach((q,i)=>{dm.position.set(q[0],q[1],q[2]);dm.rotation.set(q[4]||0,q[3]||0,q[5]||0,'YXZ');dm.scale.setScalar(1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);if(k==='lack'&&q[6]!=null)im.setColorAt(i,new THREE.Color(q[6]))});im.frustumCulled=false;im.castShadow=!!opt.schatten;im.receiveShadow=true;o.push(im)}return o}
 function ortBauen(){const G=B.ortG=new THREE.Group(),F=B.ortF=new THREE.Group();grp.add(G,F);const fern=M.kasten(),rot=l=>l.sg>0?Math.PI:0;
@@ -400,7 +403,7 @@ function aufbau(){if(B.fertig){treeGrid=B.tg;bushGrid=B.bg;return}const t0=now()
   hausMasse();bodenMat=bodenMaterial();if(typeof JL!=='undefined')JL.patch(bodenMat,'g',{dirt:true});grobBauen();ringBauen();typenAnlegen();festBauen();atlasBauen();AT.namen.forEach((n,i)=>baumBacken(i));
   moorBauen();FRU.kf={value:new THREE.Vector4(24,30,82,96)};FRU.de={value:new THREE.Vector4(.8,56,92,10)};FRU.dh={value:.93};FRU.k0=25;
   {const g=new THREE.PlaneGeometry(1,1);g.translate(0,.5,0);const no=g.attributes.normal;for(let i=0;i<4;i++)no.setXYZ(i,0,1,0);const uv=new THREE.InstancedBufferAttribute(new Float32Array(6000*2),2);uv.setUsage(THREE.DynamicDrawUsage);g.setAttribute('zelle',uv);FRU.uv=uv;FRU.cap=6000;FRU.karte=new THREE.InstancedMesh(g,kartenMat(),FRU.cap);FRU.karte.instanceMatrix.setUsage(THREE.DynamicDrawUsage);FRU.karte.count=0;FRU.karte.frustumCulled=false;grp.add(FRU.karte)}
-  for(const _ of feldGen(typeof JL!=='undefined'?JL.monat:9));deckeBauen();R0.SCHILF.bauen(grp);R0.FERNE.bauen(grp,{TYP,MASKE,auftrag,bodenFarbe:B.bodenFarbe,lampe:lampenLicht,neu:()=>{B.neu=true},stand:f=>FRU.nah[f.nr-1],licht:(x,z)=>ISLE.kanz.some(k=>isleClEll(k.cl,x,z)<1.02),imHaus:(x,z)=>lodgeFootW(x,z,1)||ISLE.kanz.some(k=>Math.hypot(x-k.x,z-k.z)<3)||!!B.hausAn(x,z,.7)});ortBauen();plaetzeBauen();wechselBauen();tafelBauen();grenzen();FRU.soll=FRU.mo;B.fertig=true;B.stat.aufbauMs=Math.round(now()-t0);
+  for(const _ of feldGen(typeof JL!=='undefined'?JL.monat:9));deckeBauen();R0.SCHILF.bauen(grp);R0.FERNE.bauen(grp,{TYP,MASKE,auftrag,bodenFarbe:B.bodenFarbe,lampe:lampenLicht,neu:()=>{B.neu=true},stand:f=>FRU.nah[f.nr-1],licht:(x,z)=>ISLE.kanz.some(k=>isleClEll(k.cl,x,z)<1.02),imHaus:(x,z)=>lodgeFootW(x,z,1)||B.stellAn(x,z)||ISLE.kanz.some(k=>Math.hypot(x-k.x,z-k.z)<3)||!!B.hausAn(x,z,.7)});ortBauen();plaetzeBauen();wechselBauen();tafelBauen();grenzen();FRU.soll=FRU.mo;B.fertig=true;B.stat.aufbauMs=Math.round(now()-t0);
   if(typeof JL!=='undefined')JL.onMonat(()=>{// je Auftrag nur einer in der Schlange, der Monat wird erst beim Ausführen gelesen (ein Jahr schlafen = 12 Wechsel auf einmal)
     if(JL.monat===FRU.soll)return;FRU.soll=JL.monat;const da=k=>Q.some(q=>q.key===k);if(!da('feld'))auftrag('feld',()=>-1,()=>feldGen(JL.monat));if(!da('ferne'))auftrag('ferne',()=>0,()=>R0.FERNE.monat(JL.monat));if(!da('schilf'))auftrag('schilf',()=>0,()=>R0.SCHILF.monat(JL.monat));for(let i=0;i<AT.namen.length;i++)if(!da('bild'+i))auftrag('bild'+i,()=>1,function*(){baumBacken(i);yield})})}
 // Einmal alles Nötige zur Grafikkarte schicken, solange das Ladebild steht (sonst ruckelt der erste Blick auf den Ort)

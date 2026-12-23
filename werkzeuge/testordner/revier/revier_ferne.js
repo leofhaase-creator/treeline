@@ -9,7 +9,7 @@ REVIER.FERNE=(()=>{
 const R0=REVIER,BC=R0.BC,FR=R0.FRUCHT,S={alt:false,stufe:1,stat:{},an:()=>!S.alt&&!!grp};
 let W=null,grp=null;const now=()=>performance.now();
 // D0: bis hierher volle Dichte · N: feine Halme bis · M: einfache Halme bis · bis: Büschel-Bilder bis · busch: Büsche als Bild bis · g2: Reichweite der alten Gras-Büschel · feld: Reichweite echter Feldpflanzen
-const STUFEN=[{D0:11,N:9,M:42,bis:200,busch:330,g2:.42,feld:.7,dicht:.8,h:1.04},{D0:20,N:13,M:60,bis:270,busch:430,g2:.46,feld:.76,dicht:1,h:.95},{D0:26,N:15,M:70,bis:330,busch:520,g2:.6,feld:.88,dicht:1,h:.88}];
+const STUFEN=[{D0:11,N:9,M:42,bis:200,busch:330,g2:.42,feld:.7,dicht:.8,h:1.04},{D0:20,N:13,M:60,bis:270,busch:430,g2:.46,feld:.76,dicht:1,h:.89},{D0:26,N:15,M:70,bis:330,busch:520,g2:.6,feld:.88,dicht:1,h:.83}];
 const P=()=>STUFEN[S.stufe];S.P=P;
 // ---------- Farbflecken der Wiese: ein kleines Rauschbild für Boden und Halme (dadurch immer dieselbe Farbe) ----------
 const flT=(()=>{const n=128,d=new Uint8Array(n*n*4),r=R0.zufall(8841),lage=(p)=>{const g=Array.from({length:p*p},()=>r());return (x,y)=>{const u=x*p,v=y*p,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,s=a*a*(3-2*a),t=b*b*(3-2*b),G=(q,w)=>g[((w+p)%p)*p+(q+p)%p];return (G(i,j)*(1-s)+G(i+1,j)*s)*(1-t)+(G(i,j+1)*(1-s)+G(i+1,j+1)*s)*t}};
@@ -18,9 +18,9 @@ const flT=(()=>{const n=128,d=new Uint8Array(n*n*4),r=R0.zufall(8841),lage=(p)=>
 const FLECK=`uniform sampler2D rvFl;
 vec4 rvRausch(vec2 p){return texture2D(rvFl,p/113.)*.6+texture2D(rvFl,p.yx/37.+.37)*.4;}
 vec3 rvFleck(vec3 c,vec4 r){float L=dot(c,vec3(.3,.59,.11));
-  c*=.8+.4*smoothstep(.34,.66,r.x);
-  c=mix(c,vec3(L*1.34,L*1.1,L*.5),smoothstep(.52,.68,r.y)*.55);
-  c=mix(c,vec3(L*.72,L*1.08,L*.42),smoothstep(.52,.68,r.z)*.6);
+  c*=.85+.3*smoothstep(.34,.66,r.x);
+  c=mix(c,vec3(L*1.34,L*1.1,L*.5),smoothstep(.52,.7,r.y)*.42);
+  c=mix(c,vec3(L*.72,L*1.08,L*.42),smoothstep(.52,.7,r.z)*.42);
   return c;}
 `;
 const uNeu={value:1},uFl={value:flT},U={uSp:FR.U.uSp,uTime:null,uD:{value:new THREE.Vector4(20,13,60,270)},uE:{value:new THREE.Vector4(1,1,0,430)},uAuto:FR.U.uAuto,uAutoM:FR.U.uAutoM,uTr:{value:[...Array(6)].map(()=>new THREE.Vector3(1e6,1e6,0))},rvFl:uFl};
@@ -70,13 +70,13 @@ const MA=[...Array(16)].map(()=>new THREE.Vector4(1,1,0,0));
 function bildMat(){const m=new THREE.MeshLambertMaterial({map:BILD.rt.texture,alphaTest:.3,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,{uMa:{value:MA},rvM:{value:W.MASKE.t}});
     sh.vertexShader='uniform vec4 uMa[16];uniform sampler2D rvM;varying float vF;varying float vA;varying float vG;\n'+KOPF+FLECK+sh.vertexShader.replace('#include <uv_vertex>','').replace('#include <begin_vertex>',`vec3 transformed=position;{
       float v=floor(g1.w/4.),ho=g1.w-v*4.,kd=distance(g0.xz,uSp);vec4 A=uMa[int(v+.5)];float hk=1.,gr=step(v,3.5),bu=step(7.5,v);
-      if(bu<.5)hk=gRang(g1.x,kd);hk*=1.-smoothstep(A.w*.78,A.w,kd);vF=smoothstep(A.z,A.z*1.16+2.,kd)*1.02;
+      if(bu<.5)hk=gRang(g1.x,kd);hk*=1.-smoothstep(A.w*.78,A.w,kd);float ste=(cameraPosition.y-g0.y)/max(kd,1.);if(gr>.5)hk*=1.-smoothstep(.09,.2,ste);vF=smoothstep(A.z,A.z*1.16+2.,kd)*1.02;
       vec4 ra=rvRausch(g0.xz);vec3 c=gFarbe(g0.w)*2.;if(gr>.5)c=rvFleck(c,ra)*.96;if(v>4.5&&v<5.5)c*=1.14;if(v>6.5&&v<7.5)c*=.88;vGf=c;vG=gr*.82;
-      float ran=step(abs(g0.w-8355710.),.4)*(1.-gr);if(ran>.5&&v<6.5)vF=smoothstep(uE.w,uE.w*1.3,kd)*1.02;float h=A.y*ho*hk*(ran>.5?.8+.35*fract(g1.x*71.7):1.);if(gr>.5)h*=uE.y*(.72+.56*smoothstep(.35,.65,ra.z));
+      float ran=step(abs(g0.w-8355710.),.4)*(1.-gr);if(ran>.5&&v<6.5)vF=smoothstep(uE.w,uE.w*1.3,kd)*1.02;float h=A.y*ho*hk*(ran>.5?(v<4.5?.8+.35*fract(g1.x*71.7):.68+.24*fract(g1.x*71.7))*(v<4.5?1.:1.-smoothstep(.2,.4,ste)):1.);if(gr>.5)h*=uE.y*(.72+.56*smoothstep(.35,.65,ra.z));
       // platt gefahrene Stellen im Feld bleiben auch in der Ferne frei
       if(gr<.5&&bu<.5&&texture2D(rvM,(g0.xz-vec2(${R0.BE.x0.toFixed(1)},${R0.BE.z0.toFixed(1)}))/2048.).a>.42)h=0.;
       vec2 bl=normalize(cameraPosition.xz-g0.xz+vec2(.001,0.)),re=vec2(bl.y,-bl.x)*(fract(g1.x*57.3+g0.z*.31)<.5||bu>.5?1.:-1.);
-      vec2 vo=ran>.5?bl*.9:vec2(0.);vec2 o=re*position.x*A.x*(bu>.5?ho:(1.+gr*.5*smoothstep(90.,260.,kd))*(ran>.5?.62:1.));o+=vec2(sin(uTime*1.35+g0.x*.32+g0.z*.2),cos(uTime*1.1+g0.x*.16)*.6)*.06*position.y*h*uE.z;
+      vec2 vo=ran>.5?bl*(v<4.5?.9:.75):vec2(0.);vec2 o=re*position.x*A.x*(bu>.5?g1.x:(1.+gr*.5*smoothstep(90.,260.,kd))*(ran>.5?(v<4.5?1.:.62):1.));o+=vec2(sin(uTime*1.35+g0.x*.32+g0.z*.2),cos(uTime*1.1+g0.x*.16)*.6)*.06*position.y*h*uE.z;
       o+=vo;transformed=vec3(g0.x+o.x,g0.y+dot(o,g1.yz)+position.y*h-.03,g0.z+o.y);
       vUv=(vec2(uv.x*.96+.02,uv.y*.98+.01)+vec2(mod(v,4.),floor(v/4.)))/4.;vA=mix(1.,2.4,smoothstep(40.,230.,kd));if(h<=.02||vF<=0.)transformed.y=-400.;}`);
     sh.fragmentShader='varying vec3 vGf;varying float vF;varying float vA;varying float vG;\nfloat dHash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}\n'+hinten(sh.fragmentShader.replace('#include <map_fragment>','if(vF<dHash(gl_FragCoord.xy))discard;vec4 tq=texture2D(map,vUv);diffuseColor.rgb=tq.rgb/max(tq.a,.2)*vGf;diffuseColor.a=tq.a*vA;vec3 vor=diffuseColor.rgb;').replace('#include <specularmap_fragment>','diffuseColor.rgb=mix(vor,diffuseColor.rgb,vG);\n#include <specularmap_fragment>'))};
@@ -90,7 +90,8 @@ function grasBacken(k){const F=halme(40+k,[190,150,140,170][k],1.05,{h0:.1,h1:[.
   const TO=[[1,1,1],[1.12,1,1.05],[1.42,1.1,1.12],[1.2,1.02,1.25]];for(let i=0;i<n;i++){p[i*3]=F.p[i*3]+F.h[i*4];p[i*3+1]=F.p[i*3+1];p[i*3+2]=F.p[i*3+2]+F.h[i*4+1];const t=TO[F.h[i*4+3]];for(let e=0;e<3;e++)c[i*3+e]=Math.min(1,.5*F.t[i]*t[e])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(F.ix,1));zelle(k,new THREE.Mesh(g,BMAT),2.3,.76);g.dispose();MA[k].set(2.3,.76,0,0)}
 function fruchtBacken(art,mo){const h=FR.hoehe(art,mo);if(FR.stoppel(art,mo)||!(h>=.3)){MA[ART[art]].set(1,0,1e6,1);return}const M0=FR.MASS[art],G=new THREE.Group(),w=M0.L+2;for(let i=0;i<5;i++){const p=FR.patch(art,mo,i%3,0),m=new THREE.Mesh(p.geo,FR.BILDMAT);m.position.set((i-2)*.23,0,(i%2)*.5-.25);m.scale.setScalar(.92+.16*((i*7)%5)/4);G.add(m)}zelle(ART[art],G,w,h*1.3);MA[ART[art]].set(w,h*1.3,82,0)}
-function buschBacken(n){const t=W.TYP[n];if(!t)return;if(!t.mass){const b=new THREE.Box3();for(const im of t.ims){im.geometry.computeBoundingBox();b.union(im.geometry.boundingBox)}t.mass=[2*Math.max(-b.min.x,b.max.x)*1.02,b.max.y*1.02]}const G=new THREE.Group();for(const im of t.ims)G.add(new THREE.Mesh(im.geometry,im.material));zelle(BUSCH[n],G,t.mass[0],t.mass[1]);MA[BUSCH[n]].set(t.mass[0],t.mass[1],0,0)}
+function buschBacken(n){const t=W.TYP[n];if(!t)return;if(!t.mass){const b=new THREE.Box3();for(const im of t.ims){im.geometry.computeBoundingBox();b.union(im.geometry.boundingBox)}t.mass=[2*Math.max(-b.min.x,b.max.x)*1.02,b.max.y*1.02]}const G=new THREE.Group();// Winter: Laub fällt in groben Stücken weg, darum mehrere gedrehte Lagen übereinander
+  const kahl=JL.monat>10||JL.monat<4;for(let k=0;k<(kahl?3:1);k++)for(const im of t.ims){const m=new THREE.Mesh(im.geometry,im.material);m.rotation.y=k*1.1;m.position.set(k*.17,0,k*3.1);G.add(m)}zelle(BUSCH[n],G,t.mass[0],t.mass[1]);MA[BUSCH[n]].set(t.mass[0],t.mass[1],0,0)}
 S.monat=function*(mo){if(!grp)return;for(const a in ART){fruchtBacken(a,mo);yield}for(const n in BUSCH){buschBacken(n);yield}for(const c of ZE.values())c.feld=-1;mitJahr();W.neu()};
 // Wuchs im Jahr: im Winter niedergedrückt, im Frühsommer am höchsten
 const HOCH=[0,.55,.5,.6,.75,.95,1.08,1.05,1,.95,.85,.72,.6];let jahrH=1;function mitJahr(){jahrH=HOCH[JL.monat]}
@@ -99,9 +100,9 @@ const ZG=20,NZ=400,ZE=new Map(),fc=[0,0,0];
 function platz(x,z,rang,A,o){const b=R0.belag(x,z);if(b===BC.STR||b===BC.WASSER)return 0;
   const f=R0.ackerAn(x,z);let v=0,h=1,farbe=0;
   if(f){// Feld: Büschel der Frucht, nie in einer Fahrgasse; am Rand bleibt mehr stehen (ausgefranst)
-    const e=W.stand(f);if(!e||e.st||!(e.h>=.3)||R0.gasseAn(f,x,z))return 0;const fs=R0.FS[R0.oBE(x,z)];if(fs<118)return 0;v=ART[e.a];h=.86+.34*R0.zufall(((x*31|0)*7919^(z*31|0)*104729)>>>0)();farbe=8355711;if(fs<215){rang*=.3;farbe=8355710}}
+    const e=W.stand(f);if(!e||e.st||!(e.h>=.3)||R0.gasseAn(f,x,z))return 0;const fs=R0.FS[R0.oBE(x,z)];v=ART[e.a];if(fs<(v===4?118:142))return 0;h=(v===5?.8:.86)+(v===5?.22:.34)*R0.zufall(((x*31|0)*7919^(z*31|0)*104729)>>>0)();farbe=8355711;if(fs<215){rang*=v===4?.13:.25;farbe=8355710}}
   else{if(b>0&&b<BC.WIESE||W.imHaus(x,z)||R0.SCHILF.dicht(x,z)>.35)return 0;const wa=R0.wegAbst(x,z);if(wa<1.7||R0.strasseAn(x,z,1.2)&&b!==BC.GARTEN)return 0;const F=R0.waldAn(x,z);
-    const di=W.bodenFarbe(x,z,fc),rnd=fbm(x/9+7,z/9-4,2);let d=(1-di*.95);if(F>.55)d*=F>.62?.1:.35;if(R0.imMoor(x,z))d*=.55;else if(b===BC.GARTEN||b===BC.PLATZ)d*=.5;if(rang>d*1.02)return 0;rang/=Math.max(.2,d);
+    if(F>.55&&(JL.monat===12||JL.monat<3))return 0;const di=W.bodenFarbe(x,z,fc),rnd=fbm(x/9+7,z/9-4,2);let d=(1-di*.95);if(F>.55)d*=F>.62?.1:.35;if(R0.imMoor(x,z))d*=.55;else if(b===BC.GARTEN||b===BC.PLATZ)d*=.5;if(rang>d*1.02)return 0;rang/=Math.max(.2,d);
     for(const q of FREI)if((x-q[0])**2+(z-q[1])**2<q[2]*q[2])return 0;
     if(b===BC.GARTEN){h=.42;v=3}else if(W.licht(x,z)||b===BC.PLATZ){h=.62;v=3}else{h=.62+.9*Math.max(0,Math.min(1,(rnd-.25)*1.7));if(wa<3.4)h*=.8;v=F>.55?3:rnd>.55?1:fbm(x/13-3,z/13+9,2)>.52?2:0}
     farbe=(Math.min(255,fc[0]*232|0)<<16)+(Math.min(255,fc[1]*232|0)<<8)+Math.min(255,fc[2]*232|0)}
@@ -130,11 +131,11 @@ S.frisch=()=>{lx=1e9;if(W)W.neu();if(grp&&!S.alt)S.takt(cam.position.x,cam.posit
 S.zielbild=()=>BILD.rt;
 S.bilder=()=>BILD.rt?[BILD.rt.texture,flT]:[];
 // Büsche einer Kachel für die Ferne: x, y, z, Größe, Zelle (aus revier_welt.js beim Bau der Kachel)
-S.buesche=T=>{const L=[];for(const s of T.baum){const c=BUSCH[s.t.name];if(c==null)continue;for(let i=0;i<s.n;i++){const q=i*16,A=s.A;L.push(A[q+12],A[q+13],A[q+14],5263440,.5,0,0,c*4+Math.min(3.9,A[q+5]))}}return new Float32Array(L)};
+S.buesche=T=>{const L=[];for(const s of T.baum){const c=BUSCH[s.t.name];if(c==null)continue;for(let i=0;i<s.n;i++){const q=i*16,A=s.A;L.push(A[q+12],A[q+13],A[q+14],5263440,Math.hypot(A[q],A[q+1],A[q+2]),0,0,c*4+Math.min(3.9,A[q+5]))}}return new Float32Array(L)};
 // ---------- Nach jedem Nachsortieren: sichtbare Zellen einsetzen ----------
 S.reichBusch=(fahr,zoom)=>fahr?72:zoom?230:112;
 S.sortieren=function(cx,cz,fx,fz,thr,fahr,zoom,kach,cosW){if(!NF)return 0;const an=!S.alt;uNeu.value=an?1:0;if(!an){for(const n of [NF,NM,NB])n.m.visible=false;return 0}
-  const p=P(),hoch=Math.max(0,cam.position.y-heightAt(cx,cz)),N=fahr?p.N*.6:p.N,M=fahr?p.M*.8:p.M,ab=M*.8,bB=S.reichBusch(fahr,zoom),RA=fahr?12:15;
+  const p=P(),hoch=Math.max(0,cam.position.y-heightAt(cx,cz)),N=fahr?p.N*.6:p.N,M=fahr?p.M*.8:zoom?p.M*1.5:p.M,ab=M*.8,bB=S.reichBusch(fahr,zoom),RA=fahr?12:15;
   // Auge dicht am Boden (liegend): Gras in der Ferne niedriger, damit es Wild nicht mehr verdeckt als bisher
   // h: gleicht aus, dass dichteres Gras mehr verdeckt – Wild ist auf allen Stufen gleich gut zu sehen
   U.uE.value.set(p.dicht,p.h*jahrH*(.5+.5*Math.min(1,Math.max(0,(hoch-.35)/.9))),1,RA);U.uD.value.set(p.D0,N,M,p.bis);
