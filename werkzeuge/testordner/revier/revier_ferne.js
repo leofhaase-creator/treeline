@@ -76,7 +76,7 @@ function bildMat(){const m=new THREE.MeshLambertMaterial({map:BILD.rt.texture,al
       // platt gefahrene Stellen im Feld bleiben auch in der Ferne frei
       if(gr<.5&&bu<.5&&texture2D(rvM,(g0.xz-vec2(${R0.BE.x0.toFixed(1)},${R0.BE.z0.toFixed(1)}))/2048.).a>.42)h=0.;
       vec2 bl=normalize(cameraPosition.xz-g0.xz+vec2(.001,0.)),re=vec2(bl.y,-bl.x)*(fract(g1.x*57.3+g0.z*.31)<.5||bu>.5?1.:-1.);
-      vec2 vo=ran>.5?bl*(v<4.5?.9:.75):vec2(0.);vec2 o=re*position.x*A.x*(bu>.5?g1.x:(1.+gr*.5*smoothstep(90.,260.,kd))*(ran>.5?(v<4.5?1.:.62):1.));o+=vec2(sin(uTime*1.35+g0.x*.32+g0.z*.2),cos(uTime*1.1+g0.x*.16)*.6)*.06*position.y*h*uE.z;
+      vec2 vo=ran>.5?bl*(v<4.5?.9:.75):vec2(0.);vec2 o=re*position.x*A.x*(bu>.5?g1.x:(1.+gr*.5*smoothstep(90.,260.,kd))*(ran>.5?(v<4.5?.72+.5*fract(g1.x*39.1):.72):1.));o+=vec2(sin(uTime*1.35+g0.x*.32+g0.z*.2),cos(uTime*1.1+g0.x*.16)*.6)*.06*position.y*h*uE.z;
       o+=vo;transformed=vec3(g0.x+o.x,g0.y+dot(o,g1.yz)+position.y*h-.03,g0.z+o.y);
       vUv=(vec2(uv.x*.96+.02,uv.y*.98+.01)+vec2(mod(v,4.),floor(v/4.)))/4.;vA=mix(1.,2.4,smoothstep(40.,230.,kd));if(h<=.02||vF<=0.)transformed.y=-400.;}`);
     sh.fragmentShader='varying vec3 vGf;varying float vF;varying float vA;varying float vG;\nfloat dHash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}\n'+hinten(sh.fragmentShader.replace('#include <map_fragment>','if(vF<dHash(gl_FragCoord.xy))discard;vec4 tq=texture2D(map,vUv);diffuseColor.rgb=tq.rgb/max(tq.a,.2)*vGf;diffuseColor.a=tq.a*vA;vec3 vor=diffuseColor.rgb;').replace('#include <specularmap_fragment>','diffuseColor.rgb=mix(vor,diffuseColor.rgb,vG);\n#include <specularmap_fragment>'))};
@@ -92,7 +92,7 @@ function grasBacken(k){const F=halme(40+k,[190,150,140,170][k],1.05,{h0:.1,h1:[.
 function fruchtBacken(art,mo){const h=FR.hoehe(art,mo);if(FR.stoppel(art,mo)||!(h>=.3)){MA[ART[art]].set(1,0,1e6,1);return}const M0=FR.MASS[art],G=new THREE.Group(),w=M0.L+2;for(let i=0;i<5;i++){const p=FR.patch(art,mo,i%3,0),m=new THREE.Mesh(p.geo,FR.BILDMAT);m.position.set((i-2)*.23,0,(i%2)*.5-.25);m.scale.setScalar(.92+.16*((i*7)%5)/4);G.add(m)}zelle(ART[art],G,w,h*1.3);MA[ART[art]].set(w,h*1.3,82,0)}
 function buschBacken(n){const t=W.TYP[n];if(!t)return;if(!t.mass){const b=new THREE.Box3();for(const im of t.ims){im.geometry.computeBoundingBox();b.union(im.geometry.boundingBox)}t.mass=[2*Math.max(-b.min.x,b.max.x)*1.02,b.max.y*1.02]}const G=new THREE.Group();// Winter: Laub fällt in groben Stücken weg, darum mehrere gedrehte Lagen übereinander
   const kahl=JL.monat>10||JL.monat<4;for(let k=0;k<(kahl?3:1);k++)for(const im of t.ims){const m=new THREE.Mesh(im.geometry,im.material);m.rotation.y=k*1.1;m.position.set(k*.17,0,k*3.1);G.add(m)}zelle(BUSCH[n],G,t.mass[0],t.mass[1]);MA[BUSCH[n]].set(t.mass[0],t.mass[1],0,0)}
-S.monat=function*(mo){if(!grp)return;for(const a in ART){fruchtBacken(a,mo);yield}for(const n in BUSCH){buschBacken(n);yield}for(const c of ZE.values())c.feld=-1;mitJahr();W.neu()};
+S.monat=function*(mo){if(!grp)return;for(const a in ART){fruchtBacken(a,mo);yield}for(const n in BUSCH){buschBacken(n);yield}for(const c of ZE.values())c.feld=-1;mitJahr();lx=1e9;W.neu()};
 // Wuchs im Jahr: im Winter niedergedrückt, im Frühsommer am höchsten
 const HOCH=[0,.55,.5,.6,.75,.95,1.08,1.05,1,.95,.85,.72,.6];let jahrH=1;function mitJahr(){jahrH=HOCH[JL.monat]}
 // ---------- Plätze: Zellen von 20 m, Reihenfolge überall gleichmäßig verteilt (goldener Schnitt in 2D), Rang = Nummer/Anzahl ----------
@@ -100,7 +100,7 @@ const ZG=20,NZ=400,ZE=new Map(),fc=[0,0,0];
 function platz(x,z,rang,A,o){const b=R0.belag(x,z);if(b===BC.STR||b===BC.WASSER)return 0;
   const f=R0.ackerAn(x,z);let v=0,h=1,farbe=0;
   if(f){// Feld: Büschel der Frucht, nie in einer Fahrgasse; am Rand bleibt mehr stehen (ausgefranst)
-    const e=W.stand(f);if(!e||e.st||!(e.h>=.3)||R0.gasseAn(f,x,z))return 0;const fs=R0.FS[R0.oBE(x,z)];v=ART[e.a];if(fs<(v===4?118:142))return 0;h=(v===5?.8:.86)+(v===5?.22:.34)*R0.zufall(((x*31|0)*7919^(z*31|0)*104729)>>>0)();farbe=8355711;if(fs<215){rang*=v===4?.13:.25;farbe=8355710}}
+    const e=W.stand(f);if(!e||e.st||!(e.h>=.3)||R0.gasseAn(f,x,z))return 0;const fs=R0.FS[R0.oBE(x,z)];v=ART[e.a];if(fs<(v===4?118:142))return 0;h=(v===5?.8:.86)+(v===5?.22:.34)*R0.zufall(((x*31|0)*7919^(z*31|0)*104729)>>>0)();farbe=8355711;if(fs<215){rang*=.13;farbe=8355710}}
   else{if(b>0&&b<BC.WIESE||W.imHaus(x,z)||R0.SCHILF.dicht(x,z)>.35)return 0;const wa=R0.wegAbst(x,z);if(wa<1.7||R0.strasseAn(x,z,1.2)&&b!==BC.GARTEN)return 0;const F=R0.waldAn(x,z);
     if(F>.55&&(JL.monat===12||JL.monat<3))return 0;const di=W.bodenFarbe(x,z,fc),rnd=fbm(x/9+7,z/9-4,2);let d=(1-di*.95);if(F>.55)d*=F>.62?.1:.35;if(R0.imMoor(x,z))d*=.55;else if(b===BC.GARTEN||b===BC.PLATZ)d*=.5;if(rang>d*1.02)return 0;rang/=Math.max(.2,d);
     for(const q of FREI)if((x-q[0])**2+(z-q[1])**2<q[2]*q[2])return 0;

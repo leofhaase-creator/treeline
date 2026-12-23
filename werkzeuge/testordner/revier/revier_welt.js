@@ -273,7 +273,7 @@ function deckeBauen(){const P=[],K2=[],ix=[],w=R0.BE.w,id=MASKE.id,FS=R0.FS,at=(
       vec3 c=vD.rgb*(.74+.5*n1)*(uDh<.9?.86+.28*n2:1.)*(1.-.2*(1.-re)*rk)*(.965+.05*rb);
       if(vE.y>.5)c=mix(c,vec3(.36,.46,.14),.35*(1.-smoothstep(.3,.62,n1)));
       float ga=rvGasse(vV.y,.1+fw*.75)*(1.-smoothstep(.5,2.6,fw)*.75);c=mix(c,c*.5+vec3(.05,.04,.02),ga*.8*ob);
-      if(ob<.5){float st=vn(vec2(vV.x*3.1+vV.y*2.7,vD.w*2.))*.6+vn(vec2((vV.x+vV.y)*9.,vD.w*3.))*.4;c*=uDh<.9?(.6+.42*vD.w)*(.78+.42*st):(.42+.5*vD.w)*(.7+.55*st);}
+      if(ob<.5){float st=vn(vec2(vV.x*3.1+vV.y*2.7,vD.w*2.))*.6+vn(vec2((vV.x+vV.y)*9.,vD.w*3.))*.4;if(uDh<.9){float u=vV.x+vV.y,fu=1.-smoothstep(.02,.09,fwidth(u));st=mix(st,vn(vec2(u*24.,vD.w*1.6))*.65+vn(vec2(u*61.,vD.w*2.6))*.35,.75*fu);}c*=uDh<.9?(.58+.44*vD.w)*(.66+.62*st):(.42+.5*vD.w)*(.7+.55*st);}
       if(ob<.5&&dd<(uDh<.9?26.+10.*dh:uDe.y*.5+8.*dh))discard;c*=mix(.8,1.,smoothstep(uDe.y*.5,uDe.z,dd));diffuseColor.rgb=c;`)};
   m.customProgramCacheKey=()=>'revier-decke';const me=FRU.decke=new THREE.Mesh(g,m);me.frustumCulled=false;me.receiveShadow=false;me.matrixAutoUpdate=false;grp.add(me);B.stat.decke=ix.length/3}
 // ---------- Nachsortieren: nur Sichtbares in die Instanzen ----------

@@ -12,7 +12,7 @@ let fest=null;{const _u=updateAnimals;updateAnimals=function(dt){if(!fest)return
 // Kamera nach dem Spieltakt festhalten
 {const _b=updateBdc;updateBdc=function(){const r=_b.apply(this,arguments);if(fest){const p=fest;cam.position.set(p[1],heightAt(p[1],p[2])+p[5],p[2]);cam.rotation.set(p[4],p[3],0,'YXZ');if(cam.fov!==p[6]){cam.fov=p[6];cam.updateProjectionMatrix()}cam.updateMatrixWorld();rifle.visible=false}return r}}
 window.__stell=(p,wild)=>{fest=p;PL.onFoot=true;PL.x=p[1];PL.z=p[2];yaw=p[3];pitch=p[4];REVIER.HAUS.stand=null;if(wild)__wild(p[1],p[2],p[3]);for(let i=0;i<400;i++){__bild();if(i>5&&!REVIER.WELTB.Q.length&&!(REVIER.WELTB.arbeitet&&REVIER.WELTB.arbeitet()))break}for(let i=0;i<6;i++)__bild()};
-window.__setz=p=>{fest=p;PL.x=p[1];PL.z=p[2]};
+window.__setz=p=>{fest=p;yaw=p[3];PL.x=p[1];PL.z=p[2]};
 window.__los=()=>{fest=null};
 // Grafikspeicher (MB), gerechnet aus allen Formen, Bildern und Zeichenflächen der Szene
 window.__speicher=()=>{const G=new Set(),T=new Set(),A=new Set();let b=0,tx=0;const bild=t=>{if(!t||!t.isTexture||T.has(t))return;T.add(t);const i=t.image;if(!i)return;const w=i.width||i.videoWidth||0,h=i.height||0,k=t.format===THREE.LuminanceFormat?1:4;tx+=w*h*k*(t.generateMipmaps?1.333:1)};const at=a=>{const q=a&&a.isInterleavedBufferAttribute?a.data:a;if(!q||A.has(q))return;A.add(q);b+=q.array.byteLength};
