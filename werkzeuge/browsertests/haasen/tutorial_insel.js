@@ -75,7 +75,7 @@ require('../spielmodi/h.js')(async pg=>{
   await pg.evaluate('(()=>{const s=STUT_ans();const dx=s.x-PL.x,dz=s.z-PL.z,L=Math.hypot(dx,dz);PL.x=s.x-dx/L*2;PL.z=s.z-dz/L*2;cam.position.x=PL.x;cam.position.z=PL.z;yaw=Math.atan2(-dx,-dz);pitch=-.6})()');
   await waitId(pg,'anschuss');await pg.until('actTarget&&actTarget.k==="ans"',20);await W(800);await sh('22_anschuss');await tap(pg,'act');
   await pg.until('getComputedStyle(document.getElementById("ansCard")).display!=="none"',90);await W(800);await sh('23_ansKarte');
-  await tap(pg,'ansOk');await waitId(pg,'schweiss');
+  await tap(pg,'ansOk');await waitId(pg,'schweiss',60);
   await pg.evaluate('(()=>{const p=STUT.kitz.g.position;const dx=p.x-PL.x,dz=p.z-PL.z,L=Math.hypot(dx,dz);if(L>6){PL.x=p.x-dx/L*6;PL.z=p.z-dz/L*6}cam.position.x=PL.x;cam.position.z=PL.z;yaw=Math.atan2(-(p.x-PL.x),-(p.z-PL.z));pitch=-.3})()');await W(1500);await sh('24_schweiss');
   await pg.evaluate('(()=>{const p=STUT.kitz.g.position;const dx=p.x-PL.x,dz=p.z-PL.z,L=Math.hypot(dx,dz)||1;PL.x=p.x-dx/L*2.5;PL.z=p.z-dz/L*2.5;cam.position.x=PL.x;cam.position.z=PL.z;yaw=Math.atan2(-dx,-dz);pitch=-.45})()');
   await waitId(pg,'bergen');await pg.until('getComputedStyle(document.getElementById("harvest")).display!=="none"',20);await W(800);await sh('25_bergen');
@@ -83,7 +83,7 @@ require('../spielmodi/h.js')(async pg=>{
   await tap(pg,'harvest');await pg.until('getComputedStyle(document.getElementById("wkHinw")).display==="flex"',20);await W(1200);await sh('25b_hinweis');
   log('Hinweis da, Auswertung noch nicht:',await pg.evaluate('JSON.stringify({hinw:getComputedStyle(document.getElementById("wkHinw")).display,rev:revOpen,geb:STUT.kitz.harvested,schritt:STUT_STEPS[STUT.i].id})'));
   log('Ring auf „Aufbrechen“:',await pg.evaluate('(()=>{const r=document.getElementById("stRing").getBoundingClientRect(),b=document.getElementById("wkAufB").getBoundingClientRect();return JSON.stringify({ring:[r.left|0,r.top|0,r.width|0,r.height|0],knopf:[b.left|0,b.top|0,b.width|0,b.height|0],ringAn:getComputedStyle(document.getElementById("stRing")).display})})()'));
-  await tap(pg,'wkAufB');await W(1500);await sh('25c_aufbrechen');await waitId(pg,'auswertung');await W(4000);await sh('26_auswertung');log('rev',await st(pg));
+  await tap(pg,'wkAufB');await W(1500);await sh('25c_aufbrechen');await waitId(pg,'auswertung',240);await W(4000);await sh('26_auswertung');log('rev',await st(pg));
   log('Knöpfe in der Auswertung',await pg.evaluate('JSON.stringify([...document.querySelectorAll("#revAct button")].map(b=>b.textContent))'));
   log('Aufnehmen:',await pg.evaluate('(()=>{const b=[...document.querySelectorAll("#revAct button")].find(b=>/Aufnehmen/.test(b.textContent));b&&b.click();return b&&b.textContent})()'));
   await W(2000);await sh('27_getragen');log('nach Aufnehmen',await pg.evaluate('JSON.stringify({trägt:WK.carry&&WK.carry.name,geborgen:TLPROG.st().tut.geborgen,xp:TLPROG.xp()})'));

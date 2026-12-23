@@ -7,6 +7,9 @@ const MODUSWAHL=(()=>{
 const rev=!!window.TL_REVIER,NAME={revier:'Revier Haasenbrück',frei:'Freie Jagd',story:'Story-Modus'},ordner=location.pathname.replace(/[^/]*$/,''),ziel=(/[?&]modus=(frei|story)(&|$)/.exec(location.search)||[])[1]||null;
 const jetzt=()=>rev?'revier':TLMODUS.modus==='story'?'story':TLMODUS.modus==='frei'?'frei':null;
 const css=document.createElement('style');css.textContent=`
+#wkCarry button{min-height:44px;flex:none;white-space:nowrap}
+/* Handy quer: Knopf unter Urkunde und langen Fenstern bleibt sichtbar, ohne zu scrollen */
+@media (max-height:500px){#tlBox>.tlRow:last-child{position:sticky;bottom:-24px;z-index:2;padding:8px 0 24px;background:rgba(20,18,15,.92);border-radius:12px}}
 #mwKnopf{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 56px);top:max(12px,env(safe-area-inset-top));z-index:9;display:block;min-height:44px;padding:0 18px;border-radius:12px;background:rgba(16,18,15,.55);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff6ea;font:600 17px 'Barlow Condensed',sans-serif;cursor:pointer;white-space:nowrap}
 body.optic #mwKnopf,body.drive #mwKnopf,body.wkov #mwKnopf,body.rvLeise #mwKnopf,body.stOn #mwKnopf{display:none}
 .mwGross{display:block;width:100%;margin-top:12px;text-align:left;padding:16px 18px 15px;border-radius:14px;border:1px solid rgba(220,240,190,.6);background:linear-gradient(90deg,rgba(38,84,44,.88),rgba(52,104,58,.55));color:#fff6ea;font:400 16px/1.3 'Barlow Condensed',sans-serif;cursor:pointer}

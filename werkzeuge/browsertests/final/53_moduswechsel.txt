@@ -1,0 +1,8 @@
+// Revier → Story → Revier über den Knopf „Modus“; jeder Modus behält sein Geld. Danach Urkunde im Revier (Bild)
+const q=e=>S.pg.evaluate(e),o=[];const st=()=>q("JSON.stringify([location.search,typeof REVIER!=='undefined',SH.money,JL.monat])");
+await q("SH.money=4321;shopSave();saveNow('t');1");o.push(await st());
+await q("document.getElementById('mwKnopf').click()");await W(700);await q("document.getElementById('tlmStory').click()");await W(3000);
+await S.pg.until("location.search.indexOf('revier')<0&&typeof started!=='undefined'&&started&&SAVE.gateDone&&typeof STUT!=='undefined'",60).catch(e=>o.push('Zeit'));await W(3000);o.push(await st()+' Tutorial '+await q("STUT.on"));await S.bild('story');
+await q("document.getElementById('mwKnopf').click()");await W(700);await q("document.getElementById('tlmRevier').click()");await W(3000);
+await S.pg.until("location.search.indexOf('revier')>0&&typeof started!=='undefined'&&started&&SAVE.gateDone&&REVIER.WELTB.erst",60).catch(e=>o.push('Zeit'));await W(2000);o.push(await st());
+await q("STUT.on=true;TLPROG.st().tut.fertig=0;STUT_urkunde()");await W(2500);await S.bild('urkunde');o.push('Urkunde '+await q("JSON.stringify([...document.querySelectorAll('#tlBox button')].map(b=>{const r=b.getBoundingClientRect();return [b.textContent,Math.round(r.top),Math.round(r.height),innerHeight]}))"));return o.join('\n')+S.pg.fehler()

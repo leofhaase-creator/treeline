@@ -10,7 +10,7 @@ for k,f in TEX.items():
     a=np.asarray(Image.open('daten/'+f+'.jpg').convert('RGB'),float)/255;farbe[k]=(a**2.2).mean((0,1))
 def innen(c):
     x,y,z=c.T
-    hoehe=np.where(np.abs(x)<7.2,12.2-np.abs(x)*.62,6.1-np.abs(z)*.55)      # grob unter dem Dach
+    hoehe=np.where(np.abs(x)<7.2,12.4-np.abs(x)*.78,6.1-np.abs(z)*.55)      # grob unter dem Dach
     raum=((np.abs(x)<7.2)&(np.abs(z)<5.62))|((x<-7)&(x>-15.12)&(z>-4.12)&(z<3.72))|((x>7)&(x<14.52)&(z>-4.52)&(z<4.72))
     return raum&(y>.62)&(y<hoehe-.55)
 out=[]

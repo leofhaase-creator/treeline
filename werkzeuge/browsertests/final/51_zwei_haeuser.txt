@@ -1,0 +1,4 @@
+// Zwei fertige eigene Schlachthäuser für ../revier4/haus_nutzen.txt (nach 39_start und revier4/helfer)
+return await S.pg.evaluate(()=>{const D=REVIER.HANDEL,P=[];SH.vehicles=['quad','carry','truck'];SH.money=50000;shopSave();vehSync();STUT.on=TUT.on=false;for(const f of REVIER.FL)REVIER.besitz.add(f.id);if(!BAU.plaene.includes('schlachthaus'))BAU.plaene.push('schlachthaus');
+for(let x=-150;x<60&&P.length<2;x+=5)for(let z=20;z<200&&P.length<2;z+=5)if(!BAU.gueltig('schlachthaus',x,z,0)){P.push([x,z]);BAU.obj.push({id:'h'+x+z,typ:'schlachthaus',x,z,yaw:0,holz:0,fertig:false});saveSoon('baustelle')}
+for(const h of D.S.haus){h.m=[20,20,20];h.pv=h.m.slice();h.f=true}return JSON.stringify([D.S.haus.length,P])})
