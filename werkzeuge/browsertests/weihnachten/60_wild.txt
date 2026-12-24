@@ -1,0 +1,4 @@
+// Schritt 6: Wild je Fläche (Heimat), Mittel aus 5 neuen Ständen im Oktober; reife Böcke im Waldstück; Austritt abends. Läuft alt (8001) und neu (8000)
+return await S.pg.evaluate(`(()=>{const SP=REVIER.SPIEL,T={},N=5;let bo=0,frei=0,fl=0,ak={};paused=true;JL.setzen(10,1);for(let n=0;n<N;n++){SP.laden(null);tdSet(1140,true);for(const a of WB.ARTEN){const z=SP.zaehlen(a);T[a]=T[a]||{};for(const k in z)T[a][k||'fremd']=(T[a][k||'fremd']||0)+z[k]/N}
+ for(const g of SP.g)if(g.a==='h'&&SP.gebiet(g.hx,g.hz)==='wald'){for(const i of g.ids){const x=WB.stueck(i),k=WB.kk(x)+' '+WB.klasse(x);ak[k]=(ak[k]||0)+1/N;if(WB.kk(x)==='rehbock'&&(JL.abs()-x.b)/12>=5)bo+=1/N}for(let i=0;i<10;i++){const p=SP.platz(g);fl++;if(REVIER.waldAn(p[0],p[1])<.45)frei++}}}
+ for(const a in T)for(const k in T[a])T[a][k]=Math.round(T[a][k]*10)/10;paused=false;return JSON.stringify({T,summe:WB.S.l.length,reifeBoecke:bo,klassen:ak,abendsFrei:(frei/fl).toFixed(2)},null,0)})()`)+S.pg.fehler()

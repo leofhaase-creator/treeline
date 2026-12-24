@@ -1,0 +1,8 @@
+// Schritt 2: Wärmebild mit allen Arten auf 30, 100 und 200 m. window.__wb = {min, x, z, y, fovs, arten, name}
+const c=await S.pg.evaluate("window.__wb||{}"),V={x:c.x??44,z:c.z??-40,y:c.y??0,p:c.p??0,h:c.h??3.2},o=[];
+await S.pg.evaluate(`__hud(false);paused=false;window.__tn=window.__tn||thermalNow;thermalNow=()=>true;__zeit(${c.mon||9},${c.min||60})`);
+const reihen=c.reihen||[['a',['rehbock','ricke','kitz','hirsch','alttier','damhirsch']],['b',['damtier','keiler','bache','frischling','fuchs','hirschkalb']]];
+for(const d of c.d||[30,100,200])for(const [n,A] of reihen){const f=c.fov||({30:26,100:8.5,200:4.4})[d],sp=f*1.35/57.3/A.length;
+ const P=Object.assign({},V,{fov:f});await S.pg.evaluate(`__kam(${JSON.stringify(P)});__wild(${JSON.stringify(V)},${JSON.stringify(A)}.filter(k=>KINDS[k]).map((k,i,L)=>[k,${d},((L.length-1)/2-i)*${sp}]));{const y=animals.reduce((s,a)=>s+a.g.position.y+.6,0)/animals.length,e=heightAt(${V.x},${V.z})+${V.h};__kam(Object.assign(${JSON.stringify(P)},{p:Math.atan2(y-e,${d})}))}`);
+ await S.pg.until("!window.REVIER||!REVIER.WELTB.Q.length",30).catch(()=>0);for(let i=0;i<5;i++)await W(600);await S.bild('w'+(c.name||'')+'_'+d+n)}
+o.push(await S.pg.evaluate("animals.map(a=>a.kk||a.kind).join()"));await S.pg.evaluate('thermalNow=__tn;1');return o.join('\n')+S.pg.fehler()

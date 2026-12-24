@@ -159,7 +159,7 @@ function* baumPlan(T){const rnd=R0.kZufall(T.i,T.j,1),x0=WE.x0+T.i*K,z0=WE.z0+T.
   const birke=(x,z,s)=>{add('Birke-'+(1+Math.floor(rnd()*2)),x,z,s,rnd()*6.28);if(innen)gr.push([x,z,.13*s,s*2])};
   const baum=(x,z,sk)=>{const t=!sk&&rnd()<.02&&TYP.Teebaum_M_LOD2,n=t?(rnd()<.55?'Teebaum_M_LOD2':'Teebaum_Y_LOD2'):BAEUME[Math.floor(rnd()*BAEUME.length)],s=t?.95+rnd()*.35:(sk||2+rnd()*.9),r=rnd()*6.28;add(n,x,z,s,r);if(innen)gr.push([x,z,t?.18:.22*s,t?.6*s:s*.9])};
   const busch=(x,z)=>{const s=1.1+rnd();add(rnd()<.14?'Hedge-01':BUESCHE[Math.floor(rnd()*5)],x,z,s,rnd()*6.28);if(innen)gr.push([x,z,.75*s,-1])};
-  for(let z=0;z<K;z+=st){for(let x=0;x<K;x+=st){const px=x0+x+rnd()*st*.95,pz=z0+z+rnd()*st*.95,a=rnd(),b=rnd(),c=rnd(),f=R0.waldAn(px,pz);if(px>x0+K||pz>z0+K)continue;const bl=R0.belag(px,pz),nr=innen?R0.flaecheNr(px,pz):9;
+  for(let z=0;z<K;z+=st){for(let x=0;x<K;x+=st){const px=x0+x+rnd()*st*.95,pz=z0+z+rnd()*st*.95,a=rnd(),b=rnd(),c=rnd(),f=R0.waldAlt(px,pz);if(px>x0+K||pz>z0+K)continue;const bl=R0.belag(px,pz),nr=innen?R0.flaecheNr(px,pz):9;
       if(bl&&!(bl>=BC.WIESE&&bl<80)||R0.lotAn(px,pz,1.5)||R0.platzAn(px,pz,3)||Math.hypot(px-ISLE.lodge.x-4,pz-ISLE.lodge.z)<30||ISLE.kanz.some(k=>Math.hypot(px-k.x,pz-k.z)<6)||versperrt(px,pz)||R0.wegAbst(px,pz)<2.9||R0.strasseAn(px,pz,3.5))continue;
       const nb=(p,q)=>!R0.belag(p,q)&&!versperrt(p,q)&&R0.wegAbst(p,q)>2.6;
       if(nr===4){// Moor: Birken in Gruppen, sonst einzelne kleine Birken und Büsche
@@ -169,7 +169,19 @@ function* baumPlan(T){const rnd=R0.kZufall(T.i,T.j,1),x0=WE.x0+T.i*K,z0=WE.z0+T.
       else if(f>.55){const rand=f<.64;if(a<(rand?.5:.86))baum(px,pz,rand?1.35+rnd()*1.1:0);if(b<(rand?.75:.42)){const bx=px+(c-.5)*5,bz=pz+(rnd()-.5)*5;if(nb(bx,bz))busch(bx,bz)}}
       else if(f>.43){if(a<.5)busch(px,pz);else if(a<.56)baum(px,pz,.8+rnd()*.7)}else if(a<.01&&!R0.feldAn(px,pz))rnd()<.4?busch(px,pz):baum(px,pz)}yield}
   for(const [n,x,z,s,r] of FEST.get(T.k)||[]){add(n,x,z,s,r);if(innen)gr.push(/^Tree/.test(n)?[x,z,.22*s,s*.9]:[x,z,.75*s,-1])}
-  return {by,gr,rnd,innen}}
+  if(innen)lichten(x0,z0,by,gr);return {by,gr,rnd,innen}}
+// Lichtungen und Schneisen: Der Plan oben rechnet mit dem alten Wald, damit alle übrigen Bäume genau dort stehen bleiben, wo sie immer standen (auch neben gebauten Hochsitzen).
+// Hier fallen nur die Bäume in den offenen Stellen weg, dafür kommen Büsche und Jungwuchs am Rand und einzelne alte Bäume auf die Lichtungen.
+const SICHT=[92,-72,-46,-86];                                             // Kanzel Waldlichtung → Eichenlichtung bleibt frei
+function lichten(x0,z0,by,gr){let nah=false;for(let z=0;z<=K&&!nah;z+=20)for(let x=0;x<=K;x+=20)if(R0.offen(x0+x,z0+z)<14){nah=true;break}if(!nah)return;
+  const weg=new Set(),rd=R0.kZufall(Math.round(x0/K)+900,Math.round(z0/K),7);for(const n in by){const b=/^Bush|^Hedge|^Busch/.test(n);by[n]=by[n].filter(e=>{const v=R0.offen(e[0],e[1]),raus=v<(b?.5:3.2);if(raus)weg.add(e[0]+','+e[1]);return !raus})}
+  for(let i=gr.length-1;i>=0;i--)if(weg.has(gr[i][0]+','+gr[i][1]))gr.splice(i,1);
+  const neu=(n,x,z,s,m)=>{(by[n]=by[n]||[]).push([x,z,s,rd()*6.28]);gr.push(m?[x,z,.22*s,s*.9]:[x,z,.75*s,-1])};
+  const[ax,az,bx,bz]=SICHT,L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,blick=(x,z)=>{const t=(x-ax)*ux+(z-az)*uz;return t>0&&t<L+34&&Math.abs((x-ax)*uz-(z-az)*ux)<17};
+  for(let z=0;z<K;z+=3.4)for(let x=0;x<K;x+=3.4){const px=x0+x+rd()*3.4,pz=z0+z+rd()*3.4,p=rd(),q=rd(),v=R0.offen(px,pz);if(v>7||px>x0+K||pz>z0+K||R0.waldAlt(px,pz)<.5||R0.belag(px,pz)||R0.wegAbst(px,pz)<3.2||R0.platzAn(px,pz,3)||versperrt(px,pz)||ISLE.kanz.some(k=>Math.hypot(px-k.x,pz-k.z)<8)||R0.ALTBAU.some(o=>Math.hypot(px-o[0],pz-o[1])<5))continue;
+    const tr=fbm(px/9+4,pz/9-6,2);
+    if(v>-1.2){if(blick(px,pz))continue;if(p<(tr>.5?.62:.2)){if(q<.72)neu(q<.1?'Hedge-01':BUESCHE[Math.floor(rd()*5)],px,pz,.7+rd()*.9);else neu(BAEUME[Math.floor(rd()*BAEUME.length)],px,pz,.4+rd()*.65,1)}}           // ausgefranster Rand: Büsche und Jungwuchs
+    else if(v<-9&&!blick(px,pz)){if(p<.02)neu(BAEUME[Math.floor(rd()*BAEUME.length)],px,pz,1.7+rd()*1.1,1);else if(p<.032)neu(BUESCHE[Math.floor(rd()*5)],px,pz,.6+rd()*.6)}}}          // einzelne Bäume auf der Lichtung
 B.baumPlan=baumPlan;B.FEST=FEST;
 function* baumGen(T){const {by,gr,rnd,innen}=yield* baumPlan(T);
   T.baum=yield* saetze(by,rnd);
@@ -308,7 +320,7 @@ function sortieren(){const cx=cam.position.x,cz=cam.position.z;L0.x=cx;L0.z=cz;L
 // ---------- Ort, Hütte, Tafel, Zäune, Pfähle ----------
 B.arbeitet=()=>!!(Q.length||lauf);B.haeuser=[];
 // Stellplätze der Lodge: dort wächst nichts
-B.stellAn=(x,z)=>!!R0.LODGE&&R0.LODGE.STELL.some(s=>Math.abs(x-s[0])<2.1&&Math.abs(z-s[1])<3.1);
+B.stellAn=(x,z)=>!!R0.PARKPLATZ&&R0.PARKPLATZ.kahl(x,z);
 B.hausAn=(x,z,m)=>{m=m||0;for(const h of B.haeuser)if(Math.abs(x-h.x)<h.w/2+m&&Math.abs(z-h.z)<h.d/2+m)return h;return null};
 function hausMasse(){for(const l of R0.ORT.lots){const w=[11.2,13.2,9.6,13.6][l.form],d=[8.6,9.2,9,8.8][l.form],seite=l.nr%2?1:-1;l.gx=l.form===1?l.hx-seite*(w/2-2.6):seite>0?l.x1-3.6:l.x0+3.6;l.hx=l.form===1?l.hx:l.hx-seite*2.2;if(l.form!==1)l.hx=Math.max(l.x0+w/2+(seite<0?6.2:1.6),Math.min(l.x1-w/2-(seite>0?6.2:1.6),l.hx));if(l.form===1)l.gx=seite>0?Math.min(l.x1-2.4,l.hx+w/2+2.8):Math.max(l.x0+2.4,l.hx-w/2-2.8);B.haeuser.push({x:l.hx,z:l.hz,w,d,h:[7.2,5.2,8,8.6][l.form],l});l.gar=l.form!==1;if(l.gar)B.haeuser.push({x:l.gx,z:l.hz-l.sg*.4,w:3.4,d:6,h:2.9,l,g:1})}}
 function instanzen(geos,L,opt){opt=opt||{};const o=[];for(const k in geos){const im=new THREE.InstancedMesh(geos[k],opt.mat&&opt.mat[k]||M.MAT[k],L.length);L.forEach((q,i)=>{dm.position.set(q[0],q[1],q[2]);dm.rotation.set(q[4]||0,q[3]||0,q[5]||0,'YXZ');dm.scale.setScalar(1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);if(k==='lack'&&q[6]!=null)im.setColorAt(i,new THREE.Color(q[6]))});im.frustumCulled=false;im.castShadow=!!opt.schatten;im.receiveShadow=true;o.push(im)}return o}
@@ -352,15 +364,15 @@ function grenzen(){if(B.grenzG){grp.remove(B.grenzG);B.grenzG.traverse(o=>{if(o.
 function lodgeSchild(){const an=R0.besitz.has('guts');if(!B.lodgeS){if(!an)return;const p=R0.PLAETZE.find(p=>p.id==='lodge'),x=p.x+9.5,z=p.z-p.d/2-1.6,s=B.lodgeS=M.holzschild('Hier entsteht später','deine Jagdlodge');s.position.set(x,heightAt(x,z)-.06,z);s.rotation.y=Math.PI-.12;s.traverse(o=>{o.castShadow=o.isMesh});grp.add(s)}B.lodgeS.visible=an}
 // Wechsel der Sauen: schmaler, festgetretener Pfad am Boden (ein Netz für alle)
 function wechselBauen(){const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d'),im=x.createImageData(64,128);for(let j=0;j<128;j++)for(let i=0;i<64;i++){const u=Math.abs(i/63-.5)*2,n=vnoise(i/7,j/7)*.5+vnoise(i/3,j/3+5)*.3,o=(j*64+i)*4,h=.55+n*.5;im.data[o]=92*h;im.data[o+1]=70*h;im.data[o+2]=46*h;im.data[o+3]=255*Math.max(0,Math.min(1,(1-u)*1.9-.15-n*.5))*.92}x.putImageData(im,0,0);
-  for(let k=0;k<9;k++){const a=22+(k*13)%21,b=8+k*14;x.fillStyle='rgba(26,17,9,.55)';for(const s of [-1,1]){x.beginPath();x.ellipse(a+s*2.3,b,1.7,4,s*.16,0,6.3);x.fill()}}const t=new THREE.CanvasTexture(c);t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;const p=[],u=[],n=[],ix=[];
+  for(let k=0;k<9;k++){const a=22+(k*13)%21,b=8+k*14;x.fillStyle='rgba(26,17,9,.55)';for(const s of [-1,1]){x.beginPath();x.ellipse(a+s*2.3,b,1.7,4,s*.16,0,6.3);x.fill()}}const t=deckTex(c,true);const p=[],u=[],n=[],ix=[];
   for(const w of R0.WECHSEL){const l=R0.glatt(w.l,1.2);let s=0,o=-1;for(let i=0;i<l.length;i++){const a=l[Math.max(0,i-1)],b=l[Math.min(l.length-1,i+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,br=.36+.12*vnoise(i/5,3);if(i)s+=Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]);if(R0.wegAbst(l[i][0],l[i][1])<1.7){o=-1;continue}
       const q=p.length/3;for(const e of [-1,0,1]){const X=l[i][0]+nx*br*e,Z=l[i][1]+nz*br*e;p.push(X,heightAt(X,Z)+.03,Z);u.push((e+1)/2,s/1.6);n.push(0,1,0)}if(o>=0)for(const e of [0,1])ix.push(o+e,o+e+1,q+e,q+e,o+e+1,q+e+1);o=q}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setIndex(ix);const m=B.wechselM=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));m.receiveShadow=true;m.renderOrder=1;grp.add(m)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setIndex(ix);const m=B.wechselM=new THREE.Mesh(g,new THREE.MeshLambertMaterial({...t,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));m.receiveShadow=true;m.renderOrder=1;grp.add(m)}
 function tafelBauen(){const L=ISLE.lodge,t=B.tafel=M.reviertafel(),x=L.x-11.5,z=L.z+7;t.position.set(x,heightAt(x,z)-.05,z);t.rotation.y=.55;grp.add(t);B.tafelPos={x,z}}
 // ---------- Licht am Abend ----------
 let lichtT=0;
 function licht(){const d=typeof dayT==='number'?dayT:0,a=smooth(-.05,.45,d);M.MAT.licht.emissiveIntensity=a*1.6;LAMP_AN(a);
-  B.MATW.color.setRGB(1,1,1);const fc=scene.fog.color;for(const k of B.ketten)k.position.set(cam.position.x*.62,0,cam.position.z*.62);for(const k of B.ketten)k.material.color.copy(fc).multiplyScalar(k.userData.mi).lerp(TMPC.setRGB(fc.g*.62,fc.g*.78,fc.b*.85),.35)}
+  B.MATW.color.setRGB(1,1,1);const fc=scene.fog.color;for(const k of B.ketten)k.position.set(cam.position.x*.62,0,cam.position.z*.62);for(const k of B.ketten)k.material.color.copy(fc).multiplyScalar(k.userData.mi).lerp(TMPC.setRGB(fc.g*.62,fc.g*.78,fc.b*.85),.35).lerp(fc,nebI)}   // im Dunst verschwinden die Hügel am Horizont
 const TMPC=new THREE.Color();
 // ---------- Moor: dunkle Wasserlöcher und Morgennebel ----------
 function moorBauen(){const p=[],u=[],ix=[];for(const k of R0.KOLKE){const V2=k.p.map(q=>new THREE.Vector2(k.x+(q[0]-k.x)*1.3,k.z+(q[1]-k.z)*1.3)),T=THREE.ShapeUtils.triangulateShape(V2,[]),o=p.length/3;for(const v of V2){p.push(v.x,R0.MW,v.y);u.push(v.x,v.y)}for(const t of T)ix.push(o+t[0],o+t[1],o+t[2])}
@@ -373,16 +385,18 @@ function moorBauen(){const p=[],u=[],ix=[];for(const k of R0.KOLKE){const V2=k.p
       vec3 him=vec3(.6);
       #endif
       gl_FragColor.rgb=mix(vec3(.028,.024,.016)*(.4+dot(him,vec3(.6))),him,fr);\n#include <fog_fragment>`)};m.customProgramCacheKey=()=>'revier-wasser';
-  const me=new THREE.Mesh(g,m);me.renderOrder=1;me.matrixAutoUpdate=false;grp.add(me);B.wasser=me;
-  // Nebelbänke: weiche, flache Schwaden, die langsam ziehen
-  const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');for(let i=0;i<26;i++){const r=R0.zufall(40+i),px=24+r()*80,py=24+r()*22,ra=10+r()*18,gr=x.createRadialGradient(px,py,0,px,py,ra);gr.addColorStop(0,'rgba(255,255,255,.2)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,64)}
-  B.nebM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:0,depthWrite:false,fog:false,side:THREE.DoubleSide});B.nebG=new THREE.Group();const rn=R0.zufall(77),pg=new THREE.PlaneGeometry(1,1);for(let i=0;i<34;i++){let nx=0,nz=0;for(let t=0;t<30;t++){nx=-90+rn()*560;nz=340+rn()*410;if(R0.imMoor(nx,nz)&&R0.waldAn(nx,nz)<.5)break}const s=new THREE.Mesh(pg,B.nebM);s.scale.set(60+rn()*60,5+rn()*4.5,1);s.position.set(nx,R0.MW+1.6+rn()*1.4,nz);s.userData={x:nx,z:nz,p:rn()*6};s.renderOrder=5;B.nebG.add(s)}B.nebG.visible=false;grp.add(B.nebG)}
+  const me=new THREE.Mesh(g,m);me.renderOrder=1;me.matrixAutoUpdate=false;grp.add(me);B.wasser=me}
 // Stärke des Morgennebels (0…1): ab 4 Uhr, am dichtesten um 6 Uhr, um 9 Uhr weg
-B.nebel=()=>{const m=typeof TD!=='undefined'?TD.min/60:12;return smooth(3.6,5.4,m)*(1-smooth(7,9.2,m))};
-let nebI=0;
-function nebel(dt){const c=cam.position,n=B.nebel(),d=R0.imMoor(c.x,c.z)?R0.grenzAbst(c.x,c.z):-R0.grenzAbst(c.x,c.z),b=R0.BY.moor.b,q=Math.max(b.x0-c.x,0,c.x-b.x1,b.z0-c.z,c.z-b.z1),ziel=n*(R0.imMoor(c.x,c.z)?.55+.45*smooth(0,25,d):.55*(1-smooth(0,30,Math.max(q,-d))));nebI+=(ziel-nebI)*Math.min(1,dt*.7);
-  if(isIsle()&&scene.fog&&!(typeof LODGE!=='undefined'&&LODGE.in)){const f=MAPS.insel.fog;scene.fog.near=f[0]+(6-f[0])*nebI;scene.fog.far=f[1]+(150-f[1])*Math.pow(nebI,.6)}
-  const op=n*(1-smooth(260,420,q));B.nebG.visible=op>.02;if(B.nebG.visible){B.nebM.opacity=op*.95;B.nebM.color.copy(scene.fog.color).lerp(TMPC.setRGB(1,1,1),.5*Math.max(.1,scene.fog.color.g));const t=windU.value;for(const s of B.nebG.children){const e=s.userData,k=Math.hypot(e.x-c.x,e.z-c.z);s.visible=k>14;s.position.x=e.x+Math.sin(t*.03+e.p)*14;s.position.z=e.z+Math.cos(t*.024+e.p)*9;s.rotation.y=Math.atan2(c.x-s.position.x,c.z-s.position.z)}}}
+B.nebel=()=>{const m=typeof TD!=='undefined'?TD.min/60:12;return smooth(3.6,5.4,m)*(1-smooth(7,8.9,m))};
+// Grauer Dunst: Mit der Entfernung werden Farben blasser und Umrisse weicher (nur Farbe und Reichweite des normalen Szenen-Nebels, keine Flächen, kein Filter).
+// NEBEL[0/1] = Anfang und Ende bei voller Stärke; auf 200 m trübt der Dunst rund 40 %, auf 100 m rund 15 %. Übergang 70 m vor bis 35 m hinter der Moorgrenze.
+const NEBEL=[-30,500];let nebI=0;
+function nebel(dt){const c=cam.position,im=R0.imMoor(c.x,c.z),d=R0.moorAbst(c.x,c.z),ziel=B.nebel()*(im?.6+.4*smooth(0,30,d):.6*(1-smooth(0,70,d)));
+  B.nebZiel=ziel;nebI+=(ziel-nebI)*Math.min(1,dt*.7);if(nebI<.001)nebI=0;B.nebI=nebI;
+  if(isIsle()&&scene.fog&&!(typeof LODGE!=='undefined'&&LODGE.in)){const f=MAPS.insel.fog,k=Math.pow(nebI,.8);scene.fog.near=f[0]+(NEBEL[0]-f[0])*k;scene.fog.far=f[1]+(NEBEL[1]-f[1])*k}}
+// Farbe des Dunstes: das Himmelslicht am Horizont, entfärbt und immer etwas dunkler, bei wenig Tageslicht noch dunkler. Der Horizont selbst wird mit grau, darum leuchtet nichts.
+{const _a=applyDay;applyDay=function(){const r=_a.apply(this,arguments);if(nebI>0&&isIsle()&&!(typeof LODGE!=='undefined'&&LODGE.in)){const h=skyU.bot.value,L=h.r*.3+h.g*.59+h.b*.11,g=L*(.7+.24*Math.min(1,hemi.intensity/.95)),m=Math.max(h.r,h.g,h.b),k=Math.min(1,nebI*1.35)*.95;
+    h.lerp(TMPC.setRGB(Math.min(m,g*.975),Math.min(m,g*1.005),Math.min(m,g*1.03)),k);scene.fog.color.copy(h);skyU.top.value.lerp(TMPC,k*.35)}return r}}
 // ---------- Freigehaltene Plätze: Pflöcke mit Band · Kartenrand an der Landstraße: Sperre ----------
 function plaetzeBauen(){const G=B.platzG=new THREE.Group(),L=[],b=M.kasten();for(const p of R0.PLAETZE){if(p.eben)continue;const c=Math.cos(p.dreh),s=Math.sin(p.dreh),r=R0.zufall(p.w),e=[];for(const [a,d] of [[-1,-1],[1,-1],[1,1],[-1,1]])e.push([a*p.w/2,d*p.d/2]);for(let i=0;i<4;i++){const A=e[i],E=e[(i+1)%4],D=Math.hypot(E[0]-A[0],E[1]-A[1]),n=Math.max(1,Math.round(D/9));for(let k=0;k<n;k++){const u=A[0]+(E[0]-A[0])*k/n+(k?(r()-.5)*.8:0),v=A[1]+(E[1]-A[1])*k/n+(k?(r()-.5)*.8:0),x=p.x+u*c-v*s,z=p.z+u*s+v*c;if(R0.wegAbst(x,z)<2.2)continue;L.push([x,heightAt(x,z)-r()*.1,z,r()*3,(r()-.5)*.12,(r()-.5)*.12])}}}
   b.roll('holz',.028,.034,.85,0,.42,0,0xa88a5c,6);b.roll('matt',.034,.034,.13,0,.78,0,0xd8452a,6);for(const m of instanzen(b.geos(),L))G.add(m);

@@ -1,0 +1,11 @@
+// Helfer „Weihnachten“ (nach ../haasen/39_start, ../revier4/helfer, ../haasen/40_helfer): feste Kamera, Uhrzeit, Wild auf feste Entfernung, Oberfläche weg
+await S.pg.evaluate(`(()=>{if(window.__kam)return;window.__hud=an=>{let c=document.getElementById('ohneHud');if(!c){c=document.createElement('style');c.id='ohneHud';document.head.appendChild(c)}c.textContent=an?'':'body>*:not(#game),body>*:not(#game) *{opacity:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'};
+let fest=null;{const _u=updateBdc;updateBdc=function(){const r=_u.apply(this,arguments);if(fest){const v=fest;cam.position.set(v.x,(v.abs!=null?v.abs:heightAt(v.x,v.z)+(v.h||1.7)),v.z);cam.rotation.set(v.p||0,v.y,0,'YXZ');const f=v.fov||60;if(cam.fov!==f){cam.fov=f;cam.updateProjectionMatrix()}cam.updateMatrixWorld();rifle.visible=false}return r}}
+window.__kam=v=>{fest=v;if(!v)return;PL.onFoot=true;PL.x=v.x;PL.z=v.z;yaw=v.y;pitch=v.p||0;document.body.classList.add('walk');REVIER.HAUS.stand=null};
+{const _w=updateAnimals;updateAnimals=function(dt){return window.__starr?_w.call(this,1e-6):_w.apply(this,arguments)}}
+window.__zeit=(mon,min)=>{if(JL.monat!==mon)JL.setzen(mon,1);tdSet(min,true);TD.min=min};
+window.__leer=()=>{for(const a of animals)scene.remove(a.g);animals.length=0};
+// L: [Art, Entfernung, seitlicher Winkel]
+window.__wild=(v,L)=>{window.__starr=true;__leer();spawnT=1e9;for(const [k,d,w] of L){const a=makeAnimal(k),an=v.y+(w||0),X=v.x-Math.sin(an)*d,Z=v.z-Math.cos(an)*d;a.g.position.set(X,heightAt(X,Z),Z);a.g.rotation.y=v.y+1.57;a.home=a.g.position.clone();a.target=a.home.clone();a.state='stand';a.wait=1e9;a.g.userData.animal=a;if(!a.g.parent)scene.add(a.g);animals.push(a)}};
+renderer.setPixelRatio(1);if(REVIER.GRAFIK)REVIER.GRAFIK.wache=false})()`);
+return 'bereit'
