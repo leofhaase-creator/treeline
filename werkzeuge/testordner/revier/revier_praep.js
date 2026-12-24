@@ -145,7 +145,7 @@ const MC={};function pmat(o,q){const key=[o?o.id:'-',q.map,q.nor,q.vc,q.col,q.fe
    vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,V),0.,1.),3.);vec3 rv=reflect(-V,normal);float hot=pow(clamp(dot(rv,normalize(vec3(uL.xy*1.1,.55))),0.,1.),${q.mess?'9.':q.fell?'5.':'12.'});
    reflectedLight.indirectSpecular+=irr*(fr*${q.fell?'.10*sqrt(material.diffuseColor)':'.22'}+hot*${q.mess?'.8':q.fell?'.035':'.16'})*${q.mess?'vec3(1.,.74,.36)':'vec3(1.)'};
    ${q.fell?'float gl=pow(clamp(dot(rv,normalize(vec3(-.25,.45,.85))),0.,1.),60.);reflectedLight.indirectSpecular+=auge*gl*vec3(.9)*(irr+.05);':''}}`)
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),4.);totalEmissiveRadiance+=uSel*vec3(1.,.45,.08)*(.5*f);}');L.ausgabe(s,true)};m.customProgramCacheKey=()=>'lgp_'+[!!q.vc,!!q.fell,!!q.mess].join();
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);totalEmissiveRadiance+=uSel*vec3(1.,.5,.1)*(1.3*f);}');L.ausgabe(s,true)};m.customProgramCacheKey=()=>'lgp_'+[!!q.vc,!!q.fell,!!q.mess].join();
  return MC[key]=m}
 
 // Vorhandenes Material aus dem Spiel (echte Trophäe) im selben Hauslicht: Farben liegen dort unverrechnet vor, hier wird linear gerechnet
@@ -159,7 +159,7 @@ function lichtmat(a,W){const m=a.clone(),lin=a.map&&a.map.encoding===THREE.sRGBE
    vec3 gn=normalize((viewMatrix*vec4(g,0.)).xyz);float re=clamp(1.+.9*dot(normal-gn,uL)+.16*dot(gn,uL),.3,1.8);
    vec3 irr=B.rgb*2.2*uTag+B.a*5.*uLampe+.026*uTag;irr=pow(irr,vec3(.72))*.80*re;reflectedLight.indirectDiffuse+=irr*material.diffuseColor;
    float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);reflectedLight.indirectSpecular+=irr*fr*.18;}`)
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),4.);totalEmissiveRadiance+=uSel*vec3(1.,.45,.08)*(.5*f);}');L.ausgabe(s,true)};
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);totalEmissiveRadiance+=uSel*vec3(1.,.5,.1)*(1.3*f);}');L.ausgabe(s,true)};
  m.customProgramCacheKey=()=>'lge_'+(eig?alt.toString().length:lin?1:0);return m}
 // ---------- 3D: Dateien laden ----------
 const BC={},datei=n=>BC[n]||(BC[n]=fetch(L.basis+'stk/'+n+'.bin?v=2').then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).catch(e=>{delete BC[n];throw e}));
@@ -289,7 +289,7 @@ function kamera(dt){if(!ed)return;const o=P(ed.id),G=SZ[ed.id],A=AUF[ed.id],hoch
  // nicht durch die Wände: Abstand entlang der Blickrichtung kürzen
  const r=o.raum,q=[[r[1]+.25,r[2]-.25],[o.gal||(o.wand&&o.y>3.9)?.9:.95,o.raum===RAUM[0]?8.2:3.55],[r[3]+.25,r[4]-.2]];if(o.gal)q[1][0]=4.1;let k=1;['x','y','z'].forEach((a,i)=>{const v=po[a]-zi[a];if(po[a]<q[i][0])k=Math.min(k,(q[i][0]-zi[a])/v);if(po[a]>q[i][1])k=Math.min(k,(q[i][1]-zi[a])/v)});po.sub(zi).multiplyScalar(clamp(k,.25,1)).add(zi);
  const e=ed.t?1-Math.exp(-dt*5):0;if(!ed.t){ed.t=1;ed.k=L.lokal(cam.position.clone());ed.a=L.lokal(cam.position.clone().add(cam.getWorldDirection(akt).multiplyScalar(2)))}ed.k.lerp(po,L.sofort?1:e);ed.a.lerp(zi,L.sofort?1:e);cam.position.copy(L.welt(ed.k.clone()));cam.up.set(0,1,0);cam.lookAt(L.welt(ed.a.clone()));
- const X=hoch?0:Math.min(innerWidth*.22,186),Y=hoch?innerHeight*.23:0;vo+=(X-vo)*(L.sofort?1:e||.1);vh+=(Y-vh)*(L.sofort?1:e||.1);cam.setViewOffset(innerWidth,innerHeight,vo,vh,innerWidth,innerHeight);SELU.value=.2+.08*Math.sin(U.uZeit.value*3)}
+ const X=hoch?0:Math.min(innerWidth*.22,186),Y=hoch?innerHeight*.23:0;vo+=(X-vo)*(L.sofort?1:e||.1);vh+=(Y-vh)*(L.sofort?1:e||.1);cam.setViewOffset(innerWidth,innerHeight,vo,vh,innerWidth,innerHeight);SELU.value=.55+.15*Math.sin(U.uZeit.value*3)}
 // ---------- Finger und Maus ----------
 let lr=null;const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),FI=new Map();let zieh=null,pi0=0;
 const strahl=e=>{mv.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);cam.updateMatrixWorld();ray.setFromCamera(mv,cam);lr=ray.ray.clone().applyMatrix4(L.inv())};
