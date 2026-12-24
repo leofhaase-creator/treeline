@@ -56,4 +56,10 @@ function wild(){
     requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{a.removed=true;scene.remove(a.g)})));wieder();
   }catch(e){console.warn('Wild-Aufwärmen',e)}}
 setTimeout(wild,300);
+// Bilder (Texturen) geladener Dinge vorab einzeln in die Grafikkarte legen, auch die noch nicht gesehenen: sonst staut sich beim ersten Hinsehen
+// (Lodge betreten, erstes Wild) alles in einem Bild.
+const GES=new WeakSet(),ARTT=['map','normalMap','alphaMap','emissiveMap','roughnessMap','aoMap'];let LISTE=[],naechst=0;
+function sammeln(){const nimm=t=>{if(!t||!t.isTexture||GES.has(t)||!t.version)return;const i=t.image;if(!i||!(t.isDataTexture?i.data:i.width>0&&i.complete!==false))return;GES.add(t);LISTE.push(t)};
+  scene.traverse(o=>{const M=o.material;if(!M)return;for(const m of Array.isArray(M)?M:[M]){for(const k of ARTT)nimm(m[k]);if(m.uniforms)for(const k in m.uniforms){const u=m.uniforms[k];if(u)nimm(u.value)}}})}
+setInterval(()=>{try{if(!NEU())return;if(!LISTE.length){if(performance.now()<naechst)return;naechst=performance.now()+2500;sammeln()}const t=LISTE.shift();if(t)renderer.initTexture(t)}catch(e){}},90);
 })();

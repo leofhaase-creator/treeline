@@ -1,0 +1,11 @@
+// e) 20 Minuten am Stück spielen (Revier, „Automatisch“, wirklich gezeichnet). node dauer.js <URL-Wurzel> [minuten]
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+ const pg=await (await b.newContext({viewport:{width:844,height:390},hasTouch:true})).newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_|GL_/.test(m.text()))errs.push(m.text().slice(0,200))});
+ const q=e=>pg.evaluate(e),W=ms=>pg.waitForTimeout(ms),until=async(e,t=240)=>{const t0=Date.now();while(Date.now()-t0<t*1000){try{if(await q(`(()=>{try{return !!(${e})}catch(x){return false}})()`))return}catch(x){}await W(1000)}console.log('Zeit abgelaufen',e)};
+ await pg.goto(process.argv[2]+'/test/index.html?revier=1');await until("document.querySelector('#tlmRevier')||started",90);await q("document.querySelector('#tlmRevier')&&document.querySelector('#tlmRevier').click()");
+ await until("started&&SAVE.gateDone&&GLBA.ready",200);await q("if(typeof STUT!=='undefined')STUT.on=false;if(typeof TUT!=='undefined')TUT.on=false;paused=false;document.body.classList.remove('stOn');PL.onFoot=true;document.body.classList.add('walk');1");
+ const min=+process.argv[3]||20,t0=Date.now();let k=0,naechst=0;
+ while(Date.now()-t0<min*6e4){k++;try{await q(`paused=false;ended=false;yaw+=.5;PL.x-=Math.sin(yaw)*6;PL.z-=Math.cos(yaw)*6;${k%9===3?"optWant='scope';":k%9===5?"mag=W().mag;cool=0;fire();":k%9===6?"optWant=null;":''}${k%23===11?'toggleMap(true);':k%23===12?'toggleMap(false);':''}1`)}catch(e){errs.push('Schritt: '+e.message.slice(0,150))}
+  await W(4000);if(Date.now()-t0>naechst){naechst+=4*6e4;console.log(Math.round((Date.now()-t0)/6e4)+' min',JSON.stringify(await q("({bilder:GAUTO.nr,stufe:GAUTO.stufe,kappe:GAUTO.kappe,wechsel:GAUTO.log.length,wild:animals.length,geometrien:renderer.info.memory.geometries,texturen:renderer.info.memory.textures,speicherMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):0})")))}}
+ console.log('Wechsel',JSON.stringify(await q("GAUTO.log")));console.log('Fehler',JSON.stringify([...new Set(errs)].slice(0,8)));await b.close()})();
