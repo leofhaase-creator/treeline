@@ -37,7 +37,39 @@ Schwein, Fuchs und Hirsch in allen Haltungen, vorher und nachher: `bilder_wandpr
 - „Leistung messen“ misst jetzt auch „Automatisch“, zeigt die Stufe je Stelle und den Hinweis zum Stromsparmodus.
 
 ## Messwerte
-MESSWERTE
+Rechenzeit je Spielbild in ms ohne Zeichnen, 1180×820. Je Feld: **Mitte / 95 % der Bilder / längstes Bild / Bilder über 50 ms**. „Alt“ = Stand vor dem Auftrag, „fest“ = neuer Stand mit der bisherigen Einstellung (Normal, Mittel), „Auto“ = neuer Standard.
+
+| Prozessor | Welt, Stand | Alt | Neu, fest | Neu, Auto |
+|---|---|---|---|---|
+| ungebremst | Revier, neu | 5 / 8 / 312 / 3 von 3440 | – | 4 / 7 / 324 / 2 von 3464 |
+| ungebremst | Revier, Jahr 5 | 6 / 9 / 327 / 3 von 3430 | – | 4 / 7 / 305 / 2 von 3294 |
+| ungebremst | Insel, neu | 5 / 7 / 223 / 6 von 2494 | – | 3 / 7 / 256 / 3 von 2517 |
+| ungebremst | Insel, Jahr 5 | 6 / 9 / 236 / 5 von 2479 | – | 4 / 8 / 57 / 1 von 2530 |
+| 4-fach gebremst | Revier, neu | 21 / 37 / 672 / 29 von 1327 | 17 / 30 / 721 / 7 von 1522 | 18 / 32 / 706 / 7 von 1449 |
+| 4-fach gebremst | Revier, Jahr 5 | 39 / 60 / 731 / 96 von 868 | 28 / 46 / 813 / 29 von 1120 | 22 / 38 / 732 / 19 von 1327 |
+| 4-fach gebremst | Insel, neu | 27 / 41 / 460 / 19 von 880 | 19 / 36 / 906 / 9 von 1088 | 17 / 33 / 544 / 9 von 1018 |
+| 4-fach gebremst | Insel, Jahr 5 | 28 / 48 / 315 / 30 von 828 | 20 / 41 / 954 / 17 von 1030 | 19 / 39 / 408 / 4 von 1023 |
+| 6-fach gebremst | Revier, neu | 47 / 84 / 1081 / 250 von 598 | – | 37 / 58 / 1091 / 109 von 762 |
+| 6-fach gebremst | Revier, Jahr 5 | 57 / 103 / 1244 / 364 von 497 | – | 44 / 78 / 1028 / 224 von 683 |
+| 6-fach gebremst | Insel, neu | 49 / 83 / 585 / 207 von 440 | – | 34 / 71 / 1414 / 139 von 580 |
+| 6-fach gebremst | Insel, Jahr 5 | 53 / 83 / 177 / 266 von 451 | – | 34 / 80 / 1350 / 128 von 584 |
+
+Die Stellen (Messstrecke, Fahren, erstes Wild, Fernglas, Zielfernrohr mit Schuss, Speichern, Karte, Lodge) laufen nacheinander. Die 24 Stück Wild im Jahr 5 stehen an den Stellen der Messstrecke.
+
+**Ziele:**
+- 4-fach gebremst, 95 % unter 33 ms: bei neuen Ständen erreicht (32 bis 33 ms), im Jahr 5 knapp verfehlt (38 bis 39 ms).
+- 4-fach gebremst, kein Bild über 50 ms: **nicht erreicht** (4 bis 19 Bilder je Durchgang, vorher 19 bis 96).
+- Ungebremst höchstens 8 ms je Bild: bei 95 % erreicht (7 bis 8 ms). Spitzen höchstens 12 ms: **nicht erreicht**, einzelne Bilder dauern bis etwa 300 ms (erstes Ansehen neuer Dinge: Grafik lädt Texturen und Shader).
+
+**Grafik-Aufwand** (Zeichenzeit im Testbrowser, `aufwand.js`): „Sparsam“ gegen „Niedrig“ mit Schärfe „normal“: Wald 1320 statt 2657 ms (50 %), Lodge 699 statt 1281 ms (55 %), Bildpunkte 44 %. Das Umschalten der Stufe kostet höchstens 23 ms.
+
+**30 Spielminuten im Zeitraffer** (`zeitraffer.js`, Jahr 5): Rechenzeit, Speicher, Texturen und Spielstandgröße (19 → 22 KB) bleiben stabil, keine Liste wächst ohne Grenze.
+
+**Automatisch mit künstlich langsamen Bildern** (`auto_test.js`): alle Fälle bestanden (starkes, mittleres, plötzlich langsames Gerät, Stromsparmodus stark und schwach, altes Handy; 30er-Begrenzung bei 30, 60 und 120 Hz).
+
+**20 Minuten am Stück** (`dauer.js`, wirklich gezeichnet): 2572 Bilder, keine Fehler, Speicher gleich (342 MB). Der Testbrowser schafft dabei nur 2 Bilder je Sekunde; dass „Automatisch“ dann heruntergeht (Stufe 0, fest 30), ist im kurzen Lauf danach geprüft.
+
+**Unabhängige Prüfung** (eigener Agent): a, b, c und e bestätigt, im selten gerechneten Wild kein Fehler. Gefunden und behoben: Herunterschalten summierte sich beim Zielen, vorgemerktes Hinaufschalten verfiel nicht, Umschalten auf 30 beim Zielen, Gerät blieb zu leicht auf 30 hängen, „Leistung messen“ maß Alt und Neu auf wechselnder Stufe.
 
 ## Was nur ein echtes iPad zeigen kann
 - Der Testbrowser hat keine Grafikkarte. Die Rechenzeit oben ist ohne das Zeichnen gemessen.
@@ -45,16 +77,53 @@ MESSWERTE
 - Bitte messen: Stromsparmodus an, Test → „Leistung messen“ und „Ruckler aufzeichnen“, Ergebnis kopieren und schicken.
 
 ## Neue globale Namen und Speicher
+`treeline-gauto` und `treeline-ruckler` sind eigene Schlüssel nur für das einzelne Gerät (kein Spielstand), wie schon `treeline-ferne`.
+
 `GAUTO` (`js/grafikauto.js`), `RUCKLER` (Test), `glbRuhe`, `glbSicht`, `glbImBlick`, `glbWeg`, `glbBild`, `glbImBild` (`js/glbassets.js`). Neues Einstellungsfeld `gfx2`; Geräte-Schlüssel `treeline-gauto`, `treeline-ruckler`. Keine neuen Spielstand-Felder.
 
 ## Hinweis für ein späteres Release
 Die Änderungen in `js/` (Automatisch, Wild, Geweihe, Karte, Vorladen) liegen jetzt auf `entwicklung`. Ins echte Spiel kommen sie erst beim nächsten Release.
 
 ## Geänderte Dateien
-DATEIEN
+- `CLAUDE.md`
+- `index.html`
+- `js/anatomie.js`
+- `js/glbassets.js`
+- `js/grafikauto.js`
+- `js/island.js`
+- `js/islandforest.js`
+- `js/rehbockscan.js`
+- `js/rotwildscan.js`
+- `js/schusswarm.js`
+- `js/steuerung.js`
+- `js/ui.js`
+- `js/world.js`
+- `werkzeuge/browsertests/wandpraeparate/aufwand.js`
+- `werkzeuge/browsertests/wandpraeparate/auto_test.js`
+- `werkzeuge/browsertests/wandpraeparate/blatt.py`
+- `werkzeuge/browsertests/wandpraeparate/dauer.js`
+- `werkzeuge/browsertests/wandpraeparate/liste_einzel.json`
+- `werkzeuge/browsertests/wandpraeparate/liste_rack.json`
+- `werkzeuge/browsertests/wandpraeparate/lodge.js`
+- `werkzeuge/browsertests/wandpraeparate/lose_teile.py`
+- `werkzeuge/browsertests/wandpraeparate/perf.js`
+- `werkzeuge/browsertests/wandpraeparate/prof_wild.js`
+- `werkzeuge/browsertests/wandpraeparate/shot.js`
+- `werkzeuge/browsertests/wandpraeparate/viewer.html`
+- `werkzeuge/browsertests/wandpraeparate/zeitraffer.js`
+- `werkzeuge/testordner.sh`
+- `werkzeuge/testordner/revier/lodge/bau/praep_haupt.py`
+- `werkzeuge/testordner/revier/revier_ferne.js`
+- `werkzeuge/testordner/revier/revier_grafik.js`
+- `werkzeuge/testordner/revier/revier_karte.js`
+- `werkzeuge/testordner/revier/revier_praep.js`
+- `werkzeuge/testordner/ruckler.js`
+- `werkzeuge/testordner/revier/lodge/daten/stk/` (Körper-Dateien und `stuecke.json`)
 
 ## Offene Punkte
-OFFEN
+- Einzelne sehr lange Bilder bleiben, am deutlichsten beim ersten Betreten der Lodge (im Test bis 900 ms bei 4-fach gebremstem Prozessor, vorher ähnlich) und beim ersten Ankommen an einer Stelle der Insel.
+- Wald und Lodge sind nur über die Stufen günstiger geworden (Schatten, Gras, Auflösung). Die Geometrie der Lodge und die durchsichtigen Flächen im Wald sind nicht umgebaut.
+- Im Jahr 5 mit viel Wild liegt die Rechenzeit bei 4-fach gebremstem Prozessor noch knapp über dem Ziel.
 
 ## Vorschlag „Was ist neu“
 - Die Präparate an der Wand sitzen jetzt sauber auf ihrem Brett.
