@@ -162,7 +162,7 @@ function lichtmat(a,W){const m=a.clone(),lin=a.map&&a.map.encoding===THREE.sRGBE
   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),4.);totalEmissiveRadiance+=uSel*vec3(1.,.45,.08)*(.5*f);}');L.ausgabe(s,true)};
  m.customProgramCacheKey=()=>'lge_'+(eig?alt.toString().length:lin?1:0);return m}
 // ---------- 3D: Dateien laden ----------
-const BC={},datei=n=>BC[n]||(BC[n]=fetch(L.basis+'stk/'+n+'.bin').then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).catch(e=>{delete BC[n];throw e}));
+const BC={},datei=n=>BC[n]||(BC[n]=fetch(L.basis+'stk/'+n+'.bin?v=2').then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).catch(e=>{delete BC[n];throw e}));
 const GC={};function ecken(b,x,n){const q=new Uint16Array(b,x.p,n*3),F=new Float32Array(n*3);for(let i=0;i<n*3;i++)F[i]=q[i]/65535*x.ex[i%3]+x.lo[i%3];return new THREE.BufferAttribute(F,3)}
 function normalen(g,b,o,n){const q=new Int8Array(b,o,n*4),N=new Int8Array(n*3),E=new Uint8Array(n);for(let i=0;i<n;i++){N[i*3]=q[i*4];N[i*3+1]=q[i*4+1];N[i*3+2]=q[i*4+2];E[i]=q[i*4+3]*2}g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('aE',new THREE.BufferAttribute(E,1,true))}
 function netz(key,b,x,basis){if(GC[key])return GC[key];const g=new THREE.BufferGeometry(),n=x.nv||basis.nv,B=x.nv?x:basis;g.setAttribute('position',ecken(b,x,n));normalen(g,b,x.q,n);if(B.u!=null)g.setAttribute('uv',new THREE.BufferAttribute(new Uint16Array(b,B.u,n*2),2,true));if(B.c!=null)g.setAttribute('aC',new THREE.BufferAttribute(new Uint8Array(b,B.c,n*4),4,true));g.setIndex(new THREE.BufferAttribute(B.w===4?new Uint32Array(b,B.i,B.ni):new Uint16Array(b,B.i,B.ni),1));return GC[key]=g}
@@ -303,7 +303,7 @@ function zug(e){const f=FI.get(e.pointerId);if(!f||!ed)return;const dx=e.clientX
  ed.yaw=clamp(ed.yaw-dx*.006,-1.35,1.35);ed.pitch=clamp(ed.pitch+dy*.004,-.35,.9)}
 function rauf(e){const f=FI.get(e.pointerId);FI.delete(e.pointerId);if(!ed||!f)return;if(zieh&&zieh.los){sichern();zeige()}else if(!f.weit&&performance.now()-f.t<600&&ansicht==='platz'){strahl(e);const i=triff(ed.id);ed.sel=i>=0&&ed.sel!==i?i:i>=0?ed.sel:null;zeige();markiere()}zieh=null}
 function kurz(p){const o=PL[meta.PLAETZE.indexOf(p)],A=AUF[o.id];return{id:o.id,name:o.rn+', '+o.name,text:A?(A.items.length===1?ST[A.items[0].id].name+', '+(A.items[0].art==='ganz'?haltName(ST[A.items[0].id],A.items[0].pose):PNAME[A.items[0].art]):A.items.map(i=>ST[i.id].name).slice(0,3).join(', ')+(A.items.length>3?' …':'')):'Noch frei'}}
-async function start(){J=await(await fetch(L.basis+'stk/stuecke.json')).json();J.modelle.ueberl=J.modelle.bache;plaetze();PL[15].decke=3.62;for(const o of PL)if(o.i===17)o.breite=Math.min(o.breite,4.7);bestand();laden();
+async function start(){J=await(await fetch(L.basis+'stk/stuecke.json?v=2')).json();J.modelle.ueberl=J.modelle.bache;plaetze();PL[15].decke=3.62;for(const o of PL)if(o.i===17)o.breite=Math.min(o.breite,4.7);bestand();laden();
  const c=L.flaeche;c.addEventListener('pointerdown',runter);c.addEventListener('pointermove',zug);c.addEventListener('pointerup',rauf);c.addEventListener('pointercancel',e=>{FI.delete(e.pointerId);zieh=null});c.addEventListener('wheel',e=>{if(ed)ed.zoom=clamp(ed.zoom*(1+e.deltaY*.001),.45,1.5)},{passive:true})}
 // Bestand neu lesen (neue Trophäen, anderer Stand) und alles wegräumen; aufgebaut wird danach Platz für Platz über baue()
 function neuLesen(){bestand();laden();PC.clear();ZUR=[];for(const id in SZ)weg(id)}
