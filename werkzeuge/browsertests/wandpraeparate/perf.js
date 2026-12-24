@@ -1,9 +1,11 @@
 // d) Messstrecke: Rechenzeit je Bild (alle requestAnimationFrame-Aufrufe zusammen), Zeichnen im Grafiktreiber abgeschaltet,
 // damit nur die Rechenzeit des Prozessors zählt (der Testbrowser hat keine Grafikkarte). node perf.js <URL-Wurzel> <revier|insel> <drossel> [jahr5] [prof]
 const {chromium}=require('playwright');
-const [,, root,welt,drossel,...rest]=process.argv,jahr5=rest.includes('jahr5'),prof=rest.includes('prof');
-const INIT=()=>{const S=window.__P={rec:false,F:[],I:[],t:-1,s:0};const r=window.requestAnimationFrame.bind(window);let last=0;
- window.requestAnimationFrame=cb=>r(t=>{if(t!==S.t){if(S.rec&&S.t>0){S.F.push(S.s);S.I.push(t-S.t)}S.t=t;S.s=0}const a=performance.now();try{cb(t)}finally{S.s+=performance.now()-a}});
+const [,, root,welt,drossel,...rest]=process.argv,jahr5=rest.includes('jahr5'),fest=rest.includes('fest'),prof=rest.includes('prof');
+const INIT=()=>{const S=window.__P={rec:false,F:[],I:[],t:-1,s:0,g:0,nr:-1};const r=window.requestAnimationFrame.bind(window);let last=0;
+ window.requestAnimationFrame=cb=>r(t=>{if(t!==S.t){let nr=null;try{nr=GAUTO.nr}catch(e){}
+  // gezählt wird je wirklich gelaufenem Spielbild (bei 30er-Begrenzung zwei Bildschirm-Bilder zusammen)
+  if(nr===null||nr!==S.nr){if(S.rec&&S.g>0){S.F.push(S.s);S.I.push(t-S.g)}S.g=t;S.s=0;S.nr=nr}S.t=t}const a=performance.now();try{cb(t)}finally{S.s+=performance.now()-a}});
  for(const P of[window.WebGL2RenderingContext,window.WebGLRenderingContext])if(P)for(const k of['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements'])if(P.prototype[k])P.prototype[k]=function(){}};
 const W=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage']});
@@ -11,9 +13,11 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  await pg.addInitScript(INIT);
  const q=e=>pg.evaluate(e),until=async(e,t=240)=>{const t0=Date.now();while(Date.now()-t0<t*1000){try{if(await q(`(()=>{try{return !!(${e})}catch(x){return false}})()`))return}catch(x){}await W(400)}console.log('Zeit abgelaufen',e)};
  await pg.goto(root+'/test/index.html'+(welt==='revier'?'?revier=1':''));
- await until("document.querySelector('#tlmFrei')||started",90);await q("document.querySelector('#tlmFrei')&&document.querySelector('#tlmFrei').click();document.querySelector('#tlmRevier')&&document.querySelector('#tlmRevier').click()");
+ await until("document.querySelector('#tlmFrei')||started",90);const kn=welt==='revier'?'#tlmRevier':'#tlmFrei';await q(`document.querySelector('${kn}')&&document.querySelector('${kn}').click()`);await W(3000);
  await until("started&&SAVE.gateDone&&HS.ready&&GLBA.ready"+(welt==='revier'?'&&REVIER.WELTB.erst':''),180);
  await q("if(typeof STUT!=='undefined')STUT.on=false;if(typeof TUT!=='undefined')TUT.on=false;paused=false;document.body.classList.remove('stOn')");await W(1500);
+ if((await q('!!window.TL_REVIER'))!==(welt==='revier'))throw Error('falsche Welt geladen');
+ if(fest)await q("cfg.gfx2='normal';GAUTO.anwenden()");   // fest wie der bisherige Standard
  if(jahr5){await q("tSpringen(48)");await until("!(window.REVIER&&REVIER.WELTB.Q.length)",90);await W(4000)}
  const cdp=await ctx.newCDPSession(pg);
  // 24 Stück Wild rund um den Spieler (im Jahr 5), sonst was das Spiel selbst bringt
@@ -32,10 +36,10 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));
  if(welt==='revier')faelle.push(['Lodge betreten',async()=>{await q("for(const f of REVIER.FL)REVIER.besitz.add(f.id);REVIER.LODGE.takt(.3);REVIER.LODGE.laden({v:1,p:4,m:REVIER.LODGE.soll(4),f:4,auf:{}})");await W(500)},`(k)=>{if(k===3)REVIER.LODGE.zurLodge(true);if(k>20)yaw+=.02}`,8]);
  if(prof){await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:500});await cdp.send('Profiler.start')}
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:+drossel});
- const alle=[],zeilen=[];
- for(const [n,vor,je,sek] of faelle){if(process.env.FALL&&!n.includes(process.env.FALL))continue;process.stderr.write(n+' … ');await vor();await q(`(()=>{const f=${je};let k=0;window.__an=true;__P.F.length=0;__P.I.length=0;__P.rec=true;(function s(){if(!__an)return;try{f(k++)}catch(e){console.error('Fall',e.message)}requestAnimationFrame(s)})()})()`);
-  await W(sek*1000);const F=await q("(__an=false,__P.rec=false,__P.F.slice(1))");alle.push(...F);const s=[...F].sort((a,b)=>a-b),p=v=>s[Math.min(s.length-1,Math.floor(v*s.length))]||0;zeilen.push([n,F.length,p(.5),p(.95),s[s.length-1]||0,F.filter(v=>v>50).length]);await q("paused=false;if($('mapOv'))$('mapOv').style.display='none'")}
+ const alle=[],abst=[],zeilen=[];
+ for(const [n,vor,je,sek] of faelle){if(process.env.FALL&&!n.includes(process.env.FALL))continue;process.stderr.write(n+' … ');await vor();await q(`(()=>{const f=${je};let k=0;window.__an=true;__P.F.length=0;__P.I.length=0;__P.g=0;__P.rec=true;(function s(){if(!__an)return;try{f(k++)}catch(e){console.error('Fall',e.message)}requestAnimationFrame(s)})()})()`);
+  await W(sek*1000);const F=await q("(__an=false,__P.rec=false,__P.F.slice(1))");alle.push(...F);abst.push(...await q('__P.I.slice(1)'));const s=[...F].sort((a,b)=>a-b),p=v=>s[Math.min(s.length-1,Math.floor(v*s.length))]||0;zeilen.push([n,F.length,p(.5),p(.95),s[s.length-1]||0,F.filter(v=>v>50).length]);await q("paused=false;if($('mapOv'))$('mapOv').style.display='none'")}
  if(prof){const {profile:P}=await cdp.send('Profiler.stop');const self={},dt=P.timeDeltas;const by=new Map(P.nodes.map(n=>[n.id,n]));P.samples.forEach((id,i)=>{const c=by.get(id).callFrame,k=c.functionName+' '+c.url.split('/').pop()+':'+c.lineNumber;self[k]=(self[k]||0)+dt[i]});console.log(Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,35).map(([k,v])=>(v/1000).toFixed(0)+' ms  '+k).join('\n'))}
  const s=[...alle].sort((a,b)=>a-b),p=v=>s[Math.floor(v*s.length)];
- console.log(JSON.stringify({welt,drossel:+drossel,jahr5,bilder:s.length,median:+p(.5).toFixed(1),p95:+p(.95).toFixed(1),max:+s[s.length-1].toFixed(1),ueber50:s.filter(v=>v>50).length,wild:await q("animals.length"),zeilen:zeilen.map(z=>[z[0],z[1],+z[2].toFixed(1),+z[3].toFixed(1),+z[4].toFixed(1),z[5]]),fehler:errs.slice(0,5)}));
+ console.log(JSON.stringify({welt,drossel:+drossel,jahr5,bilder:s.length,median:+p(.5).toFixed(1),p95:+p(.95).toFixed(1),max:+s[s.length-1].toFixed(1),ueber50:s.filter(v=>v>50).length,fest,abstand50:abst.filter(v=>v>50).length,abstandMax:+Math.max(0,...abst).toFixed(0),stufe:await q("(()=>{try{return GAUTO.stufe+(GAUTO.kappe?' (30)':'')}catch(e){return null}})()"),wild:await q("animals.length"),zeilen:zeilen.map(z=>[z[0],z[1],+z[2].toFixed(1),+z[3].toFixed(1),+z[4].toFixed(1),z[5]]),fehler:errs.slice(0,5)}));
  await b.close()})();
