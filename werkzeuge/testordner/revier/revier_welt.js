@@ -159,7 +159,7 @@ function* baumPlan(T){const rnd=R0.kZufall(T.i,T.j,1),x0=WE.x0+T.i*K,z0=WE.z0+T.
   const birke=(x,z,s)=>{add('Birke-'+(1+Math.floor(rnd()*2)),x,z,s,rnd()*6.28);if(innen)gr.push([x,z,.13*s,s*2])};
   const baum=(x,z,sk)=>{const t=!sk&&rnd()<.02&&TYP.Teebaum_M_LOD2,n=t?(rnd()<.55?'Teebaum_M_LOD2':'Teebaum_Y_LOD2'):BAEUME[Math.floor(rnd()*BAEUME.length)],s=t?.95+rnd()*.35:(sk||2+rnd()*.9),r=rnd()*6.28;add(n,x,z,s,r);if(innen)gr.push([x,z,t?.18:.22*s,t?.6*s:s*.9])};
   const busch=(x,z)=>{const s=1.1+rnd();add(rnd()<.14?'Hedge-01':BUESCHE[Math.floor(rnd()*5)],x,z,s,rnd()*6.28);if(innen)gr.push([x,z,.75*s,-1])};
-  for(let z=0;z<K;z+=st){for(let x=0;x<K;x+=st){const px=x0+x+rnd()*st*.95,pz=z0+z+rnd()*st*.95,a=rnd(),b=rnd(),c=rnd(),f=R0.waldAn(px,pz);if(px>x0+K||pz>z0+K)continue;const bl=R0.belag(px,pz),nr=innen?R0.flaecheNr(px,pz):9;
+  for(let z=0;z<K;z+=st){for(let x=0;x<K;x+=st){const px=x0+x+rnd()*st*.95,pz=z0+z+rnd()*st*.95,a=rnd(),b=rnd(),c=rnd(),f=R0.waldAlt(px,pz);if(px>x0+K||pz>z0+K)continue;const bl=R0.belag(px,pz),nr=innen?R0.flaecheNr(px,pz):9;
       if(bl&&!(bl>=BC.WIESE&&bl<80)||R0.lotAn(px,pz,1.5)||R0.platzAn(px,pz,3)||Math.hypot(px-ISLE.lodge.x-4,pz-ISLE.lodge.z)<30||ISLE.kanz.some(k=>Math.hypot(px-k.x,pz-k.z)<6)||versperrt(px,pz)||R0.wegAbst(px,pz)<2.9||R0.strasseAn(px,pz,3.5))continue;
       const nb=(p,q)=>!R0.belag(p,q)&&!versperrt(p,q)&&R0.wegAbst(p,q)>2.6;
       if(nr===4){// Moor: Birken in Gruppen, sonst einzelne kleine Birken und Büsche
@@ -169,7 +169,19 @@ function* baumPlan(T){const rnd=R0.kZufall(T.i,T.j,1),x0=WE.x0+T.i*K,z0=WE.z0+T.
       else if(f>.55){const rand=f<.64;if(a<(rand?.5:.86))baum(px,pz,rand?1.35+rnd()*1.1:0);if(b<(rand?.75:.42)){const bx=px+(c-.5)*5,bz=pz+(rnd()-.5)*5;if(nb(bx,bz))busch(bx,bz)}}
       else if(f>.43){if(a<.5)busch(px,pz);else if(a<.56)baum(px,pz,.8+rnd()*.7)}else if(a<.01&&!R0.feldAn(px,pz))rnd()<.4?busch(px,pz):baum(px,pz)}yield}
   for(const [n,x,z,s,r] of FEST.get(T.k)||[]){add(n,x,z,s,r);if(innen)gr.push(/^Tree/.test(n)?[x,z,.22*s,s*.9]:[x,z,.75*s,-1])}
-  return {by,gr,rnd,innen}}
+  if(innen)lichten(x0,z0,by,gr);return {by,gr,rnd,innen}}
+// Lichtungen und Schneisen: Der Plan oben rechnet mit dem alten Wald, damit alle übrigen Bäume genau dort stehen bleiben, wo sie immer standen (auch neben gebauten Hochsitzen).
+// Hier fallen nur die Bäume in den offenen Stellen weg, dafür kommen Büsche und Jungwuchs am Rand und einzelne alte Bäume auf die Lichtungen.
+const SICHT=[92,-72,-46,-86];                                             // Kanzel Waldlichtung → Eichenlichtung bleibt frei
+function lichten(x0,z0,by,gr){let nah=false;for(let z=0;z<=K&&!nah;z+=20)for(let x=0;x<=K;x+=20)if(R0.offen(x0+x,z0+z)<14){nah=true;break}if(!nah)return;
+  const weg=new Set(),rd=R0.kZufall(Math.round(x0/K)+900,Math.round(z0/K),7);for(const n in by){const b=/^Bush|^Hedge|^Busch/.test(n);by[n]=by[n].filter(e=>{const v=R0.offen(e[0],e[1]),raus=v<(b?.5:3.2);if(raus)weg.add(e[0]+','+e[1]);return !raus})}
+  for(let i=gr.length-1;i>=0;i--)if(weg.has(gr[i][0]+','+gr[i][1]))gr.splice(i,1);
+  const neu=(n,x,z,s,m)=>{(by[n]=by[n]||[]).push([x,z,s,rd()*6.28]);gr.push(m?[x,z,.22*s,s*.9]:[x,z,.75*s,-1])};
+  const[ax,az,bx,bz]=SICHT,L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,blick=(x,z)=>{const t=(x-ax)*ux+(z-az)*uz;return t>0&&t<L+34&&Math.abs((x-ax)*uz-(z-az)*ux)<17};
+  for(let z=0;z<K;z+=3.4)for(let x=0;x<K;x+=3.4){const px=x0+x+rd()*3.4,pz=z0+z+rd()*3.4,p=rd(),q=rd(),v=R0.offen(px,pz);if(v>7||px>x0+K||pz>z0+K||R0.waldAlt(px,pz)<.5||R0.belag(px,pz)||R0.wegAbst(px,pz)<3.2||R0.platzAn(px,pz,3)||versperrt(px,pz)||ISLE.kanz.some(k=>Math.hypot(px-k.x,pz-k.z)<8)||R0.ALTBAU.some(o=>Math.hypot(px-o[0],pz-o[1])<5))continue;
+    const tr=fbm(px/9+4,pz/9-6,2);
+    if(v>-1.2){if(blick(px,pz))continue;if(p<(tr>.5?.62:.2)){if(q<.72)neu(q<.1?'Hedge-01':BUESCHE[Math.floor(rd()*5)],px,pz,.7+rd()*.9);else neu(BAEUME[Math.floor(rd()*BAEUME.length)],px,pz,.4+rd()*.65,1)}}           // ausgefranster Rand: Büsche und Jungwuchs
+    else if(v<-9&&!blick(px,pz)){if(p<.02)neu(BAEUME[Math.floor(rd()*BAEUME.length)],px,pz,1.7+rd()*1.1,1);else if(p<.032)neu(BUESCHE[Math.floor(rd()*5)],px,pz,.6+rd()*.6)}}}          // einzelne Bäume auf der Lichtung
 B.baumPlan=baumPlan;B.FEST=FEST;
 function* baumGen(T){const {by,gr,rnd,innen}=yield* baumPlan(T);
   T.baum=yield* saetze(by,rnd);

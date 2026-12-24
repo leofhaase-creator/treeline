@@ -165,6 +165,18 @@ const KOLKE=[[86,424,17,11],[160,398,12,9],[-20,452,14,18],[62,502,20,12],[300,5
   for(let k=0;k<n;k++){const w=k/n*6.2832,c=Math.cos(w),s=Math.sin(w),r=.62+.85*fbm(c*1.3+i*7.7,s*1.3-i*3.1,3)+.1*Math.sin(w*3+i);p.push([x+c*a*r,z+s*b*r])}return {x,z,p,r:Math.max(a,b)*1.5}});
 const WALDWIESE={x:-512,z:52,rx:62,rz:42};                                // Brunftplatz
 const wieseR=(x,z)=>{const w=WALDWIESE,dx=(x-w.x)/w.rx,dz=(z-w.z)/w.rz;return Math.hypot(dx,dz)*(1+.75*(fbm(x/27+9,z/27-4,2)-.5))};
+// ---------- Lichtungen und Schneisen (Weihnachts-Update): zusätzliche offene Stellen im Waldstück und im Rotwild-Wald ----------
+// hals = breiter Durchblick von der Kanzel Waldlichtung auf die Eichenlichtung. Lichtung: Mitte und Halbmesser. Schneise: Mittellinie und halbe Breite b (schwankt). Der Rand wird über Rauschen ausgefranst. Wirkt nur auf Wald, nie auf Höhe, Wege oder Felder.
+const LICHTUNGEN=[{id:'west',f:'wald',name:'Eichenlichtung',x:-40,z:-85,rx:36,rz:27},{id:'ost',f:'wald',name:'Birkenlichtung',x:146,z:-4,rx:27,rz:25},{id:'rot',f:'rotwild',name:'Hirschlichtung',x:-424,z:-188,rx:43,rz:30}];
+const SCHNEISEN=[{id:'s1',f:'wald',b:6,p:[[24,-79],[4,-81],[-14,-83],[-70,-86],[-98,-78],[-122,-79],[-143,-70]]},      // Blick von der Kanzel Waldlichtung über die Eichenlichtung bis zum Waldweg
+  {id:'s2',f:'wald',b:6.5,p:[[143,64],[147,38],[152,10],[149,-40],[139,-84],[142,-128],[153,-160],[150,-186]]},             // vom Feldweg über die Birkenlichtung nach Norden
+  {id:'s3',f:'rotwild',b:6.5,p:[[-622,-196],[-570,-214],[-508,-207],[-460,-194],[-392,-184],[-340,-166],[-286,-168],[-236,-182]]},
+  {id:'s4',f:'rotwild',b:6,p:[[-352,-272],[-336,-226],[-340,-166],[-322,-112],[-326,-58],[-342,-8],[-334,40],[-340,70]]},
+  {id:'s1a',f:'wald',b:17,hals:1,p:[[18,-79],[2,-81],[-16,-84]]}].map((s,i)=>{const l=s.l=natur(s.p,5,3,120+i);s.b0=[Math.min(...l.map(q=>q[0])),Math.max(...l.map(q=>q[0])),Math.min(...l.map(q=>q[1])),Math.max(...l.map(q=>q[1]))];return s});
+// Abstand zum Rand der nächsten offenen Stelle in Metern: negativ = offen, 30 = weit weg
+function offen(x,z){let v=30;for(let i=0;i<LICHTUNGEN.length;i++){const g=LICHTUNGEN[i],dx=(x-g.x)/g.rx,dz=(z-g.z)/g.rz;if(Math.abs(dx)>2.1||Math.abs(dz)>2.1)continue;v=Math.min(v,(Math.hypot(dx,dz)*(1+.8*(fbm(x/23+i*9,z/23-i*5,2)-.5))-1)*Math.min(g.rx,g.rz))}
+  for(const s of SCHNEISEN){const b=s.b0;if(x<b[0]-32||x>b[1]+32||z<b[2]-32||z>b[3]+32)continue;const d=abst(s.l,x,z,32);if(d<32)v=Math.min(v,d-s.b*(.62+.85*vnoise(x/21+s.b,z/21)))}
+  return v<14?v+(fbm(x/6.5+3,z/6.5-8,2)-.5)*5:v}
 const BRUNFTWIESE={x:-268,z:-320,rx:42,rz:33};                             // stille Wiese in den Gutsfeldern (Damwild, Oktober/November)
 // Feste Wechsel der Sauen: vom Einstand im Moor über den Weg ins Feld (revier_spiel.js, Zug der Sauen)
 const WECHSEL=[{id:'w1',feld:'suedwest',p:[[-46,424],[-92,412],[-140,404],[-178,398],[-208,392],[-238,384],[-262,372]]},{id:'w2',feld:'suedwest',p:[[-62,492],[-108,494],[-152,486],[-196,470],[-222,456],[-244,440],[-268,430]]},
@@ -269,15 +281,16 @@ const NF=[[.55,.5,.25],[.62,.55,.3],[.33,.42,.16],[.42,.5,.2],[.36,.29,.2],[.5,.
 function nachbarFeld(x,z){if(FA&&flaecheNr(x,z)!==9)return null;const a=.32,c=Math.cos(a),s=Math.sin(a),k=(fbm(x/90,z/90,2)-.5)*.3,u=(x*c-z*s)/170+k,v=(x*s+z*c)/115-k,iu=Math.floor(u),iv=Math.floor(v+(iu&1)*.43),fu=u-iu,fv=v+(iu&1)*.43-iv;
   if(fu<.03||fu>.97||fv<.04||fv>.96)return null;return NF[Math.floor(hsh(iu,iv,5)*NF.length)%NF.length]}
 // ---------- Raster einmal beim ersten Aufbau (Höhe + Wald je 4 m) ----------
-const R4={n:WELT.n*K/ZELLE,H:null,F:null};
-let laeuft=false;function raster(){if(R4.H||laeuft)return;laeuft=true;rasterGrob();rasterFein();const n=R4.n,w=n+1,H=new Float32Array(w*w),F=new Float32Array(w*w);
-  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=WELT.x0+i*ZELLE,z=WELT.z0+j*ZELLE;H[j*w+i]=hoehe(x,z);F[j*w+i]=waldRoh(x,z)}
-  R4.H=H;R4.F=F}
+const R4={n:WELT.n*K/ZELLE,H:null,F:null,A:null};                            // A = Wald ohne die neuen Lichtungen und Schneisen (danach stehen die alten Bäume)
+let laeuft=false;function raster(){if(R4.H||laeuft)return;laeuft=true;rasterGrob();rasterFein();const n=R4.n,w=n+1,H=new Float32Array(w*w),F=new Float32Array(w*w),A=new Float32Array(w*w);
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=WELT.x0+i*ZELLE,z=WELT.z0+j*ZELLE;H[j*w+i]=hoehe(x,z);const f=A[j*w+i]=waldRoh(x,z),v=f>.2?offen(x,z):30;F[j*w+i]=v<11?f*(.2+.8*smooth(-1,11,v)):f}
+  R4.H=H;R4.A=A;R4.F=F}
 function hoeheAn(x,z){const n=R4.n,fx=(x-WELT.x0)/ZELLE,fz=(z-WELT.z0)/ZELLE;if(!(fx>=0&&fz>=0&&fx<n&&fz<n))return hoehe(x,z);
   const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,w=n+1,H=R4.H,a=H[iz*w+ix],b=H[iz*w+ix+1],c=H[(iz+1)*w+ix],d=H[(iz+1)*w+ix+1];return u+v<1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v)}
-function waldAn(x,z){const n=R4.n,fx=(x-WELT.x0)/ZELLE,fz=(z-WELT.z0)/ZELLE;if(!R4.F||!(fx>=0&&fz>=0&&fx<n&&fz<n))return waldRoh(x,z);
-  const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,w=n+1,F=R4.F,o=iz*w+ix;return (F[o]*(1-u)+F[o+1]*u)*(1-v)+(F[o+w]*(1-u)+F[o+w+1]*u)*v}
-return {SEED,K,ZELLE,WELT,BE,BC,FL,BY,KANTEN,KARTE,PLAETZE,ALTBAU,platzAn,besitz,flaeche,flaecheNr,eigen,drin,eigenPunkt,zufall,kZufall,WEGE,STR,strZ,strH,abst,glatt,natur,FELDER,ACKER,WIESEN,NR,GASSE,gasseAn,inPoly,feldAn,ackerAn,HECKEN,GRAEBEN,GEHOELZ,KOLKE,MW,WALDWIESE,BRUNFTWIESE,WECHSEL,wieseR,dickung,ORT,lotAn,strasseAn,wegAn,wegAbst,imMoor,weich,aussen,hoehe,nachbarFeld,R4,raster,hoeheAn,waldAn,belag,oBE,
+const waldAn=(x,z)=>waldAus(R4.F,x,z),waldAlt=(x,z)=>waldAus(R4.A,x,z);
+function waldAus(F,x,z){const n=R4.n,fx=(x-WELT.x0)/ZELLE,fz=(z-WELT.z0)/ZELLE;if(!F||!(fx>=0&&fz>=0&&fx<n&&fz<n))return waldRoh(x,z);
+  const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,w=n+1,o=iz*w+ix;return (F[o]*(1-u)+F[o+1]*u)*(1-v)+(F[o+w]*(1-u)+F[o+w+1]*u)*v}
+return {SEED,K,ZELLE,WELT,BE,BC,FL,BY,KANTEN,KARTE,PLAETZE,ALTBAU,platzAn,besitz,flaeche,flaecheNr,eigen,drin,eigenPunkt,zufall,kZufall,WEGE,STR,strZ,strH,abst,glatt,natur,FELDER,ACKER,WIESEN,NR,GASSE,gasseAn,inPoly,feldAn,ackerAn,HECKEN,GRAEBEN,GEHOELZ,KOLKE,MW,WALDWIESE,BRUNFTWIESE,WECHSEL,wieseR,dickung,ORT,lotAn,strasseAn,wegAn,wegAbst,imMoor,weich,aussen,hoehe,nachbarFeld,R4,raster,hoeheAn,waldAn,waldAlt,offen,LICHTUNGEN,SCHNEISEN,belag,oBE,
   get DW(){return DW},get DS(){return DS},get FS(){return FS},get DG(){return DG},get FA(){return FA},rand:(x,z)=>rg(RG.rand,x,z,64),grenzAbst:(x,z)=>rg(RG.innen,x,z,30),T:{}};
 })();
 // Walddichte für alle Spiel-Teile (Wild, Sicht, Schritte, Minikarte)
