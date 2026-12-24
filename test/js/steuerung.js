@@ -7,7 +7,7 @@
 //   Gespeichert in cfg.lay (Einstellungen im Spielstand), getrennt für großen Bildschirm (iPad/Laptop) und Handy.
 // - Alle Anschüsse löschen (Einstellungen → Spiel, mit Rückfrage): Anschuss-Markierungen und offene Nachsuchen ohne Strafe weg.
 // - Doppeltipp: kein Zoom, keine Textauswahl, keine nachgemachten Maus-Klicks nach einem Fingertipp.
-// Neue Einstellungen (cfg, kommen über „einstellungen“ in den Spielstand; fehlen sie, gilt der Standard): autoSch, lay, gfx, vol.
+// Neue Einstellungen (cfg, kommen über „einstellungen“ in den Spielstand; fehlen sie, gilt der Standard): autoSch, lay, gfx2 (Grafik; das alte „gfx“ wird nicht mehr gelesen, so stehen alle einmal auf „Automatisch“), vol.
 // Einziger globaler Name: STEU.
 const STEU=(()=>{
 const $=id=>document.getElementById(id);
@@ -81,8 +81,8 @@ function abschnitte(sp){
 }
 function render(){
   const a=$('stAuto');if(a)a.classList.toggle('on',!!cfg.autoSch);
-  const g=$('stGfxO');if(g){g.textContent='';for(const [k,n,s] of [['schonend','Schonend','flüssiger'],['normal','Normal','Standard'],['scharf','Scharf','für das iPad']]){const b=document.createElement('button');b.className='opt'+((cfg.gfx||'normal')===k?' sel':'');
-    b.innerHTML='<b>'+n+'</b>'+s;b.addEventListener('click',e=>{e.stopPropagation();cfgSet('gfx',k);grafik();render()});g.appendChild(b)}}
+  const g=$('stGfxO');if(g){g.textContent='';for(const [k,n,s] of [['auto','Automatisch','passt sich an'],['sparsam','Sparsam','für schwache Geräte'],['schonend','Schonend','flüssiger'],['normal','Normal','schärfer'],['scharf','Scharf','am schönsten']]){const b=document.createElement('button');b.className='opt'+((typeof GAUTO!=='undefined'?GAUTO.wahl():'auto')===k?' sel':'');
+    b.innerHTML='<b>'+n+'</b>'+s;b.addEventListener('click',e=>{e.stopPropagation();cfgSet('gfx2',k);grafik();render()});g.appendChild(b)}}
   const v=$('stVol');if(v){const p=Math.round((cfg.vol==null?1:cfg.vol)*100);v.value=p;$('stVolV').textContent=p+' %'}
   const n=$('stLayN');if(n){const L=layAlle()[klasse()];n.textContent=L&&Object.keys(L).length?'Eigene Anordnung aktiv ('+(klasse()==='klein'?'Handy':'großer Bildschirm')+').':'Start-Layout.'}
 }
@@ -100,7 +100,7 @@ function tabs(){const sp=document.querySelector('#settings .sp');if(!sp)return;a
 if(typeof openSettings==='function'){const _o=openSettings;openSettings=function(){const r=_o.apply(this,arguments);try{tabs()}catch(e){console.warn('Reiter',e)}return r}}
 
 // ---------------------------------------------------------------- Grafik und Ton ----------------------------------------------------------------
-function grafik(){try{const pr={schonend:1,normal:Math.min(window.devicePixelRatio||1,1.5),scharf:Math.min(window.devicePixelRatio||1,2)}[cfg.gfx||'normal'];if(renderer.getPixelRatio()!==pr)renderer.setPixelRatio(pr)}catch(e){}}
+function grafik(){try{if(typeof GAUTO!=='undefined'){GAUTO.zurueck();GAUTO.anwenden()}}catch(e){console.warn('Grafik',e)}}
 function ton(){try{if(typeof master!=='undefined'&&master)master.gain.value=.9*(cfg.vol==null?1:clamp(+cfg.vol,0,1))}catch(e){}}
 setTimeout(grafik,0);
 if(typeof initAudio==='function'){const _i=initAudio;initAudio=function(){const r=_i.apply(this,arguments);ton();return r}}

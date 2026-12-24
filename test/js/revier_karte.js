@@ -55,7 +55,7 @@ const KORN=(()=>{const a=new Float32Array(65536),r=R0.zufall(5);for(let i=0;i<65
 function* kachel(l,ti,tj){const P=STUFEN[l],s=1/P,TS=N*s,x0=U0+ti*TS,z0=U0+tj*TS,F=farben(),mo=F.m,c=frei.pop()||document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),D=im.data,BE=R0.BE,A=BE.a,W=BE.w,FS=R0.FS,DW=R0.DW,DS=R0.DS;
   // langsame Größen auf einem groben Netz: Licht am Hang, Wald, zwei Rauschfelder, Lage
   const G=8,n1=N/G+1,gl=new Float32Array(n1*n1),gw=new Float32Array(n1*n1),ga=new Float32Array(n1*n1),gb=new Float32Array(n1*n1),gd=new Uint8Array(n1*n1);
-  for(let j=0;j<n1;j++){for(let i=0;i<n1;i++){const X=x0+i*G*s,Z=z0+j*G*s,o=j*n1+i,h=R0.hoeheAn(X,Z);gl[o]=1+Math.max(-.2,Math.min(.2,(R0.hoeheAn(X+7,Z+7)-h)*-.085));gw[o]=R0.waldAn(X,Z);ga[o]=fbm(X/46+3,Z/46,3);gb[o]=fbm(X/9,Z/9+7,2);gd[o]=R0.flaecheNr(X,Z)}if(j%4===3)yield}
+  for(let j=0;j<n1;j++){for(let i=0;i<n1;i++){const X=x0+i*G*s,Z=z0+j*G*s,o=j*n1+i,h=R0.hoeheAn(X,Z);gl[o]=1+Math.max(-.2,Math.min(.2,(R0.hoeheAn(X+7,Z+7)-h)*-.085));gw[o]=R0.waldAn(X,Z);ga[o]=fbm(X/46+3,Z/46,3);gb[o]=fbm(X/9,Z/9+7,2);gd[o]=R0.flaecheNr(X,Z)}yield}
   const kx=(ti*7919+tj*104729)&65535;
   for(let j=0;j<N;j++){const Z=z0+(j+.5)*s,fj=j/G,j0=fj|0,v=fj-j0;for(let i=0;i<N;i++){const X=x0+(i+.5)*s,fi=i/G,i0=fi|0,u=fi-i0,o=j0*n1+i0,w0=(1-u)*(1-v),w1=u*(1-v),w2=(1-u)*v,w3=u*v,L=gl[o]*w0+gl[o+1]*w1+gl[o+n1]*w2+gl[o+n1+1]*w3,wa=gw[o]*w0+gw[o+1]*w1+gw[o+n1]*w2+gw[o+n1+1]*w3,na=ga[o]*w0+ga[o+1]*w1+ga[o+n1]*w2+ga[o+n1+1]*w3,nb=gb[o]*w0+gb[o+1]*w1+gb[o+n1]*w2+gb[o+n1+1]*w3,korn=KORN[(j*N+i+kx)&65535];
       let r,g,b,hell=L*(1+korn*.1+(nb-.5)*.16);const bx=X-BE.x0-.5,bz=Z-BE.z0-.5,bi=Math.floor(bx),bj=Math.floor(bz),innen=bi>=1&&bj>=1&&bi<W-2&&bj<BE.h-2;
@@ -88,7 +88,7 @@ function* kachel(l,ti,tj){const P=STUFEN[l],s=1/P,TS=N*s,x0=U0+ti*TS,z0=U0+tj*TS
         if(DS[ob]<140){const d=(DS[ob]*q0+DS[ob+1]*q1+DS[ob+W]*q2+DS[ob+W+1]*q3)/20,al=Math.max(0,Math.min(1,(4.2-d)*P+.5));if(al>0){let q=d>2.75?172:166+korn*8;if(P>=2&&d>2.42&&d<2.86)q=222;if(P>=2&&d<.24)q=222;r+=(q-r)*al;g+=(q-g)*al;b+=((q-6)-b)*al;schnee*=1-al*.7;hell=hell*(1-al)+L*al}}}
       r*=hell;g*=hell;b*=hell;if(schnee>0){const q=schnee*(.9+korn*.3),w=(196+(r+g+b)*.12)*(.45+L*.55)+korn*8,l=(r+g+b)/3;r+=(l-r)*.7;g+=(l-g)*.7;b+=(l-b)*.7;r+=(w-r)*q;g+=(w+3-g)*q;b+=(w+9-b)*q}
       if(aussen){const l=(r+g+b)/3;r=(r+(l-r)*.35)*.66;g=(g+(l-g)*.35)*.66;b=(b+(l-b)*.35)*.68}
-      const k=(j*N+i)*4;D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=255}if(j%5===4)yield}
+      const k=(j*N+i)*4;D[k]=r;D[k+1]=g;D[k+2]=b;D[k+3]=255}if(j&1)yield}
   x.putImageData(im,0,0);yield;
   const X=v=>(v-x0)*P,Z=v=>(v-z0)*P,x1=x0+TS,z1=z0+TS,nah=(px,pz,r)=>px+r>x0&&px-r<x1&&pz+r>z0&&pz-r<z1;
   // Wasserlöcher: dunkel, mit hellem Schilfsaum
@@ -115,7 +115,7 @@ function* kachel(l,ti,tj){const P=STUFEN[l],s=1/P,TS=N*s,x0=U0+ti*TS,z0=U0+tj*TS
   for(const wurf of [1,0])for(const L of LI)for(let o=0;o<L.length;o+=5){const px=L[o],pz=L[o+1],r=L[o+2],art=L[o+3];if(!nah(px,pz,r*2.2))continue;const d=r*2*P;if(d<1.3)continue;
       if(wurf){if(art===3&&P<2)continue;const v=art===3?r*.45:r*.62,e=d*1.06;x.globalAlpha=art===0?1:1-F.kahl*.45;x.drawImage(sc,X(px+v)-e/2,Z(pz+v)-e/2,e,e)}
       else{const aus=!R0.drin(px,pz);x.globalAlpha=1;const q=krone(ART[art],L[o+4],groesse(d));x.drawImage(q,X(px)-d/2,Z(pz)-d/2,d,d);if(aus){x.globalAlpha=.34;x.fillStyle='#0c120c';x.beginPath();x.arc(X(px),Z(pz),d*.47,0,6.3);x.fill()}}
-      if(++z%60===0){yield;x.globalAlpha=1}}
+      if(++z%25===0){yield;x.globalAlpha=1}}
   x.globalAlpha=1;return {c,m:mo}}
 // ---------- Kacheln verwalten ----------
 const key=(l,i,j)=>l+'/'+i+'/'+j;
@@ -140,7 +140,7 @@ KB.arbeiten=function(ms){const t0=performance.now();let n=0;while(performance.no
     if(r.done){const [,l,i,j]=lauf.q,k=key(l,i,j),alt=T.get(k);if(alt&&frei.length<6)frei.push(alt.c);T.set(k,{c:r.value.c,m:r.value.m,l,t:++zeit});KB.stat.kacheln++;KB.stat.ms+=lauf.ms;lauf=null;neu=true;raus();n++}}
   return n};
 let letzt=0;
-(function schleife(){requestAnimationFrame(schleife);if(!B.fertig||!isIsle()||!FOREST||!B.baumPlan)return;try{const k=offen('mapOv'),t=offen('rvOv');if(!k)Q.karte.length=0;if(!t)Q.tafel.length=0;KB.arbeiten(k||t?6:started?1.6:10);const n=performance.now();if(neu&&n-letzt>140){letzt=n;neu=false;if(k)mapRender();if(t)R0.SPIEL.tafelNeu()}}catch(e){if(!KB.fehler){KB.fehler=e;console.error('Revier-Karte',e)}}})();
+(function schleife(){requestAnimationFrame(schleife);if(!B.fertig||!isIsle()||!FOREST||!B.baumPlan)return;try{const k=offen('mapOv'),t=offen('rvOv');if(!k)Q.karte.length=0;if(!t)Q.tafel.length=0;KB.arbeiten(k||t?6:started?1.2:10);const n=performance.now();if(neu&&n-letzt>140){letzt=n;neu=false;if(k)mapRender();if(t)R0.SPIEL.tafelNeu()}}catch(e){if(!KB.fehler){KB.fehler=e;console.error('Revier-Karte',e)}}})();
 KB.fertig=()=>!lauf&&!Q.karte.length&&!Q.tafel.length&&!Q.mini.length;KB.kacheln=T;KB.stufe=stufe;
 // Über dem Luftbild: Reifenspuren, Bauplätze
 KB.plan=function(x,P,z){R0.FLUR.zeichnen(x,P,z);x.lineJoin='round';for(const p of R0.PLAETZE){const c=Math.cos(p.dreh),s=Math.sin(p.dreh);x.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v],i)=>{const [a,b]=P(p.x+u*p.w/2*c-v*p.d/2*s,p.z+u*p.w/2*s+v*p.d/2*c);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.setLineDash([5,4]);x.strokeStyle='rgba(20,14,6,.5)';x.lineWidth=3;x.stroke();x.strokeStyle='#e9dcb4';x.lineWidth=1.4;x.stroke();x.setLineDash([])}};

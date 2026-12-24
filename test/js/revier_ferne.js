@@ -9,7 +9,7 @@ REVIER.FERNE=(()=>{
 const R0=REVIER,BC=R0.BC,FR=R0.FRUCHT,S={alt:false,stufe:1,stat:{},an:()=>!S.alt&&!!grp};
 let W=null,grp=null;const now=()=>performance.now();
 // D0: bis hierher volle Dichte · N: feine Halme bis · M: einfache Halme bis · bis: Büschel-Bilder bis · busch: Büsche als Bild bis · g2: Reichweite der alten Gras-Büschel · feld: Reichweite echter Feldpflanzen
-const STUFEN=[{D0:11,N:9,M:42,bis:200,busch:330,g2:.42,feld:.7,dicht:.8,h:1.04},{D0:20,N:13,M:60,bis:270,busch:430,g2:.46,feld:.76,dicht:1,h:.89},{D0:26,N:15,M:70,bis:330,busch:520,g2:.6,feld:.88,dicht:1,h:.83}];
+const STUFEN=[{D0:11,N:9,M:42,bis:200,busch:330,g2:.42,feld:.7,dicht:.8,h:1.04},{D0:20,N:13,M:60,bis:270,busch:430,g2:.46,feld:.76,dicht:1,h:.89},{D0:26,N:15,M:70,bis:330,busch:520,g2:.6,feld:.88,dicht:1,h:.83},{D0:9,N:7,M:34,bis:160,busch:280,g2:.36,feld:.65,dicht:.6,h:1.18}];   // [3] „Sparsam“: nur über Grafik Sparsam/Automatisch
 const P=()=>STUFEN[S.stufe];S.P=P;
 // ---------- Farbflecken der Wiese: ein kleines Rauschbild für Boden und Halme (dadurch immer dieselbe Farbe) ----------
 const flT=(()=>{const n=128,d=new Uint8Array(n*n*4),r=R0.zufall(8841),lage=(p)=>{const g=Array.from({length:p*p},()=>r());return (x,y)=>{const u=x*p,v=y*p,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,s=a*a*(3-2*a),t=b*b*(3-2*b),G=(q,w)=>g[((w+p)%p)*p+(q+p)%p];return (G(i,j)*(1-s)+G(i+1,j)*s)*(1-t)+(G(i,j+1)*(1-s)+G(i+1,j+1)*s)*t}};
