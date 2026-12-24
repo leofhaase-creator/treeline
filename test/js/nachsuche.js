@@ -21,7 +21,7 @@ function nsuBettPlatz(a,erstes){
 const NSU_MULDE=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext&&c.getContext('2d');
   if(x){const g=x.createRadialGradient(64,64,6,64,64,63);g.addColorStop(0,'rgba(48,40,20,.95)');g.addColorStop(.62,'rgba(62,52,26,.85)');g.addColorStop(.8,'rgba(120,104,58,.55)');g.addColorStop(1,'rgba(120,104,58,0)');
     x.fillStyle=g;x.fillRect(0,0,128,128);for(let i=0;i<140;i++){const r=Math.sqrt(Math.random())*48,an=Math.random()*6.28;x.fillStyle=Math.random()<.5?'rgba(30,24,12,.5)':'rgba(140,122,70,.45)';x.fillRect(64+Math.cos(an)*r,64+Math.sin(an)*r,R(2,5),R(1,3))}}
-  return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3})})();
+  return new THREE.MeshLambertMaterial({...(x?deckTex(c):{}),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3})})();
 const NSU_HALM=new THREE.MeshLambertMaterial({color:0x6f6236,side:THREE.DoubleSide});
 function nsuBettZeigen(a){
   const p=a.g.position,ry=a.g.rotation.y,sz=Math.max(1.3,a.t.len*a.s*1.5),h0=heightAt(p.x,p.z);

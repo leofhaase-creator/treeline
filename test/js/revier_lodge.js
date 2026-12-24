@@ -2,7 +2,7 @@
 // ===================== Revier (Test): große Jagdlodge – NUR im Testordner bei test/?revier=1 =====================
 // Fertiges Hausmodell aus lodge/daten/ (haus.json, haus.bin mit vorberechnetem Licht; nicht neu gebaut, nur eingebaut) auf dem Lodge-Grundstück der Gutsfelder.
 // Vier Stufen: Sockel 15 Steine, Wände 15 Balken, Dach 15 Ziegel, Innenausbau je 5. Je Stufe ein Bauplan an der Kasse; Material darf ab dem ersten Plan gemischt und im Voraus kommen.
-// Betreten, Licht, Bett (Kaminzimmer), Waffenschrank (Halle, links am Eingang; beide stecken im Hausmodell, siehe lodge/bau/), Schnellreise zur Hütte, Einrichten mit eigenen Präparaten (revier_praep.js). Fern: lodge/daten/fern.bin (bau/fern.py).
+// Betreten, Licht, Bett (Kaminzimmer), Waffenschrank (Kaminzimmer, neben dem Bett; beide stecken im Hausmodell, siehe lodge/bau/), Schnellreise zur Hütte, Einrichten mit eigenen Präparaten (revier_praep.js). Fern: lodge/daten/fern.bin (bau/fern.py). Parkplatz: revier_parkplatz.js.
 // Spielstand: revier.lodge = {v:1, p:Pläne, m:[Steine,Balken,Ziegel], f:fertige Stufen, auf:Aufstellung}, darf fehlen. Kein eigener globaler Name: REVIER.LODGE.
 REVIER.LODGE=(()=>{
 const R0=REVIER,H=R0.HAUS,D=R0.HANDEL,C=R0.KASSE,B=R0.WELTB,PR=REVIER_PREISE,$=id=>document.getElementById(id),fmt=n=>fmtD(Math.round(n)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),BASIS='test/js/lodge/';
@@ -16,7 +16,7 @@ X.rest=rest;X.kann=kann;X.fertig=fertig;
 // Vorderseite (+z im Haus) schaut nach Norden zur Landstraße (−z in der Welt). Alles rechnet mit e.welt/e.lokal, nur die Stellplätze stehen in Weltmaßen: vor dem Zaun, Zufahrt läuft an ihrem Ende entlang.
 const PLATZ=R0.PLAETZE.find(p=>p.id==='lodge'),e=H.neu({id:'lodge',typ:'lodge',name:'Jagdlodge',x:PLATZ.x,z:PLATZ.z+11,ry:Math.PI,eigen:true,leer:true,festY:true});X.e=e;
 H.FL.lodge=[-15.4,14.9,-6,10.2];const HALT=[{x0:-15.4,x1:14.9,z0:-6,z1:8.6,y0:-.5,y1:3}];
-const LAG=[[-19.6,7],[-19.6,9.6],[-19.6,12.2]],LP=e.welt(-19.6,9.6),VH=e.welt(0,12),STELL=[[-28,-443],[-23.8,-443],[-19.6,-443]];X.STELL=STELL;X.LP=LP;
+const LAG=[[-19.6,7],[-19.6,9.6],[-19.6,12.2]],LP=e.welt(-19.6,9.6),VH=e.welt(0,12),STELL=R0.PARKPLATZ.STELL;X.STELL=STELL;X.LP=LP;
 let SOL=null;const RAMPE=1.55+.262;
 const extra=[{x0:-7,x1:-5.76,z0:-2.95,z1:-.55,y0:.7,y1:2.4}];   // unter der Treppe
 const BODEN=[{x0:-7.45,x1:7.45,z0:-5.6,z1:8.6,y:F},{x0:-15.1,x1:-7,z0:-4.1,z1:6.75,y:F},{x0:7,x1:14.5,z0:-4.5,z1:4.7,y:F}];
@@ -65,23 +65,25 @@ function flamme(x,y,z,s,ry){const m=new THREE.ShaderMaterial({transparent:true,d
 // ---------- Laden ----------
 const NA=new THREE.Group(),FE=new THREE.Group(),PA=new THREE.Group();NA.name='rv_lodge';FE.name='rv_lodge_fern';PA.name='rv_lodge_paletten';const meta={},netze=[];let feuer=null,fern=0,haus=0,hausT=0,fernT=0;X.netze=netze;X.meta=meta;
 const warte=()=>new Promise(r=>requestAnimationFrame(()=>r()));
-const NURSCH=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide}),FARBM=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),FGLAS=new THREE.MeshLambertMaterial({color:0x2c3840,emissive:0xffa850,emissiveIntensity:0,side:THREE.DoubleSide});
+const NURSCH=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:THREE.DoubleSide}),FARBM=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),FGLAS=new THREE.MeshLambertMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2,color:0x2c3840,emissive:0xffa850,emissiveIntensity:0,side:THREE.DoubleSide});
 async function fernLaden(){fern=1;const b=await (await fetch(BASIS+'daten/fern.bin')).arrayBuffer(),n=new DataView(b).getUint32(0,true),K=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;
   for(const p of K){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,o+p.p,p.nv*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(b,o+p.c,p.nv*4),4,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(o+p.i,o+p.i+p.ni*2)),1));g.computeVertexNormals();
-    const m=new THREE.Mesh(g,p.k==='glas'?FGLAS:FARBM);m.userData.stufe=p.stufe;m.userData.eigenM=m.material;m.castShadow=p.k!=='glas';m.receiveShadow=false;m.matrixAutoUpdate=false;FE.add(m)}
+    const TEIL=p.k==='glas'?[1,2]:[0],I=g.index.array,O=g.attributes.position;for(const fl of TEIL){let q=g;if(fl){const a=[];for(let i=0;i<I.length;i+=3)if((Math.abs(O.getX(I[i]))>7.2)===(fl===2))a.push(I[i],I[i+1],I[i+2]);q=g.clone();q.setIndex(a)}
+    const m=new THREE.Mesh(q,fl?FGLAS:FARBM);m.userData.stufe=p.stufe;m.userData.fluegel=fl;m.userData.eigenM=m.material;m.castShadow=p.k!=='glas';m.receiveShadow=false;m.matrixAutoUpdate=false;FE.add(m)}}
   fern=2;FE.updateMatrixWorld(true)}
 // ?v= hochzählen, wenn haus.json/haus.bin neu erzeugt sind (sonst mischt der Zwischenspeicher alt und neu)
-async function hausLaden(){haus=1;const [m,b]=await Promise.all([fetch(BASIS+'daten/haus.json?v=2').then(r=>{if(!r.ok)throw Error('haus.json '+r.status);return r.json()}),fetch(BASIS+'daten/haus.bin?v=2').then(r=>{if(!r.ok)throw Error('haus.bin '+r.status);return r.arrayBuffer()})]);
+async function hausLaden(){haus=1;const [m,b]=await Promise.all([fetch(BASIS+'daten/haus.json?v=3').then(r=>{if(!r.ok)throw Error('haus.json '+r.status);return r.json()}),fetch(BASIS+'daten/haus.bin?v=3').then(r=>{if(!r.ok)throw Error('haus.bin '+r.status);return r.arrayBuffer()})]);
   if(b.byteLength<m.size*.98)throw Error('haus.bin unvollständig');const MC={},L=[];
   for(const p of m.parts){if(p.k==='gras')continue;const g=new THREE.BufferGeometry(),n=p.nv,q=new Uint16Array(b,p.p,n*3),P=new Float32Array(n*3);for(let i=0;i<n*3;i++){const d=i%3;P[i]=q[i]/65535*p.ex[d]+p.lo[d]}g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,p.n,n*3),3,true));
     const uv=new Uint16Array(b,p.u,n*2),f=new Float32Array(n*2);for(let i=0;i<n*2;i++)f[i]=uv[i]/65535*p.us;g.setAttribute('uv',new THREE.BufferAttribute(f,2));g.setAttribute('aT',new THREE.BufferAttribute(new Uint8Array(b,p.t,n*3),3,true));g.setAttribute('aB',new THREE.BufferAttribute(new Uint8Array(b,p.b,n*4),4,true));
     g.setIndex(new THREE.BufferAttribute(p.w===4?new Uint32Array(b,p.i,p.ni):new Uint16Array(b,p.i,p.ni),1));
-    const glas=p.k==='glas',M=glas?glasMat:(MC[p.k]&&MC[p.k].userData.u.uTs.value===p.ts?MC[p.k]:(MC[p.k]=mat(p.k)));if(!glas)M.userData.u.uTs.value=p.ts;const o=new THREE.Mesh(g,M);o.name=p.k;o.userData.st=p.st;if(glas)o.renderOrder=5;else o.receiveShadow=true;o.matrixAutoUpdate=false;L.push(o);await warte()}
+    const glas=p.k==='glas',M=glas?glasMat:(MC[p.k]&&MC[p.k].userData.u.uTs.value===p.ts?MC[p.k]:(MC[p.k]=mat(p.k)));if(!glas)M.userData.u.uTs.value=p.ts;const o=new THREE.Mesh(g,M);o.name=p.k;o.userData.st=p.st;o.userData.raum=p.r||0;if(glas)o.renderOrder=5;else o.receiveShadow=true;o.matrixAutoUpdate=false;L.push(o);await warte()}
   SOL=m.SOL.map(s=>({x0:s[0],x1:s[1],z0:s[2],z1:s[3],y0:s[4],y1:s[5]===.25?.66:s[5]})).concat(extra);
   feuer=new THREE.Group();for(const d of [-.12,0,.12])feuer.add(flamme(d*.6,F+.14,-4.86+d,1.02,d*2));for(const d of [-.1,0,.1])feuer.add(flamme(-14.56+d,F+.12,-.2+d*.6,.84,Math.PI/2+d*2));
   Object.assign(meta,m);for(const o of L){NA.add(o);netze.push(o)}NA.add(feuer);NA.updateMatrixWorld(true);haus=2;stand()}
 // Dreiecke je Stufe zeigen; innen: Innenausbau (Stufe 4) nur in der Nähe
-let innen=true,standK='';function stand(){const n=Math.floor(zeig+1e-6),t=zeig-n,k=zeig.toFixed(3)+innen+haus;if(k===standK)return;standK=k;for(const o of netze){const s=o.userData.st,bis=i=>i<=0?0:s[i-1];let q;if(n>=4)q=innen?s[3]:s[2];else{q=bis(n);q+=Math.floor((bis(n+1)-q)*t/3)*3}o.geometry.setDrawRange(0,q);o.visible=q>0}if(feuer)feuer.visible=n>=4&&innen}
+// raum: 2 = alles, 1 = Außenseite und Halle, 0 = nur die Außenseite. Fehlt ein Raum, schließen dunkle Scheiben (abends leuchtend) und ein dunkler Eingang das Haus
+let innen=true,raum=2,standK='';function stand(){const n=Math.floor(zeig+1e-6),t=zeig-n,k=zeig.toFixed(3)+innen+raum+haus;if(k===standK)return;standK=k;for(const o of netze){const s=o.userData.st,bis=i=>i<=0?0:s[i-1];let q;if(n>=4)q=innen?s[3]:s[2];else{q=bis(n);q+=Math.floor((bis(n+1)-q)*t/3)*3}o.geometry.setDrawRange(0,q);o.visible=q>0&&(o.userData.raum<=raum||n<4)}if(feuer)feuer.visible=n>=4&&innen&&raum>0}
 // ---------- Licht, Zeit, Nah/Fern ----------
 let bel=0,letzt=0;const vL=new THREE.Vector3();
 function licht(dt){const a=H.abendlicht(),k=1-a;U.uZeit.value=(U.uZeit.value+dt)%1000;U.uAbend.value=a;U.uTag.value.setRGB(1+(.11-1)*a,1+(.125-1)*a,1+(.20-1)*a);
@@ -99,9 +101,10 @@ let band=null;function bandZeigen(){const an=S.p>0&&!S.f&&zeig<=0;if(an&&!band){
 // Material neben der Baustelle: alles, was noch nicht verbaut ist
 let palK='';function paletten(){const u=soll(S.f),m=S.m.map((n,k)=>Math.max(0,n-u[k])),k=m.join();if(k===palK)return;const N=['palette_steine','palette_holz','palette_ziegel'];if(summe(m)&&!X.palDa){if(!X.palL){X.palL=1;Promise.all(N.concat(N.map(n=>n+'_teil')).map(n=>GEBAEUDE[n].laden())).then(()=>{X.palDa=true},()=>{X.palL=0})}return}
   palK=k;for(const c of PA.children.slice()){if(c.userData.gebaeude)c.userData.gebaeude.weg();PA.remove(c)}e.palX=[];m.forEach((n,k)=>{if(!n)return;const G=GEBAEUDE[N[k]+(n<=10?'_teil':'')].bauen({schatten:!!sun.castShadow});G.position.set(LAG[k][0],.01,LAG[k][1]);G.rotation.y=Math.PI/2;PA.add(G);e.palX.push({x0:LAG[k][0]-.6,x1:LAG[k][0]+.6,z0:LAG[k][1]-1.1,z1:LAG[k][1]+1.1,y0:0,y1:1})});PA.updateMatrixWorld(true);e.extra=e.palX}
-// Stellplätze: drei Kiesflächen mit Rundholz-Kante am Ende der Zufahrt
-let stellG=null;function stellen(){if(stellG||!fertig())return;const b=R0.M.kasten();for(const [x,z] of STELL){b.box('matt',3.6,.05,5.6,x,0,z,0x9a9184);b.box('holz',3.0,.16,.16,x,.09,z+2.75,0x6d4f34);b.box('holz',.1,.1,5.6,x-1.85,.03,z,0x7a5a3c);b.box('holz',.1,.1,5.6,x+1.85,.03,z,0x7a5a3c)}
-  stellG=b.gruppe(true);stellG.position.y=heightAt(STELL[1][0],STELL[1][1])+.01;isleG.add(stellG);stellG.updateMatrixWorld(true)}
+// Kiesplatz (revier_parkplatz.js) mit Zaun, Holzstapel und Laterne, sobald die Lodge fertig ist
+let stellG=null;function stellen(){if(!fertig()){if(stellG)stellG.visible=false;e.extra=e.palX||[];return}if(!stellG){stellG=R0.PARKPLATZ.bauen(f=>TL.load(BASIS+'daten/'+f,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true}));isleG.add(stellG);X.platzH=R0.PARKPLATZ.hindernisse(e)}stellG.visible=Math.hypot(cam.position.x+24,cam.position.z+446)<(cam.fov<35?520:260);e.extra=X.platzH;R0.PARKPLATZ.takt(H.abendlicht())}
+// dunkler Eingang, solange die Halle nicht gezeichnet wird
+let tuerM=null;function tuer(an){if(!an&&!tuerM)return;if(!tuerM){tuerM=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.45),new THREE.MeshLambertMaterial({color:0x17120d,emissive:0xffa850,emissiveIntensity:0}));tuerM.position.set(0,F+1.22,5.72);NA.add(tuerM);tuerM.updateMatrixWorld(true)}tuerM.visible=an;tuerM.material.emissiveIntensity=FGLAS.emissiveIntensity*.28}
 let langT=0;function takt(dt){if(!B.fertig||typeof isleG==='undefined')return;const G0=e.G;if(!e.y0){e.y0=1;e.y=heightAt(e.x,e.z);H.stellen(e);G0.add(NA);G0.add(FE);G0.add(PA);NA.visible=FE.visible=false;G0.updateMatrixWorld(true);U.uHI.value.setFromMatrix4(new THREE.Matrix4().copy(G0.matrixWorld).invert())}
   const c=cam.position,z=cam.fov<35?2.2:1,d=Math.hypot(c.x-e.x,c.z-e.z);if(G0.parent!==isleG)isleG.add(G0);
   if((langT-=dt)<0){langT=.3;schilder();bandZeigen();paletten();stellen();PA.visible=d<260}
@@ -109,9 +112,9 @@ let langT=0;function takt(dt){if(!B.fertig||typeof isleG==='undefined')return;co
   e.leer=!(S.f||zeig>0);
   if(!S.f&&zeig<=0){NA.visible=FE.visible=false;return}
   if(!fern&&d<900&&performance.now()>fernT)fernLaden().catch(x=>{fern=0;fernT=performance.now()+5000;console.warn('Lodge fern',x)});if(!haus&&d<250&&performance.now()>hausT)hausLaden().catch(x=>{haus=0;hausT=performance.now()+5000;console.warn('Lodge nicht geladen, neuer Versuch',x)});
-  const nah=haus===2&&!X.nurFern&&(d<(NA.visible?135:115)*z);if(nah)innen=d<(innen?72:62)*z;NA.visible=nah;stand();
-  if(fern===2){FE.visible=d<1400;for(const m of FE.children){const g=m.userData.eigenM===FGLAS;m.visible=m.userData.stufe<=zeig+.001&&!(nah&&g);m.material=nah?NURSCH:m.userData.eigenM;m.castShadow=!g&&d<150&&!!sun.castShadow}}
-  if(nah)licht(dt);else if(fertig())FGLAS.emissiveIntensity=H.abendlicht()*.75;
+  const nah=haus===2&&!X.nurFern&&(d<(NA.visible?135:115)*z);if(nah){innen=d<(innen?72:62)*z;const h=raum>0?1.12:1,f=raum>1?1.12:1;raum=!fertig()||drin()||X.ein||d<21*z*f?2:d<33*z*h?1:0}NA.visible=nah;stand();tuer(nah&&fertig()&&raum===0);
+  if(fern===2){FE.visible=d<1400;for(const m of FE.children){const g=m.userData.eigenM===FGLAS;m.visible=m.userData.stufe<=zeig+.001&&!(nah&&g&&(!fertig()||raum>=m.userData.fluegel));m.material=nah&&!g?NURSCH:m.userData.eigenM;m.castShadow=!g&&d<150&&!!sun.castShadow}}
+  if(nah)licht(dt);if(fertig())FGLAS.emissiveIntensity=H.abendlicht()*.75;
   if(fertig()&&nah&&d<62&&!X.pLaeuft)praepStart();if(X.PR)sichtbar(nah?d:1e9)}
 X.takt=takt;
 {let l=0;const _r=renderer.render;renderer.render=function(s,c){if(s===scene&&c===cam&&started&&isIsle()){H.wildSicht();try{const t=performance.now(),dt=Math.min(.05,(t-l)/1000||.016);l=t;try{takt(dt);if(X.ein&&X.PR){const v=cam.position.clone();X.PR.kamera(dt)}vorBild()}catch(x){if(!X.fehler){X.fehler=x;console.error('Lodge',x)}}return _r.apply(this,arguments)}finally{H.wildZurueck()}}return _r.apply(this,arguments)}}
@@ -149,7 +152,7 @@ X.zurLodge=function(sofort){if(!fertig()||!reiseFrei())return false;const go=()=
   if(!X.unterwegs){X.unterwegs=true;msg('Du machst dich auf den Weg zur Jagdlodge …',6);const t0=performance.now();if(!haus)hausLaden().catch(()=>{haus=0});const w=setInterval(()=>{if(haus===2||performance.now()-t0>20000){clearInterval(w);X.unterwegs=false;if(reiseFrei())fadeDo(go)}},200)}return true};
 X.zurHuette=function(sofort){if(!reiseFrei())return false;lodgeEnter(!!sofort);return true};
 H.STELLEN.push({x:-1.1,z:3.45,r:1.7,label:'Zur Jagdlodge gehen',tun:()=>X.zurLodge(),wenn:fertig});
-const STELLEN=[{x:-9.1,z:-2.7,r:2.2,y:.7,label:'Schlafen',tun:()=>openSleep()},{x:-1.4,z:4.78,r:1.9,y:.7,label:'Waffenschrank öffnen',tun:()=>drinnen(()=>openShop())},{x:1.5,z:5.3,r:1.7,y:.7,label:'Zur Jagdhütte gehen',tun:()=>X.zurHuette()}];
+const STELLEN=[{x:-9.1,z:-2.7,r:2.2,y:.7,label:'Schlafen',tun:()=>openSleep()},{x:-13.15,z:-2.95,r:1.7,y:.7,label:'Waffenschrank öffnen',tun:()=>drinnen(()=>openShop())},{x:1.5,z:5.3,r:1.7,y:.7,label:'Zur Jagdhütte gehen',tun:()=>X.zurHuette()}];
 const va=new THREE.Vector3(),vb=new THREE.Vector3();
 function blick(){if(!X.PR||!X.PR.J)return null;const c=e.G.worldToLocal(va.copy(cam.position)),d=cam.getWorldDirection(vb).transformDirection(e.inv||(e.inv=new THREE.Matrix4().copy(e.G.matrixWorld).invert()));let b=null,bd=.86;for(const p of meta.PLAETZE){const x=p.x-c.x,y=p.y-c.y,z=p.z-c.z,l=Math.hypot(x,y,z);if(l>(p.typ==='schild'?4.2:3.4)+(p.w||0)/2)continue;const q=(x*d.x+y*d.y+z*d.z)/l;if(q>bd){bd=q;b=p}}return b}
 H.ziele.push(()=>{if(!drin())return [];const y=H.stand||0,L=[],s=H.stelle(e,STELLEN.filter(q=>Math.abs(q.y-y)<.8));if(s)L.push({label:s.label,tun:s.tun});if(X.PR){const p=blick();if(p){const k=X.PR.kurz(p);L.push({label:'Einrichten: '+k.name.split(', ').pop(),tun:()=>{X.ein=true;X.PR.oeffne(k.id)}})}L.push({label:'Jagdlodge einrichten',tun:()=>{X.ein=true;X.PR.uebersicht()}})}return L});
