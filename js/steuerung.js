@@ -252,9 +252,10 @@ const knOffen=()=>['shopOv','krgOv','bauOv','settings','layEd','wkOv','revOv','m
 // Kleine Rückfrage oben in der Mitte (Milchglas): frage(titel, text, [[knopf, fn], …]) – der letzte Knopf ist der hervorgehobene. Auch für „Ladung ablegen?“.
 function frage(titel,text,knoepfe){let b=$('knFrage');
   if(!b){b=document.createElement('div');b.id='knFrage';document.body.appendChild(b);
-    b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();b.style.display='none';const fn=(b._fn||[])[+t.dataset.i];b._fn=null;if(fn)try{fn()}catch(x){console.warn('Frage',x)}});
+    // Schneller Doppeltipp: der zweite Tipp gilt noch dem Knopf darunter und beantwortet die Frage nicht
+    b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();if(e.isTrusted&&performance.now()-b._ab<450)return;b.style.display='none';const fn=(b._fn||[])[+t.dataset.i];b._fn=null;if(fn)try{fn()}catch(x){console.warn('Frage',x)}});
     for(const ev of ['pointerdown','touchstart'])b.addEventListener(ev,e=>e.stopPropagation(),{passive:true})}
-  b._fn=knoepfe.map(k=>k[1]);const pc=document.body.classList.contains('pc');
+  b._fn=knoepfe.map(k=>k[1]);b._ab=performance.now();const pc=document.body.classList.contains('pc');
   b.innerHTML='<div class="t">'+titel+'</div>'+(text?'<div class="s">'+text+'</div>':'')+'<div class="r">'+knoepfe.map((k,i)=>'<button data-i="'+i+'"'+(i===knoepfe.length-1?' class="ok"':'')+'>'+(pc?(i===knoepfe.length-1?'Enter · ':'Esc · '):'')+k[0]+'</button>').join('')+'</div>';
   b.style.display='block';try{if(pc&&typeof pcUnlock==='function')pcUnlock(true)}catch(e){}}
 const frageOffen=()=>{const b=$('knFrage');return !!b&&b.style.display==='block'};

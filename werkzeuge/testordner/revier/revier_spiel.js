@@ -260,7 +260,7 @@ function kaufen(id,danach){const f=R0.BY[id];if(!f||R0.besitz.has(id))return;con
   if(SH.money<f.preis){STEU.frage('Zu wenig Geld','„'+f.name+'“ kostet '+zuT(f.preis)+'. Du hast '+zuT(SH.money)+' – es fehlen '+zuT(f.preis-SH.money)+'.',[['Verstanden',null]]);return}
   STEU.frage('„'+f.name+'“ kaufen?','Preis '+zuT(f.preis)+' · danach hast du noch '+zuT(SH.money-f.preis)+'.',[['Doch nicht',null],['Kaufen',()=>{if(R0.besitz.has(id)||SH.money<f.preis)return;SH.money-=f.preis;shopSave();R0.besitz.add(id);
     // Pfähle, Tafel und Speichern auf mehrere Bilder verteilt
-    const J=[()=>B.grenzen(),()=>tafelMalen(),()=>{renderHud();updateStartInfo()},()=>saveSoon('revier'),()=>{if(danach)danach()}];(function n(){const j=J.shift();if(j){try{j()}catch(e){console.warn('Kauf',e)}requestAnimationFrame(n)}})();
+    const J=[()=>{if(danach)danach()},()=>B.grenzen(),()=>tafelMalen(),()=>{renderHud();updateStartInfo()}];saveSoon('revier');(function n(){const j=J.shift();if(j){try{j()}catch(e){console.warn('Kauf',e)}requestAnimationFrame(n)}})();
     msg('„'+f.name+'“ gehört jetzt dir!',4);try{click(1800,.5)}catch(e){}}]])}
 
 // Rotwild im Rotwild-Wald ist sehr scheu: es bemerkt dich deutlich früher
@@ -300,7 +300,7 @@ function beschriften(x,P,z,k){x.textAlign='center';for(const f of R0.FL){const m
   for(const f of R0.FL)if(!R0.besitz.has(f.id)){const X=f.mx,Z=f.mz,[px,py]=mapW2S(X,Z);MAPV.pins.push({t:'fl',f,px,py,name:f.name,x:X,z:Z})}
   if(B.tafelPos){const [px,py]=mapW2S(B.tafelPos.x,B.tafelPos.z);MAPV.pins.push({t:'tafel',px,py,name:'Reviertafel',x:B.tafelPos.x,z:B.tafelPos.z})}
   kaufLeiste()}}
-{const _p=mapPopShow;mapPopShow=function(p,fresh){const r=_p.apply(this,arguments);let b=$('mpKauf');if(!b){b=document.createElement('button');b.id='mpKauf';b.className='sec';b.textContent='Kaufen';$('mpDel').parentNode.insertBefore(b,$('mpDel'));b.addEventListener('click',()=>{const f=MAPV.sel&&MAPV.sel.f;if(f)kaufen(f.id,()=>{mapPopHide();if($('mapOv').style.display==='flex')mapRender()})})}
+{const _p=mapPopShow;mapPopShow=function(p,fresh){const r=_p.apply(this,arguments);let b=$('mpKauf');if(!b){b=document.createElement('button');b.id='mpKauf';b.className='sec';b.textContent='Kaufen';$('mpDel').parentNode.insertBefore(b,$('mpDel'));b.addEventListener('click',()=>{const f=MAPV.sel&&MAPV.sel.f;if(f)kaufen(f.id,()=>{if($('mapOv').style.display!=='flex')return;const p=MAPV.sel;mapRender();if(p&&p.f===f)mapPopShow(p,true)})})}
   b.style.display=p.t==='fl'&&!R0.besitz.has(p.f.id)?'block':'none';if(p.t==='fl'&&fresh){const f=p.f,mein=R0.besitz.has(f.id),k=kaufbar(f);$('mpT').textContent=f.name+(mein?' · gehört dir':' · '+fmtD(f.preis));$('mpC').textContent='Größe: '+groesse(f)+' Hektar';$('mpD').textContent='Wild: viel '+f.viel+' · wenig '+f.wenig+'. '+(mein||k?'Besonders: '+f.bes+'.':'Erst kaufen: '+zuerst(f)+'.');
     b.style.opacity=k?1:.55}
   if(fresh){const w=$('mapPop');w.classList.toggle('rvFl',p.t==='fl');const {w:W,h:H2}=mapSize(),[px,py]=mapW2S(p.x,p.z),pw=w.offsetWidth,ph=w.offsetHeight;w.style.left=clamp(px-pw/2,8,Math.max(8,W-pw-8))+'px';w.style.top=clamp(py-ph-22<8?py+22:py-ph-22,8,Math.max(8,H2-ph-8))+'px'}return r}}
@@ -337,7 +337,7 @@ if(typeof pcEscape==='function'){const _e=pcEscape;pcEscape=function(){const o=$
 #mapLegB{min-height:44px;padding:0 16px;border-radius:12px;background:rgba(12,14,12,.6);border:1px solid rgba(255,255,255,.28);color:#fff6ea;font:600 16px 'Barlow Condensed',sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
 #rvKaufB{position:absolute;right:12px;bottom:12px;min-height:46px;padding:0 20px;border-radius:12px;background:rgba(200,120,40,.78);border:1px solid rgba(255,214,150,.65);color:#fff6ea;font:700 19px 'Barlow Condensed',sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
 #rvOv{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(8,10,8,.55);color:#fff6ea;font-family:'Barlow Condensed',sans-serif}
-#knFrage{z-index:90!important}
+#knFrage{z-index:97!important}
 #rvBox{width:min(1040px,94vw);max-height:94vh;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:18px;background:rgba(14,16,13,.78);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-sizing:border-box}
 #rvKopf{display:flex;align-items:center;gap:16px;font-size:18px}#rvKopf b{font-size:26px;font-weight:600}#rvGeld{flex:1;opacity:.85}#rvZu{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff6ea;font-size:18px}
 #rvInh{display:flex;gap:14px;min-height:0}#rvCv{width:min(52%,calc(94vh - 100px));align-self:flex-start;aspect-ratio:1;border-radius:12px;border:1px solid rgba(255,255,255,.2)}

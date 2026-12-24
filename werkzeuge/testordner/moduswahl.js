@@ -16,6 +16,7 @@ body.optic #mwKnopf,body.drive #mwKnopf,body.wkov #mwKnopf,body.rvLeise #mwKnopf
 .mwGross b{display:block;font-size:28px;font-weight:700;margin-bottom:4px}.mwGross em{float:right;font-style:normal;font-weight:700;font-size:14px;padding:3px 11px;border-radius:9px;background:#e9a23b;color:#2a1a05}
 .mwKlein{display:flex;gap:10px;margin-top:10px}.mwKlein button{flex:1;text-align:left;min-height:44px;padding:9px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#fff6ea;font:400 14px/1.25 'Barlow Condensed',sans-serif;cursor:pointer}
 .mwKlein b{display:block;font-size:18px;font-weight:600;margin-bottom:2px}
+#tlGate .mwJe{margin-top:4px;color:#ffdf9e}
 #tlGate .mwDa{outline:2px solid #e9a23b;outline-offset:1px}
 #tlGate .tlLink#tlmZurueck{min-height:44px}
 @media(max-height:480px){#tlGate .mwTitel{display:none}.mwGross{margin-top:4px;padding:11px 15px}.mwGross b{font-size:24px}}
@@ -26,7 +27,7 @@ function hin(m){sichern();SAVE.gateDone=false;setTimeout(()=>{location.href=ordn
 TLMODUS_wahl=function(fertig,abbrechen){
   if(!abbrechen&&(rev||ziel)){fertig(rev?'story':ziel);return}
   TLMODUS.wahlOffen=true;const da=abbrechen?jetzt():null,c=m=>m===da?' mwDa':'',hier=m=>m===da?' · läuft gerade':'';
-  tlShow('<h2 class="mwTitel">Wie willst du jagen?</h2><p>Jeder Modus hat seinen eigenen Spielstand mit eigenem Geld. Wechseln kannst du jederzeit – nichts geht verloren.</p>'+
+  tlShow('<h2 class="mwTitel">Wie willst du jagen?</h2><p>Jeder Modus hat seinen eigenen Spielstand. Wechseln kannst du jederzeit – nichts geht verloren.</p><p class="mwJe">Geld, Level und Fahrzeuge gelten je Modus. Trophäen gelten überall.</p>'+
     '<button id="tlmRevier" class="mwGross'+c('revier')+'"><em>Empfohlen</em><b>'+NAME.revier+hier('revier')+'</b>Dein eigenes Revier auf dem Festland: erst der Jagdschein, dann Flächen kaufen, Hochsitze, Schlachthaus und Jagdlodge bauen, Wild hegen. Mit Level und Forschung.</button>'+
     '<div class="mwKlein"><button id="tlmFrei" class="'+c('frei')+'"><b>'+NAME.frei+hier('frei')+'</b>Insel. Alles ist sofort kaufbar, ohne Einführung.</button><button id="tlmStory" class="'+c('story')+'"><b>'+NAME.story+hier('story')+'</b>Insel. Jagdschein, Level und Forschung.</button></div>'+
     (abbrechen?'<button class="tlLink" id="tlmZurueck">Zurück zum Spiel</button>':''));
