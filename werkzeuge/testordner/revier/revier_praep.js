@@ -145,7 +145,7 @@ const MC={};function pmat(o,q){const key=[o?o.id:'-',q.map,q.nor,q.vc,q.col,q.fe
    vec3 V=normalize(vViewPosition);float fr=pow(1.-clamp(dot(normal,V),0.,1.),3.);vec3 rv=reflect(-V,normal);float hot=pow(clamp(dot(rv,normalize(vec3(uL.xy*1.1,.55))),0.,1.),${q.mess?'9.':q.fell?'5.':'12.'});
    reflectedLight.indirectSpecular+=irr*(fr*${q.fell?'.10*sqrt(material.diffuseColor)':'.22'}+hot*${q.mess?'.8':q.fell?'.035':'.16'})*${q.mess?'vec3(1.,.74,.36)':'vec3(1.)'};
    ${q.fell?'float gl=pow(clamp(dot(rv,normalize(vec3(-.25,.45,.85))),0.,1.),60.);reflectedLight.indirectSpecular+=auge*gl*vec3(.9)*(irr+.05);':''}}`)
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);totalEmissiveRadiance+=uSel*vec3(1.,.5,.1)*(1.3*f);}');L.ausgabe(s,true)};m.customProgramCacheKey=()=>'lgp_'+[!!q.vc,!!q.fell,!!q.mess].join();
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),4.);totalEmissiveRadiance+=uSel*vec3(1.,.45,.08)*(.7*f);}');L.ausgabe(s,true)};m.customProgramCacheKey=()=>'lgp_'+[!!q.vc,!!q.fell,!!q.mess].join();
  return MC[key]=m}
 
 // Vorhandenes Material aus dem Spiel (echte Trophäe) im selben Hauslicht: Farben liegen dort unverrechnet vor, hier wird linear gerechnet
@@ -159,7 +159,7 @@ function lichtmat(a,W){const m=a.clone(),lin=a.map&&a.map.encoding===THREE.sRGBE
    vec3 gn=normalize((viewMatrix*vec4(g,0.)).xyz);float re=clamp(1.+.9*dot(normal-gn,uL)+.16*dot(gn,uL),.3,1.8);
    vec3 irr=B.rgb*2.2*uTag+B.a*5.*uLampe+.026*uTag;irr=pow(irr,vec3(.72))*.80*re;reflectedLight.indirectDiffuse+=irr*material.diffuseColor;
    float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);reflectedLight.indirectSpecular+=irr*fr*.18;}`)
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);totalEmissiveRadiance+=uSel*vec3(1.,.5,.1)*(1.3*f);}');L.ausgabe(s,true)};
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),4.);totalEmissiveRadiance+=uSel*vec3(1.,.45,.08)*(.7*f);}');L.ausgabe(s,true)};
  m.customProgramCacheKey=()=>'lge_'+(eig?alt.toString().length:lin?1:0);return m}
 // ---------- 3D: Dateien laden ----------
 const BC={},datei=n=>BC[n]||(BC[n]=fetch(L.basis+'stk/'+n+'.bin?v=2').then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).catch(e=>{delete BC[n];throw e}));
@@ -203,7 +203,9 @@ function schildNetz(o,S){const K=[[0,.5],[.13,.47],[.24,.5],[.33,.46],[.345,.36]
  for(let k=0;k<lay.length-1;k++)for(let i=0;i<N;i++){const a=k*N+i,b=k*N+(i+1)%N,c=a+N,d=b+N;I.push(a,d,b,a,c,d)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));g.setAttribute('aC',new THREE.BufferAttribute(new Uint8Array(C),4,true));g.setAttribute('aE',new THREE.BufferAttribute(new Uint8Array(P.length/3),1,true));g.setIndex(I);
  const flach=g.toNonIndexed();g.dispose();flach.computeVertexNormals();if(flach.attributes.normal.getZ(flach.attributes.normal.count-1)<0){const p=flach.attributes.position;for(let t=0;t<p.count;t+=3)for(const k in flach.attributes){const A=flach.attributes[k],z=A.itemSize,a=A.array,x=a.slice((t+1)*z,(t+2)*z);a.copyWithin((t+1)*z,(t+2)*z,(t+3)*z);a.set(x,(t+2)*z)}flach.computeVertexNormals()}return flach}
-function schild3d(o,it){const S=brettS(it),H=holzbau(o);H.box('m',[0,-.43*S,.044],[.12*S+.03,.034,.008]);const G=H.fertig(),m=mesh(schildNetz(o,S),pmat(o,{holz:1,map:'',vc:1,rau:.55}));m.userData.eigen=1;G.add(m);G.userData.brett=S;return G}
+function schild3d(o,it){const S=brettS(it),H=holzbau(o);H.box('m',[0,-.43*S,.044],[.12*S+.03,.034,.008]);const G=H.fertig(),m=mesh(schildNetz(o,S),pmat(o,{holz:1,map:'',vc:1,rau:.55}));m.userData.eigen=1;G.add(m);G.userData.brett=S;
+ // goldener Rahmen um das Brett: die Markierung beim Einrichten (das Fell bleibt unverfärbt)
+ const r=new THREE.Mesh(schildNetz(o,S*1.075),new THREE.MeshBasicMaterial({color:0xc8952f,side:THREE.DoubleSide}));r.scale.z=.2;r.visible=false;G.add(r);G.userData.rahmen=r;return G}
 // Das leere Schild des Hauses an diesem Platz: Dreiecke merken und wegnehmen bzw. wiederherstellen (das Haus selbst bleibt unverändert)
 const HS_=new Map();
 function hausSchild(o,aus){if(!o.wand)return;const netze=L.netze();if(!netze.length)return;let M=HS_.get(o.id);
@@ -218,12 +220,12 @@ async function baue(id){const o=P(id),nr=NR[id]=(NR[id]||0)+1,A=AUF[id]&&kopie(A
   if(A&&A.items.length){const teile=await Promise.all(A.items.map(it=>stueck3d(o,it,istRack(A))));if(NR[id]!==nr)return;const T=G.userData.teile;
    const W=(o.wand?Math.atan2(o.n[0],o.n[1]):Math.abs(o.f[1])>=Math.abs(o.f[0])?(o.f[1]>0?0:Math.PI):(o.f[0]>0?1:-1)*Math.PI/2);
    if(istRack(A)){const R=rackplan(o,A),h=rackHolz(o,R);G.rotation.y=W;G.add(h.G);h.pos.forEach(p=>{const i=A.items.indexOf(p.it),g=teile[i];g.position.set(p.x,p.y,p.z);G.add(g);T[i]=g});if(!o.wand){const v=.12;G.position.set(-Math.sin(W)*v,-.02,-Math.cos(W)*v)}}
-   else if(o.wand){const it=A.items[0],g=teile[0],a=it.art==='schaedel';g.position.set(0,-mitteY(it),a?.012:.032);G.rotation.y=W;if(!a)G.add(schild3d(o,it));G.add(g);T[0]=g}
+   else if(o.wand){const it=A.items[0],g=teile[0],a=it.art==='schaedel';g.position.set(0,-mitteY(it),a?.012:.032);G.rotation.y=W;if(!a){const sch=schild3d(o,it);G.add(sch);G.userData.rahmen=sch.userData.rahmen}G.add(g);T[0]=g}
    else A.items.forEach((it,i)=>{const g=teile[i];g.userData.sch=new THREE.Mesh(ebene,schattenMat);g.userData.sch.renderOrder=2;G.add(g.userData.sch);lage(o,it,g);G.add(g);T[i]=g})}
   if(NR[id]!==nr)return;G.position.add(new THREE.Vector3(o.x,o.y,o.z));weg(id);SZ[id]=G;sc.add(G);hausSchild(o,!!(o.wand&&A&&A.form!=='rack'&&A.items.length&&A.items[0].art==='haupt'));G.updateMatrixWorld(true);markiere();L.neu()}catch(e){console.error(e);hinweis('Ein Präparat konnte nicht geladen werden. Bitte noch einmal wählen.')}finally{laeuft--;status()}}
 function weg(id){const g=SZ[id];if(!g)return;const o=P(id);if(o)hausSchild(o,false);sc.remove(g);g.traverse(m=>{if(m.userData.eigen)m.geometry.dispose()});delete SZ[id]}
 // Auswahl leuchtet am Rand: eigener Klon des Materials nur für das gewählte Stück
-let glueh=[];function markiere(){for(const[m,a]of glueh)m.material=a;glueh=[];if(!ed||ed.sel==null||ansicht!=='platz')return;const G=SZ[ed.id],g=G&&G.userData.teile[ed.sel];if(!g)return;g.traverse(m=>{if(!m.isMesh||!m.material.userData.u)return;const a=m.material;let k=a.userData.sel;if(!k){k=a.clone();k.onBeforeCompile=(s,r)=>{a.onBeforeCompile(s,r);if(s.uniforms.uSel)s.uniforms.uSel=SELU};k.customProgramCacheKey=()=>'sel_'+a.customProgramCacheKey();a.userData={...a.userData};a.userData.sel=k}glueh.push([m,a]);m.material=k})}
+let glueh=[];function markiere(){for(const[m,a]of glueh)m.material=a;glueh=[];for(const id in SZ){const r=SZ[id].userData.rahmen;if(r)r.visible=false}if(!ed||ed.sel==null||ansicht!=='platz')return;const G=SZ[ed.id],g=G&&G.userData.teile[ed.sel];if(!g)return;if(G.userData.rahmen){G.userData.rahmen.visible=true;return}g.traverse(m=>{if(!m.isMesh||!m.material.userData.u)return;const a=m.material;let k=a.userData.sel;if(!k){k=a.clone();k.onBeforeCompile=(s,r)=>{a.onBeforeCompile(s,r);if(s.uniforms.uSel)s.uniforms.uSel=SELU};k.customProgramCacheKey=()=>'sel_'+a.customProgramCacheKey();a.userData={...a.userData};a.userData.sel=k}glueh.push([m,a]);m.material=k})}
 const SELU={value:0};
 
 // ---------- Bedienung ----------
@@ -289,7 +291,7 @@ function kamera(dt){if(!ed)return;const o=P(ed.id),G=SZ[ed.id],A=AUF[ed.id],hoch
  // nicht durch die Wände: Abstand entlang der Blickrichtung kürzen
  const r=o.raum,q=[[r[1]+.25,r[2]-.25],[o.gal||(o.wand&&o.y>3.9)?.9:.95,o.raum===RAUM[0]?8.2:3.55],[r[3]+.25,r[4]-.2]];if(o.gal)q[1][0]=4.1;let k=1;['x','y','z'].forEach((a,i)=>{const v=po[a]-zi[a];if(po[a]<q[i][0])k=Math.min(k,(q[i][0]-zi[a])/v);if(po[a]>q[i][1])k=Math.min(k,(q[i][1]-zi[a])/v)});po.sub(zi).multiplyScalar(clamp(k,.25,1)).add(zi);
  const e=ed.t?1-Math.exp(-dt*5):0;if(!ed.t){ed.t=1;ed.k=L.lokal(cam.position.clone());ed.a=L.lokal(cam.position.clone().add(cam.getWorldDirection(akt).multiplyScalar(2)))}ed.k.lerp(po,L.sofort?1:e);ed.a.lerp(zi,L.sofort?1:e);cam.position.copy(L.welt(ed.k.clone()));cam.up.set(0,1,0);cam.lookAt(L.welt(ed.a.clone()));
- const X=hoch?0:Math.min(innerWidth*.22,186),Y=hoch?innerHeight*.23:0;vo+=(X-vo)*(L.sofort?1:e||.1);vh+=(Y-vh)*(L.sofort?1:e||.1);cam.setViewOffset(innerWidth,innerHeight,vo,vh,innerWidth,innerHeight);SELU.value=.55+.15*Math.sin(U.uZeit.value*3)}
+ const X=hoch?0:Math.min(innerWidth*.22,186),Y=hoch?innerHeight*.23:0;vo+=(X-vo)*(L.sofort?1:e||.1);vh+=(Y-vh)*(L.sofort?1:e||.1);cam.setViewOffset(innerWidth,innerHeight,vo,vh,innerWidth,innerHeight);SELU.value=.35+.1*Math.sin(U.uZeit.value*3)}
 // ---------- Finger und Maus ----------
 let lr=null;const ray=new THREE.Raycaster(),mv=new THREE.Vector2(),FI=new Map();let zieh=null,pi0=0;
 const strahl=e=>{mv.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);cam.updateMatrixWorld();ray.setFromCamera(mv,cam);lr=ray.ray.clone().applyMatrix4(L.inv())};
