@@ -295,7 +295,7 @@ function loop(){
   fov=updateOptic(dt);
   updateLook(dt);updateBreath(dt);
   updateBlood(dt);hsUpdateFlaps(dt);updateInteract();updateHpTag(dt);
-  for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.t+=dt;p.m.scale.setScalar(1+p.t*4);p.m.material.opacity=.8*(1-p.t/1.2);if(p.t>1.2){scene.remove(p.m);puffs.splice(i,1)}}
+  for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.t+=dt;p.m.scale.setScalar(1+p.t*4);p.m.material.opacity=.8*(1-p.t/1.2);if(p.t>1.2){scene.remove(p.m);p.m.geometry.dispose();p.m.material.dispose();puffs.splice(i,1)}}
   swayBoost*=Math.pow(.15,dt);
   const sc=optKind==='scope'?ease(optP):0;
   const sm=(.35+.65*sc)*(swayMul+swayBoost*2.5)*stanceSway()*(optKind==='glass'?.6:1);

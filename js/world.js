@@ -57,6 +57,7 @@ function dropAt(d,w){const t=tof(d,w),tz=tof(w.zero,w);return .5*G*t*t-.5*G*tz*t
 
 // ===================== Renderer & Kameras =====================
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.debug.checkShaderErrors=false;   // Shader-Fehler nicht bei jedem neuen Material abfragen (hält das Bild an)
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.autoClear=false;
