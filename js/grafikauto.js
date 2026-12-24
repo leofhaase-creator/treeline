@@ -65,6 +65,7 @@ let letzt=0,fertig=0,yaw0=0;
   zu=verdeckt();stehen=zu&&bildNr%15!==0;
   try{_l.apply(this,arguments)}finally{stehen=false}
   const n=performance.now(),dt=letzt?t-letzt:0;letzt=t;
-  if(!started||paused||ended||document.hidden||zu||(typeof REVIER!=='undefined'&&REVIER.GRAFIK&&REVIER.GRAFIK.misst)){A.neu();A.ruheBis=Math.max(A.ruheBis,n+2000);return}
+  const G=typeof REVIER!=='undefined'?REVIER.GRAFIK:null,probelauf=!!(G&&G.autoLauf);   // „Leistung messen“ mit Automatisch: auch bei stehendem Spiel messen
+  if(!started||(paused&&!probelauf)||ended||document.hidden||zu||(G&&G.misst&&!probelauf)){A.neu();A.ruheBis=Math.max(A.ruheBis,n+2000);return}
   if(dt)A.messe(dt,n-t,n);A.umschalten(n,Math.abs(yaw-yaw0)>.006);yaw0=yaw}}
 return A})();
