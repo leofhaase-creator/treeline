@@ -114,6 +114,13 @@ function placeSun(cx,cz){const d=skyU.sunDir.value,el=Math.max(.06,d.y);sun.targ
 
 // ===================== Texturen =====================
 function canvasTex(size,draw,rep){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(rep)t.repeat.set(rep,rep);return t}
+// Weiche Leinwand-Bilder (Rand läuft durchsichtig aus): Safari liefert bei fast durchsichtigen Bildpunkten falsche, oft pinke Farben.
+// Darum zwei Bilder ohne jede Durchsichtigkeit: map = Farbe, alphaMap = Deckkraft als Grauwert. Durchsichtige Stellen bekommen die Durchschnittsfarbe.
+function deckTex(c,wrap){const w=c.width,h=c.height,x=c.getContext('2d'),A=x.getImageData(0,0,w,h),D=x.createImageData(w,h),a=A.data,d=D.data;let r=0,g=0,b=0,s=0;
+  for(let i=0;i<a.length;i+=4){const k=a[i+3];r+=a[i]*k;g+=a[i+1]*k;b+=a[i+2]*k;s+=k}s=s||1;r/=s;g/=s;b/=s;
+  for(let i=0;i<a.length;i+=4){const k=a[i+3],m=Math.min(1,k/40);d[i]=d[i+1]=d[i+2]=k;d[i+3]=255;a[i]=r+(a[i]-r)*m;a[i+1]=g+(a[i+1]-g)*m;a[i+2]=b+(a[i+2]-b)*m;a[i+3]=255}
+  const c2=document.createElement('canvas');c2.width=w;c2.height=h;c2.getContext('2d').putImageData(D,0,0);x.putImageData(A,0,0);
+  const o={map:new THREE.CanvasTexture(c),alphaMap:new THREE.CanvasTexture(c2)};if(wrap)for(const k in o){o[k].wrapS=o[k].wrapT=THREE.RepeatWrapping;o[k].anisotropy=4}return o}
 const groundTex=canvasTex(256,(x,s)=>{x.fillStyle='#e8e8e8';x.fillRect(0,0,s,s);
   for(let i=0;i<9000;i++){const v=(170+Math.random()*85)|0;x.fillStyle='rgb('+v+','+v+','+v+')';const r=Math.random()*2.2+.4;x.fillRect(Math.random()*s,Math.random()*s,r,r)}
   for(let i=0;i<1400;i++){const v=(150+Math.random()*90)|0;x.strokeStyle='rgb('+v+','+v+','+v+')';const px=Math.random()*s,py=Math.random()*s;x.beginPath();x.moveTo(px,py);x.lineTo(px+R(-3,3),py+R(-5,5));x.stroke()}});

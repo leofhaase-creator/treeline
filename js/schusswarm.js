@@ -17,7 +17,7 @@ function warm(){
   const T=bloodTex(),tint=BLOOD_TINT.vital,teile=[
     ()=>new THREE.Mesh(new THREE.PlaneGeometry(.05,.05),mkBloodMat(true,tint,false)),                                       // Tropfen (Fährte, Kranz)
     ()=>new THREE.Mesh(new THREE.PlaneGeometry(.05,.05),mkBloodMat(false,tint,true)),                                       // Lache am Anschuss (wächst)
-    ()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTexture(),transparent:true,depthWrite:false,opacity:.85}));sp.scale.setScalar(.05);return sp},   // Schweißwolke
+    ()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({color:0x7c0a0a,alphaMap:mistTexture(),transparent:true,depthWrite:false,opacity:.85}));sp.scale.setScalar(.05);return sp},   // Schweißwolke
     ()=>new THREE.Mesh(new THREE.SphereGeometry(.05,6,4),new THREE.MeshBasicMaterial({color:0x8a6a45,transparent:true,opacity:.8}))];   // Staubwolke bei Fehlschuss (player.js resolveShot)
   const hin=SCHWARM.schritt;
   if(hin===0){for(const t of [T.splat,T.splatN,T.drops,T.dropsN])renderer.initTexture(t);renderer.initTexture(mistTexture())}   // Schweiß-Texturen in die Grafikkarte
