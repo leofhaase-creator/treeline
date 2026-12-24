@@ -27,7 +27,8 @@ A.anwenden=()=>{const w=W(),pr=Math.min(window.devicePixelRatio||1,w.pr);
 let f=null,ruhig=0,probe=null,sperre=[],dauer=[],kappeSperre=0,kappeVersuch=-1e9,ziel=null,zielSeit=0,schlecht=0,stabil=0;
 A.ruheBis=0;A.neu=jetzt=>{f={t:0,n:0,d:[],arbeit:0};};A.neu();
 // dt = Zeit seit dem letzten Bild, arbeit = Rechenzeit dieses Bildes (ms), jetzt = Uhr (ms)
-A.messe=(dt,arbeit,jetzt)=>{if(!auto()||jetzt<A.ruheBis||dt>400){A.neu();return}
+A.messe=(dt,arbeit,jetzt)=>{if(!auto()||jetzt<A.ruheBis||dt>400||(typeof aiming==='function'&&aiming())){   // beim Zielen wird nichts gemessen und nichts umgestellt
+  A.neu();return}
   f.t+=dt;f.n++;f.d.push(dt);f.arbeit+=arbeit;if(f.t<1000)return;
   const d=f.d.sort((a,b)=>a-b),fps=f.n*1000/f.t,mitte=d[d.length>>1],max=d[d.length-1],ueber40=d.filter(x=>x>40).length,ueber22=d.filter(x=>x>22).length,ar=f.arbeit/f.n,sek=f.t;A.neu();
   let runter=0,gut=false;
@@ -39,12 +40,14 @@ A.messe=(dt,arbeit,jetzt)=>{if(!auto()||jetzt<A.ruheBis||dt>400){A.neu();return}
     if(A.kappe&&jetzt-kappeVersuch<2e4)kappeSperre=jetzt+3e5}
   else{if(ueber40>=3||ar>22||fps<27)runter=ueber40>=8||fps<22?2:1;else gut=ueber40===0&&ar<12}
   if(A.kappe&&A.stufe>MAX30&&!runter)runter=A.stufe-MAX30;
-  if(runter){ruhig=0;stabil=0;const von=ziel!=null?ziel:A.stufe,nach=Math.max(0,von-runter);
+  if(runter){ruhig=0;stabil=0;
+    if(ziel!=null&&ziel>A.stufe)ziel=null;   // vorgemerktes Hinaufschalten ist damit hinfällig
+    const nach=Math.max(0,A.stufe-runter);   // immer von der laufenden Stufe aus: mehrere schlechte Sekunden summieren sich nicht, solange noch nicht umgeschaltet ist
     if(probe&&jetzt-probe.t<3e4){const s=probe.s;dauer[s]=dauer[s]?Math.min(36e5,dauer[s]*2):3e5;sperre[s]=jetzt+dauer[s];probe=null}
-    if(nach!==A.stufe){ziel=nach;zielSeit=jetzt}}
+    if(nach!==A.stufe){if(ziel==null){ziel=nach;zielSeit=jetzt}else ziel=Math.min(ziel,nach)}}
   else if(gut){ruhig+=sek;stabil+=sek;
     if(ruhig>=3e4&&ziel==null&&A.stufe<(A.kappe?MAX30:STUFEN.length-1)&&!(sperre[A.stufe+1]>jetzt)){ziel=A.stufe+1;zielSeit=jetzt;probe={s:ziel,t:jetzt};ruhig=0}
-    else if(A.kappe&&ruhig>=6e4&&A.stufe>=4&&ar<8&&jetzt>kappeSperre){A.kappe=false;kappeVersuch=jetzt;ruhig=0;schlecht=0}
+    else if(A.kappe&&ruhig>=6e4&&A.stufe>=4&&ar<11&&jetzt>kappeSperre){A.kappe=false;kappeVersuch=jetzt;ruhig=0;schlecht=0}
     if(stabil>=6e4){stabil=0;merken()}}
   else ruhig=Math.max(0,ruhig-2000)};
 const merken=()=>{try{localStorage.setItem(KEY,JSON.stringify({s:A.stufe,k:A.kappe?1:0}))}catch(e){}};

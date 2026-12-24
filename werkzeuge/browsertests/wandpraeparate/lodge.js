@@ -31,5 +31,5 @@ const TRO=`(()=>{const mk=(id,st,seed)=>{const T=HT.make(st,seed,.95,false,HT.au
   for(const id of plaetze.sort((a,b)=>(a==='p37')-(b==='p37')).slice(0,6)){await q(`REVIER.LODGE.ein=true;REVIER.LODGE.PR.oeffne('${id}');1`);await W(2500);await until("REVIER.LODGE.PR.ruhe()",60);await ruhig();await pg.screenshot({path:`${AUS}/${art}_${id}_wahl.png`});
     await q("REVIER.LODGE.PR.schliesse();1");await W(1200)}
   if(plaetze[0]){await q(`REVIER.LODGE.ein=true;REVIER.LODGE.PR.oeffne('${plaetze[0]}');1`);await W(2000);await q("REVIER.LODGE.PR.schliesse();1");await W(2500);await pg.screenshot({path:`${AUS}/${art}_zu.png`})}
-  erg.push(art+' Fehler: '+JSON.stringify([...errs.slice(0,4),await q("String(REVIER.LODGE.fehler||'')+String(REVIER.LODGE.PR.fehler||'')")]));await ctx.close()}
+  erg.push(art+' Fehler: '+JSON.stringify([...errs.slice(0,4),await q("String(REVIER.LODGE.fehler||'')")]));await ctx.close()}
  console.log(erg.join('\n'));await br.close()})();

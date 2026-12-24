@@ -17,6 +17,9 @@ let fehler=0;const pruef=(ok,was)=>{console.log((ok?'ok    ':'FEHLT ')+was);if(!
 {const r=lauf('Stromsparmodus (30 Hz, genug Leistung)',600,30,s=>({ms:kosten[s]*1.4,cpu:9}));pruef(r.G.kappe&&r.G.stufe>=4,'bleibt bei ruhigen 30 ohne Absturz der Stufe')}
 {const r=lauf('Stromsparmodus, schwach (30 Hz, Rechenzeit 3×)',900,30,s=>({ms:kosten[s]*3.2,cpu:8+s*2.5}));pruef(r.G.kappe&&r.G.stufe<=4&&r.wechsel.length<=14,'sucht sich eine Stufe mit Reserve und bleibt dort')}
 {const r=lauf('Altes Handy (60 Hz, alles 4×)',900,60,s=>({ms:kosten[s]*4,cpu:14}));pruef(r.G.kappe&&r.G.stufe<=2,'fest auf 30, unten')}
+// Zielen: in der Zeit wird nichts entschieden; danach höchstens ein Schritt je Messung. Vorgemerktes Hinauf wird bei Ruckeln gestrichen.
+{const {G,ctx}=neu();G.anwenden();G.stufe=7;let z=true;ctx.aiming=()=>z;let t=1000;for(;t<7000;t+=22){G.messe(22,6,t);G.umschalten(t,true)}pruef(G.stufe===7,'beim Zielen wird nicht umgeschaltet');z=false;for(const e=t+1100;t<e;t+=22){G.messe(22,6,t);G.umschalten(t,true)}pruef(G.stufe===6,'nach dem Absetzen ein Schritt (Stufe '+G.stufe+')')}
+{const {G}=neu();G.anwenden();G.stufe=5;let t=1000;for(;t<33000;t+=16.7){G.messe(16.7,3,t)}for(const e=t+2500;t<e;t+=22)G.messe(22,6,t);G.umschalten(t+9000,false);pruef(G.stufe<5,'vorgemerktes Hinauf verfällt bei Ruckeln (Stufe '+G.stufe+')')}
 // Die 30er-Begrenzung selbst (mit leicht schwankender Bildschirm-Uhr ±1 ms): welche Bilder laufen wirklich?
 for(const [hz,soll] of [[30,1],[60,2],[120,4]]){const {G,ctx}=neu();let lief=0,abst=[],vor=0;ctx.document.timeline={currentTime:0};ctx.started=false;
   vm.runInContext('__n=0',ctx);G.kappe=true;const N=600;let t=1000;for(let i=0;i<N;i++){t+=1000/hz;ctx.document.timeline.currentTime=t+(Math.sin(i*7.3))*1;const a=G.nr;ctx.loop();if(G.nr!==a){lief++;if(vor)abst.push(ctx.document.timeline.currentTime-vor);vor=ctx.document.timeline.currentTime}}
