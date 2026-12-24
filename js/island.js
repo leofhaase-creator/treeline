@@ -342,7 +342,9 @@ function mapBaseImg(){
     img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=255}
   x.putImageData(img,0,0);MAPV.img=c;MAPV.imgS=S;
 }
-function mapSize(){const cv=$('mapCv');return {cv,w:cv.clientWidth||600,h:cv.clientHeight||400}}
+// Größe der großen Karte nur einmal ausmessen (jedes Ausmessen rechnet die Oberfläche neu); neu nach Öffnen oder Drehen
+function mapSize(){if(MAPV.ms&&MAPV.ms.cv.isConnected)return MAPV.ms;const cv=$('mapCv'),w=cv.clientWidth,h=cv.clientHeight,s={cv,w:w||600,h:h||400};if(w&&h)MAPV.ms=s;return s}
+window.addEventListener('resize',()=>{MAPV.ms=null});
 function mapW2S(wx,wz){const {w,h}=mapSize();return [w/2+(wx-MAPV.cx)*MAPV.z,h/2+(wz-MAPV.cz)*MAPV.z]}
 function mapS2W(sx,sy){const {w,h}=mapSize();return [MAPV.cx+(sx-w/2)/MAPV.z,MAPV.cz+(sy-h/2)/MAPV.z]}
 function mapClampZ(){const {w,h}=mapSize(),S=ISL*2+80;MAPV.z=clamp(MAPV.z,Math.min(w,h)/S,5);MAPV.cx=clamp(MAPV.cx,-S/2,S/2);MAPV.cz=clamp(MAPV.cz,-S/2,S/2)}
@@ -379,7 +381,7 @@ function mapPopHide(){MAPV.sel=null;$('mapPop').style.display='none'}
 toggleMap=function(show){
   if(MP.mode!=='pirsch')return;const ov=$('mapOv');const on=show===undefined?ov.style.display!=='flex':show;
   if(!on){ov.style.display='none';mapPopHide();return}
-  const opening=ov.style.display!=='flex';ov.style.display='flex';
+  const opening=ov.style.display!=='flex';ov.style.display='flex';if(opening)MAPV.ms=null;
   if(opening){const me=isleMe();MAPV.cx=me.x;MAPV.cz=me.z;const {w}=mapSize();MAPV.z=w/800;mapClampZ();mapPopHide();
     if(!MAPV.img){$('mapWait').style.display='block';setTimeout(()=>{mapBaseImg();$('mapWait').style.display='none';mapRender()},30);return}}
   mapRender();

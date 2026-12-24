@@ -93,12 +93,16 @@ function hautDreiecke(a,w,mitten,rad){const T=[],v=new THREE.Vector3();a.g.updat
 function strahl(T,o,d){let best=1e9;for(const q of T){const e1x=q[3]-q[0],e1y=q[4]-q[1],e1z=q[5]-q[2],e2x=q[6]-q[0],e2y=q[7]-q[1],e2z=q[8]-q[2],
     px=d.y*e2z-d.z*e2y,py=d.z*e2x-d.x*e2z,pz=d.x*e2y-d.y*e2x,det=e1x*px+e1y*py+e1z*pz;if(Math.abs(det)<1e-9)continue;const iv=1/det,tx=o.x-q[0],ty=o.y-q[1],tz=o.z-q[2],u=(tx*px+ty*py+tz*pz)*iv;if(u<0||u>1)continue;
     const qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x,vv=(d.x*qx+d.y*qy+d.z*qz)*iv;if(vv<0||u+vv>1)continue;const t=(e2x*qx+e2y*qy+e2z*qz)*iv;if(t>0&&t<best)best=t}return best}
+// Nur die Dreiecke, die ein Strahl im Abstand bis rho um die Achse (b, Y) überhaupt treffen kann (gleiches Ergebnis, viel weniger Rechnen)
+function nahe(T,b,Y,rho){const L=[];for(const q of T){const cx=(q[0]+q[3]+q[6])/3,cy=(q[1]+q[4]+q[7])/3,cz=(q[2]+q[5]+q[8])/3;
+    if(q.um===undefined)q.um=Math.max(Math.hypot(q[0]-cx,q[1]-cy,q[2]-cz),Math.hypot(q[3]-cx,q[4]-cy,q[5]-cz),Math.hypot(q[6]-cx,q[7]-cy,q[8]-cz));
+    const x=cx-b.x,y=cy-b.y,z=cz-b.z,t=x*Y.x+y*Y.y+z*Y.z,m=rho+q.um+.05;if(x*x+y*y+z*z-t*t<=m*m)L.push(q)}return L}
 const KR_RING=[[.9,.12,0],[1,0,0],[1.12,0,.45],[1.3,0,.8],[1.55,0,1],[1.85,0,1]],KR_SEG=40,KR_HOCH=5;
 // Kragen: von der Rose rasch auf die Haut (0,3 cm darunter), dann auf der Haut auslaufen. Fehlt ein Treffer (Lücke), zählt der Mittelwert der Nachbarn – nie eine waagrechte Platte.
-function kragen(w,b,X,Y,Z,r,T,mat){const nR=KR_RING.length,pos=new Float32Array(nR*KR_SEG*3),idx=[],p=new THREE.Vector3(),d=Y.clone().negate();
+function kragen(w,b,X,Y,Z,r,T,mat){const nR=KR_RING.length,pos=new Float32Array(nR*KR_SEG*3),idx=[],p=new THREE.Vector3(),d=Y.clone().negate(),TN=nahe(T,b,Y,r+.9*Math.min(r,1.5));
   for(let k=0;k<nR;k++){const t=KR_RING[k][2],H=[];
     for(let j=0;j<KR_SEG;j++){const th=j/KR_SEG*Math.PI*2,rho=r+(KR_RING[k][0]-1)*Math.min(r,1.5);p.copy(b).addScaledVector(X,Math.cos(th)*rho).addScaledVector(Z,Math.sin(th)*rho);
-      let h=null;if(t>0){const hit=strahl(T,p.clone().addScaledVector(Y,KR_HOCH),d);if(hit<1e8)h=Math.max(-4,Math.min(1,KR_HOCH-hit-(k===nR-1?.6:.3)))}H.push(h)}
+      let h=null;if(t>0){const hit=strahl(TN,p.clone().addScaledVector(Y,KR_HOCH),d);if(hit<1e8)h=Math.max(-4,Math.min(1,KR_HOCH-hit-(k===nR-1?.6:.3)))}H.push(h)}
     const ok=H.filter(h=>h!=null);for(let j=0;j<KR_SEG;j++){if(H[j]!=null||!ok.length)continue;let s=0,c=0;for(let e=1;e<KR_SEG/2&&!c;e++)for(const jj of [j-e,j+e]){const v=H[(jj+KR_SEG)%KR_SEG];if(v!=null){s+=v;c++}}H[j]=c?s/c:0}
     for(let j=0;j<KR_SEG;j++){const th=j/KR_SEG*Math.PI*2,rho=r+(KR_RING[k][0]-1)*Math.min(r,1.5);p.copy(b).addScaledVector(X,Math.cos(th)*rho).addScaledVector(Z,Math.sin(th)*rho);
       p.addScaledVector(Y,t>0?(H[j]||0)*t:KR_RING[k][1]);pos.set([p.x,p.y,p.z],(k*KR_SEG+j)*3)}}
@@ -111,7 +115,8 @@ function kragen(w,b,X,Y,Z,r,T,mat){const nR=KR_RING.length,pos=new Float32Array(
 const TILT=.6;
 function basis(Y0,Z){const Y=Y0.clone().normalize(),Zz=Z.clone().addScaledVector(Y,-Z.dot(Y)).normalize();return {Y,Zz,X:new THREE.Vector3().crossVectors(Y,Zz)}}
 function ringHoehen(T,b,Y,r){const B=basis(Y,new THREE.Vector3(0,0,1)),N=16,rho=1.6*r,d=B.Y.clone().negate(),p=new THREE.Vector3(),H=[];
-  for(let j=0;j<N;j++){const th=j/N*Math.PI*2;p.copy(b).addScaledVector(B.X,Math.cos(th)*rho).addScaledVector(B.Zz,Math.sin(th)*rho).addScaledVector(B.Y,KR_HOCH);const hit=strahl(T,p,d);H.push(hit>1e8?null:KR_HOCH-hit)}
+  const TN=nahe(T,b,B.Y,rho);
+  for(let j=0;j<N;j++){const th=j/N*Math.PI*2;p.copy(b).addScaledVector(B.X,Math.cos(th)*rho).addScaledVector(B.Zz,Math.sin(th)*rho).addScaledVector(B.Y,KR_HOCH);const hit=strahl(TN,p,d);H.push(hit>1e8?null:KR_HOCH-hit)}
   const V=H.filter(h=>h!=null).sort((x,y)=>x-y),med=V.length?V[V.length>>1]:0;let c0=0,c1=0,c2=0,ok=0;   // Ausreißer (Ohr, Lücke): mehr als 1,6 cm neben dem Mittelwert
   H.forEach((h,j)=>{if(h==null||Math.abs(h-med)>1.6)return;const th=j/N*Math.PI*2;c0+=h;c1+=2*h*Math.cos(th);c2+=2*h*Math.sin(th);ok++});
   if(ok<N*.6)return null;
@@ -141,10 +146,12 @@ function lod(m,s){m.onBeforeRender=(r,sc,camr)=>{if(m.userData.gwFix)return;cons
 function hautMat(a){let m=null;a.glb.root.traverse(o=>{if(o.isSkinnedMesh&&!m)m=o.material});return m||{}}
 const KRAGEN_SOMMER=[.36,.24,.165],KRAGEN_WINTER=[.34,.30,.26];
 function kragenFarbe(m,winter){const w=winter||0;m.color.setRGB(KRAGEN_SOMMER[0]+(KRAGEN_WINTER[0]-KRAGEN_SOMMER[0])*w,KRAGEN_SOMMER[1]+(KRAGEN_WINTER[1]-KRAGEN_SOMMER[1])*w,KRAGEN_SOMMER[2]+(KRAGEN_WINTER[2]-KRAGEN_SOMMER[2])*w)}
+// Die Haut am Kopf ist bei jedem Rehbock dieselbe (Kopf-Raum): nur beim ersten ausmessen
+let HAUT0=null;
 // Gehörn an den Kopf eines Rehbocks setzen. Rückgabe {w, St, meshes, kr, teile, km} oder null
 function anbringen(a,T){if(!SCAN.ok||!a||!a.glb||!a.glb.head)return null;const St=stueckAus(T),w=kopfRaum(a),meshes=[],kr=[],teile=[],Z=new THREE.Vector3(0,0,1),V=(x,y,z)=>new THREE.Vector3(x,y,z);w.name='rscGeweih';
   const km=new THREE.MeshStandardMaterial({roughness:1,metalness:0,side:THREE.DoubleSide});kragenFarbe(km,0);
-  const b0=SOCKEL.map(S=>V(...S.b)),ax0=SOCKEL.map(S=>V(...S.ax).normalize()),T0=hautDreiecke(a,w,b0,12),spiegel=v=>V(-v.x,v.y,v.z);
+  const b0=SOCKEL.map(S=>V(...S.b)),ax0=SOCKEL.map(S=>V(...S.ax).normalize()),T0=HAUT0||(HAUT0=hautDreiecke(a,w,b0,12)),spiegel=v=>V(-v.x,v.y,v.z);
   // beide Rosen auf gleiche Höhe nach vorn/hinten und gleichen Abstand zur Mitte setzen
   const mx=(Math.abs(b0[0].x)+Math.abs(b0[1].x))/2,mz=(b0[0].z+b0[1].z)/2,my=(b0[0].y+b0[1].y)/2;
   const F=[0,1].map(k=>{const bs=V(k===0?mx:-mx,my,mz),r=St.seiten[k].rose;return {k,bs,r,...hautNormale(T0,bs,ax0[k],r)}});
