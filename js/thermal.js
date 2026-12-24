@@ -1,7 +1,7 @@
 'use strict';
 // ===================== Wärmebild, Nachtjagd, Uhrzeit, Einstellungen =====================
 // Fernglas „Nachtauge TB-50“ und Zielfernrohr „Nachtauge TH-15“ zeigen ein Wärmebild:
-// Graustufen, warmes Wild leuchtet weiß, Rauschen, Anzeige mit Symbolen, Uhrzeit, Akku, Vergrößerung und Profil.
+// Graustufen, nur Wild erscheint warm (Rumpf gleichmäßig, Haupt/Lauscher/Läufe heller, Geweih kühl), Rauschen, Anzeige mit Symbolen, Uhrzeit, Akku, Vergrößerung und Profil.
 const THERM={model:null,rt:null,qScene:null,qCam:null,mat:null,bg:null,active:false};
 
 // ---------- Modell des Wärmebild-Zielfernrohrs ----------
@@ -24,6 +24,8 @@ function thermalScope(){const g=curGlass();return !!(g&&g.thermal)}
 function thermalNow(){return optP>.55&&((optKind==='glass'&&thermalGlass())||(optKind==='scope'&&thermalScope()))}
 
 // ---------- Darstellung ----------
+// Zwei Schritte: 1) die Szene in ein Zwischenbild, das Wild dabei als Marke (Deckkraft 0, Farbe Wärme/0/Wärme), 2) Umrechnung in Graustufen.
+// Nur Stellen mit Marke werden als warm gezeigt. Schnee, Lampen oder helle Wände bleiben kühl, egal wie hell sie sind.
 function thermSetup(){
   const sz=renderer.getDrawingBufferSize(new THREE.Vector2());
   if(!THERM.rt||THERM.rt.width!==sz.x||THERM.rt.height!==sz.y){if(THERM.rt)THERM.rt.dispose();
@@ -35,47 +37,62 @@ function thermSetup(){
     THERM.mat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},px:{value:new THREE.Vector2()},time:{value:0}},
       vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:`uniform sampler2D t;uniform vec2 px;uniform float time;varying vec2 vUv;
-        float L(vec2 o){return dot(texture2D(t,vUv+o*px).rgb,vec3(.299,.587,.114));}
+        // Anteil Wild an dieser Stelle (0…1): wenig Deckkraft UND die Farbe der Marke (halb durchsichtige Blätter haben nur das erste)
+        float M(vec4 q){return clamp(1.-q.a,0.,1.)*smoothstep(.02,.1,min(q.r,q.b)-q.g);}
+        float L(vec4 q){return dot(q.rgb,vec3(.299,.587,.114));}
+        vec4 T(vec2 o){return texture2D(t,vUv+o*px);}
+        // Umgebung ohne die Marke, damit am Wild kein Rand entsteht
+        float N(vec2 o,float c){vec4 q=T(o);return mix(L(q),c,step(.02,M(q)));}
         float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
         void main(){
-          // Schärfen statt Weichzeichnen: Mitte stärker, Nachbarn abziehen
-          float c=L(vec2(0.)),n=(L(vec2(1.,0.))+L(vec2(-1.,0.))+L(vec2(0.,1.))+L(vec2(0.,-1.)))*.25;
+          vec4 q=T(vec2(0.));float hot=M(q),c=L(q);
+          float n=(N(vec2(1.,0.),c)+N(vec2(-1.,0.),c)+N(vec2(0.,1.),c)+N(vec2(0.,-1.),c))*.25;
           float l=clamp(c+(c-n)*.9,0.,1.);
-          // warmes Wild (Alpha-Markierung) klar vom kühlen Hintergrund trennen
-          float hot=smoothstep(.6,.63,c);
-          float cool=.05+pow(clamp(l,0.,1.),1.15)*.5;
-          float warm=.62+clamp((l-.63)*1.15,0.,.38);
-          float v=mix(cool,warm,hot);
-          v+=(h(floor(vUv/px)+fract(time*7.13))-.5)*.045;
+          float cool=.05+pow(l,1.15)*.42;
+          float v=mix(cool,mix(.7,q.r,hot),hot);
+          v+=(h(floor(vUv/px)+fract(time*7.13))-.5)*mix(.045,.02,hot);
           gl_FragColor=vec4(vec3(clamp(v,0.,1.)),1.);
         }`});
     const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),THERM.mat);q.frustumCulled=false;THERM.qScene.add(q);
   }
 }
-// Wärmesignatur des Wildes: Körper warm, Kontur (Fell am Rand, Läufe, Haupt) heller – wie auf echten Wärmebildern
-function hotMaterial(o){
-  const src=o.material,m=new THREE.MeshPhongMaterial({color:0x8a8a8a,emissive:0xb4b4b4,shininess:0,specular:0,fog:false,map:src.map||null,
-    skinning:!!o.isSkinnedMesh,side:src.side,transparent:!!src.transparent,alphaTest:src.alphaTest||0});
-  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
-    `#include <emissivemap_fragment>
-     float rimD=abs(dot(normalize(normal),normalize(vViewPosition)));
-     float rim=pow(1.-rimD,2.2);
-     float fur=dot(diffuseColor.rgb,vec3(.333));
-     totalEmissiveRadiance=totalEmissiveRadiance*(.92+fur*.18)+vec3(rim*.55);`)};
-  return m;
+// Wärme je Körperteil (0…1): Rumpf gleichmäßig warm, Träger etwas, Haupt, Lauscher und Läufe heller, Geweih/Gehörn/Waffen kühl
+const TH_W={rumpf:.72,hals:.77,kopf:.86,ohr:.93,lauf:.85,wedel:.68,kuehl:.33};
+const thTeil=n=>/^ear/i.test(n)?'ohr':/^(head|nose|jaw|eye|tongue|mouth)/i.test(n)?'kopf':/^neck\d?(_|$)/i.test(n)?'hals':/^(leg|thigh|shin|foot|claws|helper_(foot|shin))/i.test(n)?'lauf':/^tail/i.test(n)?'wedel':'rumpf';
+// einmal je Körperform: Wärme je Eckpunkt aus den Knochen (weiche Übergänge an Hals und Schultern)
+function thWaerme(o){const G=o.geometry;if(G.attributes.thW)return;const I=G.attributes.skinIndex,S=G.attributes.skinWeight,n=G.attributes.position.count,W=new Float32Array(n),B=o.skeleton.bones.map(b=>TH_W[thTeil(b.name||'')]);
+  for(let i=0;i<n;i++){let w=0,s=0;for(const k of ['X','Y','Z','W']){const g=S['get'+k](i),j=I['get'+k](i);if(g>0){w+=g*(B[j]||TH_W.rumpf);s+=g}}W[i]=s>0?w/s:TH_W.rumpf}
+  G.setAttribute('thW',new THREE.BufferAttribute(W,1))}
+const TH_MAT=new Map(),TH_NIX=new THREE.MeshBasicMaterial({visible:false});
+// skelett: Hat das Stück einen Körper mit Skelett? Dann sind alle losen Teile daran Geweih, Zähne oder Augen (kühl)
+function hotMaterial(o,skelett){
+  const src=o.material;if(src.alphaMap&&o.isSkinnedMesh)return TH_NIX;                    // Fell-Schichten: der Körper darunter genügt
+  const wert=o.isSkinnedMesh?0:skelett?TH_W.kuehl:TH_W.rumpf,at=src.alphaTest||0,key=[!!o.isSkinnedMesh,src.side,at,at&&src.map?src.map.uuid:'',!!src.morphTargets,wert].join('|');
+  if(o.isSkinnedMesh)thWaerme(o);let m=TH_MAT.get(key);if(m)return m;
+  m=new THREE.MeshPhongMaterial({shininess:0,specular:0,fog:false,map:at?src.map:null,skinning:!!o.isSkinnedMesh,morphTargets:!!src.morphTargets,side:src.side,alphaTest:at});
+  m.onBeforeCompile=sh=>{sh.uniforms.thK={value:wert};
+    sh.vertexShader='attribute float thW;varying float vTh;varying float vOben;\n'+sh.vertexShader.replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvTh=thW;vOben=normalize((vec4(transformedNormal,0.)*viewMatrix).xyz).y;');
+    // weiche Abstufung: unten (Bauch, wenig Haar) etwas wärmer, zum Rand hin etwas kühler
+    sh.fragmentShader='uniform float thK;varying float vTh;varying float vOben;\n'+sh.fragmentShader.replace('#include <dithering_fragment>',`
+     float thR=1.-abs(dot(normalize(normal),normalize(vViewPosition)));
+     float thV=clamp((vTh+thK)*(1.-.16*thR*thR)-.05*vOben,.2,1.);gl_FragColor=vec4(thV,0.,thV,0.);`)};
+  m.customProgramCacheKey=()=>'waerme';TH_MAT.set(key,m);return m;
 }
 const _thRender=renderer.render.bind(renderer);
+const TH_NEBEL=.35;                                                                       // so weit rückt der Dunst heran (entspricht etwa einem Fünftel der Trübung auf 200 m)
 function thermRender(c){
   thermSetup();
-  const sv={bg:scene.background,fc:scene.fog.color.clone(),sun:sun.intensity,hemi:hemi.intensity,sky:sky.visible,stars:stars.visible};
-  scene.background=THERM.bg;scene.fog.color.setRGB(.12,.12,.12);sun.intensity=.35;hemi.intensity=.75;sky.visible=false;stars.visible=false;
+  const F=scene.fog,sv={bg:scene.background,fc:F.color.clone(),fn:F.near,ff:F.far,sun:sun.intensity,hemi:hemi.intensity,sky:sky.visible,stars:stars.visible};
+  scene.background=THERM.bg;F.color.setRGB(.12,.12,.12);sun.intensity=.35;hemi.intensity=.75;sky.visible=false;stars.visible=false;
+  const K=typeof MP!=='undefined'&&MP&&MP.fog;if(K&&F.far<K[1]){F.near=K[0]+(F.near-K[0])*TH_NEBEL;F.far=K[1]+(F.far-K[1])*TH_NEBEL}
   const swapped=[];
-  for(const a of animals){if(!a.g)continue;a.g.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;
-    let hm=o.userData.hotM;if(!hm){hm=hotMaterial(o);o.userData.hotM=hm}
-    swapped.push([o,o.material]);o.material=hm})}
-  renderer.setRenderTarget(THERM.rt);renderer.clear();_thRender(scene,c);renderer.setRenderTarget(null);
-  for(const [o,m] of swapped)o.material=m;
-  scene.background=sv.bg;scene.fog.color.copy(sv.fc);sun.intensity=sv.sun;hemi.intensity=sv.hemi;sky.visible=sv.sky;stars.visible=sv.stars;
+  for(const a of animals){if(!a.g)continue;const L=[];let sk=false;
+    // Was im normalen Bild unsichtbar ist (Trefferzonen, abgeworfenes Geweih …), bleibt es auch hier
+    a.g.traverseVisible(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material)||!o.material.visible)return;if(o.isSkinnedMesh)sk=true;L.push(o)});
+    for(const o of L){swapped.push([o,o.material]);o.material=hotMaterial(o,sk)}}
+  try{renderer.setRenderTarget(THERM.rt);renderer.clear();_thRender(scene,c)}
+  finally{renderer.setRenderTarget(null);for(const [o,m] of swapped)o.material=m;
+    scene.background=sv.bg;F.color.copy(sv.fc);F.near=sv.fn;F.far=sv.ff;sun.intensity=sv.sun;hemi.intensity=sv.hemi;sky.visible=sv.sky;stars.visible=sv.stars}
   THERM.mat.uniforms.t.value=THERM.rt.texture;THERM.mat.uniforms.px.value.set(1/THERM.rt.width,1/THERM.rt.height);THERM.mat.uniforms.time.value=performance.now()/1000;
   _thRender(THERM.qScene,THERM.qCam);
 }
