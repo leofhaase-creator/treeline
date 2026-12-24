@@ -13,6 +13,11 @@ teile=[]
 c=v[ix.reshape(-1,3),:3].mean(1);ax=np.abs(c[:,0]);az=np.abs(c[:,2]);RA=np.zeros(len(c),int)
 RA[(ax<7.02)&(az<5.52)&(c[:,1]>.66)&(c[:,1]<11.7-ax*.78)]=1
 RA[(((c[:,0]<-7)&(c[:,0]>-15.02)&(c[:,2]>-4.02)&(c[:,2]<3.62))|((c[:,0]>7)&(c[:,0]<14.42)&(c[:,2]>-4.42)&(c[:,2]<4.62)))&(c[:,1]>.66)&(c[:,1]<5.4-az*.55)]=2
+# Kleine Teile nicht aufteilen, sonst steigen im Haus die Zeichenaufrufe: Flügel unter 8000 Dreiecken zur Halle, Innenteile unter 3000 zur Außenseite
+for q in m['parts']:
+    A=RA[q['i0']//3:(q['i0']+q['ni'])//3]
+    if 0<(A==2).sum()<8000:A[A==2]=1
+    if (A==0).any() and 0<(A==1).sum()<3000:A[A==1]=0
 for q,raum in [(q,r) for q in m['parts'] for r in (0,1,2)]:
     a,b=q['i0']//3,(q['i0']+q['ni'])//3;w=(RA[a:b]==raum) if q['k'] not in('glas','gras') else np.full(b-a,raum==0)
     if not w.any():continue

@@ -19,7 +19,7 @@ Einen Zweig oder Pull Request „nebel-leistung“ gibt es nicht.
 ## Schritt 1: Nebel
 - Die Nebelflächen sind weg. Dunst entsteht nur noch dadurch, dass Farben mit der Entfernung blasser werden. Seine Farbe kommt vom Himmel am Horizont, nachts ist er dunkel.
 - Er kommt beim Betreten des Moors langsam und ist um 9 Uhr weg. Am dichtesten Punkt um 6 Uhr ist ein Hirsch auf 200 m noch zu erkennen. Im Dezember ist es um 6 Uhr noch Nacht.
-- Safari-Schutz: Schweißwolke, Schatten der Wundbetten, Spuren und Wolken bekommen ihre Durchsichtigkeit jetzt aus einem eigenen Graubild (`deckTex`). Pinke Ränder können so nicht mehr entstehen. Einen echten Safari hat der Testbrowser nicht.
+- Safari-Schutz: Schweißwolke, Schatten der Wundbetten, Spuren und Wolken bekommen ihre Durchsichtigkeit jetzt aus einem eigenen Graubild (`deckTex`). Pinke Ränder sollten so nicht mehr entstehen, bitte am iPad ansehen, einen echten Safari hat der Testbrowser nicht. Ein Rauch-Bild gibt es im Spiel nicht. Die übrigen Leinwand-Bilder sind deckend oder Schrift mit harten Kanten.
 
 ![Nebel](bilder_weihnachten/1_nebel.jpg)
 
@@ -35,6 +35,7 @@ Einen Zweig oder Pull Request „nebel-leistung“ gibt es nicht.
 - Der Waffenschrank steht im Kaminzimmer an der Rückwand neben dem Fenster, beim Bett. In der Halle ist er samt Stelle und Hindernis weg, der Türflügel steht wieder offen. Das Glasregal, das dort im Kaminzimmer hing, ist weggefallen, eine Wandlampe ist ein Stück gerückt.
 - Die 45 Plätze sind Zahl für Zahl gleich. Stände mit Baustufe 0 bis 4 laden mit Material und Einrichtung.
 - Einsparung: Von außen werden nur noch die Teile des Hauses gezeichnet, die man sehen kann. Aus der Entfernung schließen dunkle (abends leuchtende) Scheiben das Haus.
+- Voll eingerichtet (41 Plätze belegt): höchstens 252 Zeichenaufrufe und 2,0 Mio. Dreiecke, vorher 243 und 2,1 Mio. Der Schrank ist auch dann frei und erreichbar.
 
 ![Lodge](bilder_weihnachten/3_parkplatz.jpg)
 
@@ -80,9 +81,9 @@ Mitte und schlechteste Stelle werden gleich gerechnet (Bilder geteilt durch Zeit
 | Wald | 0,52 | 0,84 | 100 | 111 |
 | Lodge | 1,50 | 0,96 | 170 | 168 |
 | Eichenlichtung | 0,65 | 1,03 | 118 | 129 |
-| Lodge ganz nah | 1,42 | 1,24 | 167 | 196 |
+| Lodge ganz nah | 1,42 | 1,26 | 167 | 195 |
 
-Die Stadt ist nicht dabei: Dort schwankt schon der alte Stand zwischen 0,62 und 1,50 Mio. Zeichenzeit im Testbrowser: Lodge 568 → 456 ms, Wald 795 → 772 ms. Der Testbrowser hat keine Grafikkarte, die Zeiten taugen nur zum Vergleichen. Wild rechnen: meist unter 2,5 ms je Bild, einzelne Spitzen bis 21 ms gleich nach dem Start (vorher bis 25 ms).
+Die Stadt ist nicht dabei: Dort schwankt schon der alte Stand zwischen 0,62 und 1,50 Mio. Zeichenzeit im Testbrowser: Lodge 568 → 456 ms, Wald 795 → 772 ms. Der Testbrowser hat keine Grafikkarte, die Zeiten taugen nur zum Vergleichen. Wild rechnen: meist unter 2,5 ms je Bild, dazu seltene Spitzen im langsamen Testbrowser (vorher bis 25 ms, nachher einmal 48 ms).
 
 ## Weitere Prüfungen
 - Revier-Tutorial bis zur Urkunde.
