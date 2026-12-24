@@ -27,7 +27,9 @@ A.anwenden=()=>{const w=W(),pr=Math.min(window.devicePixelRatio||1,w.pr);
 let f=null,ruhig=0,probe=null,sperre=[],dauer=[],kappeSperre=0,kappeVersuch=-1e9,ziel=null,zielSeit=0,schlecht=0,stabil=0;
 A.ruheBis=0;A.neu=jetzt=>{f={t:0,n:0,d:[],arbeit:0};};A.neu();
 // dt = Zeit seit dem letzten Bild, arbeit = Rechenzeit dieses Bildes (ms), jetzt = Uhr (ms)
-A.messe=(dt,arbeit,jetzt)=>{if(!auto()||jetzt<A.ruheBis||dt>1500||(typeof aiming==='function'&&aiming())){   // beim Zielen wird nichts gemessen und nichts umgestellt
+let lange=0;   // Bilder über 150 ms hintereinander: ein einzelner Hänger (Laden) zählt nicht, erst ab dem dritten ist das Gerät wirklich so langsam
+A.messe=(dt,arbeit,jetzt)=>{if(dt>150){if(++lange<3){A.neu();return}}else lange=0;
+  if(!auto()||jetzt<A.ruheBis||dt>5000||(typeof aiming==='function'&&aiming())){   // beim Zielen wird nichts gemessen und nichts umgestellt
   A.neu();return}
   f.t+=dt;f.n++;f.d.push(dt);f.arbeit+=arbeit;if(f.t<1000)return;
   const d=f.d.sort((a,b)=>a-b),fps=f.n*1000/f.t,mitte=d[d.length>>1],max=d[d.length-1],ueber40=d.filter(x=>x>40).length,ueber22=d.filter(x=>x>22).length,ar=f.arbeit/f.n,sek=f.t;A.neu();

@@ -20,6 +20,9 @@ let fehler=0;const pruef=(ok,was)=>{console.log((ok?'ok    ':'FEHLT ')+was);if(!
 // Zielen: in der Zeit wird nichts entschieden; danach höchstens ein Schritt je Messung. Vorgemerktes Hinauf wird bei Ruckeln gestrichen.
 {const {G,ctx}=neu();G.anwenden();G.stufe=7;let z=true;ctx.aiming=()=>z;let t=1000;for(;t<7000;t+=22){G.messe(22,6,t);G.umschalten(t,true)}pruef(G.stufe===7,'beim Zielen wird nicht umgeschaltet');z=false;for(const e=t+1100;t<e;t+=22){G.messe(22,6,t);G.umschalten(t,true)}pruef(G.stufe===6,'nach dem Absetzen ein Schritt (Stufe '+G.stufe+')')}
 {const {G}=neu();G.anwenden();G.stufe=5;let t=1000;for(;t<33000;t+=16.7){G.messe(16.7,3,t)}for(const e=t+2500;t<e;t+=22)G.messe(22,6,t);G.umschalten(t+9000,false);pruef(G.stufe<5,'vorgemerktes Hinauf verfällt bei Ruckeln (Stufe '+G.stufe+')')}
+// Ein einzelner Hänger beim Laden schaltet nichts um; dauernd sehr langsame Bilder schon.
+for(const h of[300,800]){const {G}=neu();G.anwenden();G.stufe=7;let t=1000;for(let i=0;i<300;i++){const d=i===150?h:16.7;t+=d;G.messe(d,3,t);G.umschalten(t,true)}pruef(G.stufe===7&&!G.kappe,'ein Hänger von '+h+' ms ändert nichts (Stufe '+G.stufe+')')}
+{const {G}=neu();G.anwenden();G.stufe=7;let t=1000;for(let i=0;i<30;i++){t+=500;G.messe(500,300,t);G.umschalten(t,true)}pruef(G.stufe<5,'dauernd 500 ms: schaltet herunter (Stufe '+G.stufe+')')}
 // Die 30er-Begrenzung selbst (mit leicht schwankender Bildschirm-Uhr ±1 ms): welche Bilder laufen wirklich?
 for(const [hz,soll] of [[30,1],[60,2],[120,4]]){const {G,ctx}=neu();let lief=0,abst=[],vor=0;ctx.document.timeline={currentTime:0};ctx.started=false;
   vm.runInContext('__n=0',ctx);G.kappe=true;const N=600;let t=1000;for(let i=0;i<N;i++){t+=1000/hz;ctx.document.timeline.currentTime=t+(Math.sin(i*7.3))*1;const a=G.nr;ctx.loop();if(G.nr!==a){lief++;if(vor)abst.push(ctx.document.timeline.currentTime-vor);vor=ctx.document.timeline.currentTime}}
