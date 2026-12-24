@@ -95,7 +95,7 @@ Ein eigener Agent, der nicht mitgebaut hat, hat a) bis e) mit eigenen Skripten n
 - Behoben: Am Handy ragte das Flächen-Fenster unten aus der Karte.
 - Seine Zählung: Rehwild im Waldstück 17 → 30,7, Sauen 5 → 8,8, Füchse 4 → 8. Alter Stand mit 4 benannten Stücken: 274 → 296, nach zwei weiteren Ladungen gleich, alle benannten da.
 - 16 Abendansitze: 11-mal zwei bis fünf Stück, dreimal 0 oder 1, zweimal 7 bis 9.
-- Nicht geprüft: echtes iPad, Ton, Dunst und Lodge im Handyformat und am PC.
+- Nicht geprüft: echtes iPad und Ton. Dunst und Parkplatz im Handyformat (844×390) und am PC habe ich danach selbst angesehen, beides in Ordnung.
 
 ## Spielstand, Namen, Dateien
 - Spielstand: kein neues Feld. `revier.z` ist jetzt 2 (zusätzliches Wild ist schon da).
