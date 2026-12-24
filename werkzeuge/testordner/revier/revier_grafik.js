@@ -13,7 +13,7 @@ STEU.TAB_ID.stFerne='grafik';
 // Probe: 14 Bilder lang wird nichts gezeichnet. Kommen die Bilder auch dann nur alle 33 ms, bremst das Gerät und nicht das Spiel.
 let leer=false;S.taktIst30=L=>{const a=L.slice().sort((x,y)=>x-y);return a.length>5&&a[a.length>>1]>29&&a[a.length>>1]<39&&a[1]>25};
 for(const k of ['render','clear','clearDepth']){const _r=renderer[k];renderer[k]=function(){if(leer)return;return _r.apply(this,arguments)}}   // auch nicht löschen: das letzte Bild bleibt stehen
-S.probe=async()=>{if(leer)return S.takt30;const L=[];leer=true;try{await bild();let t=now();for(let k=0;k<14;k++){await bild();const q=now();L.push(q-t);t=q}}finally{leer=false}S.probeZeit=now();return S.takt30=S.taktIst30(L)};
+S.probe=async()=>{if(leer)return S.takt30;const L=[];leer=true;try{await roh();let t=now();for(let k=0;k<14;k++){await roh();const q=now();L.push(q-t);t=q}}finally{leer=false}S.probeZeit=now();return S.takt30=S.taktIst30(L)};
 // Der frühere Bildraten-Wächter ist in „Grafik: Automatisch“ aufgegangen (js/grafikauto.js).
 let ruhe=0;S.takt30=false;
 // ---------- Leistung messen ----------
@@ -21,7 +21,9 @@ let ruhe=0;S.takt30=false;
 const mw=REVIER.WEGE.find(w=>w.moor).l,mi=mw.length>>1,MB=Math.atan2(-(mw[mi+6][0]-mw[mi][0]),-(mw[mi+6][1]-mw[mi][1]));
 const STRECKE=[['Feldflur',300,95,0,8],['Gutsfelder',-245,-300,1.2,8],['Moor',mw[mi][0],mw[mi][1],MB,5],['Wald',-300,-150,.6,5],['Stadt',430,-430,-.9,5],['Lodge',-34,-470,2.9,6]];S.STRECKE=STRECKE;
 let blick=null;{const _b=updateBdc;updateBdc=function(){const r=_b.apply(this,arguments);if(blick){cam.position.set(blick[0],heightAt(blick[0],blick[1])+1.7,blick[1]);cam.rotation.set(-.04,blick[2],0,'YXZ');if(cam.fov!==60){cam.fov=60;cam.updateProjectionMatrix()}cam.updateMatrixWorld();rifle.visible=false}return r}}
-const bild=()=>new Promise(r=>requestAnimationFrame(r));
+const roh=()=>new Promise(r=>requestAnimationFrame(r));
+// wartet auf das nächste wirklich gezeichnete Spielbild (bei 30er-Begrenzung zählt nicht jedes Bildschirm-Bild)
+const bild=()=>new Promise(r=>{const n=GAUTO.nr;let k=0;(function f(){requestAnimationFrame(()=>GAUTO.nr!==n||++k>12?r():f())})()});
 // Überall dieselbe Rechnung: gezeichnete Bilder geteilt durch die Zeit. Mitte = über alle Stellen zusammen, je Stelle = nur dort. Die schlechteste Stelle kann so nie besser sein als die Mitte.
 S.auswerten=L=>{if(!L.length)return null;const G=new Map();let sum=0,lang=0,ruck=0;for(const [n,t] of L){const g=G.get(n)||{n:0,t:0};g.n++;g.t+=t;G.set(n,g);sum+=t;lang=Math.max(lang,t);if(t>50)ruck++}
   const stellen=[...G].map(([name,g])=>({name,fps:g.n*1000/g.t})),tief=stellen.reduce((a,b)=>b.fps<a.fps?b:a);return {mitte:L.length*1000/sum,tief:tief.fps,stelle:tief.name,stellen,ruckler:ruck,laengstes:lang}};
@@ -33,10 +35,10 @@ S.messen=async function(o){o=Object.assign({sek:5,stellen:STRECKE},o);if(S.misst
       for(const [i,[name,x,z,g,v]] of o.stellen.entries()){if(S.halt)break;blick=[x,z,g];yaw=g;T.textContent=NA[art]+' · '+name+' ('+(i+1)+'/'+o.stellen.length+')';placeSun(x,z);
         for(let k=0;k<12;k++){const a=deko[k],w=g+(k%6-2.5)*.16,d=40+(k%4)*22,X=x-Math.sin(w)*d,Z=z-Math.cos(w)*d;a.g.position.set(X,heightAt(X,Z),Z);a.g.rotation.y=k;scene.add(a.g)}
         const e0=now();do await bild();while(!S.halt&&(W.arbeitet()||now()-e0<500)&&now()-e0<6000);for(let k=0;k<4;k++)await bild();
-        let t0=now(),t=t0;while(!S.halt&&t-t0<o.sek*1000){await bild();const q=now();L.push([name,q-t]);if(S.autoLauf){GAUTO.messe(q-t,0,q);GAUTO.umschalten(q,true)}t=q;const s=(t-t0)/1000,b=g+Math.sin(s/o.sek*6.283)*.5;blick=[x-Math.sin(g)*v*s,z-Math.cos(g)*v*s,b];yaw=b}ST.push(GAUTO.stufe+(GAUTO.kappe?' (30)':''))}
+        let t0=now(),t=t0;while(!S.halt&&t-t0<o.sek*1000){await bild();const q=now();L.push([name,q-t]);t=q;const s=(t-t0)/1000,b=g+Math.sin(s/o.sek*6.283)*.5;blick=[x-Math.sin(g)*v*s,z-Math.cos(g)*v*s,b];yaw=b}ST.push(GAUTO.stufe+(GAUTO.kappe?' (30)':''))}
       erg[art]=S.auswerten(L);if(erg[art])erg[art].stufen=ST}}
   finally{S.autoLauf=false;cfg.gfx2=wahl0;GAUTO.zurueck();GAUTO.anwenden();weg();blick=null;FE.alt=alt0;FE.frisch();paused=p0;yaw=y0;rifle.visible=rv;placeSun(cam.position.x,cam.position.z);D.remove();S.misst=false;ruhe=now()+8000}
-  if(S.halt)return null;erg.stufe=NAMEN[FE.stufe];erg.wahl=wahl0;erg.takt30=S.takt30;S.ergebnis=erg;return erg};
+  if(S.halt)return null;erg.stufe=NAMEN[FE.stufe]||'Sparsam';erg.wahl=wahl0;erg.takt30=S.takt30;S.ergebnis=erg;return erg};
 const z1=v=>v.toFixed(0),T30='Dein Gerät ist auf 30 Bilder je Sekunde begrenzt (Stromsparmodus). Mehr kann das Spiel dann nicht zeigen.';
 const SPAR='Zum Vergleichen mit dem Alltag: Stromsparmodus am Gerät einschalten und noch einmal messen.';
 const spalten=e=>[['alt','Alt'],['neu','Neu'],['auto','Automatisch']].filter(([k])=>e[k]);

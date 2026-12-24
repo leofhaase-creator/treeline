@@ -11,10 +11,14 @@ function lauf(name,sek,hz,last,o){o=o||{};const {G,ctx}=neu();let t=1000,wechsel
   console.log('\n'+name+': '+wechsel.length+' Wechsel, am Ende Stufe '+G.stufe+(G.kappe?' (30)':'')+'\n  '+wechsel.slice(0,24).map(w=>w[0]+'s→'+w[1]+'/'+w[2]).join('  ')+(wechsel.length>24?' …':''));return {G,wechsel}}
 const kosten=[7,8,9,10,12,15,19,28];   // ms Grafik je Stufe auf einem starken Gerät
 let fehler=0;const pruef=(ok,was)=>{console.log((ok?'ok    ':'FEHLT ')+was);if(!ok)fehler++};
-{const r=lauf('Starkes Gerät 60 Hz',600,60,s=>({ms:kosten[s]*.6,cpu:3}));pruef(r.G.stufe===7&&!r.G.kappe,'steigt bis Stufe 7, 60 Bilder');pruef(r.wechsel.length===3,'ohne Hin und Her (3 Schritte hinauf)');pruef(r.wechsel[0][0]>=30,'erster Schritt hinauf erst nach 30 s')}
+{const r=lauf('Starkes Gerät 60 Hz',600,60,s=>({ms:kosten[s]*.6,cpu:3}));pruef(r.G.stufe===7&&!r.G.kappe,'steigt bis Stufe 7, 60 Bilder');pruef(r.wechsel.length===4,'ohne Hin und Her (4 Schritte hinauf)');pruef(r.wechsel[0][0]>=30,'erster Schritt hinauf erst nach 30 s')}
 {const r=lauf('Mittleres Gerät (Stufe 6 zu teuer)',1200,60,s=>({ms:kosten[s],cpu:6}));pruef(r.G.stufe>=4&&r.G.stufe<=5,'bleibt unter der zu teuren Stufe');pruef(r.wechsel.length<=12,'pendelt nicht (Sperre nach Fehlversuch wird länger)')}
 {let ab=null;const r=lauf('Plötzlich langsam (ab 200 s doppelt so teuer, ab 500 s wieder normal)',1500,60,(s,t)=>({ms:kosten[s]*(t>200&&t<500?2.6:.6),cpu:6}));const ru=r.wechsel.find(w=>w[0]>=200);pruef(ru&&ru[0]<=203,'schaltet nach etwa 1 s herunter ('+(ru?ru[0]-200:'–')+' s)');pruef(r.G.stufe>=6,'kommt danach wieder hoch')}
 {const r=lauf('Stromsparmodus (30 Hz, genug Leistung)',600,30,s=>({ms:kosten[s]*1.4,cpu:9}));pruef(r.G.kappe&&r.G.stufe>=4,'bleibt bei ruhigen 30 ohne Absturz der Stufe')}
 {const r=lauf('Stromsparmodus, schwach (30 Hz, Rechenzeit 3×)',900,30,s=>({ms:kosten[s]*3.2,cpu:8+s*2.5}));pruef(r.G.kappe&&r.G.stufe<=4&&r.wechsel.length<=14,'sucht sich eine Stufe mit Reserve und bleibt dort')}
 {const r=lauf('Altes Handy (60 Hz, alles 4×)',900,60,s=>({ms:kosten[s]*4,cpu:14}));pruef(r.G.kappe&&r.G.stufe<=2,'fest auf 30, unten')}
+// Die 30er-Begrenzung selbst (mit leicht schwankender Bildschirm-Uhr ±1 ms): welche Bilder laufen wirklich?
+for(const [hz,soll] of [[30,1],[60,2],[120,4]]){const {G,ctx}=neu();let lief=0,abst=[],vor=0;ctx.document.timeline={currentTime:0};ctx.started=false;
+  vm.runInContext('__n=0',ctx);G.kappe=true;const N=600;let t=1000;for(let i=0;i<N;i++){t+=1000/hz;ctx.document.timeline.currentTime=t+(Math.sin(i*7.3))*1;const a=G.nr;ctx.loop();if(G.nr!==a){lief++;if(vor)abst.push(ctx.document.timeline.currentTime-vor);vor=ctx.document.timeline.currentTime}}
+  pruef(Math.abs(lief-N/soll)<=2&&Math.max(...abst)<37,hz+' Hz: jedes '+soll+'. Bild läuft, längster Abstand '+Math.max(...abst).toFixed(1)+' ms')}
 process.exit(fehler?1:0);

@@ -5,11 +5,11 @@
 // Wahl in Einstellungen → Grafik: cfg.gfx2 = 'auto' (Standard, auch für alte Stände, weil sie das Feld nicht haben), 'sparsam', 'schonend', 'normal', 'scharf'.
 const GAUTO=(()=>{
 // pr: Bildschärfe (Höchstwert), schatten: nur jedes n-te Bild neu, karte: Größe der Schattenkarte, ferne: Gras/Sichtweite im Revier, boden: Bodenbewuchs der Insel
-const STUFEN=[{pr:1,schatten:60,karte:512,ferne:0,boden:.55},{pr:1,schatten:8,karte:512,ferne:0,boden:.7},{pr:1,schatten:4,karte:1024,ferne:1,boden:.8},{pr:1,schatten:2,karte:1024,ferne:1,boden:.9},
+const STUFEN=[{pr:1,schatten:12,karte:512,ferne:3,boden:.55},{pr:1,schatten:6,karte:512,ferne:0,boden:.7},{pr:1,schatten:4,karte:1024,ferne:1,boden:.8},{pr:1,schatten:2,karte:1024,ferne:1,boden:.9},
   {pr:1,schatten:1,karte:1024,ferne:2,boden:1},{pr:1.25,schatten:1,karte:1024,ferne:2,boden:1},{pr:1.5,schatten:1,karte:1024,ferne:2,boden:1},{pr:2,schatten:1,karte:1024,ferne:2,boden:1}];
 const FEST={sparsam:STUFEN[0],schonend:{pr:1,schatten:1,karte:1024,boden:1},normal:{pr:1.5,schatten:1,karte:1024,boden:1},scharf:{pr:2,schatten:1,karte:1024,boden:1}};
-const KEY='treeline-gauto',START=4,A={STUFEN,stufe:START,kappe:false,log:[]};
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&STUFEN[v.s]){A.stufe=Math.max(1,v.s-1);A.kappe=!!v.k}}catch(e){}   // letzte gute Stufe: vorsichtig eine darunter beginnen und neu prüfen
+const KEY='treeline-gauto',START=3,MAX30=5,A={STUFEN,stufe:START,kappe:false,log:[],nr:0};   // MAX30: bei 30 Bildern nicht höher (Grafik-Reserve ist dort nicht messbar); nr: gezeichnete Bilder
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&STUFEN[v.s]){A.stufe=Math.max(1,v.s-1);A.kappe=!!v.k;if(A.kappe)A.stufe=Math.min(A.stufe,MAX30)}}catch(e){}   // letzte gute Stufe: vorsichtig eine darunter beginnen und neu prüfen
 A.wahl=()=>FEST[cfg.gfx2]?cfg.gfx2:'auto';
 const auto=()=>A.wahl()==='auto',W=()=>auto()?STUFEN[A.stufe]:FEST[A.wahl()];
 let fest=null,takt=1;   // zuletzt angewendet
@@ -33,16 +33,17 @@ A.messe=(dt,arbeit,jetzt)=>{if(!auto()||jetzt<A.ruheBis||dt>400){A.neu();return}
   let runter=0,gut=false;
   if(!A.kappe){
     const ruhig30=mitte>29&&mitte<39&&max<46&&ar<14,versucht=jetzt-kappeVersuch<2e4;
-    if(ruhig30&&(A.stufe<=START||versucht)){A.kappe=true;schlecht=0}   // ruhige 30 (Stromsparmodus): fest auf 30. Weiter oben erst eine Stufe herunter – vielleicht sind es dann 60
+    if(ruhig30&&(A.stufe<=4||versucht)){A.kappe=true;schlecht=0}   // ruhige 30 (Stromsparmodus): fest auf 30. Weiter oben erst eine Stufe herunter – vielleicht sind es dann 60
     else if(fps<50){schlecht++;if(ruhig30)schlecht=1;if(A.stufe>3)runter=fps<35?2:1;else if(schlecht>1){A.kappe=true;schlecht=0;if(jetzt-kappeVersuch<2e4)kappeSperre=jetzt+3e5}}
     else{schlecht=0;gut=fps>=56&&ueber22<=f.n*.03&&ar<11}
     if(A.kappe&&jetzt-kappeVersuch<2e4)kappeSperre=jetzt+3e5}
   else{if(ueber40>=3||ar>22||fps<27)runter=ueber40>=8||fps<22?2:1;else gut=ueber40===0&&ar<12}
+  if(A.kappe&&A.stufe>MAX30&&!runter)runter=A.stufe-MAX30;
   if(runter){ruhig=0;stabil=0;const von=ziel!=null?ziel:A.stufe,nach=Math.max(0,von-runter);
     if(probe&&jetzt-probe.t<3e4){const s=probe.s;dauer[s]=dauer[s]?Math.min(36e5,dauer[s]*2):3e5;sperre[s]=jetzt+dauer[s];probe=null}
     if(nach!==A.stufe){ziel=nach;zielSeit=jetzt}}
   else if(gut){ruhig+=sek;stabil+=sek;
-    if(ruhig>=3e4&&ziel==null&&A.stufe<STUFEN.length-1&&!(sperre[A.stufe+1]>jetzt)){ziel=A.stufe+1;zielSeit=jetzt;probe={s:ziel,t:jetzt};ruhig=0}
+    if(ruhig>=3e4&&ziel==null&&A.stufe<(A.kappe?MAX30:STUFEN.length-1)&&!(sperre[A.stufe+1]>jetzt)){ziel=A.stufe+1;zielSeit=jetzt;probe={s:ziel,t:jetzt};ruhig=0}
     else if(A.kappe&&ruhig>=6e4&&A.stufe>=4&&ar<8&&jetzt>kappeSperre){A.kappe=false;kappeVersuch=jetzt;ruhig=0;schlecht=0}
     if(stabil>=6e4){stabil=0;merken()}}
   else ruhig=Math.max(0,ruhig-2000)};
@@ -53,20 +54,24 @@ A.umschalten=(jetzt,dreht)=>{if(ziel==null||(typeof aiming==='function'&&aiming(
   A.stufe=ziel;ziel=null;A.anwenden();A.ruheBis=jetzt+1500;A.neu();merken();return true};
 A.zurueck=()=>{ziel=null;ruhig=0;A.neu()};
 // ---------- Menüs, Laden und Karte: die 3D-Welt dahinter nur selten zeichnen (spart Akku, das Gerät bleibt kühl) ----------
-const OVS=['mapOv','settings','shopOv','rvOv','report'];let ovE=null,ovN=0,zu=false,stehen=false,bildNr=0;
+const OVS=['mapOv','settings','shopOv','rvOv','report'];let ovE=null,ovN=0,zu=false,stehen=false;
 function verdeckt(){if(!started)return false;if(!ovE||ovN++>60){ovN=0;ovE=OVS.map(i=>document.getElementById(i)).filter(Boolean)}for(const e of ovE)if(e.style.display&&e.style.display!=='none')return true;return false}
 for(const k of ['render','clear','clearDepth']){const _r=renderer[k];renderer[k]=function(){if(stehen)return;
-  if(k==='render'&&takt>1&&arguments[0]===scene&&bildNr%takt===0)renderer.shadowMap.needsUpdate=true;return _r.apply(this,arguments)}}
+  if(k==='render'&&takt>1&&(arguments[0]!==scene||A.nr%takt===0))renderer.shadowMap.needsUpdate=true;   // andere Szenen (Trophäe, Auswertung) immer mit Schatten
+  return _r.apply(this,arguments)}}
 // ---------- Hauptschleife: auf 30 begrenzen, messen ----------
-A.takt30=()=>auto()&&A.kappe;
+const G=()=>typeof REVIER!=='undefined'?REVIER.GRAFIK:null;
+A.takt30=()=>auto()&&A.kappe&&!(G()&&G().misst&&!G().autoLauf);   // beim Messen der festen Darstellungen ohne Begrenzung
+// Uhr des Bildes (für alle Skripte im selben Bild gleich, anders als performance.now() mitten im Bild)
+const bildZeit=()=>document.timeline&&document.timeline.currentTime!=null?document.timeline.currentTime:performance.now();
 let letzt=0,fertig=0,yaw0=0;
-{const _l=loop;loop=function(){const t=performance.now();
-  if(A.takt30()&&t-fertig<30.5){requestAnimationFrame(loop);return}
-  fertig=t;bildNr++;if(fest!==A.wahl()+A.stufe)A.anwenden();
-  zu=verdeckt();stehen=zu&&bildNr%15!==0;
+{const _l=loop;loop=function(){const z=bildZeit();
+  if(A.takt30()&&z-fertig<28){requestAnimationFrame(loop);return}   // 60/120 Hz: jedes zweite bzw. vierte Bild; kommen ohnehin nur 30 an, läuft jedes
+  fertig=z;A.nr++;if(fest!==A.wahl()+A.stufe)A.anwenden();
+  zu=verdeckt();stehen=zu&&A.nr%15!==0;const t=performance.now();
   try{_l.apply(this,arguments)}finally{stehen=false}
-  const n=performance.now(),dt=letzt?t-letzt:0;letzt=t;
-  const G=typeof REVIER!=='undefined'?REVIER.GRAFIK:null,probelauf=!!(G&&G.autoLauf);   // „Leistung messen“ mit Automatisch: auch bei stehendem Spiel messen
-  if(!started||(paused&&!probelauf)||ended||document.hidden||zu||(G&&G.misst&&!probelauf)){A.neu();A.ruheBis=Math.max(A.ruheBis,n+2000);return}
+  const n=performance.now(),dt=letzt?z-letzt:0;letzt=z;
+  const lauf=!!(G()&&G().autoLauf);   // „Leistung messen“ mit Automatisch: auch bei stehendem Spiel messen
+  if(!started||(paused&&!lauf)||ended||document.hidden||zu||(G()&&G().misst&&!lauf)){A.neu();A.ruheBis=Math.max(A.ruheBis,n+2000);return}
   if(dt)A.messe(dt,n-t,n);A.umschalten(n,Math.abs(yaw-yaw0)>.006);yaw0=yaw}}
 return A})();

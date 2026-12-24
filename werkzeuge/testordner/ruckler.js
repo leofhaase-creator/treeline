@@ -23,8 +23,9 @@ function ort(){try{if(typeof LODGE!=='undefined'&&LODGE.in)return 'in der JagdhÃ
   return (n?n+' ':'')+'('+x+' / '+z+')'}catch(e){return '?'}}
 const stufe=()=>{const w=GAUTO.wahl();return w==='auto'?'Auto '+GAUTO.stufe+(GAUTO.kappe?' (30)':''):w};
 const uhr=()=>new Date().toTimeString().slice(0,8);
-let letzt=0,sek=0,n=0,lang=0,seit=0;
-(function takt(t){requestAnimationFrame(takt);const dt=letzt?t-letzt:0;letzt=t||0;
+let letzt=0,sek=0,n=0,lang=0,seit=0,nr=-1;
+(function takt(t){requestAnimationFrame(takt);if(GAUTO.nr===nr)return;nr=GAUTO.nr;   // nur wirklich gezeichnete Spielbilder
+  const dt=letzt?t-letzt:0;letzt=t||0;
   if(!R.an||typeof started==='undefined'||!started||document.hidden||!dt||dt>5000){lief.clear();return}
   sek+=dt;n++;
   if(dt>50){lang++;R.lang.push([uhr(),Math.round(dt),ort(),stufe(),zustand()]);if(R.lang.length>150)R.lang.shift()}

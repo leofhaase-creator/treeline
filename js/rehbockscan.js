@@ -148,10 +148,12 @@ const KRAGEN_SOMMER=[.36,.24,.165],KRAGEN_WINTER=[.34,.30,.26];
 function kragenFarbe(m,winter){const w=winter||0;m.color.setRGB(KRAGEN_SOMMER[0]+(KRAGEN_WINTER[0]-KRAGEN_SOMMER[0])*w,KRAGEN_SOMMER[1]+(KRAGEN_WINTER[1]-KRAGEN_SOMMER[1])*w,KRAGEN_SOMMER[2]+(KRAGEN_WINTER[2]-KRAGEN_SOMMER[2])*w)}
 // Die Haut am Kopf ist bei jedem Rehbock dieselbe (Kopf-Raum): nur beim ersten ausmessen
 let HAUT0=null;
+function hautMass(a,w,b0){if(!HAUT0)HAUT0={s:a.s,T:hautDreiecke(a,w,b0,12)};const f=a.s/HAUT0.s;   // der Kopf-Raum ist in cm: die Haut wächst mit der Größe des Stücks
+  return Math.abs(f-1)<.001?HAUT0.T:HAUT0.T.map(q=>q.map(v=>v*f))}
 // Gehörn an den Kopf eines Rehbocks setzen. Rückgabe {w, St, meshes, kr, teile, km} oder null
 function anbringen(a,T){if(!SCAN.ok||!a||!a.glb||!a.glb.head)return null;const St=stueckAus(T),w=kopfRaum(a),meshes=[],kr=[],teile=[],Z=new THREE.Vector3(0,0,1),V=(x,y,z)=>new THREE.Vector3(x,y,z);w.name='rscGeweih';
   const km=new THREE.MeshStandardMaterial({roughness:1,metalness:0,side:THREE.DoubleSide});kragenFarbe(km,0);
-  const b0=SOCKEL.map(S=>V(...S.b)),ax0=SOCKEL.map(S=>V(...S.ax).normalize()),T0=HAUT0||(HAUT0=hautDreiecke(a,w,b0,12)),spiegel=v=>V(-v.x,v.y,v.z);
+  const b0=SOCKEL.map(S=>V(...S.b)),ax0=SOCKEL.map(S=>V(...S.ax).normalize()),T0=hautMass(a,w,b0),spiegel=v=>V(-v.x,v.y,v.z);
   // beide Rosen auf gleiche Höhe nach vorn/hinten und gleichen Abstand zur Mitte setzen
   const mx=(Math.abs(b0[0].x)+Math.abs(b0[1].x))/2,mz=(b0[0].z+b0[1].z)/2,my=(b0[0].y+b0[1].y)/2;
   const F=[0,1].map(k=>{const bs=V(k===0?mx:-mx,my,mz),r=St.seiten[k].rose;return {k,bs,r,...hautNormale(T0,bs,ax0[k],r)}});
