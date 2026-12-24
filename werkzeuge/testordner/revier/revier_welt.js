@@ -391,8 +391,8 @@ B.nebel=()=>{const m=typeof TD!=='undefined'?TD.min/60:12;return smooth(3.6,5.4,
 // Grauer Dunst: Mit der Entfernung werden Farben blasser und Umrisse weicher (nur Farbe und Reichweite des normalen Szenen-Nebels, keine Flächen, kein Filter).
 // NEBEL[0/1] = Anfang und Ende bei voller Stärke; auf 200 m trübt der Dunst rund 40 %, auf 100 m rund 15 %. Übergang 70 m vor bis 35 m hinter der Moorgrenze.
 const NEBEL=[-30,500];let nebI=0;
-function nebel(dt){const c=cam.position,im=R0.imMoor(c.x,c.z),b=R0.BY.moor.b,q=Math.max(b.x0-c.x,0,c.x-b.x1,b.z0-c.z,c.z-b.z1),d=R0.grenzAbst(c.x,c.z),ziel=B.nebel()*(im?.6+.4*smooth(0,30,d):.6*(1-smooth(0,1,q>0?q/70:Math.min(1,d/30))));
-  nebI+=(ziel-nebI)*Math.min(1,dt*.7);if(nebI<.001)nebI=0;B.nebI=nebI;
+function nebel(dt){const c=cam.position,im=R0.imMoor(c.x,c.z),d=R0.moorAbst(c.x,c.z),ziel=B.nebel()*(im?.6+.4*smooth(0,30,d):.6*(1-smooth(0,70,d)));
+  B.nebZiel=ziel;nebI+=(ziel-nebI)*Math.min(1,dt*.7);if(nebI<.001)nebI=0;B.nebI=nebI;
   if(isIsle()&&scene.fog&&!(typeof LODGE!=='undefined'&&LODGE.in)){const f=MAPS.insel.fog,k=Math.pow(nebI,.8);scene.fog.near=f[0]+(NEBEL[0]-f[0])*k;scene.fog.far=f[1]+(NEBEL[1]-f[1])*k}}
 // Farbe des Dunstes: das Himmelslicht am Horizont, entfärbt und immer etwas dunkler, bei wenig Tageslicht noch dunkler. Der Horizont selbst wird mit grau, darum leuchtet nichts.
 {const _a=applyDay;applyDay=function(){const r=_a.apply(this,arguments);if(nebI>0&&isIsle()&&!(typeof LODGE!=='undefined'&&LODGE.in)){const h=skyU.bot.value,L=h.r*.3+h.g*.59+h.b*.11,g=L*(.7+.24*Math.min(1,hemi.intensity/.95)),m=Math.max(h.r,h.g,h.b),k=Math.min(1,nebI*1.35)*.95;

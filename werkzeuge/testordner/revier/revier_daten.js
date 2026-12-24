@@ -291,7 +291,7 @@ const waldAn=(x,z)=>waldAus(R4.F,x,z),waldAlt=(x,z)=>waldAus(R4.A,x,z);
 function waldAus(F,x,z){const n=R4.n,fx=(x-WELT.x0)/ZELLE,fz=(z-WELT.z0)/ZELLE;if(!F||!(fx>=0&&fz>=0&&fx<n&&fz<n))return waldRoh(x,z);
   const ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz,w=n+1,o=iz*w+ix;return (F[o]*(1-u)+F[o+1]*u)*(1-v)+(F[o+w]*(1-u)+F[o+w+1]*u)*v}
 return {SEED,K,ZELLE,WELT,BE,BC,FL,BY,KANTEN,KARTE,PLAETZE,ALTBAU,platzAn,besitz,flaeche,flaecheNr,eigen,drin,eigenPunkt,zufall,kZufall,WEGE,STR,strZ,strH,abst,glatt,natur,FELDER,ACKER,WIESEN,NR,GASSE,gasseAn,inPoly,feldAn,ackerAn,HECKEN,GRAEBEN,GEHOELZ,KOLKE,MW,WALDWIESE,BRUNFTWIESE,WECHSEL,wieseR,dickung,ORT,lotAn,strasseAn,wegAn,wegAbst,imMoor,weich,aussen,hoehe,nachbarFeld,R4,raster,hoeheAn,waldAn,waldAlt,offen,LICHTUNGEN,SCHNEISEN,belag,oBE,
-  get DW(){return DW},get DS(){return DS},get FS(){return FS},get DG(){return DG},get FA(){return FA},rand:(x,z)=>rg(RG.rand,x,z,64),grenzAbst:(x,z)=>rg(RG.innen,x,z,30),T:{}};
+  get DW(){return DW},get DS(){return DS},get FS(){return FS},get DG(){return DG},get FA(){return FA},rand:(x,z)=>rg(RG.rand,x,z,64),grenzAbst:(x,z)=>rg(RG.innen,x,z,30),moorAbst:(x,z)=>rg(RG.moor,x,z,72),T:{}};
 })();
 // Walddichte für alle Spiel-Teile (Wild, Sicht, Schritte, Minikarte)
 forestD=function(x,z){return REVIER.waldAn(x,z)};

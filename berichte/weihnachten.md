@@ -87,7 +87,15 @@ Die Stadt ist nicht dabei: Dort schwankt schon der alte Stand zwischen 0,62 und 
 ## Weitere Prüfungen
 - Revier-Tutorial bis zur Urkunde.
 - Keine Konsolenfehler.
-@@PRUEFER@@
+
+## Unabhängiger Prüfer
+Ein eigener Agent, der nicht mitgebaut hat, hat a) bis e) mit eigenen Skripten nachgeprüft. Alle fünf Punkte bestanden, keine schweren Funde.
+- Behoben: Der Dunst sprang neben dem Moor (West- und Ostrand) noch einmal hoch. Er richtet sich jetzt nach dem echten Abstand zum Moor und ist nach 70 m weg.
+- Behoben: Beim Doppeltipp auf „Kaufen“ traf der zweite Tipp die Karte dahinter und wählte eine andere Fläche.
+- Behoben: Am Handy ragte das Flächen-Fenster unten aus der Karte.
+- Seine Zählung: Rehwild im Waldstück 17 → 30,7, Sauen 5 → 8,8, Füchse 4 → 8. Alter Stand mit 4 benannten Stücken: 274 → 296, nach zwei weiteren Ladungen gleich, alle benannten da.
+- 16 Abendansitze: 11-mal zwei bis fünf Stück, dreimal 0 oder 1, zweimal 7 bis 9.
+- Nicht geprüft: echtes iPad, Ton, Dunst und Lodge im Handyformat und am PC.
 
 ## Spielstand, Namen, Dateien
 - Spielstand: kein neues Feld. `revier.z` ist jetzt 2 (zusätzliches Wild ist schon da).

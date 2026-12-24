@@ -1,0 +1,8 @@
+// Schritt 4: echter Doppeltipp mit dem Finger auf „Kaufen“ (Karte), dann doppelt auf „Kaufen“ (Rückfrage): einmal bezahlt, die gekaufte Fläche bleibt gewählt, Fenster im Kartenrahmen
+const q=e=>S.pg.evaluate(e),o=[];await q("STUT.on=false;{const c=document.createElement('style');c.textContent='#stBox,#tutBox,#stutBox{display:none!important}';document.head.appendChild(c)}for(const f of Object.keys(REVIER.BY))if(f!=='wald')REVIER.besitz.delete(f);SH.money=50000;shopSave();toggleMap(true)");await W(1200);
+await q("window.__tt=[];addEventListener('pointerdown',e=>__tt.push([Math.round(e.timeStamp),e.target.id||e.target.tagName]),true);1");
+const ort=s=>q(`(()=>{const r=(${s}).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`),dop=p=>Promise.all([S.pg.touchscreen.tap(p[0],p[1]),S.pg.touchscreen.tap(p[0],p[1])]);
+await q("(()=>{const f=REVIER.BY.feld;mapPopShow({t:'fl',f,name:f.name,x:f.mx+25,z:f.mz+60},true);return 1})()");await W(700);
+await dop(await ort("document.getElementById('mpKauf')"));await W(800);o.push('Frage offen '+await q("document.getElementById('knFrage').style.display"));
+await dop(await ort("[...document.querySelectorAll('#knFrage button')].pop()"));await W(1200);
+o.push('Tipps '+await q('JSON.stringify(__tt)'));o.push(await q("JSON.stringify([SH.money,[...REVIER.besitz],document.getElementById('mapPop').innerText.slice(0,40),(()=>{const a=document.getElementById('mapPop').getBoundingClientRect(),b=document.getElementById('mapCv').getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom})()])"));await S.bild('doppel');return o.join('\n')+S.pg.fehler()
