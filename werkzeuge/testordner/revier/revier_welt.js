@@ -320,7 +320,7 @@ function sortieren(){const cx=cam.position.x,cz=cam.position.z;L0.x=cx;L0.z=cz;L
 // ---------- Ort, Hütte, Tafel, Zäune, Pfähle ----------
 B.arbeitet=()=>!!(Q.length||lauf);B.haeuser=[];
 // Stellplätze der Lodge: dort wächst nichts
-B.stellAn=(x,z)=>!!R0.LODGE&&R0.LODGE.STELL.some(s=>Math.abs(x-s[0])<2.1&&Math.abs(z-s[1])<3.1);
+B.stellAn=(x,z)=>!!R0.PARKPLATZ&&R0.PARKPLATZ.kahl(x,z);
 B.hausAn=(x,z,m)=>{m=m||0;for(const h of B.haeuser)if(Math.abs(x-h.x)<h.w/2+m&&Math.abs(z-h.z)<h.d/2+m)return h;return null};
 function hausMasse(){for(const l of R0.ORT.lots){const w=[11.2,13.2,9.6,13.6][l.form],d=[8.6,9.2,9,8.8][l.form],seite=l.nr%2?1:-1;l.gx=l.form===1?l.hx-seite*(w/2-2.6):seite>0?l.x1-3.6:l.x0+3.6;l.hx=l.form===1?l.hx:l.hx-seite*2.2;if(l.form!==1)l.hx=Math.max(l.x0+w/2+(seite<0?6.2:1.6),Math.min(l.x1-w/2-(seite>0?6.2:1.6),l.hx));if(l.form===1)l.gx=seite>0?Math.min(l.x1-2.4,l.hx+w/2+2.8):Math.max(l.x0+2.4,l.hx-w/2-2.8);B.haeuser.push({x:l.hx,z:l.hz,w,d,h:[7.2,5.2,8,8.6][l.form],l});l.gar=l.form!==1;if(l.gar)B.haeuser.push({x:l.gx,z:l.hz-l.sg*.4,w:3.4,d:6,h:2.9,l,g:1})}}
 function instanzen(geos,L,opt){opt=opt||{};const o=[];for(const k in geos){const im=new THREE.InstancedMesh(geos[k],opt.mat&&opt.mat[k]||M.MAT[k],L.length);L.forEach((q,i)=>{dm.position.set(q[0],q[1],q[2]);dm.rotation.set(q[4]||0,q[3]||0,q[5]||0,'YXZ');dm.scale.setScalar(1);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);if(k==='lack'&&q[6]!=null)im.setColorAt(i,new THREE.Color(q[6]))});im.frustumCulled=false;im.castShadow=!!opt.schatten;im.receiveShadow=true;o.push(im)}return o}

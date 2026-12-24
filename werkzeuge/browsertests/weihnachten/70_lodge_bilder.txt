@@ -1,0 +1,5 @@
+// Schritt 3: Parkplatz und Haus außen (Tag, Nacht, Schnee), Schrank am Bett. window.__nur = Liste [Name,Monat,Minute]. Läuft alt (8001) und neu (8000)
+const V={platz:{x:-31,z:-459,y:-2.75,p:-.12,h:2.6},platz2:{x:-13,z:-452,y:2.2,p:-.2,h:3},fern:{x:-34,z:-470,y:2.95,p:-.02,h:1.7},halb:{x:-36,z:-456,y:3.1,p:.03,h:1.7}},I={schrank:[-7.6,2.38,2.4,-13.15,1.9,-3.6],schrank2:[-12.2,2.38,-1.2,-13.15,1.75,-3.7],halle:[3.4,2.38,-1,-.6,1.9,5.4]};
+await S.pg.evaluate("__guts();if(REVIER.LODGE.S.f<4)__stufe(4);__hud(false);__leer();spawnT=1e9;FZ.list.forEach((f,i)=>{f.x=-200;f.z=-200});1");await S.pg.until("REVIER.LODGE.netze.length",40).catch(()=>0);
+for(const [n,mon,min,tag] of await S.pg.evaluate("window.__nur||[]")){await S.pg.evaluate(`paused=false;__zeit(${mon},${min});${V[n]?`__kam(${JSON.stringify(V[n])})`:`__kam(null);__sicht(${I[n]})`}`);for(let i=0;i<9;i++)await W(500);await S.pg.until("!REVIER.WELTB.Q.length",15).catch(()=>0);await W(1500);await S.bild('lodge_'+n+'_'+tag)}
+return S.pg.fehler()

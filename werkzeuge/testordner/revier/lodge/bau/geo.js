@@ -154,7 +154,7 @@ const under=(q,m=.42)=>(z,y)=>y<q.E+(Math.max(0,(q.z1-q.z0)/2-Math.abs(z-(q.z0+q
 // Eingang: Laibung, Türflügel offen, Eisenbeschläge
 {const w=WL.front;M('eiche',lum(.5,.06));wbox(w,HX-1.07,1.25,.17,.07,2.5,.5);wbox(w,HX+1.07,1.25,.17,.07,2.5,.5);wbox(w,HX,2.47,.17,2.2,.07,.5);M('stamm',lum(.7,.05));for(const s of[-1,1]){log(wp(w,HX+s*1.24,0,T+.04),wp(w,HX+s*1.24,2.62,T+.04),.14,.13,{nr:11});log(wp(w,HX+s*1.2,0,-.05),wp(w,HX+s*1.2,2.55,-.05),.1,.1,{nr:9,caps:0})}log(wp(w,HX-1.75,2.74,T+.07),wp(w,HX+1.75,2.74,T+.07),.175,.17,{nr:12});log(wp(w,HX-1.5,2.62,-.07),wp(w,HX+1.5,2.62,-.07),.12,.12,{nr:10});
  M('fels',lum(.7));wbox(w,HX,-.03,.2,2.2,.09,.62,{r:.03});
- for(const s of[-1,1]){const an=s*1.42,h=s<0?[-1.07,F+.02,HZ-.2]:[s*1.03,F+.02,HZ-.02],D=s<0?[-.9992,0,-.04]:[-s*Math.cos(an),0,-Math.abs(Math.sin(an))],N2=norm(cross(D,Y)),q=(a,y,n)=>add(add(add(h,D,a),Y,y),N2,n);for(let i=0;i<6;i++){M('eiche',lum(rr(.6,.74),.08));const a=i*.168+.084;box(q(a,1.22,0),[.164,2.42,.055],{ax:[D,Y,N2],r:.012,seg:.5})}
+ for(const s of[-1,1]){const an=s*1.42,h=[s*1.03,F+.02,HZ-.02],D=[-s*Math.cos(an),0,-Math.abs(Math.sin(an))],N2=norm(cross(D,Y)),q=(a,y,n)=>add(add(add(h,D,a),Y,y),N2,n);for(let i=0;i<6;i++){M('eiche',lum(rr(.6,.74),.08));const a=i*.168+.084;box(q(a,1.22,0),[.164,2.42,.055],{ax:[D,Y,N2],r:.012,seg:.5})}
   M('eiche',lum(.5,.06));for(const y of[.35,1.25,2.12])for(const n of[.04,-.04])box(q(.505,y,n),[.98,.17,.03],{ax:[D,Y,N2],r:.01});M('eisen');for(const y of[.35,2.12])for(const n of[.062,-.062]){box(q(.42,y,n),[.82,.05,.014],{ax:[D,Y,N2],r:.005});for(let i=0;i<5;i++)ball(q(.1+i*.17,y,n*1.12),.014,{nr:6})}for(const n of[1,-1]){const c=q(.9,1.1,n*.07),P=[];for(let i=0;i<14;i++){const a=i/14*2*Math.PI;P.push(add(add(c,D,Math.sin(a)*.055),Y,-.05+Math.cos(a)*.055))}tube(P,.008,{closed:true});ball(c,.022)}}}
 // Großes Giebelfenster
 {const w=WL.front,o=frontBig,h=o.hi,cx=HX;M('eiche',lum(.58,.05));const us=[o.a,cx-2.15,cx,cx+2.15,o.b];for(const u of us){const t=h(u);wbox(w,u,(o.lo+t)/2,.17,u===o.a||u===o.b?.12:.15,t-o.lo+(u===cx?.1:0),.42,{r:.02})}wbox(w,cx,o.lo+.05,.17,8.6,.13,.5,{r:.02});for(const s of[-1,1])wbeam(w,cx+s*4.36,h(cx+4.36)-.04,cx,h(cx)-.04,.17,.14,.44,{r:.02});
@@ -244,14 +244,14 @@ function chandelier(x,y,z,yt,r=.95,n=8){M('eiche',lum(.5,.06));const P=[];for(le
  for(let i=0;i<n;i++){const a=(i+.5)/n*2*Math.PI,q=[x+Math.cos(a)*r,y+.05,z+Math.sin(a)*r];M('eisen');lathe(q,[[.02,0],[.055,.02],[.06,.035],[.02,.04]],12);M('stoff',lum(1));lathe(add(q,Y,.035),[[.019,0],[.019,.1],[.001,.102]],9);M('schirm');lathe(add(q,Y,.137),[[.004,0],[.017,.02],[.013,.05],[.001,.085]],8);if(i%2==0)lamp(add(q,Y,.2),n>6?.75:.5)}}
 chandelier(0,F+4.35,0,F+HE-.2,1.05,10);chandelier(-11,F+2.45,Wc+.1,F+W.E+.05,.62,6);chandelier(10.9,F+2.5,-2.3,F+O.E+.05,.5,6);lantern([10.9,F+2.35,1.65]);M('eisen');tube([[10.9,F+2.6,1.65],[10.9,F+O.E+.0,1.65]],.007);
 for(const s of[-1,1]){lantern([s*1.95,F+2.25,HZ+T+.24]);M('eisen');tube([[s*1.95,F+2.5,HZ+T+.24],[s*1.95,F+2.55,HZ+T+.05]],.01)}
-for(const[p,D]of[[[-HX+.0,F+2.2,5.0],X],[[HX,F+2.2,5.0],NX],[[HX,F+2.1,-.35],NX],[[-1.45,F+G+1.75,-HZ+.02],Z],[[1.45,F+G+1.75,-HZ+.02],Z],[[-5.6,F+G+1.75,-HZ],Z],[[5.6,F+G+1.75,-HZ],Z],[[-5.9,F+2.1,HZ],NZ],[[5.9,F+2.1,HZ],NZ],[[-12.6,F+1.85,W.z1],NZ],[[-8.6,F+1.85,W.z0],Z],[[-13.6,F+1.85,W.z0],Z],[[O.x1,F+1.95,-.55],NX]])wallLamp(p,D);
+for(const[p,D]of[[[-HX+.0,F+2.2,5.0],X],[[HX,F+2.2,5.0],NX],[[HX,F+2.1,-.35],NX],[[-1.45,F+G+1.75,-HZ+.02],Z],[[1.45,F+G+1.75,-HZ+.02],Z],[[-5.6,F+G+1.75,-HZ],Z],[[5.6,F+G+1.75,-HZ],Z],[[-5.9,F+2.1,HZ],NZ],[[5.9,F+2.1,HZ],NZ],[[-12.6,F+1.85,W.z1],NZ],[[-8.6,F+1.85,W.z0],Z],[[-14.3,F+1.85,W.z0],Z],[[O.x1,F+1.95,-.55],NX]])wallLamp(p,D);
 LAMPS.push([0,F+.45,-HZ+.95,1.5,.2,1],[W.x0+.75,F+.4,Wc,1.2,.18,1]);
 const PLAETZE=[],SOL=[],PFOSTEN=[];for(const s of[-1,1])for(const z of[-2.9,0,2.9])PFOSTEN.push([s*HX,z,.17]);const sol=(x0,x1,z0,z1,y0=F,y1=y0+1)=>SOL.push([Math.min(x0,x1),Math.max(x0,x1),Math.min(z0,z1),Math.max(z0,z1),y0,y1].map(v=>+v.toFixed(3)));
 const solR=(c,ry,w,d,h=1)=>{const C=Math.abs(Math.cos(ry)),S=Math.abs(Math.sin(ry)),a=(w*C+d*S)/2,b=(w*S+d*C)/2,k=(C>.2&&S>.2)?.82:1;sol(c[0]-a*k,c[0]+a*k,c[2]-b*k,c[2]+b*k,c[1],c[1]+h)};
 for(const k in WL){const w=WL[k],ds=OPS[k].filter(o=>o.lo===0).sort((a,b)=>a.a-b.a);let c=0;for(const o of[...ds,{a:w.L}]){const p=wp(w,c,0,0),q=wp(w,o.a,0,T);sol(p[0],q[0],p[2],q[2],F-.6,F+9);c=o.b}}
 sol(O.x0+T,O.x1,-.09,.09,F,F+4);sol(-5.76,-5.6,GZ,1.62,F,F+G+1);sol(-5.6,HX,GZ-.06,GZ+.06,F+G,F+G+1.1);for(const x of[-3.5,3.5,6.75])sol(x-.16,x+.16,GZ-.26,GZ+.06,F,F+G-.6);
 sol(-1.5,1.5,-HZ,-HZ+.95,F,F+2.9);sol(-1.1,1.1,-HZ,-HZ+.7,F+G,F+9);sol(W.x0,W.x0+.75,Wc-1.15,Wc+1.15,F,F+3);
-for(const s of[-1,1]){if(s>0)sol(s*1.0,s*1.2,HZ-1.02,HZ,F,F+2.4);sol(s*2.2,s*2.8,8.0,8.6,F-.1,F+3);sol(s*1.85,s*2.4,8.55,10,-.2,1.2)}
+for(const s of[-1,1]){sol(s*1.0,s*1.2,HZ-1.02,HZ,F,F+2.4);sol(s*2.2,s*2.8,8.0,8.6,F-.1,F+3);sol(s*1.85,s*2.4,8.55,10,-.2,1.2)}
 {const y0=F-.1,y1=F+1;sol(-1.75,-7.4,8.4,8.55,y0,y1);sol(1.75,7.4,8.4,8.55,y0,y1);sol(7.25,7.4,5.9,8.55,y0,y1);sol(-7.4,-7.25,6.7,8.55,y0,y1);sol(-13.2,-7.4,6.55,6.7,y0,y1);sol(-13.2,-13.05,4,6.7,y0,y1);
  sol(-7.42,7.42,5.9,8.5,-.2,F-.45);sol(-13.2,-7.4,4,6.65,-.2,F-.45)}
 // ---------- Möbel ----------
@@ -312,7 +312,7 @@ for(const x of[-4.75,4.75]){schild([x,F+G+1.5,-HZ],Z,.7,'Galerie – Schädel');
 podest(5.3,-4.55,1.7,1.0,{y:F+G,art:'Galerie – Rehbock',seedy:4,hoch:1});sofa([-2.6,F+G,-4.75],0,2);sofa([2.75,F+G,-4.75],0,1);
 // Kaminzimmer
 rug([-11.1,F,-.2],4.0,2.7);sofa([-10.9,F,2.05],Math.PI,3);ohne(()=>sofa([-10.9,F,-2.5],0,3));sofa([-8.95,F,-.25],-Math.PI/2,1);table([-11.1,F,-.2],0,1.35,.72,.44);floorLamp([-9.05,F,2.75]);ohne(()=>floorLamp([-9.15,F,-2.95]));
-podest(-13.55,2.4,1.5,1.15,{art:'Podest – Keiler oder Bache',seedy:5,hoch:1});shelf([-14.05,F,-3.79],0,1.4,2.05,.36,{glass:true});for(const[x,z]of[[-10.3,W.z1]])painting([-10.25-.7,F+1.75,z],NZ,.62,.42,0);
+podest(-13.55,2.4,1.5,1.15,{art:'Podest – Keiler oder Bache',seedy:5,hoch:1});ohne(()=>shelf([-14.05,F,-3.79],0,1.4,2.05,.36,{glass:true}));for(const[x,z]of[[-10.3,W.z1]])painting([-10.25-.7,F+1.75,z],NZ,.62,.42,0);
 schild([-HX-T,F+1.8,-2.6],NX,.72,'Kaminzimmer – Keilerhaupt');schild([-HX-T,F+1.8,-.7],NX,.72,'Kaminzimmer – Keilerhaupt');schild([-HX-T,F+1.8,.6],NX,.72,'Kaminzimmer');schild([W.x0+.62,F+2.0,Wc],X,.55,'Ehrenplatz Kaminzimmer');
 {const w=WL.wF;for(const o of OPS.wF){curtain(w,o.a-.22,.12,2.42,.5,1);curtain(w,o.b+.22,.12,2.42,.5,-1);M('eisen');tube([wp(w,o.a-.35,2.45,-.11),wp(w,o.b+.35,2.45,-.11)],.013);for(const u of[o.a-.37,o.b+.37])ball(wp(w,u,2.45,-.11),.03)}}
 // Rehzimmer (Ost vorn)
@@ -328,7 +328,7 @@ for(const x of[-2.12,2.12]){M('erde',[2.6,1.5,1]);const c=[x,1.08,9.05];lathe(c,
 {let z=10.2;for(let i=0;i<11;i++){for(let k=0;k<3;k++){const w=rr(.5,.85),x=-.95+k*.95+rr(-.12,.12)+Math.sin(z*.18)*.8-.8*Math.sin(10.2*.18);stone([x,.0,z+rr(-.12,.12)],X,NZ,Y,w,rr(.5,.75),.045)}z+=.8}
  for(const[x,z2,s]of[[-9.8,8.4,.6],[-9.1,8.9,.35],[8.9,8.0,.55],[9.7,7.5,.38],[16.4,4.2,.5],[-16.6,4.6,.45],[3.4,11.2,.3],[-3.6,11.6,.36]]){M('fels',lum(rr(.7,.95),.03));ball([x,s*.18,z2],s,{nr:16,sq:[1.25,.72,.95]})}
  for(let i=0;i<170;i++){const s=Math.floor(rr(0,4)),k=rr(-16,16);let x,z2;if(s==0){x=k;z2=-HZ-rr(.7,1.3)}else if(s==1){x=k;z2=rr(8.9,10)}else if(s==2){x=-15.6-rr(.1,.8);z2=k*.4}else{x=15+rr(.1,.8);z2=k*.4}if(Math.abs(x)<2.9&&z2>8)continue;if(z2<0&&Math.abs(x)>7.5)z2+=1.1;if(Math.abs(x)>7.8&&z2>8)z2-=1.6;R()<.32?fern([x,0,z2],rr(.3,.55),9,.9):tuft([x,0,z2],rr(.15,.4),9,[1.2,1.3,.6])}
- M('stamm',lum(.7,.0));for(const s of[-1,1]){const P=[];for(let i=0;i<6;i++)P.push([s*(3.2+i*2.7),0,15.5+i*.35]);for(let i=0;i<6;i++){log(add(P[i],Y,-.1),add(P[i],Y,1.12),.075,.07,{nr:9});if(i<5)for(const y of[.45,.88])log(add(P[i],Y,y),add(P[i+1],Y,y+rr(-.05,.05)),.048,.042,{nr:8,seg:.8})}}
+ M('stamm',lum(.7,.0));for(const s of[-1,1])(s<0?ohne:f=>f())(()=>{const P=[];for(let i=0;i<6;i++)P.push([s*(3.2+i*2.7),0,15.5+i*.35]);for(let i=0;i<6;i++){log(add(P[i],Y,-.1),add(P[i],Y,1.12),.075,.07,{nr:9});if(i<5)for(const y of[.45,.88])log(add(P[i],Y,y),add(P[i+1],Y,y+rr(-.05,.05)),.048,.042,{nr:8,seg:.8})}})   // links (s<0) steht jetzt der Zaun des Parkplatzes (revier_lodge.js)
  name='gras';cur=B.gras;const S=40,n=110,id=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=-S/2-0+S*i/n,z2=S/2+2-S*j/n;const g=1+.16*Math.sin(x*.7+1)*Math.sin(z2*.6)+.1*Math.sin(x*1.9+z2*1.3);tint=[g*1.02,g,g*.95];id.push(V([x,0,z2],Y,x,z2))}for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*(n+1)+i;quad(id[k],id[k+1],id[k+n+2],id[k+n+1])}}
 // ---------- Schlafecke im Kaminzimmer: Bett mit dem Kopf an der Rückwand, Nachttisch mit Lampe, kleiner Teppich ----------
 STUFE=4;{const bx=-9.1,z0=W.z0+.06,LB=2.12,BB=1.6,z1=z0+LB,xs=[bx-BB/2-.04,bx+BB/2+.04];sol(bx-BB/2-.12,bx+BB/2+.12,W.z0,z1+.08);
@@ -348,8 +348,8 @@ STUFE=4;{const bx=-9.1,z0=W.z0+.06,LB=2.12,BB=1.6,z1=z0+LB,xs=[bx-BB/2-.04,bx+BB
  M('stoff',[.5,.16,.1]);box([nx0-.02,F+.235,nz0+.05],[.2,.04,.27],{r:.006});M('stoff',[.16,.26,.18]);box([nx0,F+.27,nz0+.04],[.19,.03,.26],{ax:[norm([1,0,.15]),Y,norm([-.15,0,1])],r:.006});
  M('messing',lum(.8));lathe([nx0,F+.62,nz0-.02],[[.085,0],[.08,.012],[.03,.03],[.018,.06],[.034,.11],[.03,.15],[.012,.18],[.010,.27]],18);M('schirm');lathe([nx0,F+.86,nz0-.02],[[.135,0],[.14,.008],[.085,.17]],22);lathe([nx0,F+.86,nz0-.02],[[.082,.17],[.136,.008],[.135,0]],22);lamp([nx0,F+.93,nz0-.02],.62)}
 {const c=[-10.62,F,-2.75];M('teppich');const n=8,id=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++)id.push(V([c[0]-.42+.84*i/n,F+.016,c[2]+.72-1.44*j/n],Y,.08+.84*j/n,.1+.8*i/n));for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*(n+1)+i;quad(id[k],id[k+1],id[k+n+2],id[k+n+1])}}
-// ---------- Waffenschrank in der Halle: links gleich hinter der Tür, Front zum Eingang ----------
-{const c=[-1.43,F,4.77],w=.94,h=2.02,d=.44,{q,ax,A,D}=at(c,Math.PI/2),O1=L=>M('eiche',lum(L,.08));solR(c,Math.PI/2,w,d,h);
+// ---------- Waffenschrank im Kaminzimmer: Rückwand links vom Fenster, neben dem Bett, von der Zimmertür aus zu sehen ----------
+{const c=[-13.15,F,W.z0+.30],w=.94,h=2.02,d=.44,{q,ax,A,D}=at(c,0),O1=L=>M('eiche',lum(L,.08));solR(c,0,w,d,h);
  O1(.52);for(const s of[-1,1])box(q(s*(w/2-.02),h/2,0),[.04,h-.06,d],{ax,seg:.35});for(let i=0;i<5;i++){O1(rr(.5,.6));box(q(-w/2+.115+i*.177,h/2,-d/2+.012),[.172,h-.08,.024],{ax,r:.006,seg:.5})}
  O1(.48);box(q(0,.06,.005),[w+.05,.12,d+.04],{ax,r:.012});box(q(0,h-.02,.005),[w+.08,.05,d+.05],{ax,r:.016});box(q(0,h+.025,.01),[w+.16,.04,d+.11],{ax,r:.016});box(q(0,h+.09,.17),[w*.62,.10,.03],{ax,r:.02});O1(.6);box(q(0,.64,0),[w-.07,.035,d-.03],{ax});
  for(const s of[-1,1]){O1(rr(.62,.7));box(q(s*(w/4-.012),.375,d/2),[w/2-.045,.47,.03],{ax,r:.008});O1(.5);box(q(s*(w/4-.012),.375,d/2+.018),[w/2-.17,.33,.014],{ax,r:.01});M('messing');ball(q(s*.055,.42,d/2+.034),.016);   // unten zwei Türen
