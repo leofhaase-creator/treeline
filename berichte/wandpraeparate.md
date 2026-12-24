@@ -63,11 +63,11 @@ Die Stellen (Messstrecke, Fahren, erstes Wild, Fernglas, Zielfernrohr mit Schuss
 
 **Grafik-Aufwand** (Zeichenzeit im Testbrowser, `aufwand.js`): „Sparsam“ gegen „Niedrig“ mit Schärfe „normal“: Wald 1320 statt 2657 ms (50 %), Lodge 699 statt 1281 ms (55 %), Bildpunkte 44 %. Das Umschalten der Stufe kostet höchstens 23 ms.
 
-**30 Spielminuten im Zeitraffer** (`zeitraffer.js`, Jahr 5): Rechenzeit, Speicher, Texturen und Spielstandgröße (19 → 22 KB) bleiben stabil, keine Liste wächst ohne Grenze.
+**30 Spielminuten im Zeitraffer** (`zeitraffer.js`, Jahr 5): Rechenzeit, Geometrien, Texturen und Spielstandgröße (19 → 22 KB) bleiben stabil. Nicht geprüft ist damit: Anschüsse, Blutflecken und Kartenzeichen, denn dabei ist keines entstanden. Der Speicherwert des Browsers ist zu grob, um etwas zu belegen.
 
 **Automatisch mit künstlich langsamen Bildern** (`auto_test.js`): alle Fälle bestanden (starkes, mittleres, plötzlich langsames Gerät, Stromsparmodus stark und schwach, altes Handy; 30er-Begrenzung bei 30, 60 und 120 Hz).
 
-**20 Minuten am Stück** (`dauer.js`, wirklich gezeichnet): 2572 Bilder, keine Fehler, Speicher gleich (342 MB). Der Testbrowser schafft dabei nur 2 Bilder je Sekunde; dass „Automatisch“ dann heruntergeht (Stufe 0, fest 30), ist im kurzen Lauf danach geprüft.
+**20 Minuten am Stück** (`dauer.js`, wirklich gezeichnet, Stand vor der unabhängigen Prüfung): 2572 Bilder, keine Fehler. Texturen stiegen von 112 auf 161 (neu gesehene Dinge). „Automatisch“ hat in diesem Lauf nicht umgeschaltet, weil der Testbrowser nur 2 Bilder je Sekunde schafft und so lange Bilder damals nicht zählten. Das ist geändert; dass dann heruntergeschaltet wird, ist in einem kurzen Lauf danach und in `auto_test.js` geprüft. Ein einzelner Hänger beim Laden schaltet nichts um.
 
 **Unabhängige Prüfung** (eigener Agent): a, b, c und e bestätigt, im selten gerechneten Wild kein Fehler. Gefunden und behoben: Herunterschalten summierte sich beim Zielen, vorgemerktes Hinaufschalten verfiel nicht, Umschalten auf 30 beim Zielen, Gerät blieb zu leicht auf 30 hängen, „Leistung messen“ maß Alt und Neu auf wechselnder Stufe.
 
@@ -123,6 +123,8 @@ Die Änderungen in `js/` (Automatisch, Wild, Geweihe, Karte, Vorladen) liegen je
 ## Offene Punkte
 - Einzelne sehr lange Bilder bleiben, am deutlichsten beim ersten Betreten der Lodge (im Test bis 900 ms bei 4-fach gebremstem Prozessor, vorher ähnlich) und beim ersten Ankommen an einer Stelle der Insel.
 - Wald und Lodge sind nur über die Stufen günstiger geworden (Schatten, Gras, Auflösung). Die Geometrie der Lodge und die durchsichtigen Flächen im Wald sind nicht umgebaut.
+- Abstände zu Nachbarbrettern bei neu belegten, eng benachbarten Plätzen sind gerechnet, aber nicht im Bild geprüft.
+- Ein Versuch, Texturen vorab zu laden, brachte in der Messung nichts und ist wieder entfernt.
 - Im Jahr 5 mit viel Wild liegt die Rechenzeit bei 4-fach gebremstem Prozessor noch knapp über dem Ziel.
 
 ## Vorschlag „Was ist neu“
