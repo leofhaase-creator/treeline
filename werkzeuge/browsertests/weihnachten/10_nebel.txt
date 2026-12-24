@@ -1,6 +1,6 @@
-// Schritt 1: Moor um 5, 6, 7:46 und 9 Uhr, Juni und Dezember, Wild auf 50, 100 und 200 m. window.__nur = Liste der Uhrzeiten (Minuten)
-const V={x:332,z:392,y:2.36,p:-.03,h:4.5,fov:50};const T=[300,360,466,540],o=[];
-for(const mo of [6,12])for(const t of T){await S.pg.evaluate(`__hud(false);paused=false;__zeit(${mo},${t});__kam(${JSON.stringify(V)});__wild(${JSON.stringify(V)},[['rehbock',50,.16],['hirsch',100,-.12],['bache',100,.06],['hirsch',200,-.02],['ricke',200,.02],['damtier',200,-.06]])`);
-await S.pg.until("!REVIER.WELTB.Q.length",30).catch(()=>0);for(let i=0;i<14;i++){await W(700)}await S.pg.evaluate(`__zeit(${mo},${t})`);await W(500);await S.bild('nebel_'+mo+'_'+t);
-o.push([mo,t,await S.pg.evaluate("JSON.stringify([scene.fog.near|0,scene.fog.far|0,scene.fog.color.toArray().map(v=>+v.toFixed(2)),+REVIER.WELTB.nebel().toFixed(2)])")])}
+// Schritt 1: Moor um 5, 6, 7:46 und 9 Uhr, Juni und Dezember, Wild auf 50, 100 und 200 m (Wild erst nach dem Stellen der Uhr, das räumt sonst ab). window.__mon = Liste der Monate
+const V={x:332,z:392,y:2.36,p:-.03,h:4.5,fov:50},q=e=>S.pg.evaluate(e),o=[];
+for(const mo of await q("window.__mon||[6,12]"))for(const t of [300,360,466,540]){await q(`__hud(false);paused=false;__zeit(${mo},${t});__kam(${JSON.stringify(V)});1`);await W(2500);await S.pg.until("!REVIER.WELTB.Q.length",30).catch(()=>0);
+await q(`__wild(${JSON.stringify(V)},[['rehbock',50,.16],['hirsch',100,-.12],['bache',100,.06],['hirsch',200,-.02],['ricke',200,.02],['damtier',200,-.06]]);1`);await W(1500);await S.bild('nebel_'+mo+'_'+t);
+o.push([mo,t,await q("JSON.stringify([animals.length,scene.fog.near|0,scene.fog.far|0,scene.fog.color.toArray().map(v=>+v.toFixed(2)),+REVIER.WELTB.nebel().toFixed(2)])")])}
 return JSON.stringify(o)+S.pg.fehler()
