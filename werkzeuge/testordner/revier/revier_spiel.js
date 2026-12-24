@@ -16,7 +16,7 @@ TRAVEL[0]=['insel','Zurück zur Hütte','Revier Haasenbrück'];scene.fog.near=14
 // Alter Stand (v:1, Karte aus Version 1): gekaufte Flächen, Wild, Hochsitze, Holzstapel und Futter lagen auf der alten Karte → neu beginnen. Geld, Waffen, Trophäen, Baupläne und was an der Hütte liegt bleiben.
 const anHuette=o=>o&&Math.hypot(o.x-ISLE.lodge.x,o.z-ISLE.lodge.z)<45;
 function altWeg(b){if(!b||!b.revier||b.revier.v===2)return false;b.revier=null;b.wild=null;if(!anHuette(b.quad))b.quad=null;b.wegpunkte={n:1,list:[]};if(b.bauen&&typeof b.bauen==='object')b.bauen=Object.assign({},b.bauen,{obj:[],stapel:(Array.isArray(b.bauen.stapel)?b.bauen.stapel:[]).filter(anHuette)});if(b.kirrung&&typeof b.kirrung==='object')b.kirrung=Object.assign({},b.kirrung,{stellen:[],trog:[],salz:false,ware:(Array.isArray(b.kirrung.ware)?b.kirrung.ware:[]).filter(anHuette)});return true}
-function laden(o){if(o&&o.v!==2)o=null;R0.besitz.clear();R0.besitz.add('wald');if(o&&Array.isArray(o.b))for(const id of o.b)if(R0.BY[id])R0.besitz.add(id);S.g=[];S.umT=S.moorT=S.schT=S.zugTag=null;const da=new Set();S.boT=S.waldNeu=null;S.vorn.clear();S.vornN=0;if(!o)WB.start();   // neues Revier: Bestand mit den Mengen von oben
+function laden(o){if(o&&o.v!==2)o=null;R0.besitz.clear();R0.besitz.add('wald');if(o&&Array.isArray(o.b))for(const id of o.b)if(R0.BY[id])R0.besitz.add(id);S.g=[];S.umT=S.moorT=S.schT=S.zugTag=null;const da=new Set();S.boT=S.waldNeu=null;S.vorn.clear();S.sah.clear();S.vornN=S.sahN=0;if(!o)WB.start();   // neues Revier: Bestand mit den Mengen von oben
   else{if(!o.z)for(const a in ZUWACHS)WB.startArt(a,ZUWACHS[a],JL.abs());   // Stand vor Revier 3: das Wild der neuen Flächen kommt einmal dazu
     if(!(o.z>=2))waldWild()}                                                 // Stand vor dem Weihnachts-Update: das zusätzliche Wild im Waldstück kommt einmal dazu
   if(o&&Array.isArray(o.g))for(const r of o.g){if(!Array.isArray(r)||r.length<5||!r.slice(0,4).every(Number.isFinite))continue;const ids=r.slice(4).filter(i=>WB.stueck(i)&&!da.has(i));ids.forEach(i=>da.add(i));if(ids.length)S.g.push(neueGruppe(ids,r[0],r[1],r[2],r[3]))}
@@ -69,8 +69,8 @@ function platz(g){if(g.a==='r'&&brunft()&&Math.hypot(g.hx-WW.x,g.hz-WW.z)<330&&r
     w-=d/600;if(w>bw){bw=w;best=[x,z]}}return best||[g.hx,g.hz]}
 // Im Blick der Kanzel Waldlichtung (alte Lichtung, Eichenlichtung, Schneise dazwischen und hinten die Birkenlichtung) stehen höchstens VORN_MAX Stücke zugleich, der Rest verteilt sich im Waldstück. So sieht man beim Ansitz meist zwei bis fünf Stück und kein Gedränge.
 // VORN_ZIEL: Waren bei diesem Ansitz schon so viele Stücke vor der Kanzel, zieht vorerst nichts Neues dorthin (S.vorn = Gruppen, S.vornN = Stücke; neu gezählt mit jeder Tageszeit und jedem neuen Ansitz).
-S.vorn=new Set();S.vornN=0;
-const VORN_MAX=2,VORN_ZIEL=6,vorn=(x,z)=>x>-130&&x<120&&z>-122&&z<-40||x>100&&x<192&&z>-70&&z<62;
+S.vorn=new Set();S.vornN=0;S.sah=new Set();S.sahN=0;   // sah: Gruppen, die wirklich offen vor der Kanzel standen
+const VORN_MAX=2,VORN_ZIEL=4,vorn=(x,z)=>x>-130&&x<120&&z>-122&&z<-40||x>100&&x<192&&z>-70&&z<62;
 {const _p=platz;platz=function(g){let q=_p(g);if(!vorn(q[0],q[1]))return q;let k=g.ids.length;for(const e of S.g)if(e!==g&&(vorn(e.zx,e.zz)||e.da&&vorn(e.x,e.z)))k+=e.ids.length;if(S.vorn.has(g)||S.vornN<VORN_ZIEL&&(k<=VORN_MAX||k===g.ids.length))return q;
   g.aus=null;for(let n=0;n<14;n++){q=_p(g);if(!vorn(q[0],q[1]))return q;g.aus=null}
   for(let n=0;n<60;n++){const an=rnd()*6.28,d=60+rnd()*160,x=g.hx+Math.cos(an)*d,z=g.hz+Math.sin(an)*d;if(!vorn(x,z)&&gebiet(x,z)===gebiet(g.hx,g.hz)&&landOK(x,z)&&!gesperrt(x,z,14)&&R0.wegAbst(x,z)>5)return [x,z]}return q}}
@@ -179,10 +179,12 @@ function takt(dt){// einmal je Sekunde
   for(const g of S.g){if(g.zug)zugTakt(g,dt);else g.t-=dt;if(!g.zug&&(g.t<=0||g.ph!==ph)){g.ph=ph;g.t=120+rnd()*240;g.eil=g.ruf=0;g.futter=false;let q=platz(g);const war=z&&g.da&&inZone(z,g,1.4);if(war)for(let n=0;n<12&&inZone(z,{x:q[0],z:q[1]},2.4);n++)q=platz(g);g.weg=!!war;g.zx=q[0];g.zz=q[1];
       if(g.da)for(const a of animals)if(a.rvG===g&&!a.leader&&lebt(a)&&!a.wounded&&(a.state==='graze'||a.state==='walk')){a.home=new THREE.Vector3(q[0],0,q[1]);{a.target=a.home.clone();a.state='walk'}}}
     if(g.weg&&(!g.da||!z||!inZone(z,g,2.2)))g.weg=false;if(!g.da&&!g.bau){const dx=g.zx-g.x,dz=g.zz-g.z,d=Math.hypot(dx,dz),v=(g.eil?5:1.1)*dt;if(d>v){g.x+=dx/d*v;g.z+=dz/d*v}else if(g.eil)g.eil=0;const e=Math.hypot(g.x-p.x,g.z-p.z);g.d=e;if(e<315&&e>50)nah.push(g)}}
-  const vz=z&&z.x>0&&z.x<92&&z.z>-122&&z.z<-40?ph:null;if(vz!==S.vornPh){S.vornPh=vz;S.vorn.clear();S.vornN=0}if(vz)for(const g of S.g)if(g.da&&!S.vorn.has(g)&&vorn(g.x,g.z)&&g.x<96){S.vorn.add(g);S.vornN+=g.ids.length}
+  const vz=z&&z.x>0&&z.x<92&&z.z>-122&&z.z<-40?ph:null;if(vz!==S.vornPh){S.vornPh=vz;S.vorn.clear();S.sah.clear();S.vornN=S.sahN=0}if(vz)for(const g of S.g)if(g.da&&!S.sah.has(g)&&vorn(g.x,g.z)&&g.x<90&&R0.waldAn(g.x,g.z)<.45){S.sah.add(g);S.sahN+=g.ids.length}
+  if(vz)for(const g of [...S.vorn])if(!S.sah.has(g)&&g.da&&animals.some(a=>a.rvG===g&&(a.state==='flee'||a.state==='leave'))){S.vorn.delete(g);S.vornN=Math.max(0,S.vornN-g.ids.length)}   // unterwegs geflüchtet: zählt nicht mehr
+  if(vz)for(const g of S.g)if(g.da&&!S.vorn.has(g)&&vorn(g.x,g.z)&&g.x<96&&!animals.some(a=>a.rvG===g&&a.state==='flee')){S.vorn.add(g);S.vornN+=g.ids.length}
   // Auf dem Sitz und die Lichtung leer: eine Gruppe aus der Umgebung zieht heran
   if(z){const c=q=>isleClEll(z.cl||z,q.x,q.z);if(S.g.some(g=>(g.da||g.eil)&&(c(g)<2||vz&&vorn(g.x,g.z)&&g.x<96)))S.leer=Math.min(S.leer,ph==='tag'?-10:5);
-    if(S.leer>(vz&&S.vornN>=VORN_ZIEL?90:ph==='tag'?45:22)){S.leer=0;let best=null,sum=0,lockt=lockArt(ph);if(vz&&!lockt&&lebend>=wgMax()-3&&austreten(z))return;const W=[];
+    if(S.leer>(vz&&S.sahN>=3?110:vz&&S.sahN?40:ph==='tag'?45:22)){S.leer=0;let best=null,sum=0,lockt=lockArt(ph);if(vz&&!lockt&&(austreten(z,105)||lebend>=wgMax()-3&&austreten(z,260)))return;const W=[];
       for(let v=0;v<2&&!W.length;v++){if(v){if(!lockt)break;lockt=null}for(const g of S.g){const fw=lockt?lockt[KART[g.a]]||0:1;if(g.da||g.bau||g.zug||fw<=.08||!lockt&&ph==='tag'&&(g.a==='s'||g.ids.length>3))continue;const d=Math.hypot(g.x-z.x,g.z-z.z);if(d>520)continue;W.push([g,Math.pow(fw,1.5)*(!lockt&&g.a==='s'&&ph!=='nacht'?.6:1)/(1+(d/180)*(d/180))])}}
       // auslosen: nahe Gruppen eher; häufige Arten (viele Rehe) verdrängen die seltenen nicht
       const na={};for(const [g] of W)na[g.a]=(na[g.a]||0)+1;for(const w of W)sum+=w[1]/=Math.sqrt(na[w[0].a]);let los=rnd()*sum;for(const w of W){best=w[0];if((los-=w[1])<=0)break}
@@ -193,9 +195,10 @@ function takt(dt){// einmal je Sekunde
 // Ziele der Gruppen: jede bleibt bei ihrem Platz. Vor dem Sitz nur wenige Stücke zugleich (tags höchstens 3, sonst 7), und nach einer Weile zieht eine Gruppe weiter.
 // Kanzel Waldlichtung: nicht alles Wild der Umgebung läuft auf die Lichtung. Ist die Zahl erreicht, bleiben weitere Gruppen, wo sie stehen
 function vornDarf(g){if(!S.vornPh||S.vorn.has(g)||g.ruf||g.futter)return true;if(S.vornN>=VORN_ZIEL)return false;S.vorn.add(g);S.vornN+=g.ids.length;return true}
-// Stehen schon so viele Stücke im Wald ringsum, dass keine neue Gruppe erscheinen kann, tritt eine von ihnen auf die Lichtung aus
-function austreten(z){const L=S.g.filter(g=>g.da&&!g.zug&&!S.vorn.has(g)&&(g.a!=='s'||g.ids.length<5)&&Math.hypot(g.x-z.x,g.z-z.z)<230);if(!L.length)return false;const g=L[Math.floor(rnd()*L.length)],A=animals.filter(a=>a.rvG===g&&lebt(a)&&!a.wounded&&(a.state==='graze'||a.state==='walk'));if(!A.length)return false;const q=wgOffen(A[0].g.position);if(!q)return false;
-  S.vorn.add(g);S.vornN+=g.ids.length;g.zx=q.x;g.zz=q.z;g.weg=false;g.ruf=1;g.t=150+rnd()*120;for(const a of A){a.home=q.clone();a.target=q.clone();a.state='walk'}return true}
+// Bleibt es vor der Kanzel leer, tritt zuerst eine Gruppe aus, die schon im Wald ringsum steht (sonst wird unten eine neue herangeholt)
+function austreten(z,weit){const L=S.g.filter(g=>g.da&&!g.zug&&!S.sah.has(g)&&g.ids.length<=(S.sahN?3:4)&&Math.hypot(g.x-z.x,g.z-z.z)<weit);if(!L.length)return false;while(L.length){const g=L.splice(Math.floor(rnd()*L.length),1)[0],A=animals.filter(a=>a.rvG===g&&lebt(a)&&!a.wounded&&(a.state==='graze'||a.state==='walk'));if(!A.length)continue;const p=A[0].g.position,q=wgOffen(p);if(!q)continue;
+  const vx=q.x-p.x,vz=q.z-p.z,t=clamp(((z.x-p.x)*vx+(z.z-p.z)*vz)/(vx*vx+vz*vz||1),0,1);if(Math.hypot(p.x+vx*t-z.x,p.z+vz*t-z.z)<32)continue;   // nicht dicht an der Kanzel vorbei, dort bekommt es Wind
+  if(!S.vorn.has(g)){S.vorn.add(g);S.vornN+=g.ids.length}g.zx=q.x;g.zz=q.z;g.weg=false;g.ruf=1;g.t=150+rnd()*120;for(const a of A){a.home=q.clone();a.target=q.clone();a.state='walk'}return true}return false}
 const inZone=(z,p,k)=>isleClEll(z.cl||z,p.x,p.z)<k;
 function nahe(g,r){for(let n=0;n<14;n++){const an=rnd()*6.28,d=Math.sqrt(rnd())*r,x=g.zx+Math.cos(an)*d,z=g.zz+Math.sin(an)*d;if(landOK(x,z)&&!gesperrt(x,z,3))return new THREE.Vector3(x,0,z)}return new THREE.Vector3(g.zx,0,g.zz)}
 {const _w=wpFor;wpFor=function(a){const g=a.rvG;if(!isIsle()||!g)return _w.apply(this,arguments);if(g.zug)return nahe(g,g.zug.frisst?16:3);const z=isleSeatZone();if(!z||g.weg)return nahe(g,40);
