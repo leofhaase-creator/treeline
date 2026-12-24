@@ -32,8 +32,9 @@ A.messe=(dt,arbeit,jetzt)=>{if(!auto()||jetzt<A.ruheBis||dt>400){A.neu();return}
   const d=f.d.sort((a,b)=>a-b),fps=f.n*1000/f.t,mitte=d[d.length>>1],max=d[d.length-1],ueber40=d.filter(x=>x>40).length,ueber22=d.filter(x=>x>22).length,ar=f.arbeit/f.n,sek=f.t;A.neu();
   let runter=0,gut=false;
   if(!A.kappe){
-    if(mitte>29&&mitte<39&&max<46&&ar<14){A.kappe=true;schlecht=0}   // ruhige 30 (Stromsparmodus oder Grafik knapp): fest auf 30
-    else if(fps<50){schlecht++;if(A.stufe>3)runter=fps<35?2:1;else if(schlecht>1){A.kappe=true;schlecht=0;if(jetzt-kappeVersuch<2e4)kappeSperre=jetzt+3e5}}
+    const ruhig30=mitte>29&&mitte<39&&max<46&&ar<14,versucht=jetzt-kappeVersuch<2e4;
+    if(ruhig30&&(A.stufe<=START||versucht)){A.kappe=true;schlecht=0}   // ruhige 30 (Stromsparmodus): fest auf 30. Weiter oben erst eine Stufe herunter – vielleicht sind es dann 60
+    else if(fps<50){schlecht++;if(ruhig30)schlecht=1;if(A.stufe>3)runter=fps<35?2:1;else if(schlecht>1){A.kappe=true;schlecht=0;if(jetzt-kappeVersuch<2e4)kappeSperre=jetzt+3e5}}
     else{schlecht=0;gut=fps>=56&&ueber22<=f.n*.03&&ar<11}
     if(A.kappe&&jetzt-kappeVersuch<2e4)kappeSperre=jetzt+3e5}
   else{if(ueber40>=3||ar>22||fps<27)runter=ueber40>=8||fps<22?2:1;else gut=ueber40===0&&ar<12}
