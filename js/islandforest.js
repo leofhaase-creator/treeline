@@ -3,7 +3,7 @@
 // Damit das iPad flüssig bleibt, wird nur gezeichnet, was im Blickfeld liegt und nah genug ist:
 // Bäume und Büsche bis 500 m, Felsen bis 140 m, Stümpfe/Äste/Steine bis 75 m, Bodenbewuchs bis 45–90 m.
 // Das Nachsortieren passiert, wenn man sich bewegt, dreht oder zoomt.
-const ISF={types:[],last:{x:1e9,z:1e9,yaw:1e9,fov:0,t:0},on:false,stats:{}};
+const ISF={nah:1,types:[],last:{x:1e9,z:1e9,yaw:1e9,fov:0,t:0},on:false,stats:{}};
 
 function isfKitReady(){return typeof GLBA!=='undefined'&&GLBA.ready&&GLBA.useIn&&GLBA.useIn()&&typeof PLANT!=='undefined'&&!!PLANT['Tree-01-1']}
 
@@ -126,7 +126,8 @@ function isfUpdate(force){
   const zoom=cam.fov<35,T1=fahr?ISF_FAHR.thin1**2:(zoom?300:165)**2,T2=fahr?ISF_FAHR.thin2**2:(zoom?420:290)**2;
   let drawn=0,tris=0;
   for(const t of ISF.types){const {X,Z,M,n,cap,ims,thin}=t;let k=0;const A1=t.t1?(t.t1*(zoom?1.5:1))**2:T1,A2=t.t2?(t.t2*(zoom?1.5:1))**2:T2;const arrs=ims.map(im=>im.instanceMatrix.array);
-    let maxD2=t.maxD2;if(fahr){if(t.baum===undefined)t.baum=/^Tree-|^Teebaum|^Busch|^Bush-|^Hedge/.test(t.name);maxD2=t.baum?Math.min(maxD2,ISF_FAHR.baum**2):maxD2*ISF_FAHR.boden**2}
+    let maxD2=t.maxD2;if(t.baum===undefined)t.baum=/^Tree-|^Teebaum|^Busch|^Bush-|^Hedge/.test(t.name);if(!t.baum)maxD2*=ISF.nah*ISF.nah;   // nur Bodenbewuchs, Bäume und Büsche (Deckung) bleiben
+    if(fahr){maxD2=t.baum?Math.min(maxD2,ISF_FAHR.baum**2):maxD2*ISF_FAHR.boden**2}
     for(let i=0;i<n&&k<cap;i++){const dx=X[i]-cx,dz=Z[i]-cz,d2=dx*dx+dz*dz;if(d2>maxD2)continue;
       if(thin&&d2>A1&&(d2>A2?i%3:i%2))continue;
       if(d2>196){const d=Math.sqrt(d2);if(dx*fx+dz*fz<thr*d)continue}

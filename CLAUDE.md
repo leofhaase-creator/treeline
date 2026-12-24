@@ -28,6 +28,7 @@ Stand 24.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - steuerung.js – Einstellungen mit Reitern, Steuerung anpassen – `STEU`
 - desktop.js – Laptop: Tastatur und Maus – `PC pcLike pcOn`
 - schusswarm.js – wärmt Schweiß-Shader und -Texturen vor dem ersten Schuss auf (kein Ruckeln) – `SCHWARM`
+- grafikauto.js – Grafik „Automatisch“ (Standard, `cfg.gfx2`): 8 Stufen (Bildschärfe, Schatten, Gras, Bodenbewuchs), misst laufend, begrenzt notfalls auf 30 Bilder, zeichnet die 3D-Welt hinter Karte/Einstellungen/Laden nur selten; letzte Stufe je Gerät im Schlüssel `treeline-gauto`; **muss als letztes Skript laden** (umschließt `loop`) – `GAUTO`
 - aktionen.js – Knopf-Reihe (Einsteigen, Abladen …) – `REIHE reiheZeigen waehle`
 - stance.js – Liegend-Anschlag – `setProne proneAllowed`
 - lampe.js – Taschenlampe – `LAMP lampToggle`
