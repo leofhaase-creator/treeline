@@ -11,14 +11,14 @@ const REV=!!window.TL_REVIER,D={env:null,neuesRevier:false,lastSync:0,warte:null
 const klon=o=>JSON.parse(JSON.stringify(o)),obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const modusVon=s=>s&&s.spielmodus==='story'?'story':'frei';
 // Änderungszeit eines Modus-Stands. mk = t, mit dem die neue Fassung geschrieben hat; weicht t ab, hat eine ältere Fassung gespeichert.
-const zeit=e=>!e?0:e.mk===e.t&&typeof e.mt==='number'?e.mt:Math.max(e.t||0,e.mt||0);
+const zeit=e=>!e?0:e.mk!==undefined&&e.mk===e.t?e.mt||0:Math.max(e.t||0,e.mt||0);
 // Konto-Stand → {frei?, story?, revier?}
 function teile(env){const o={};if(!obj(env))return o;const a=obj(env.modusAblage)?env.modusAblage:{};
   for(const k of ['frei','story','revier'])if(obj(a[k]))o[k]=a[k];
   const top=Object.assign({},env);delete top.modusAblage;o[modusVon(env)]=top;return o}
 // {Modus: Stand} → Konto-Stand mit dem Insel-Modus „oben“
 function zusammen(oben,t,quelle){
-  const s=klon(t[oben]),abl=Object.assign({},obj(quelle&&quelle.modusAblage)?quelle.modusAblage:{});delete abl.frei;delete abl.story;
+  const s=klon(t[oben]);s.mt=zeit(t[oben]);const abl=Object.assign({},obj(quelle&&quelle.modusAblage)?quelle.modusAblage:{});delete abl.frei;delete abl.story;
   for(const k in t)if(k!==oben){const e=klon(t[k]);delete e.modusAblage;abl[k]=e}
   s.spielmodus=oben;s.modusAblage=abl;return s}
 const body=e=>{const c=Object.assign({},e);delete c.t;delete c.mt;delete c.mk;delete c.modusAblage;delete c.spielmodus;return JSON.stringify(c)};
@@ -44,7 +44,7 @@ function stempel(e){const b=body(e);if(letzter!==null&&b!==letzter){mt=Math.max(
   if(!REV){stempel(s);return s}
   if(!D.env)return s;
   delete s.modusAblage;stempel(s);s.t=flachT||s.t||0;s.mk=s.t;
-  const env=klon(D.env);env.v=Math.max(SAVE_V,env.v||0);if(!obj(env.modusAblage))env.modusAblage={};env.modusAblage.revier=s;sichern(env);return env}}
+  const env=klon(D.env);env.mt=zeit(D.env);env.v=Math.max(SAVE_V,env.v||0);if(!obj(env.modusAblage))env.modusAblage={};env.modusAblage.revier=s;sichern(env);return env}}
 // ---------- Stand ins Spiel: Revier auspacken ----------
 function neuesRevier(){const s=saveMigrate({v:1,keys:{}});
   s.einstellungen=Object.assign({},cfg,{weapon:'r308',glass:'g8',stock:'holz',map:'insel'});
@@ -52,11 +52,11 @@ function neuesRevier(){const s=saveMigrate({v:1,keys:{}});
   s.spielmodus='story';s.story={xp:0,fpExtra:0,erforscht:[],zeit:0,einstieg:0,tut:{i:0,fertig:0}};s.tutorial=0;delete s.modusAblage;return s}
 {const _a=saveApply;saveApply=function(env){
   if(!SAVE.code){return _a.apply(this,arguments)}
-  if(!REV){const r=_a.apply(this,arguments);mt=(SAVE.base&&SAVE.base.mt)||0;flachT=(SAVE.base&&SAVE.base.t)||0;letzter=null;return r}
+  if(!REV){const r=_a.apply(this,arguments);mt=zeit(SAVE.base);flachT=(SAVE.base&&SAVE.base.t)||0;letzter=null;return r}
   env=saveMigrate(klon(ergaenzen(env)));D.env=env;
   let f=obj(env.modusAblage)&&env.modusAblage.revier;D.neuesRevier=!f;
   if(f)f=klon(f);else{f=neuesRevier();TLMODUS.neu=true}
-  mt=f.mt||0;flachT=f.t||0;letzter=null;
+  mt=D.neuesRevier?0:zeit(f);flachT=f.t||0;letzter=null;
   return _a.call(this,f)}}
 {const _b=saveBegin;saveBegin=function(save,from){
   if(REV&&SAVE.code&&!save){D.env=saveMigrate({v:1,keys:{}});D.env.spielmodus='frei';D.env.mt=0;save=D.env;from='neu'}
