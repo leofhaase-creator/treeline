@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test): Kiesplatz vor der Jagdlodge – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier: Kiesplatz vor der Jagdlodge – nur im Revier =====================
 // Unregelmäßiger Kies mit Fahrspuren, am Rand weich in die Wiese und in die Zufahrt auslaufend, Einfassung aus Natursteinen (Textur des Lodge-Sockels), Rundholzzaun, Holzstapel, alte Laterne.
 // Alles in Weltmaßen. Drei Formen (Kies, Steine, Holz) plus Laternenglas, je ein Zeichenaufruf. Aufbau und Hindernisse holt sich revier_lodge.js. Kein eigener globaler Name: REVIER.PARKPLATZ.
 REVIER.PARKPLATZ=(()=>{

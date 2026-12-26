@@ -40,7 +40,7 @@ const stueckKK=(x,t)=>{try{return WB.kk(x,t)}catch(e){return ''}};
 const RICHT=['nördlich','nordöstlich','östlich','südöstlich','südlich','südwestlich','westlich','nordwestlich'];
 function ort(a){try{if(typeof isIsle!=='function'||!isIsle()||typeof ISLE==='undefined'||!a||!a.g)return '';
   const x=a.g.position.x,z=a.g.position.z;let best=null,bd=1e9;
-  if(typeof SITZNAME!=='undefined'){const t=SITZNAME.ort(x,z);if(t)return t}   // Testordner: benannte Hochsitze
+  if(typeof SITZNAME!=='undefined'){const t=SITZNAME.ort(x,z);if(t)return t}   // benannte Hochsitze
   for(const k of ISLE.kanz){const d=Math.hypot(x-k.x,z-k.z);if(d<bd){bd=d;best=k}}
   if(best&&bd<130)return bd<45?'bei der '+best.name:'in der Nähe der '+best.name;
   const L=ISLE.lodge,dx=x-L.x,dz=z-L.z,d=Math.hypot(dx,dz);
@@ -150,7 +150,7 @@ function dialog(a,e){const lst=!a;if(!lst&&(!a.wbI||a.state==='down'))return;con
   const d=dlgBauen();$('mkT').textContent=eint?(BEN?'Stück umbenennen':'Marke umbenennen'):BEN?'Stück benennen':'Stück markieren';
   $('mkInfo').textContent=lst?kkName(eint[IX.g]&&eint[IX.g][5]||eint[IX.kk])+' · Marke Nr. '+eint[IX.nr]:(()=>{const t=jetzt(),k=stueckKK(x,t),n=stueckSterne(x,t);return kkName(k)+' · '+alt(WB.alterM(x,t))+(n?' · '+sternText(n):'')})();
   $('mkOk').textContent=eint?'Speichern':BEN?'Benennen':'Markieren';$('mkFehl').textContent='';
-  const inp=$('mkName');inp.value=eint?eint[IX.name]:BEN&&!lst?vorschlag(x):'';   // Testordner: Vorschlag Tierart + Nummer
+  const inp=$('mkName');inp.value=eint?eint[IX.name]:BEN&&!lst?vorschlag(x):'';   // Vorschlag Tierart + Nummer
   d.style.display='flex';if(!lst){paused=true;try{if(typeof pcUnlock==='function'&&document.pointerLockElement)pcUnlock(true)}catch(x){}}
   try{inp.focus()}catch(x){}setTimeout(()=>{try{inp.focus();inp.select()}catch(x){}},60)}
 // Vorschlag: Tierart + nächste Nummer (zum Beispiel „Rothirsch 12“)

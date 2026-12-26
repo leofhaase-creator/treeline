@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Insel (Test): neue Jagdhütte und neues Schlachthaus – NUR im Testordner, nicht im Revier =====================
+// ===================== Insel: neue Jagdhütte und neues Schlachthaus – nicht im Revier =====================
 // Die begehbare Jagdhütte (haus_basis.js) ersetzt die alte Lodge samt Innenraum. Das Schlachthaus (Modell „eigenes“) ersetzt das alte Haus und seinen Innenraum;
 // Haken, Kühlhaus, Zerwirken und Verkauf kommen unverändert aus js/wildkammer.js (WK.hooks, WK.lager – der Spielstand ändert sich nicht).
 // Futter-Bestellung, Futter- und Holz-Palette bleiben an ihrem Platz: Schuppen und ein Schleppdach ersetzen den alten Anbau.

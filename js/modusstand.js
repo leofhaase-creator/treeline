@@ -26,6 +26,12 @@ const body=e=>{const c=Object.assign({},e);delete c.t;delete c.mt;delete c.mk;de
 const syncKey=()=>'treeline-sync:'+SAVE.code;
 const basis=()=>ls.json(syncKey())||{};
 function merken(env){if(!SAVE.code||!obj(env))return;const t=teile(env),b=basis();for(const k in t)b[k]=zeit(t[k]);ls.set(syncKey(),JSON.stringify(b))}
+// Was dieses Gerät losgeschickt hat: Kommt die Antwort nicht an (Seite neu geladen oder geschlossen), liegt der Stand trotzdem
+// auf dem Server. Er ist dann der eigene und darf nicht als „auf anderem Gerät gespielt“ zählen.
+const gKey=()=>'treeline-gesendet:'+SAVE.code;
+function gesendet(env){if(!SAVE.code||!obj(env))return;const t=teile(env),g=ls.json(gKey())||{};for(const k in t){const z=zeit(t[k]),l=g[k]||[];if(!l.includes(z))l.push(z);g[k]=l.slice(-30)}ls.set(gKey(),JSON.stringify(g))}
+// letzter gemeinsamer Stand je Modus, passend zum Server-Stand ts
+function stand(ts){const b=basis(),g=ls.json(gKey())||{};for(const k in ts){const z=zeit(ts[k]);if((g[k]||[]).includes(z))b[k]=z}return b}
 // Welcher Stand gilt für einen Modus? x = letzter gemeinsamer Stand. Nur eine Seite geändert → die; beide → der neuere (bei Konflikt der Server).
 function waehle(L,S,x,konflikt){
   if(!L)return S;if(!S)return L;const a=zeit(L),b=zeit(S),la=a>x,sa=b>x;
@@ -78,7 +84,7 @@ async function serverHolen(){
     if(r.s)sichern(r.s);return r}
   const L=saveMigrate(klon(local)),S=saveMigrate(klon(server));S.t=Math.max(serverT||0,S.t||0);
   const konflikt=!!ls.get('treeline-konflikt:'+SAVE.code);ls.del('treeline-konflikt:'+SAVE.code);
-  const tl=teile(L),ts=teile(S),b=basis(),neu={};let vomGeraet=false;
+  const tl=teile(L),ts=teile(S),b=stand(ts),neu={};let vomGeraet=false;
   for(const k of ['frei','story','revier']){const e=waehle(tl[k],ts[k],b[k]||0,konflikt);if(!e)continue;neu[k]=e;if(!ts[k]||(e===tl[k]&&body(e)!==body(ts[k])))vomGeraet=true}
   merken(S);if(neu.revier)sichern({modusAblage:{revier:neu.revier}});
   if(!vomGeraet){ls.set(saveKey(SAVE.code),JSON.stringify(S));return {s:S,from:'server'}}
@@ -87,7 +93,7 @@ async function serverHolen(){
 // Vor dem Hochladen: Was haben andere Geräte inzwischen gespeichert? Liefert false, wenn der gespielte Modus woanders weitergespielt wurde.
 async function abgleich(){
   const S=await serverHolen();D.lastSync=Date.now();if(!S||!SAVE.cur)return true;
-  const m=REV?'revier':modusVon(SAVE.cur),ts=teile(S),tl=teile(SAVE.cur),b=basis();
+  const m=REV?'revier':modusVon(SAVE.cur),ts=teile(S),tl=teile(SAVE.cur),b=stand(ts);
   if(ts[m]&&zeit(ts[m])>(b[m]||0)&&(!tl[m]||body(ts[m])!==body(tl[m])))return false;
   let anders=false;const neu={};
   for(const k of ['frei','story','revier']){if(k===m){if(tl[k])neu[k]=tl[k];continue}
@@ -98,6 +104,8 @@ async function abgleich(){
   if(REV)D.env=env;else if(typeof TLMODUS!=='undefined')TLMODUS.ablage=klon(env.modusAblage);
   SAVE.cur=env;SAVE.lastBody=saveBody(env);ls.set(saveKey(SAVE.code),JSON.stringify(env));sichern(env);return true}
 let laeuft=false;
+function ohneNetz(e){const off=svOffline(e);SAVE.status=off?'offline':'fehler';if(!off)console.warn('Abgleich:',e&&e.message);
+  else if(!SAVE.offlineWarned){SAVE.offlineWarned=true;try{msg('Kein Internet – es wird auf diesem Gerät gespeichert und später hochgeladen',3.5)}catch(x){}}saveStatusRender()}
 function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-konflikt:'+SAVE.code,'1');
   if(!SAVE.olderWarned){SAVE.olderWarned=true;try{msg('Auf einem anderen Gerät wurde später gespielt – dieser Stand wird nicht hochgeladen. Zum Holen: Einstellungen → Abmelden und neu anmelden.',6)}catch(e){}}saveStatusRender()}
 {const _u=saveUpload;saveUpload=async function(why){
@@ -109,8 +117,12 @@ function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-k
     // Lehnt der Server als „älter“ ab, hat ein anderes Gerät zwischen Abgleich und Hochladen gespeichert: neu abgleichen und noch einmal.
     // Gesperrt wird nur, wenn der Abgleich sagt, dass derselbe Modus woanders weitergespielt wurde.
     for(let n=0;n<4;n++){
-      if(!eilig){let ok=true;try{ok=await abgleich()}catch(e){/* ohne Netz: das Hochladen meldet es */}if(!ok){andererWar();return}}
+      if(!eilig){let ok=true;
+        // Ohne Abgleich nichts hochladen – sonst könnte der Stand eines anderen Geräts überschrieben werden
+        try{ok=await abgleich()}catch(e){ohneNetz(e);return}
+        if(!ok){andererWar();return}}
       const s=SAVE.cur,gewarnt=SAVE.olderWarned;SAVE.olderWarned=true;
+      gesendet(s);
       try{await _u.call(this,why)}finally{SAVE.olderWarned=gewarnt}
       if(SAVE.status==='aelter'){ls.del('treeline-konflikt:'+SAVE.code);SAVE.status='';SAVE.pending=true;eilig=false;continue}
       if(SAVE.serverCopy===s){merken(s);D.lastSync=Date.now()}
@@ -118,9 +130,9 @@ function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-k
       break}
   }finally{laeuft=false}
   if(SAVE.pending&&SAVE.status==='ok'&&SAVE.cur!==SAVE.serverCopy)setTimeout(()=>saveUpload('nach'),400)}}
-{const _l=saveLogout;saveLogout=async function(){const code=SAVE.code,u=await _l.apply(this,arguments);if(!u&&code){ls.del('treeline-revier:'+code);ls.del('treeline-sync:'+code)}
+{const _l=saveLogout;saveLogout=async function(){const code=SAVE.code,u=await _l.apply(this,arguments);if(!u&&code){ls.del('treeline-revier:'+code);ls.del('treeline-sync:'+code);ls.del('treeline-gesendet:'+code)}
   for(const k of SAVE_LEGACY.concat('treeline-modi'))if(k!=='ansitz-tut1'){ls.del(k);ls.del('tlr:'+k)}return u}}
-// Alle Modus-Stände des Kontos (nur lesen, z. B. Trophäen, Jagdschein). Im Testordner ersetzt testhilfen.js diese Funktion.
+// Alle Modus-Stände des Kontos (nur lesen, z. B. Trophäen, Jagdschein). Der Testordner ersetzt diese Funktion (testende.js).
 D.alle=()=>teile(REV?D.env:SAVE.cur||SAVE.base);
 D.teile=teile;D.zusammen=zusammen;D.waehle=waehle;D.zeit=zeit;D.merken=merken;
 return D})();

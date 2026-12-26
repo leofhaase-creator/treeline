@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test) 5/6: Flurschaden – Reifenspuren in Feldern und Abrechnung bei der Ernte. NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier 5/6: Flurschaden – Reifenspuren in Feldern und Abrechnung bei der Ernte. Nur im Revier =====================
 // Raster 0,25 m je Feld (erst angelegt, wenn dort jemand fährt): 0 = steht, 1–254 = platt mit Fahrtrichtung, 255 = platt, Richtung noch unbekannt (nach dem Laden).
 // Zählt auf eigenen und fremden Feldern, jede Stelle nur einmal. Fahrgassen, Feldränder, Stoppeln, kahler Acker und Wiesen zählen nicht. Zu Fuß und durch Wild kein Schaden.
 REVIER.FLUR=(()=>{

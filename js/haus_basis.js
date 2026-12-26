@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Begehbare Gebäude: gemeinsame Grundlage – NUR im Testordner (Revier und Insel) =====================
+// ===================== Begehbare Gebäude: gemeinsame Grundlage (Revier und Insel) =====================
 // Verwaltet die Gebäude-Modelle aus gebaeude/ (GEBAEUDE): erst in der Nähe laden, in der Ferne einfache Fassung, Laufen auf Böden und Stufen, Anstoßen (zu Fuß und mit Fahrzeug), Licht am Abend, Waffe weg im Haus, Fenster #rvFen.
 // Dazu die Jagdhütte (begehbar, ohne Ladebild) mit Schrank, Bett, Fernseher, Trophäenwand, Hintertür zum Schießstand und Trophäe am Giebel. Sie ersetzt die alte Lodge.
 // Aufruf genau einmal: REVIER.HAUS (revier_haus.js) oder INSELHAUS (insel_haus.js). bereit() = die Welt steht.

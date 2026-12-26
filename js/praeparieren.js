@@ -5,7 +5,7 @@
 // PRAEPARATE.alle() liest die präparierten Stücke aus allen drei Modi (Freie Jagd, Story, Revier) – nur lesen, jedes Stück einmal. Einziger globaler Name: PRAEPARATE.
 const PRAEPARATE=(()=>{
 const KEY='treeline-praep',PREIS={ricke:250,kitz:150,alttier:500,kalb:300,damtier:400,damschmaltier:400,damkalb:300,keiler:800,bache:350,ueberl:250,frischling:150,fuchs:200};
-// Speicher: Feld praeparate im Spielstand des Modus. Im Testordner ersetzt testhilfen.js laden/sichern.
+// Speicher: Feld praeparate im Spielstand des Modus. Der Testordner ersetzt laden/sichern (testende.js).
 let eigen=[];const S={laden:()=>eigen,sichern:L=>{eigen=L;return true}};
 const modus=()=>window.TL_REVIER?'revier':typeof TLMODUS!=='undefined'&&TLMODUS.modus==='story'?'story':'frei';
 const meine=()=>S.laden();

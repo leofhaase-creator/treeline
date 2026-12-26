@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Hochsitze: Namen und Karte – NUR im Testordner (Insel und Revier, alle Modi) =====================
+// ===================== Hochsitze: Namen und Karte (Insel und Revier, alle Modi) =====================
 // Gilt für die Kanzeln (ISLE.kanz), die festen Hochsitze im Revier (BAU.fest) und jeden fertigen eigenen Hochsitz (BAU.obj).
 // Beim ersten Betreten fragt ein kleines Fenster nach dem Namen („Später“ = Vorschlag), umbenennen geht über die große Karte. Aussehen wie „Stück benennen“ (js/marken.js).
 // Spielstand: Feld sitznamen = {Kennung: Name} (darf fehlen). Kennung: 'k_'+Kanzel, 'f_'+Fläche, sonst die id des eigenen Baus. Steht im ganzen Stand, also je Modus getrennt.

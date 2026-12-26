@@ -1,6 +1,6 @@
 'use strict';
-// ===================== Revier (Test) 4/6: Welt – Kacheln laden und freigeben, Boden, Pflanzen, Felder, Ort, Ferne =====================
-// NUR im Testordner bei test/?revier=1. Ersetzt buildIsland (die Insel wird dann nicht gebaut).
+// ===================== Revier 4/6: Welt – Kacheln laden und freigeben, Boden, Pflanzen, Felder, Ort, Ferne =====================
+// Nur im Revier (?revier=1). Ersetzt buildIsland (die Insel wird dann nicht gebaut).
 // Kacheln (100 × 100 m) in drei Stufen um den Spieler: Boden fein (4-m-Raster) bis 260 m · Bäume/Büsche bis 760 m (ab 150 m als flaches Bild)
 // · Gras, Blumen, Steine bis 130 m. Arbeit läuft als Aufträge (Generatoren) mit fester Zeit je Bild (REVIER.WELTB.BUDGET), nächste Kachel zuerst.
 // Bäume, Büsche, Gras, Blumen, Steine: dieselben Modelle wie auf der Insel (PLANT, GRAS2, FOREST.props).

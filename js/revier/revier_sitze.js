@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test): sechs fertige Hochsitze – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier: sechs fertige Hochsitze – nur im Revier =====================
 // Eine feste Liste: je Fläche (außer dem Waldstück, dort steht die Kanzel Waldlichtung) ein Hochsitz. Kostet nichts, ist kein eigener Bau, nicht abbaubar.
 // Modelle, Maße, Aufbaumen, Sitzen und Wildverhalten kommen aus js/bauen.js (BAU.fest = feste Liste neben BAU.obj; steht nicht im Spielstand-Feld „bauen“).
 // Lädt gleich nach revier_daten.js (Orte und freies Schussfeld für die Bäume); anschluss() läuft aus revier_spiel.js, wenn BAU da ist.

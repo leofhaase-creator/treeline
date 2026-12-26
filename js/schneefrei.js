@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Kein Schneefall unter Dächern (nur Testordner) =====================
+// ===================== Kein Schneefall unter Dächern =====================
 // Von jedem Dach wird einmal eine kleine Höhenkarte gerechnet (von oben gesehen). Der Schnee-Shader aus jahreslauf.js blendet damit jede Flocke aus,
 // die unter dem Dach wäre. Draußen schneit es weiter, auch durchs Fenster zu sehen. Gilt für alles, was sich in SCHNEEFREI.quellen einträgt.
 //   SCHNEEFREI.quellen.push(()=>[{key, G, modell}])   key = gleiche Form → gleiche Karte, G = Lage im Spiel, modell = Object3D mit den Netzen (Raum von G)

@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test) 1/6: Landschafts-Daten, Version 2 – NUR im Testordner, nur bei test/?revier=1 =====================
+// ===================== Revier 1/6: Landschafts-Daten, Version 2 – nur im Revier =====================
 // Wird direkt nach world.js geladen (vor allen anderen Spiel-Skripten), damit Hütte, Kanzel und Grenzen von Anfang an stimmen.
 // „Revier hinter der Insel“: isIsle() bleibt wahr, aber ISLE (Hütte/Kanzel), ISL, heightAt und forestD beschreiben das Festland-Revier.
 // Dadurch laufen Waffenschrank, Bett, Fahrzeuge, Schlachthaus, Kirrung, Bauen, Uhr und Jahreszeiten ohne Kopie weiter.

@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Zeitangaben in Monaten – NUR im Testordner =====================
+// ===================== Zeitangaben in Monaten =====================
 // 1 Spieltag = 1 Monat. Die Werte bleiben gleich, nur die Texte sagen „Monat“ statt „Tag“ (Futter, Salz, Schlafen, Trophäen, Auswertung, Marken). Angaben in Stunden bleiben.
 const MONATE=(()=>{
 const datum=n=>{const a=JL.abs()-(tdTag()-n),m=((a%12)+12)%12;return JL.MON[m]+' · Jahr '+Math.max(1,Math.floor(a/12))};   // Tageszähler → Monat und Jahr

@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test): Kasse im Werkstoffhof – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier: Kasse im Werkstoffhof – nur im Revier =====================
 // Im Büro des Werkstoffhofs steht die Kasse. Nur dort öffnet sich das Kauffenster: Einkaufsliste, Holz, Baumaterial, Futter und Salz, Baupläne.
 // Gekauftes steht auf dem Hof bereit und wird dort verladen (hofFenster in revier_handel.js). Dazu: Futter-Palette auf dem Hof, Futter und Salz an der ersten Kirrung im neuen Spielstand.
 // Weitere Baustellen (Lodge) tragen sich in REVIER.KASSE.baustellen ein: Funktion → Liste von {name, m:[Steine,Balken,Ziegel], von}. Kein eigener globaler Name: REVIER.KASSE.

@@ -266,8 +266,8 @@ function wkLook(m,it){if(typeof ANA==='undefined')return;try{ANA.attach(m)}catch
 function wkFootW(x,z,m){if(typeof ISLE==='undefined'||!ISLE.lodge)return false;const lx=x-ISLE.lodge.x,lz=z-ISLE.lodge.z;m=m||0;return WK_FOOT.rects.some(q=>lx>q[0]-m&&lx<q[1]+m&&lz>q[2]-m&&lz<q[3]+m)}
 const wkDoorW=()=>({x:ISLE.lodge.x+WK_FOOT.doorX,z:ISLE.lodge.z+WK_FOOT.z1+.9});   // vor der Tür der Hütte
 {const _vb=vehBlocked;vehBlocked=function(x,z){return wkFootW(x,z,.6)?'Schlachthaus':_vb.apply(this,arguments)}}
-// Modelle der Hütte laden (Testordner: eigene Kopie unter test/models/)
-const WK_BASIS=typeof window!=='undefined'&&window.TL_TESTORDNER?'test/':'';
+// Modelle der Hütte laden (TL_BASIS: Spiel läuft aus einem Unterordner)
+const WK_BASIS=typeof window!=='undefined'&&window.TL_BASIS||'';
 const WK_GLB={};
 function wkGlb(n){if(!WK_GLB[n])WK_GLB[n]=new Promise(res=>{try{new THREE.GLTFLoader().load(WK_BASIS+'models/kirrung/'+n+'.glb',g=>{
     g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const m=o.material;if(m&&m.map&&THREE.sRGBEncoding)m.map.encoding=THREE.sRGBEncoding;if(m&&m.name==='Glass'){m.depthWrite=false}if(m&&n!=='schlachthaus'){m.metalness=0;m.metalnessMap=null;m.needsUpdate=true}}});res(g.scene)},undefined,e=>{console.warn('Modell fehlt',n,e);res(null)})}catch(e){res(null)}});

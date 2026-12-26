@@ -28,6 +28,6 @@ const wechsle=async(pg,m)=>{await pg.q('MODUSWAHL.oeffnen()');await pg.until('do
   else await pg.until('!window.TL_REVIER&&'+BEREIT+`&&TLMODUS.modus==="${m}"&&!TLMODUS.wechselt`,900);
   await W(2500);await newsZu(pg)};
 // sicher hochladen und warten, bis der Server den Stand hat
-async function sichern(pg){await pg.q('saveNow("pruefung",true)');try{await pg.until('!SAVE.pending&&!SAVE.uploading',120)}catch(e){
+async function sichern(pg){await pg.q('saveNow("pruefung",true)');try{await pg.until('!SAVE.pending&&!SAVE.uploading&&SAVE.status==="ok"',120)}catch(e){
   throw new Error('nicht hochgeladen: '+await pg.q('JSON.stringify({p:SAVE.pending,u:SAVE.uploading,st:SAVE.status,m:window.TL_REVIER?"revier":TLMODUS.modus,t:SAVE.cur&&SAVE.cur.t})'))}}
 module.exports={W,neu:neuL,start,anmelden,psql,db,signup,oeffne,bisWahl,waehle,wechsle,sichern,newsZu,BEREIT};

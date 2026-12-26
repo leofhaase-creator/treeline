@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Anschüsse und Schweiß verschwinden – NUR im Testordner (Insel und Revier) =====================
+// ===================== Anschüsse und Schweiß verschwinden (Insel und Revier) =====================
 // 1 Spieltag = 1 Monat (Mitternacht, Schlafen, Test-Sprung zählen gleich, gerechnet wird mit tdTag()).
 // - Anschuss (Fleck am Boden, Zeichen auf den Karten, „untersuchen“): nach einem Monat blass, nach zwei Monaten weg. Wundbetten: nach zwei Monaten weg.
 // - Schweiß auf der Fährte: weiter die kürzeren Zeiten aus blood.js (3 Spielstunden, mit „Spuren lesen“ bis 8), nie länger als zwei Monate.

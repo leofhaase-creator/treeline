@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Aufbrechen im Spiel (nur Testordner, Insel und Revier) =====================
+// ===================== Aufbrechen im Spiel (Insel und Revier) =====================
 // Setzt AUFBRUCH statt der einfachen Formen aus js/wildkammer.js ein: Ablauf „von allein“ (10 Sekunden) mit „Schnell“ und „Abbrechen“.
 // Fehlt etwas (Haltung, Modell, Fahrt im Fahrzeug), läuft das alte Aufbrechen. Kein neues Spielstand-Feld, kein neuer globaler Name.
 if(typeof AUFBRUCH!=='undefined'&&typeof HALTUNG!=='undefined'){(()=>{

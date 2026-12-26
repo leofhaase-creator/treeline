@@ -1,5 +1,5 @@
 // ===================== Revier (8/8) – Karte: Luftbild in Kacheln, kleine Karte, Ort des Spielers, Grenzen beim Verschieben =====================
-// Nur im Testordner mit ?revier=1. Wird nach revier_spiel.js geladen.
+// Nur im Revier (?revier=1). Wird nach revier_spiel.js geladen.
 if(window.TL_REVIER&&typeof REVIER!=='undefined'&&REVIER.SPIEL)REVIER.KARTENBILD=(()=>{'use strict';
 const R0=REVIER,KB={};
 // ---------- Wo bin ich? ----------

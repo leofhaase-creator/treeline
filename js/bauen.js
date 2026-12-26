@@ -23,8 +23,8 @@ const LAD={quad:4,carry:10,truck:16};               // Holz je Fuhre
 const KG_HOLZ=20;
 const PAL={x:24.2,z:4.6};                            // Lodge-Koordinaten, vor dem Anbau des Schuppens
 const B={plaene:[],holz:0,lad:{},stapel:[],obj:[],next:1,sitz:null,prevCur:null,ov:null,ovObj:null,frage:false,plan:null,dirty:true,TYP,LAD,PAL_MAX,PAKETE};
-// Feste Hochsitze (B.fest): gehören zur Karte, stehen nicht im Spielstand und zählen nicht als eigene Bauten. Im echten Spiel leer; im Testordner füllt sie das Revier.
-// Eintrag wie in B.obj, dazu fest:true und nah (volles Modell zeigen). nameVon/gruss: Name und Begrüßung eines Hochsitzes (ersetzbar, siehe werkzeuge/testordner/sitznamen.js).
+// Feste Hochsitze (B.fest): gehören zur Karte, stehen nicht im Spielstand und zählen nicht als eigene Bauten. Auf der Insel leer; im Revier füllt es sie.
+// Eintrag wie in B.obj, dazu fest:true und nah (volles Modell zeigen). nameVon/gruss: Name und Begrüßung eines Hochsitzes (ersetzbar, siehe js/sitznamen.js).
 B.fest=[];const alle=()=>B.fest.length?B.obj.concat(B.fest):B.obj,sichtbar=()=>B.fest.length?B.obj.concat(B.fest.filter(o=>o.nah)):B.obj;
 B.nameVon=o=>o.name||TYP[o.typ].name;B.gruss=o=>B.nameVon(o)+' – Waidmannsheil! Zum Abbaumen nach unten schauen.';
 const lw=(lx,lz)=>({x:ISLE.lodge.x+lx,z:ISLE.lodge.z+lz});
@@ -82,7 +82,7 @@ function inWK(x,z,m){if(typeof WK_FOOT==='undefined'||!ISLE.lodge)return false;c
   for(const r of WK_FOOT.rects)if(lx>r[0]-m&&lx<r[1]+m&&lz>r[2]-m&&lz<r[3]+m)return true;return false}
 function gueltig(typ,x,z,yaw,ohne){const e=M[typ],T=TYP[typ];if(!e||!e.ready)return 'lädt …';const P=proben(typ,x,z,yaw);let hmin=1e9,hmax=-1e9;
   for(const p of P){const h=heightAt(p.x,p.z);hmin=Math.min(hmin,h);hmax=Math.max(hmax,h);if(h<1.0)return 'Wasser'}
-  if(typeof window!=='undefined'&&window.REVIER_BAU){const g=window.REVIER_BAU(typ,x,z,P);if(g)return g}   // Anschluss Testordner-Revier (Feld, Straße, fremde Fläche); im echten Spiel gibt es REVIER_BAU nicht
+  if(typeof window!=='undefined'&&window.REVIER_BAU){const g=window.REVIER_BAU(typ,x,z,P);if(g)return g}   // Anschluss Revier (Feld, Straße, fremde Fläche); im echten Spiel gibt es REVIER_BAU nicht
   const L=ISLE.lodge;if(Math.hypot(x-L.x,z-L.z)<26)return 'Hof und Wege an der Lodge';
   for(const p of P){if(typeof lodgeFootW==='function'&&lodgeFootW(p.x,p.z,1.2))return 'Lodge';if(inWK(p.x,p.z,1))return 'Schlachthaus'}
   for(const k of ISLE.kanz)if(Math.hypot(k.x-x,k.z-z)<e.r+5)return 'Kanzel im Weg';

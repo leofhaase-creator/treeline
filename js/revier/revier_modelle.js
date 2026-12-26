@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test) 2/6: selbst gebaute 3D-Modelle – NUR im Testordner =====================
+// ===================== Revier 2/6: selbst gebaute 3D-Modelle =====================
 // Häuser (4 Grundformen), Zäune, Laternen, Autos ohne Marke, Ortsschild, Leitpfosten, Grenzpfähle, Reviertafel, Jagdhütte, Feldfrüchte.
 // Alles aus Formen im Code, keine Modelldateien. Der Baukasten sammelt Teile je Material in EINER Fläche (wenige Zeichenaufrufe).
 // Global nur REVIER.M (kein eigener Name).

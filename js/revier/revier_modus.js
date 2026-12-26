@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test): Level, Forschung und Pflicht-Tutorial – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier: Level, Forschung und Pflicht-Tutorial – nur im Revier =====================
 // Das Revier läuft immer mit Level und Forschung wie der Story-Modus (js/modi.js). Anders sind nur Quad, Carry, Truck und der Knoten „Bauen“.
 // Tutorial: die Schritte aus js/storytut.js an der Kanzel Waldlichtung und in der Jagdhütte, danach neue Schritte zum Revier.
 // Spielstand: story (xp, Forschung, tut) wie im Story-Modus; Feld revier.modus = {v:1, nur:1 → Jagdschein kam aus dem Story-Modus, nur die neuen Schritte}.

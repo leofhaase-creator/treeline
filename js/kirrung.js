@@ -50,7 +50,7 @@ function mit(st,fn){if(!st||st===CUR)return fn();const alt={trog:K.trog,salz:K.s
   K.trog=st.trog;K.salz=st.salz;K.last=st.last;K.trogM=st.trogM||K.trogM;S.kir=st.S.kir||null;S.inhalt=st.S.inhalt||null;S.reste=st.S.reste||null;S.salzM=st.S.salzM||null;S.kipp=st.S.kipp||null;CUR=st;
   try{return fn()}finally{st.trog=K.trog;st.salz=K.salz;st.last=K.last;st.S.kipp=S.kipp;
     K.trog=alt.trog;K.salz=alt.salz;K.last=alt.last;K.trogM=alt.trogM;S.kir=alt.kir;S.inhalt=alt.inhalt;S.reste=alt.reste;S.salzM=alt.salzM;S.kipp=alt.kipp;CUR=alt.cur}}
-const alsText=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');   // Name eines Hochsitzes kann vom Spieler stammen (Testordner)
+const alsText=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');   // Name eines Hochsitzes kann vom Spieler stammen
 function stelleName(){return CUR?CUR.name:'Kirrung · '+ISLE.kanz[K.kanzel].name}
 const typ=()=>CUR?CUR.typ:'kirrung';
 function stelle(){if(CUR){const y=CUR.yaw;return {x:CUR.x,z:CUR.z,yaw:y,r:{x:Math.cos(y),z:-Math.sin(y)}}}const k=ISLE.kanz[K.kanzel],f={x:-Math.sin(k.yaw),z:-Math.cos(k.yaw)};const x=k.x+f.x*K.dist,z=k.z+f.z*K.dist;return {x,z,yaw:k.yaw,r:{x:Math.cos(k.yaw),z:-Math.sin(k.yaw)}}}

@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test): große Jagdlodge – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier: große Jagdlodge – nur im Revier =====================
 // Fertiges Hausmodell aus lodge/daten/ (haus.json, haus.bin mit vorberechnetem Licht; nicht neu gebaut, nur eingebaut) auf dem Lodge-Grundstück der Gutsfelder.
 // Vier Stufen: Sockel 15 Steine, Wände 15 Balken, Dach 15 Ziegel, Innenausbau je 5. Je Stufe ein Bauplan an der Kasse; Material darf ab dem ersten Plan gemischt und im Voraus kommen.
 // Betreten, Licht, Bett (Kaminzimmer), Waffenschrank (Kaminzimmer, neben dem Bett; beide stecken im Hausmodell, siehe lodge/bau/), Schnellreise zur Hütte, Einrichten mit eigenen Präparaten (revier_praep.js). Fern: lodge/daten/fern.bin (bau/fern.py). Parkplatz: revier_parkplatz.js.
