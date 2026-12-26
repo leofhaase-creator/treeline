@@ -8,8 +8,8 @@ Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>`
 - [x] Schritt 1: Wind (`js/wind.js`, Spielstand v13 Feld `wind`)
 - [x] Schritt 2: Konto (`js/modusstand.js`, `js/revier/start.js`)
 - [x] Schritt 3: Teile nach `js/` und `models/` verschoben
-- [x] Schritt 4: Moduswahl bei jedem Öffnen (noch offen: „Was ist neu“)
-- [ ] Schritt 5: Prüfungen
+- [x] Schritt 4: Moduswahl bei jedem Öffnen
+- [ ] Schritt 5: Prüfungen (a–h grün, i läuft)
 - [ ] Schritt 6: Veröffentlichen
 
 ## Prüfungen bisher
@@ -20,6 +20,10 @@ Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>`
 - d) alte Fassung speichert, zurück und wieder vor, alter Tab offen (`konto.js d`): bestanden.
 - f) Kompass, Windpfeil, Witterung aus acht Richtungen, 60 Minuten höchstens 0,5°/s (`windschau.js`): bestanden.
 - Zwei Geräte, Wettlauf und verlorene Server-Antwort (`zwei.js`): bestanden.
+- e) Revier im echten Spiel (`revier_ablauf.js`): Präparat in Freier Jagd, Tutorial bis Urkunde (die 49 Schritte durchgeschaltet, nicht einzeln gespielt), Schuss, Anschuss, Aufbrechen, Präparieren, Verkauf beim Metzger, Flächenkauf, Hochsitz angelegt, Lodge, Präparate aus beiden Modi aufgehängt, neu laden: bestanden.
+- g) Hauptordner ohne Test-Hilfen, ohne `tltest:`/`tlrevier:`, ohne Verweis auf `test/` (nur Kommentare zu alten Prüfseiten).
+- h) iPad 1180×820, Handy 844×390, PC 1600×900: keine 404, keine Konsolenfehler (`groessen.js`). Insel-Start: 85,6 MB statt 88,7 MB, nichts von der Lodge. Messstrecke Revier: gleiche Zeichenaufrufe und Dreiecke wie im Testordner (`messen.js`), Rechenzeit unter 0,5 ms je Bild.
+- Testordner aus diesem Stand in einer Kopie gebaut: Insel und Revier laufen, Knopf „Test“ da, keine 404, keine Konsolenfehler.
 - Größe: frisch mit drei Modi rund 37 KB; alle Listen randvoll 449 KB → Chronik wird gekürzt, danach 281 KB (Grenze 300 000).
 
 ## Hinweise
@@ -27,3 +31,10 @@ Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>`
 - Am Server (SQL) wurde nichts geändert.
 - Nur mit Mail-Konto geprüft. Neue Codes mit PIN lassen sich im echten Spiel nicht mehr anlegen (seit 05.12.); Code-Stände laufen über die Übernahme ins Konto.
 - Ein Tab der alten Fassung, der nach dem Update noch offen ist, kann den Revier-Stand auf dem Server mit seinem älteren Abbild überschreiben. Das Gerät, das im Revier gespielt hat, stellt ihn beim nächsten Öffnen aus seiner Sicherung wieder her.
+
+## Was drin ist
+Revier Haasenbrück (mit Werkstoffhof, Schlachthaus, Jagdlodge), neue Jagdhütte und neues Schlachthaus auf der Insel, Aufbrechen, Wild-Haltung, Schnee bleibt draußen, Zählung in Monaten, Anschüsse verschwinden, Präparieren, Sitznamen, Moduswahl bei jedem Öffnen, neuer Wind mit Kompass.
+
+**Nur im Test:** Knopf „Test“, Testgeld, 100.000 $ Startgeld, Start ohne Anmeldung, Zeit springen, Trophäenraum, Hege-Test, Ruckler aufzeichnen, Leistung messen, alte Darstellung, Prüfseiten, vier Laden-Vorschläge.
+
+**Neue Spielstand-Felder (v13):** `wind`, `praeparate`, `sitznamen`, `revier` (im Ablage-Eintrag), `mt`/`mk` je Modus. **Neue globale Namen:** `WIND`, `DREI`, `TL_BOOT`, `TL_ZIEL`, `TL_BASIS`.
