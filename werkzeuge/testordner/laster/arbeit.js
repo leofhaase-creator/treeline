@@ -17,7 +17,7 @@ D.wandAuf={l:0,r:0,h:0};
 function hoehe(x,z,ohneSaeule){let h=boden(x,z);const ax=Math.abs(x);
   if(ax<1.12&&z>-.16&&z<3.0){h=Math.max(h,B.y);if(z<B.z0)return Math.max(h,B.y+B.wand+.05);if(x>B.x0&&x<B.x1&&z<B.z1){const i=Math.floor((x-B.x0)/LAD.Z),j=Math.floor((z-B.z0)/LAD.Z);if(i>=0&&j>=0&&i<LAD.NX&&j<LAD.NZ)h=Math.max(h,B.y+bettK()[j*LAD.NX+i])}else{const w=z>=B.z1?'h':x<0?'l':'r';if(D.wandAuf[w]<.5)h=Math.max(h,B.y+B.wand+.03)}}
   else if(ax<1.2&&z>-.16&&z<3.05)h=Math.max(h,B.y);
-  else if(ax<1.06&&z<-.47&&z>-2.92)h=Math.max(h,z>-2.1?(Math.abs(x+.80)<.07&&z<-1.52?3.04:2.80):1.95);else if(z<=-1.85&&z>-2.15&&ax<1.36)h=Math.max(h,2.82);
+  else if(ax<1.06&&z<-.47&&z>-2.92)h=Math.max(h,z>-2.1?(Math.abs(x+.80)<.07&&z<-1.52?3.04:2.80):1.95);else if(ax>.98&&ax<1.14&&z>-.49&&z<-.33)h=Math.max(h,1.64);else if(z<=-1.85&&z>-2.15&&ax<1.36)h=Math.max(h,2.82);
   else if(!ohneSaeule&&Math.abs(x-K.x)<.17&&z<=-.12&&z>-.5)h=Math.max(h,K.hoehe+.15);
   for(const o of bodenL){const dx=x-o.x,dz=z-o.z;if(dx*dx+dz*dz>o.r*o.r)continue;const s=Math.sin(o.ry),c=Math.cos(o.ry),u=dx*c-dz*s,w=dx*s+dz*c,q=o.it.F[0],i=Math.floor(u/LAD.Z+q.nx/2),j=Math.floor(w/LAD.Z+q.nz/2);if(i<0||j<0||i>=q.nx||j>=q.nz)continue;const t=q.o[j*q.nx+i];if(t>-5)h=Math.max(h,o.y+t)}
   return h}
@@ -105,7 +105,7 @@ D.hakenInfo=()=>{if(!D.selbst||D.phase!=='bereit')return {t:'Haken',tu:null};con
     D.phase='haken';it.ziel=Zl.art==='bett'?'bett':null;ablauf={T,tick:t=>{const p=w(t);sp={phi:p.phi,r:p.r,h:p.h};lyaw=y0+(y1-y0)*p.quer;const q=geht(sp);q&&KR.stelle(q)},ende:()=>{ablegen(it,Zl.art,Zl);sp.h+=.1;const q=geht(sp);q&&KR.stelle(q);D.phase='bereit';D.fertig&&D.fertig(it,Zl.art)}}}}};
 D.selbstAn=an=>{if(D.phase!=='bereit')return false;if(!an&&D.last)return false;D.selbst=an;vs={phi:0,r:0,h:0};D.schlange=[];return true};
 D.reichbar=it=>{const L=lageVon(it);return !!geht(ueber(it,L.x,L.y,L.z))};D.schraeg=()=>Math.max(Math.abs(f.pitch),Math.abs(f.roll))/G;
-D.takt=dt=>{if(!M)return;const w=D.an?1:0;stz+=kl(w-stz,-dt*.9,dt*.9);M.stuetzen.forEach((s,i)=>{const x=s.position.x,b=D.an||stz>.01?boden(x,s.position.z):0;s.position.y=.62+(Math.max(b,-.3)-.62)*weich(stz)});
+D.takt=dt=>{if(!M)return;const w=D.an?1:0;stz+=kl(w-stz,-dt*.9,dt*.9);M.stuetzen.forEach((s,i)=>{const x=s.position.x,b=D.an||stz>.01?boden(x,s.position.z):0;s.position.y=.62+(Math.max(b,-.16)-.62)*weich(stz)});
   if(!D.an){for(const s of seile)s.visible=false;f.kranlast=0;return}D.zeit+=dt;
   if(ablauf){const a=ablauf;a.t=(a.t||0)+dt;a.tick(Math.min(1,a.t/a.T));if(a.t>=a.T){ablauf=null;a.ende()}}else if(D.selbst&&D.phase==='bereit')selbst(dt);
   pendeln(dt);haengen(dt);const L=D.last;const z=L?-kl((L.lx||0)*L.kg/30000,-.012,.012):0;f.kranlast=(f.kranlast||0)+(z-(f.kranlast||0))*Math.min(1,dt*2)};
