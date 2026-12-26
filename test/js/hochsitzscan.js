@@ -92,7 +92,7 @@ function updateInteract(){
       if(best)t={k:'bergen',a:best.a,label:'Stück bergen'};
       else if(an)t={k:'ans',s:an,label:an.done?'Anschuss nochmal ansehen':'Anschuss untersuchen'};
       else{const L=hsW(HSK.LADDER),vx=L.x-o.x,vz=L.z-o.z,dist=Math.hypot(vx,vz),hl=Math.hypot(d.x,d.z)||1;
-        if(dist<2.6&&(vx*d.x+vz*d.z)/(dist*hl+1e-6)>Math.cos(.8))t={k:'ladder',label:'Aufbaumen'}}}
+        if(dist<2.6&&(vx*d.x+vz*d.z)/(dist*hl+1e-6)>Math.cos(.8))t={k:'ladder',label:'Aufbaumen'+(typeof SITZNAME!=='undefined'&&isIsle()&&ISLE.kanz[ISLE.cur]?' ('+ISLE.kanz[ISLE.cur].name+')':'')}}}
   }
   actTarget=t;const b=$('act');
   if(!t){if(b.style.display!=='none')b.style.display='none';return}

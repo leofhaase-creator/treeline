@@ -169,7 +169,7 @@ function* baumPlan(T){const rnd=R0.kZufall(T.i,T.j,1),x0=WE.x0+T.i*K,z0=WE.z0+T.
       else if(f>.55){const rand=f<.64;if(a<(rand?.5:.86))baum(px,pz,rand?1.35+rnd()*1.1:0);if(b<(rand?.75:.42)){const bx=px+(c-.5)*5,bz=pz+(rnd()-.5)*5;if(nb(bx,bz))busch(bx,bz)}}
       else if(f>.43){if(a<.5)busch(px,pz);else if(a<.56)baum(px,pz,.8+rnd()*.7)}else if(a<.01&&!R0.feldAn(px,pz))rnd()<.4?busch(px,pz):baum(px,pz)}yield}
   for(const [n,x,z,s,r] of FEST.get(T.k)||[]){add(n,x,z,s,r);if(innen)gr.push(/^Tree/.test(n)?[x,z,.22*s,s*.9]:[x,z,.75*s,-1])}
-  if(innen)lichten(x0,z0,by,gr);return {by,gr,rnd,innen}}
+  if(innen)lichten(x0,z0,by,gr);if(R0.SITZE.nahKachel(x0,z0,K))R0.SITZE.lichten(by,gr);return {by,gr,rnd,innen}}
 // Lichtungen und Schneisen: Der Plan oben rechnet mit dem alten Wald, damit alle übrigen Bäume genau dort stehen bleiben, wo sie immer standen (auch neben gebauten Hochsitzen).
 // Hier fallen nur die Bäume in den offenen Stellen weg, dafür kommen Büsche und Jungwuchs am Rand und einzelne alte Bäume auf die Lichtungen.
 const SICHT=[92,-72,-46,-86];                                             // Kanzel Waldlichtung → Eichenlichtung bleibt frei
@@ -213,6 +213,7 @@ function* bodenGen(T){const rnd=R0.kZufall(T.i,T.j,2),x0=WE.x0+T.i*K,z0=WE.z0+T.
       if(tr>.57){if(p<.6)add(wp('brennnessel',rnd),px,pz,r(.7,1.15))}else if(tr<.4){if(p<.3)add(wp('distel',rnd),px,pz,r(.7,1.1))}else if(p<.24)add(wp('schafgarbe',rnd),px,pz,r(.8,1.2))}yield}
   for(let i=0;i<26;i++){const px=x0+rnd()*K,pz=z0+rnd()*K,v=rnd(),q=rnd();if(R0.belag(px,pz)||fuss(px,pz)||versperrt(px,pz))continue;const f=R0.waldAn(px,pz);if(f>.55){if(q<(f>.64?.55:.3)){const k=v<.17?'stump1':v<.34?'stump2':v<.52?'rock':v<.6?'stones':v<.8?'branch1':'branch2';add(k,px,pz,k==='rock'?r(.7,1.6):k==='stones'?r(.5,.8):r(.7,1.3))}}else if(q<.02)add('rock',px,pz,r(.3,.8))}
   for(let i=0;i<130;i++){const px=x0+rnd()*K,pz=z0+rnd()*K,b=R0.belag(px,pz),ho=Math.hypot(px-ISLE.lodge.x-2,pz-ISLE.lodge.z-6)<20;if(b===BC.WASSER||!(ho||b===BC.WEG||licht(px,pz)&&rnd()<.4)||lodgeFootW(px,pz,0))continue;for(let j=0,m=ri(1,5);j<m;j++)add('kiesel',px+r(-.6,.6),pz+r(-.6,.6),r(.04,.15))}
+  if(R0.SITZE.nahKachel(x0,z0,K))for(const n in by)by[n]=by[n].filter(e=>!R0.SITZE.amFuss(e[0],e[1]));   // unter den festen Hochsitzen frei, ohne die Zufallsfolge zu ändern
   T.boden=yield* saetze(by,rnd);B.neu=true}
 const MASS={wiese_gross:[2,2.9],buschel:[2.2,3.2],gras:[2.4,3.4],gras_klein:[3.2,4.6],gras_duo:[2.4,3.4],trocken:[1.5,2.1],trocken_hoch:[.9,1.3],klee:[1.6,2.3],klee_rot:[1.4,2],margeriten:[1.6,2.2],loewenzahn:[1.3,1.8],kraut:[1.6,2.3]};
 // ---------- Fernbilder: jeder Baum einmal in ein Bild gezeichnet (aus dem echten Modell, je Monat neu) ----------

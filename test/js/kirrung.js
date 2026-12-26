@@ -50,6 +50,7 @@ function mit(st,fn){if(!st||st===CUR)return fn();const alt={trog:K.trog,salz:K.s
   K.trog=st.trog;K.salz=st.salz;K.last=st.last;K.trogM=st.trogM||K.trogM;S.kir=st.S.kir||null;S.inhalt=st.S.inhalt||null;S.reste=st.S.reste||null;S.salzM=st.S.salzM||null;S.kipp=st.S.kipp||null;CUR=st;
   try{return fn()}finally{st.trog=K.trog;st.salz=K.salz;st.last=K.last;st.S.kipp=S.kipp;
     K.trog=alt.trog;K.salz=alt.salz;K.last=alt.last;K.trogM=alt.trogM;S.kir=alt.kir;S.inhalt=alt.inhalt;S.reste=alt.reste;S.salzM=alt.salzM;S.kipp=alt.kipp;CUR=alt.cur}}
+const alsText=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');   // Name eines Hochsitzes kann vom Spieler stammen (Testordner)
 function stelleName(){return CUR?CUR.name:'Kirrung · '+ISLE.kanz[K.kanzel].name}
 const typ=()=>CUR?CUR.typ:'kirrung';
 function stelle(){if(CUR){const y=CUR.yaw;return {x:CUR.x,z:CUR.z,yaw:y,r:{x:Math.cos(y),z:-Math.sin(y)}}}const k=ISLE.kanz[K.kanzel],f={x:-Math.sin(k.yaw),z:-Math.cos(k.yaw)};const x=k.x+f.x*K.dist,z=k.z+f.z*K.dist;return {x,z,yaw:k.yaw,r:{x:Math.cos(k.yaw),z:-Math.sin(k.yaw)}}}
@@ -377,11 +378,11 @@ function render(){const o=$('krgOv');if(!o||!K.ov)return;let h='';shopLoad();
       h+='<div class="it"><div class="t"><b><i class="c" style="background:'+A.farbe+'"></i>'+A.name+(A.butt?' (Bütt)':art==='salz'?'':' (Sack)')+'</b><div class="sub">'+wirkText(art)+' · '+(A.tage?'hält '+A.tage+' Spieltage':'dauerhaft, steht fest')+'</div></div>'+
         '<button class="buy" data-a="buy" data-k="'+art+'"'+((A.preis>SH.money)?' disabled':'')+'>'+(A.preis?fmtD(A.preis):'gratis')+'</button></div>'}
     const alt=K.ware.filter(abgelaufen).length;if(alt)h+='<div class="it"><div class="t">'+alt+' abgelaufen (wirkungslos)</div><button data-a="weg">Entsorgen</button></div>';
-    h+='<div class="sub" style="margin-top:6px">Tragen: 1 Sack oder 1 Bütt · Quad: 4 Säcke oder 1 volle Bütt · Carry/Truck: je Platz 2 Säcke oder 1 Bütt · Kirrung an der '+ISLE.kanz[K.kanzel].name+': höchstens 4 Säcke</div>'}
+    h+='<div class="sub" style="margin-top:6px">Tragen: 1 Sack oder 1 Bütt · Quad: 4 Säcke oder 1 volle Bütt · Carry/Truck: je Platz 2 Säcke oder 1 Bütt · Kirrung '+(typeof SITZNAME!=='undefined'?'bei „'+alsText(ISLE.kanz[K.kanzel].name)+'“':'an der '+ISLE.kanz[K.kanzel].name)+': höchstens 4 Säcke</div>'}
   else{const st=K.ovSt&&K.stellen.includes(K.ovSt)?K.ovSt:null;h=mit(st,()=>stellePanel());}
   o.innerHTML=h}
 function stellePanel(){let h='';{const m=menge(),f=Math.min(1,m/K.cap),e=wirkung(),T=typ();
-    h+='<div class="row"><h2>'+stelleName()+'</h2><button class="x" data-a="zu">✕ Schließen</button></div>';
+    h+='<div class="row"><h2>'+alsText(stelleName())+'</h2><button class="x" data-a="zu">✕ Schließen</button></div>';
     if(T!=='salz')
     h+='<div class="row"><span>Füllstand '+Math.round(f*100)+' %</span><div class="bar" style="flex:1"><b style="width:'+Math.round(f*100)+'%"></b></div></div>';
     if(!K.trog.length&&T!=='salz')h+='<div class="sub">Die Schale ist leer. Futter bestellst du an der Palette hinter dem Schlachthaus.</div>';

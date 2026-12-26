@@ -38,6 +38,6 @@ D.takt=takt;D.U=U;D.N=N;
 D.unter=(x,y,z)=>{for(let i=0;i<PL_N;i++){const L=U.uDL.value[i],M=U.uDM.value[i],c=U.uDD.value[i];if(M.w<.5)continue;const dx=x-L.x,dz=z-L.z,a=((dx*c.x-dz*c.y)-M.x)/M.z,b=((dx*c.y+dz*c.x)-M.y)/M.z;if(a<0||b<0||a>=1||b>=1)continue;const o=(i*N*N+Math.floor(b*N)*N+Math.floor(a*N))*4,h=(daten[o]+daten[o+1]/256)/8;if(h>.01&&y<L.y+h)return true}return false};
 // Überdachte Kanzeln: die drei festen und selbst gebaute
 D.quellen.push(()=>typeof HS!=='undefined'&&HS.kg&&isIsle()?HS.kg.map((g,i)=>({key:'kanzel'+(ISLE.kanz[i]&&ISLE.kanz[i].typ||i),G:g,modell:g})):[]);
-D.quellen.push(()=>{const L=[];if(typeof BAU!=='undefined'&&isIsle())for(const [id,v] of BAU.S.obj){const o=BAU.obj.find(q=>q.id===id);if(o&&o.fertig&&BAU.TYP[o.typ].art==='hochsitz')L.push({key:'kanzel'+o.typ,G:v.G,modell:v.real})}return L});
+D.quellen.push(()=>{const L=[];if(typeof BAU!=='undefined'&&isIsle())for(const [id,v] of BAU.S.obj){const o=BAU.obj.find(q=>q.id===id)||(BAU.fest||[]).find(q=>q.id===id);if(o&&o.fertig&&BAU.TYP[o.typ].art==='hochsitz')L.push({key:'kanzel'+o.typ,G:v.G,modell:v.real})}return L});
 {const _t=tdTick;tdTick=function(){const r=_t.apply(this,arguments);try{takt(performance.now())}catch(e){if(!D.fehler){D.fehler=e;console.error('Dach',e)}}return r}}
 return D})();

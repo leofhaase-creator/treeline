@@ -40,6 +40,7 @@ const stueckKK=(x,t)=>{try{return WB.kk(x,t)}catch(e){return ''}};
 const RICHT=['nördlich','nordöstlich','östlich','südöstlich','südlich','südwestlich','westlich','nordwestlich'];
 function ort(a){try{if(typeof isIsle!=='function'||!isIsle()||typeof ISLE==='undefined'||!a||!a.g)return '';
   const x=a.g.position.x,z=a.g.position.z;let best=null,bd=1e9;
+  if(typeof SITZNAME!=='undefined'){const t=SITZNAME.ort(x,z);if(t)return t}   // Testordner: benannte Hochsitze
   for(const k of ISLE.kanz){const d=Math.hypot(x-k.x,z-k.z);if(d<bd){bd=d;best=k}}
   if(best&&bd<130)return bd<45?'bei der '+best.name:'in der Nähe der '+best.name;
   const L=ISLE.lodge,dx=x-L.x,dz=z-L.z,d=Math.hypot(dx,dz);
