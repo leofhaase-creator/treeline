@@ -1,0 +1,10 @@
+const out=[];errs.length=0;await auf('http://127.0.0.1:8000/test/index.html?modus=frei','#tlmFrei');await W(1500);
+await q(`try{tTest('tutFertig')}catch(e){}STUT.on=false;TUT.on=false;document.body.classList.remove('stOn')`);
+out.push(await q(`[TLMODUS.modus,PC.on,SITZNAME.liste().map(e=>e.id+':'+e.name),SITZNAME.offen(),PL.onFoot,ISLE.cur]`));
+await q(`PL.onFoot=true;PL.x=ISLE.kanz[1].x+3;PL.z=ISLE.kanz[1].z+3;cam.position.set(PL.x,heightAt(PL.x,PL.z)+1.7,PL.z)`);await until('ISLE.cur===1',10);await q(`hsPlace();actTarget={k:'ladder'};doAct()`);out.push(await until('SITZNAME.offen()',30));await W(300);await shot('p1');
+await pg.keyboard.type('mwasd ep2m');await W(200);out.push(await q(`[$('snN').value,paused,Object.entries(keys).filter(k=>k[1]).length,$('mapOv').style.display,document.getElementById('pcMenu')&&$('pcMenu').style.display]`));
+await pg.mouse.click(1000,600);await W(200);out.push(['Klick daneben',await q(`[document.activeElement.id,mag,SITZNAME.offen()]`)]);
+await pg.keyboard.press('Enter');await W(500);out.push(await q(`[ISLE.kanz.map(k=>k.name),$('msg').textContent,paused]`));await shot('p2');
+await q(`toggleMap(true)`);await W(1200);await shot('p3');await q(`mapPopShow(MAPV.pins.find(p=>p.sitz==='k_'+ISLE.kanz[2].id),true);$('mpName').click()`);await W(300);await pg.keyboard.press('Escape');await W(300);out.push(['Esc in Karte',await q(`[SITZNAME.offen(),$('mapOv').style.display,ISLE.kanz[2].name,$('mapPop').style.display]`)]);await shot('p4');await q('toggleMap(false)');
+await q('saveNow()');await W(400);out.push(await q(`JSON.parse(localStorage.getItem('treeline-gast')).sitznamen`));
+return [out,errs]

@@ -57,11 +57,13 @@ function bauen(){let d=$('snDlg');if(d)return d;d=document.createElement('div');
   for(const ev of ['pointerdown','pointerup','pointermove','touchstart','touchmove','mousedown','mouseup','click','wheel','keyup','keypress'])d.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
   // Der Cursor bleibt im Textfeld, auch nach einem Klick daneben: dann sind Buchstaben nie Spieltasten
   for(const ev of ['pointerdown','mousedown'])d.addEventListener(ev,e=>{if(e.target!==$('snN')&&e.pointerType!=='touch')e.preventDefault()});
-  d.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();if(e.target===$('snNo'))zu(false);else zu(true)}else if(e.key==='Escape'){e.preventDefault();zu(false)}else if(e.key==='Tab'){e.preventDefault();$('snN').focus()}});
+  d.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing)return;
+    // Eine Taste, die beim Öffnen schon gedrückt war (z. B. W), schreibt nicht ins Feld
+    if(e.repeat&&D&&!D.neu.has(e.code)){e.preventDefault();return}if(D)D.neu.add(e.code);if(e.key==='Enter'){e.preventDefault();if(e.target===$('snNo'))zu(false);else zu(true)}else if(e.key==='Escape'){e.preventDefault();zu(false)}else if(e.key==='Tab'){e.preventDefault();$('snN').focus()}});
   $('snN').addEventListener('input',e=>{const i=e.target,a=Array.from(i.value);if(a.length>MAX&&!e.isComposing)i.value=a.slice(0,MAX).join('')});
   $('snOk').addEventListener('click',()=>zu(true));$('snNo').addEventListener('click',()=>zu(false));return d}
 function tastenLos(){try{for(const k in keys)keys[k]=false}catch(e){}}
-S.dialog=function(id,erst){const e=S.von(id);if(D||!e)return;const d=bauen(),f=flaeche(e.x,e.z);D={id,erst,pause:paused};
+S.dialog=function(id,erst){const e=S.von(id);if(D||!e)return;const d=bauen(),f=flaeche(e.x,e.z);D={id,erst,pause:paused,neu:new Set()};
   $('snT').textContent=erst?'Wie soll dieser Hochsitz heißen?':'Hochsitz umbenennen';$('snI').textContent=S.bauart(e)+(f?' · '+f:'');$('snNo').textContent=erst?'Später':'Abbrechen';
   const i=$('snN');i.value=N.has(id)?e.name:S.vorschlag(e);paused=true;tastenLos();if(erst){optWant=null;zl=1;try{if(document.pointerLockElement)pcUnlock(true)}catch(x){}}
   d.style.display='flex';document.body.classList.add('snAuf');const rein=()=>{if(D){try{i.focus({preventScroll:true});i.select()}catch(x){}}};rein();setTimeout(rein,60)};
@@ -76,7 +78,8 @@ addEventListener('keydown',e=>{if(D&&e.key==='Escape'){e.preventDefault();e.stop
 // Gefragt wird, wenn man auf den Sitz steigt (oder hinreist), nicht schon beim Laden eines Stands, in dem man oben sitzt. Im Tutorial nie, sondern erst beim nächsten Betreten.
 let letzt,frage=null,seit=0;
 function takt(dt){const s=S.sitzt(),tut=typeof STUT!=='undefined'&&STUT.on||typeof TUT!=='undefined'&&TUT.on;
-  if(s!==letzt){const start=letzt===undefined;letzt=s;frage=s&&!start&&!tut&&!N.has(s)?s:null;seit=0}
+  if(s!==letzt){const start=letzt===undefined;letzt=s;frage=s&&!start&&!tut&&!N.has(s)?s:null;seit=0;
+    if(frage){msgT=0;$('msg').classList.remove('show')}}   // Begrüßung (oder „Fremdes Revier …“) kommt einmal, nach dem Fenster
   if(!frage)return;if(tut){frage=null;return}
   if((seit+=dt)<.45||paused||$('fade').classList.contains('on')||typeof STEU!=='undefined'&&STEU.frageOffen&&STEU.frageOffen())return;const f=frage;frage=null;S.dialog(f,true)}
 {const _u=updateAnimals;updateAnimals=function(dt){const r=_u.apply(this,arguments);if(started&&SAVE.gateDone)try{takt(dt)}catch(e){if(!S.fehler)console.error('Sitznamen',S.fehler=e)}return r}}
@@ -91,9 +94,9 @@ S.karte=function(x,sc){const L=S.liste(),r=13*sc,P=L.map(e=>mapW2S(e.x,e.z)),box
   if(revier&&revier.SPIEL.schrift)B.push(...revier.SPIEL.schrift);{const p=mapW2S(ISLE.lodge.x,ISLE.lodge.z);B.push([p[0]-34,p[1]-12,p[0]+34,p[1]+28])}
   L.forEach((e,i)=>{const [px,py]=P[i];x.save();x.globalAlpha=e.fremd?.55:1;drawKanzIcon(x,px,py,sc*1.2,e.nr||'');x.restore();if(!(e.fremd&&typeof STUT!=='undefined'&&STUT.on))MAPV.pins.push({t:'kanz',sitz:e.id,px,py,name:e.name,sub:'',x:e.x,z:e.z})});
   if(MAPV.z>FERN)L.map((e,i)=>[e,P[i]]).sort((a,b)=>!!a[0].fremd-!!b[0].fremd).forEach(([e,p])=>{x.save();x.globalAlpha=e.fremd?.8:1;schreiben(x,e,p[0],p[1],SCH,Math.max(17,r*.85+7),B);x.restore()})};
-S.mini=function(x,toP,G){const L=S.liste().map(e=>[e,toP(e.x,e.z)]).filter(([,p])=>p[0]>-10&&p[1]>-10&&p[0]<G+10&&p[1]<G+10),B=L.map(([,p])=>[p[0]-11,p[1]-11,p[0]+11,p[1]+9]);B.push([G/2-12,0,G/2+12,28]);   // Platz für das N
+S.mini=function(x,toP,G){const L=S.liste().map(e=>[e,toP(e.x,e.z)]).filter(([,p])=>p[0]>-10&&p[1]>-10&&p[0]<G+10&&p[1]<G+10),B=L.map(([,p])=>[p[0]-11,p[1]-11,p[0]+11,p[1]+9]);B.push([G/2-12,0,G/2+12,28],[G*.34,G*.8,G,G],[G/2-13,G*.46,G/2+13,G*.61]);const sg=Math.round(G/12);   // Platz für das N, die Level-Anzeige und den Pfeil des Spielers
   for(const [e,p] of L){x.save();x.globalAlpha=e.fremd?.55:1;drawKanzIcon(x,p[0],p[1],1,e.nr||'');x.restore()}
-  for(const [e,p] of L){x.save();x.globalAlpha=e.fremd?.75:1;schreiben(x,e,p[0],p[1],'600 '+Math.round(G/12)+'px "Barlow Condensed",sans-serif',13,B,G);x.restore()}};
+  for(const [e,p] of L){x.save();x.globalAlpha=e.fremd?.75:1;schreiben(x,e,p[0],p[1],'600 '+sg+'px "Barlow Condensed",sans-serif',12+sg*.42,B,G);x.restore()}};
 S.tafel=(x,P)=>{for(const e of S.liste()){const [a,b]=P(e.x,e.z);x.save();x.globalAlpha=e.fremd?.55:1;drawKanzIcon(x,a,b,1.2,e.nr||'');x.restore()}};
 {const _m=mapRender;mapRender=function(){const r=_m.apply(this,arguments);if(isIsle())andere=MAPV.pins.filter(p=>['haus','rvLodge','tafel','quad','wp'].includes(p.t)).map(p=>({t:p.t,x:p.x,z:p.z,name:p.name}));return r}}
 {const _p=mapPopShow;mapPopShow=function(p,fresh){const w=$('mapPop');w.classList.toggle('snP',!!p.sitz);const r=_p.apply(this,arguments);let b=$('mpName');
