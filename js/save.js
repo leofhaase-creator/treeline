@@ -223,6 +223,8 @@ function saveNormalize(s){
   s.benannt=saveBenannt(s.benannt);
   s.wind=saveWind(s.wind);
   if(s.sicherung!=null&&!Array.isArray(s.sicherung))s.sicherung=[s.sicherung];
+  if('praeparate' in s){if(Array.isArray(s.praeparate))s.praeparate=s.praeparate.filter(p=>p&&typeof p==='object'&&p.id&&p.kk);else delete s.praeparate}
+  if('sitznamen' in s&&(!s.sitznamen||typeof s.sitznamen!=='object'||Array.isArray(s.sitznamen)))delete s.sitznamen;
   s.t=num(s.t,0);return s;
 }
 
@@ -271,7 +273,7 @@ function saveNow(why,force){
   let s;try{s=saveCollect()}catch(e){console.warn('Spielstand sammeln:',e&&e.message);return false}
   const body=saveBody(s);
   if(body===SAVE.lastBody&&!force&&!SAVE.pending)return false;
-  if(body!==SAVE.lastBody||!SAVE.cur){s.t=Math.max(Date.now(),((SAVE.cur&&SAVE.cur.t)||0)+1);SAVE.cur=s;SAVE.lastBody=body}
+  if(body!==SAVE.lastBody||!SAVE.cur){s.t=Math.max(Date.now(),((SAVE.cur&&SAVE.cur.t)||0)+1);s.mk=s.t;SAVE.cur=s;SAVE.lastBody=body}
   if(!SAVE.code)return true;   // ohne Code: die alten Einzel-Schlüssel reichen
   ls.set(saveKey(SAVE.code),JSON.stringify(SAVE.cur));SAVE.lastLocal=Date.now();
   if(body!==saveBody(SAVE.serverCopy||{}))SAVE.pending=true;
