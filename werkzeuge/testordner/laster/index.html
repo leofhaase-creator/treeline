@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><base href="../../">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<title>TEST – Geländelaster mit Kran</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fb0ba;color:#f4efe6;font:500 16px system-ui,-apple-system,'Segoe UI',sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#game,#game canvas{position:fixed;inset:0;display:block}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
+.panel,.k{background:rgba(12,14,12,.46);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.k{min-height:46px;min-width:46px;padding:0 15px;border-radius:14px;white-space:nowrap}.k.an{background:rgba(214,140,52,.62);border-color:rgba(255,220,170,.6)}.k:active{background:rgba(214,140,52,.5)}.k[disabled]{opacity:.45}
+.r{position:fixed;display:flex;gap:7px;z-index:5}
+#modus{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
+#werk{right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 260px)}
+#tun{right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));flex-direction:column;align-items:stretch}#tun .k{min-height:52px}#tun .haupt{background:radial-gradient(circle at 40% 35%,rgba(150,112,58,.9),rgba(82,60,28,.85));border-color:rgba(255,214,150,.6)}
+#msg{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;padding:9px 16px;border-radius:12px;max-width:min(560px,62vw);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}#msg.show{opacity:1}
+#info{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;padding:8px 14px;border-radius:12px;font-size:15px;text-align:center;pointer-events:none;white-space:nowrap;display:none}
+#sink{position:fixed;left:50%;top:calc(122px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;display:none;flex-direction:column;gap:6px;padding:8px 16px 10px;border-radius:14px;color:#ffe2b8;font-size:15px;font-weight:600;text-align:center;background:rgba(40,20,10,.6);border:1px solid rgba(255,170,90,.55);pointer-events:none}#sink div{width:170px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin:auto}#sink b{display:block;height:100%;width:0;background:#ff9a3c}
+#joy{position:fixed;left:max(26px,env(safe-area-inset-left));bottom:26px;width:132px;height:132px;border-radius:50%;z-index:4;display:none;touch-action:none}#joy i{position:absolute;left:39px;top:39px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.34)}
+#wahl{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(0,0,0,.35)}#wahl .panel{background:rgba(16,18,16,.86);border-radius:18px;padding:14px;max-width:min(720px,94vw);max-height:94vh;overflow:auto;box-sizing:border-box}#wahl h3{margin:0 0 8px;font-size:17px;font-weight:600}#wahl .z{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.hand{position:fixed;z-index:5;display:none;gap:8px}.hand button{width:84px;height:84px;border-radius:20px;font-size:14px;line-height:1.15;padding:4px;white-space:normal}.hand button b{display:block;font-size:26px;line-height:1}
+#hl{left:max(16px,env(safe-area-inset-left));bottom:20px}#hr{right:max(16px,env(safe-area-inset-right));bottom:20px;grid-template-columns:84px 84px}#hh{left:50%;bottom:20px;transform:translateX(-50%)}#hh button{width:min(230px,26vw);height:84px;font-size:16px}
+#lade{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;padding:14px 22px;border-radius:14px}
+#act,#harvest{display:none}
+/* Fahr-Knöpfe aus dem Spiel: hier mindestens 46 Punkte hoch */
+body #drvOff,body #drvCam{min-height:46px;padding:0;touch-action:none}
+@media(max-height:480px){body{font-size:14px}.k{padding:0 11px;min-height:44px}.r{gap:5px}#werk{max-width:calc(100vw - 230px)}#msg{top:calc(60px + env(safe-area-inset-top));font-size:14px;padding:7px 12px}#info{font-size:13px;padding:6px 11px}#sink{top:calc(104px + env(safe-area-inset-top));font-size:13px}.hand button{width:72px;height:72px;border-radius:16px;font-size:12px}#hr{grid-template-columns:72px 72px}#hh button{height:72px;font-size:14px}#joy{width:116px;height:116px}#joy i{left:32px;top:32px}#tun .k{min-height:46px}body #drvOff{font-size:13px}}
+</style></head><body>
+<div id="game"></div>
+<div id="modus" class="r"></div><div id="werk" class="r"></div><div id="tun" class="r"></div>
+<div id="msg" class="panel"></div><div id="info" class="panel"></div><div id="sink"><span></span><div><b></b></div></div>
+<div id="joy" class="panel"><i></i></div>
+<div id="hl" class="hand"><button class="k" data-a="dreh" data-w="-1"><b>↶</b>links drehen</button><button class="k" data-a="dreh" data-w="1"><b>↷</b>rechts drehen</button></div>
+<div id="hh" class="hand"><button class="k" id="hakenK">Haken</button></div>
+<div id="hr" class="hand"><button class="k" data-a="aus" data-w="1"><b>⇥</b>ausfahren</button><button class="k" data-a="heb" data-w="1"><b>▲</b>heben</button><button class="k" data-a="aus" data-w="-1"><b>⇤</b>einfahren</button><button class="k" data-a="heb" data-w="-1"><b>▼</b>senken</button></div>
+<div id="wahl"></div><div id="lade" class="panel">Laster wird gebaut …</div><button id="act"></button><button id="harvest"></button>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/SkeletonUtils.js"></script>
+<script src="test/laster/werte.js"></script><script src="test/laster/vorspiel.js"></script>
+<script src="test/js/world.js"></script><script src="test/js/animals.js"></script><script src="test/js/boar3d.js"></script>
+<script src="test/js/hirschtrophaeen.js"></script><script src="test/js/glbassets.js"></script><script src="test/js/anatomie.js"></script><script src="test/js/tageslauf.js"></script><script src="test/js/jahreszeit_werte.js"></script><script src="test/js/jahreslauf.js"></script><script src="test/js/wildbestand.js"></script><script src="test/js/geweihfell.js"></script><script src="test/js/rehbockstufen.js"></script><script src="test/js/geweihwuchs.js"></script><script src="test/js/rotwildscan.js"></script><script src="test/js/rehbockscan.js"></script><script src="test/js/trophaeenbrett.js"></script>
+<script src="test/js/haltung.js"></script><script src="test/js/vehicle.js"></script>
+<script src="test/laster/gelaende.js"></script><script src="test/laster/modell.js"></script><script src="test/laster/kran.js"></script><script src="test/laster/fahren.js"></script><script src="test/laster/ladung.js"></script><script src="test/laster/arbeit.js"></script><script src="test/laster/seite.js"></script>
+</body></html>
