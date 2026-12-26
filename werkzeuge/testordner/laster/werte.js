@@ -22,7 +22,7 @@ const LASTER={W:{
   truckMoor:{sink:.0188,steht:.93,geparkt:.27,tiefe:.32,tempo:2.8,last:1.2,vollgas:1.9},
   // ---------- Maße ----------
   mass:{l:5.95,b:2.34,h:2.76,rad:.55,reifen:.37,spur:1.86,vorn:-2.15,hinten:1.7,hw:1.17,hl:2.975},
-  auge:[-.47,2.13,-1.36],blick:-.13,aussen:[8.6,3.3],
+  auge:[-.47,2.16,-1.17],blick:-.17,aussen:[8.6,3.3],
   // Ladefläche innen (3,01 × 2,10 m)
   bett:{x0:-1.05,x1:1.05,y:1.3,z0:-.08,z1:2.93,wand:.45,hoch:1.45},   // hoch = höchste Ladung über dem Boden der Pritsche
   // ---------- Ladung ----------

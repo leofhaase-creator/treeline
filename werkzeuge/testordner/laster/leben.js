@@ -25,6 +25,8 @@ D.takt=dt=>{D.t+=dt;const b=f.belag||LASTER.G.belag(f.x,f.z),v=Math.abs(f.v);
   D.staerke+=kl((D.art==='klar'?0:1)-D.staerke,-dt*.5,dt*.5);U.uRegen.value=D.staerke*(D.art==='schnee'?.55:1);
   // Wischer: laufen bei Regen und Schnee, Schnee langsamer; beenden immer den Hub
   const an=D.art!=='klar',T=D.art==='schnee'?2.1:1.35;if(an||D.wisch>0){D.wisch+=dt/T;if(D.wisch>=1)D.wisch=an?D.wisch-1:0}U.uWisch.value=an?1:Math.max(0,U.uWisch.value-dt*.3);const w=(1-Math.cos(D.wisch*6.2832))/2*1.72;M.wischer[0].rotation.z=w;M.wischer[1].rotation.z=w*.985;
+  // Blinker geht nach der Kurve von selbst aus
+  if(D.blink===1||D.blink===-1){const l=-f.steer*D.blink;if(l>.35)D.kurve=true;else if(D.kurve&&l<.08){D.blink=0;D.kurve=false}}else D.kurve=false;
   // Lampen
   const li=D.licht?1:0;D.blinkT=D.blink?D.blinkT+dt:0;const bl=D.blink&&(D.blinkT%.76)<.40?1:0,z=(i,s,k)=>{L[i]+=(s-L[i])*Math.min(1,dt*(k||26))};z(1,li*1.25);z(3,Math.max(li*.42,D.brems?1.5:0));z(5,D.rueck?1.35:0);z(6,bl&&(D.blink===-1||D.blink===2)?1.6:0);z(7,bl&&D.blink>=1?1.6:0);z(8,li?1:D.dunkel>.3?.5:0,8);z(9,D.rund?1.7*Math.pow(Math.max(0,Math.cos(D.t*7.5)),6)+.15:0,60);z(10,bl&&D.blink===2?1.4:.12);D.blinkAn=!!bl};
 D.bild=(innen)=>{const dk=D.dunkel;spot.intensity=D.licht?(.35+1.55*dk):0;kegel.visible=D.licht&&dk>.2&&M.st<2;kegel.material.uniforms.uS.value=dk*(innen?.35:1)*(D.art==='klar'?1:1.5);

@@ -56,7 +56,7 @@ const FARBE=`
  fa=mix(fa,ma,gSch);gRau=mix(gRau,.97,min(1.,gSch*1.3));gMet*=1.-gSch;gRau=mix(gRau,.24,nass*.75);
  float wt=uRegen*(1.-sauber);gRau=mix(gRau,.16,wt*.5);fa*=1.-.14*wt;
  gN.xy*=(1.-gSch*.45)*(1.-nass*.3);
- if(vE.z<.5){gAO=texture(uAO,(vR+vRn*.06-uAOa)/uAOb).r;gAO=clamp(gAO*1.12,0.,1.);}else if(art==3.||art==4.){gAO=.55+.45*smoothstep(.0,.9,vR.y+.35);}
+ if(vE.z>1.5){gAO=texture(uAO,(vR+vRn*.05-uAOa)/uAOb).r;gAO=.46+.85*gAO;}else if(vE.z<.5){gAO=texture(uAO,(vR+vRn*.06-uAOa)/uAOb).r;gAO=clamp(gAO*1.12,0.,1.);}else if(art==3.||art==4.){gAO=.55+.45*smoothstep(.0,.9,vR.y+.35);}
  diffuseColor.rgb=fa;`;
 const TEILE=THREE.ShaderChunk;
 function setze(sh,glas){Object.assign(sh.uniforms,uni);
@@ -70,7 +70,7 @@ function setze(sh,glas){Object.assign(sh.uniforms,uni);
    .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);float al=clamp(.17+gSch+fr*.55,0.,.92);gl_FragColor=vec4(outgoingLight/max(al,.25),al);');
   else f=f.replace('#include <color_fragment>',FARBE).replace('#include <roughnessmap_fragment>','float roughnessFactor=gRau;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMet;')
    .replace('#include <normal_fragment_maps>','normal=biege(normal,gN,-vViewPosition,1.);')
-   .replace('#include <emissivemap_fragment>','int li=int(vE.x+.5);if(li>0){float e=uL[li];totalEmissiveRadiance+=(fa*1.5+(li==8?vec3(0.):vec3(.18)*fa))*e;}')
+   .replace('#include <emissivemap_fragment>','int li=int(vE.x+.5);if(li>0){float e=uL[li];totalEmissiveRadiance+=(li==8?fa*fa*1.7:fa*1.68)*e;}')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=mix(gAO,1.,.12)*(1.-.55*gSch);reflectedLight.directDiffuse*=.55+.45*gAO;');
   sh.fragmentShader=f}
 const M={};

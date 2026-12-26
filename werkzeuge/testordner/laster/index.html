@@ -14,6 +14,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
 #modus{left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top))}
 #werk{right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 260px)}
 #tun{right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));flex-direction:column;align-items:stretch}#tun .k{min-height:52px}#tun .haupt{background:radial-gradient(circle at 40% 35%,rgba(150,112,58,.9),rgba(82,60,28,.85));border-color:rgba(255,214,150,.6)}
+.cockpit #drvTacho{display:none!important}
+.pfeil{padding:0!important}
 #msg{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;padding:9px 16px;border-radius:12px;max-width:min(560px,62vw);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}#msg.show{opacity:1}
 #info{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;padding:8px 14px;border-radius:12px;font-size:15px;text-align:center;pointer-events:none;white-space:nowrap;display:none}
 #sink{position:fixed;left:50%;top:calc(122px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;display:none;flex-direction:column;gap:6px;padding:8px 16px 10px;border-radius:14px;color:#ffe2b8;font-size:15px;font-weight:600;text-align:center;background:rgba(40,20,10,.6);border:1px solid rgba(255,170,90,.55);pointer-events:none}#sink div{width:170px;height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;margin:auto}#sink b{display:block;height:100%;width:0;background:#ff9a3c}
