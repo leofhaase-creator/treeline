@@ -50,7 +50,7 @@ const pc=()=>typeof PC!=='undefined'&&PC.on;
 #snDlg button.ok{background:rgba(200,70,31,.78);border-color:rgba(255,160,110,.6)}
 @media (max-height:520px){#snDlg{padding-top:max(6px,env(safe-area-inset-top))}#snDlg .snBox{margin-top:0;width:min(620px,94vw);grid-template-columns:1fr auto auto;gap:6px 8px;padding:8px 12px 10px}#snDlg h3{font-size:18px;grid-column:1}#snDlg .info{grid-column:2/-1;align-self:center;text-align:right;font-size:14px}#snDlg input{grid-column:1;min-height:44px;font-size:17px}}
 body.snAuf #pcHint{display:none!important}
-#mapPop.snP{max-width:min(420px,calc(100% - 16px));width:max-content;box-sizing:border-box}#mapPop.snP .sec{white-space:nowrap;flex:1 0 auto}#mapPop b{overflow-wrap:anywhere}`;document.head.appendChild(c)}
+#mapPop.snP{max-width:min(420px,calc(100% - 16px));width:max-content;box-sizing:border-box}#mapPop.snP button{white-space:nowrap;flex:1 1 auto;min-width:0;padding-left:12px;padding-right:12px}#mapPop b{overflow-wrap:anywhere}`;document.head.appendChild(c)}
 function bauen(){let d=$('snDlg');if(d)return d;d=document.createElement('div');d.id='snDlg';
   d.innerHTML='<div class="snBox" role="dialog" aria-labelledby="snT"><h3 id="snT"></h3><div class="info" id="snI"></div><input id="snN" type="text" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Name"><button id="snOk" class="ok" type="button">Speichern</button><button id="snNo" type="button"></button></div>';
   document.body.appendChild(d);d.style.setProperty('visibility','visible','important');   // auch über der Karte (body.menu blendet sonst alles aus)
@@ -90,7 +90,7 @@ S.karte=function(x,sc){const L=S.liste(),r=13*sc,P=L.map(e=>mapW2S(e.x,e.z)),box
   for(const q of andere){const p=mapW2S(q.x,q.z);B.push(box(p,13));if(q.t==='haus'||q.t==='rvLodge'){x.font=SCH;const w=x.measureText(q.name).width/2+2,y=q.t==='haus'?p[1]-11:p[1]+24;B.push([p[0]-w,y-13,p[0]+w,y+4])}}
   if(revier&&revier.SPIEL.schrift)B.push(...revier.SPIEL.schrift);{const p=mapW2S(ISLE.lodge.x,ISLE.lodge.z);B.push([p[0]-34,p[1]-12,p[0]+34,p[1]+28])}
   L.forEach((e,i)=>{const [px,py]=P[i];x.save();x.globalAlpha=e.fremd?.55:1;drawKanzIcon(x,px,py,sc*1.2,e.nr||'');x.restore();if(!(e.fremd&&typeof STUT!=='undefined'&&STUT.on))MAPV.pins.push({t:'kanz',sitz:e.id,px,py,name:e.name,sub:'',x:e.x,z:e.z})});
-  if(MAPV.z>FERN)L.map((e,i)=>[e,P[i]]).sort((a,b)=>!!a[0].fremd-!!b[0].fremd).forEach(([e,p])=>{x.save();x.globalAlpha=e.fremd?.8:1;schreiben(x,e,p[0],p[1],SCH,17,B);x.restore()})};
+  if(MAPV.z>FERN)L.map((e,i)=>[e,P[i]]).sort((a,b)=>!!a[0].fremd-!!b[0].fremd).forEach(([e,p])=>{x.save();x.globalAlpha=e.fremd?.8:1;schreiben(x,e,p[0],p[1],SCH,Math.max(17,r*.85+7),B);x.restore()})};
 S.mini=function(x,toP,G){const L=S.liste().map(e=>[e,toP(e.x,e.z)]).filter(([,p])=>p[0]>-10&&p[1]>-10&&p[0]<G+10&&p[1]<G+10),B=L.map(([,p])=>[p[0]-11,p[1]-11,p[0]+11,p[1]+9]);B.push([G/2-12,0,G/2+12,28]);   // Platz für das N
   for(const [e,p] of L){x.save();x.globalAlpha=e.fremd?.55:1;drawKanzIcon(x,p[0],p[1],1,e.nr||'');x.restore()}
   for(const [e,p] of L){x.save();x.globalAlpha=e.fremd?.75:1;schreiben(x,e,p[0],p[1],'600 '+Math.round(G/12)+'px "Barlow Condensed",sans-serif',13,B,G);x.restore()}};
