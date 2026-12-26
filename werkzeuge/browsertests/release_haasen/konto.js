@@ -28,7 +28,7 @@ T.b=async b=>{
   ok(await B.pg.q('DREI.alle().frei.geld===22222&&DREI.alle().story.geld===33333'),'b Revier kennt die anderen Modi (nur lesen)');
   await H.wechsle(B.pg,'frei');s=await stand(B.pg);ok(s.geld===22222&&s.v==='quad','b zweites Gerät Frei '+JSON.stringify(s));
   // altes Lesezeichen ?revier=1: zurück zur Startseite, Moduswahl
-  await B.pg.goto('http://localhost:8000/index.html'+'?server=http://localhost:8787&revier=1');await H.bisWahl(B.pg,mail);ok(!(await B.pg.q('location.search')).includes('revier'),'b Lesezeichen ?revier=1 führt zur Moduswahl');
+  await B.pg.goto((process.env.BASIS||'http://localhost:8000/')+'index.html'+'?server=http://localhost:8787&revier=1');await H.bisWahl(B.pg,mail);ok(!(await B.pg.q('location.search')).includes('revier'),'b Lesezeichen ?revier=1 führt zur Moduswahl');
   ok(!A.pg.fehler().length&&!B.pg.fehler().length,'b keine Konsolenfehler '+A.pg.fehler().concat(B.pg.fehler()).slice(0,4).join(' | '));await A.ctx.close();await B.ctx.close()};
 T.c=async b=>{
   const mail=await neuKonto('c');const A=await geraet(b);await fuellen(A.pg,mail);

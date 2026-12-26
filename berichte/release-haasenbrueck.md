@@ -9,7 +9,7 @@ Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>`
 - [x] Schritt 2: Konto (`js/modusstand.js`, `js/revier/start.js`)
 - [x] Schritt 3: Teile nach `js/` und `models/` verschoben
 - [x] Schritt 4: Moduswahl bei jedem Öffnen
-- [ ] Schritt 5: Prüfungen (a–h grün, i läuft)
+- [ ] Schritt 5: Prüfungen (i hat Fehler gefunden, behoben; Nachprüfung läuft)
 - [ ] Schritt 6: Veröffentlichen
 
 ## Prüfungen bisher
@@ -29,8 +29,17 @@ Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>`
 ## Hinweise
 - Gefunden und behoben: (1) ein Insel-Stand ohne Änderungszeit galt bei jedem Revier-Speichern als neu gespielt; (2) speicherte ein zweites Gerät zwischen Abgleich und Hochladen, wurde das erste dauerhaft gesperrt.
 - Am Server (SQL) wurde nichts geändert.
-- Nur mit Mail-Konto geprüft. Neue Codes mit PIN lassen sich im echten Spiel nicht mehr anlegen (seit 05.12.); Code-Stände laufen über die Übernahme ins Konto.
-- Ein Tab der alten Fassung, der nach dem Update noch offen ist, kann den Revier-Stand auf dem Server mit seinem älteren Abbild überschreiben. Das Gerät, das im Revier gespielt hat, stellt ihn beim nächsten Öffnen aus seiner Sicherung wieder her.
+- Nur mit Mail-Konto geprüft: Die Anmeldung mit Code und PIN ist im echten Spiel seit dem 05.12. abgeschaltet (`TL_NUR_MAIL=true` in `js/konto.js`), auch für Geräte, die früher mit Code angemeldet waren.
+- Ein Tab der alten Fassung, der nach dem Update noch offen ist: Mit `supabase/treeline_release_v5.sql` lehnt der Server sein Speichern ab (kleinere Versionsnummer). Ob dieses SQL auf dem echten Server ausgeführt wurde, ist von hier aus nicht zu sehen. Ohne das SQL kann er das Revier auf dem Server überschreiben; das Gerät, das im Revier gespielt hat, stellt es beim nächsten Öffnen aus seiner Sicherung wieder her (die Sicherung bleibt auch nach dem Abmelden).
+
+## Funde der unabhängigen Prüfung (i), alle behoben (`release_haasen/angriffe.js`)
+1. Nach einem Konflikt kam der verworfene Revier-Stand beim Neuladen wieder.
+2. Ein Konflikt in einem Modus hielt auch die ohne Internet gespielten anderen Modi zurück; beim Abmelden gingen sie verloren.
+3. „Abmelden“ lud den letzten Stand nicht sicher hoch.
+4. Nach dem Abmelden aus dem Revier bekam ein zweites Konto den Stand des ersten angeboten.
+5. Zwei offene Tabs vermischten Freie Jagd und Story. Jetzt speichert nur der neueste Tab, der andere zeigt einen Hinweis.
+
+Außerdem entfernt: das direkte Hochladen ohne Abgleich beim Weglegen der Seite (hätte einen anderen Modus überschreiben können). Kommt es beim Schließen nicht mehr an, wird es beim nächsten Start nachgeholt.
 
 ## Was drin ist
 Revier Haasenbrück (mit Werkstoffhof, Schlachthaus, Jagdlodge), neue Jagdhütte und neues Schlachthaus auf der Insel, Aufbrechen, Wild-Haltung, Schnee bleibt draußen, Zählung in Monaten, Anschüsse verschwinden, Präparieren, Sitznamen, Moduswahl bei jedem Öffnen, neuer Wind mit Kompass.
