@@ -76,7 +76,7 @@ D.alles=auf=>{if(D.phase!=='bereit')return;D.nein=new Set();D.stat.halt=null;if(
 const an=V(),zu=V(),hk=V();
 function haengen(dt){const it=D.last,p=KR.spitze(KR.q);if(!it){M.kran.kette.rotation.set(kl(pend.z*2,-.2,.2),0,kl(-pend.x*2,-.2,.2));return}
   const l=OBEN+it.F.hoehe*.5;let fx=pend.x,fz=pend.z;const x0=p.x,y0=p.y-OBEN-it.F.hoehe,z0=p.z;let rest=1e9;const c=Math.cos(lyaw),s=Math.sin(lyaw);for(let n=0;n<it.F[0].L.length;n+=9){const q=it.F[0].L[n];rest=Math.min(rest,y0+q[2]-hoehe(x0+c*q[0]+s*q[1],z0-s*q[0]+c*q[1]))}const k=weich((rest-.02)/.3);fx*=k;fz*=k;
-  if((fx||fz)&&!lastFrei(it,x0+fx,y0,z0+fz,lyaw,.01)){fx=fz=0;pv.multiplyScalar(-.25);pend.multiplyScalar(.4)}
+  if((fx||fz)&&(!lastFrei(it,x0+fx,y0,z0+fz,lyaw,.01)||!armFrei(KR.q,it,x0+fx,y0,z0+fz,lyaw))){fx=fz=0;pv.multiplyScalar(-.25);pend.multiplyScalar(.4)}
   it.lx=x0+fx;it.ly=y0;it.lz=z0+fz;it.g.position.set(it.lx,it.ly,it.lz);it.g.rotation.set(0,lyaw,0);const w1=Math.atan2(fz,l),w2=Math.atan2(-fx,l);M.kran.kette.rotation.set(-w1,0,-w2);
   hk.set(p.x+fx*HAKEN/l,p.y-HAKEN,p.z+fz*HAKEN/l);it.haken.forEach((h,i)=>{zu.set(h[0]*c+h[2]*s,h[1],-h[0]*s+h[2]*c).add(it.g.position);const S=seile[i];an.subVectors(zu,hk);const L=an.length();S.visible=true;S.position.copy(hk);S.scale.set(1,L,1);S.quaternion.setFromUnitVectors(UP,an.divideScalar(L))})}
 const UP=V(0,1,0);

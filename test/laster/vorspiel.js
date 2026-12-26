@@ -2,6 +2,8 @@
 // ===================== Testseite Geländelaster: Platzhalter für Teile des Spiels, die es hier nicht gibt =====================
 // Die Spiel-Dateien (world.js, vehicle.js, glbassets.js, haltung.js …) werden unverändert geladen und hängen sich an diese Namen.
 window.TL_TESTORDNER=true;
+// Diese Seite teilt sich den Browser-Speicher mit dem echten Spiel: hier wird nur gelesen, nie geschrieben
+{const S=Storage.prototype;for(const n of ['setItem','removeItem','clear']){const q=S[n];S[n]=function(...a){if(this!==window.localStorage)return q.apply(this,a)}}}
 var BOUNTY={},KK_SEX={},WK_SMALL={},yaw=0,pitch=-.1,started=true,ended=false,paused=false,time=0,harvestA=null,optWant=null,optKind=null,actTarget=null;
 var PL={onFoot:true,x:0,z:0,crouch:false,moving:false,noise:0,speed:0,hr:0},joy={id:null,x:0,y:0},keys={},LODGE={in:false},SH={vehicles:['truck','laster'],extras:[],money:0},rifle={visible:false};
 function isIsle(){return true}function lodgeDoorWorld(){return LASTER.G?LASTER.G.hofPlatz:{x:0,z:0}}function msg(t,d){LASTER.SEITE&&LASTER.SEITE.meldung(t,d)}
