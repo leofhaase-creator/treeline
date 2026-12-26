@@ -2,17 +2,18 @@
 // ===================== Revier (Test) 6/6: Spielregeln – NUR im Testordner bei test/?revier=1 =====================
 // Kaufen (Reviertafel, große Karte) · Grenzen · Hütte · fester Wildbestand, der auch weit weg weiterlebt · Schuss- und Bauregeln · Speicher.
 // Wird nach allen Spiel-Skripten geladen und hängt sich wie diese an vorhandene Funktionen ({const _f=fn;fn=function(){…}}).
-// Spielstand: ein eigenes Feld „revier“ im Speicher tlrevier: → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js), m:Fahrzeuge im Moor (revier_moor.js, darf fehlen), z:1 = Wild für Gutsfelder und Moorfelder ist schon dazugekommen (fehlt in Ständen vor Revier 3), z:2 = dazu auch das zusätzliche Wild im Waldstück (Weihnachts-Update)}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
+// Spielstand: ein eigenes Feld „revier“ im Speicher tlrevier: → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js), m:Fahrzeuge im Moor (revier_moor.js, darf fehlen), s:Orte der festen Hochsitze (revier_sitze.js, darf fehlen), z:1 = Wild für Gutsfelder und Moorfelder ist schon dazugekommen (fehlt in Ständen vor Revier 3), z:2 = dazu auch das zusätzliche Wild im Waldstück (Weihnachts-Update)}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
 REVIER.SPIEL=(()=>{
 const R0=REVIER,B=R0.WELTB,BC=R0.BC,FLUR=R0.FLUR,$=id=>document.getElementById(id),S={g:[],stat:{}};
 const frei=()=>started&&!ended&&!paused&&isIsle();
+R0.SITZE.anschluss();
 // ---------- Namen, Grundeinstellungen ----------
 MAPS.insel.name='Revier Haasenbrück';MAPS.insel.sub='Hütte · Kanzel · Flächen kaufen';MAPS.insel.desc='Ein Revier auf dem Festland. Du startest mit einem Waldstück und kaufst Flächen dazu.';
 TRAVEL[0]=['insel','Zurück zur Hütte','Revier Haasenbrück'];scene.fog.near=140;scene.fog.far=800;MAPS.insel.fog=[140,800];
 // Immer Freie Jagd (keine Moduswahl): der Story-Modus hängt an der Insel
 {const _w=TLMODUS_wahl;TLMODUS_wahl=function(fertig){TLMODUS.wahlOffen=false;fertig('frei')}}
 // ---------- Speicher ----------
-{const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.revier={v:2,z:2,b:[...R0.besitz],g:gruppenPacken(),f:FLUR.packen(),m:R0.MOOR?R0.MOOR.packen():undefined}}catch(e){console.warn('Revier speichern',e)}return s}}
+{const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);try{s.revier={v:2,z:2,b:[...R0.besitz],g:gruppenPacken(),f:FLUR.packen(),m:R0.MOOR?R0.MOOR.packen():undefined,s:R0.SITZE.packen()}}catch(e){console.warn('Revier speichern',e)}return s}}
 // Alter Stand (v:1, Karte aus Version 1): gekaufte Flächen, Wild, Hochsitze, Holzstapel und Futter lagen auf der alten Karte → neu beginnen. Geld, Waffen, Trophäen, Baupläne und was an der Hütte liegt bleiben.
 const anHuette=o=>o&&Math.hypot(o.x-ISLE.lodge.x,o.z-ISLE.lodge.z)<45;
 function altWeg(b){if(!b||!b.revier||b.revier.v===2)return false;b.revier=null;b.wild=null;if(!anHuette(b.quad))b.quad=null;b.wegpunkte={n:1,list:[]};if(b.bauen&&typeof b.bauen==='object')b.bauen=Object.assign({},b.bauen,{obj:[],stapel:(Array.isArray(b.bauen.stapel)?b.bauen.stapel:[]).filter(anHuette)});if(b.kirrung&&typeof b.kirrung==='object')b.kirrung=Object.assign({},b.kirrung,{stellen:[],trog:[],salz:false,ware:(Array.isArray(b.kirrung.ware)?b.kirrung.ware:[]).filter(anHuette)});return true}
@@ -184,8 +185,9 @@ function takt(dt){// einmal je Sekunde
   if(vz)for(const g of S.g)if(g.da&&!S.vorn.has(g)&&vorn(g.x,g.z)&&g.x<96&&!animals.some(a=>a.rvG===g&&a.state==='flee')){S.vorn.add(g);S.vornN+=g.ids.length}
   // Auf dem Sitz und die Lichtung leer: eine Gruppe aus der Umgebung zieht heran
   if(z){const c=q=>isleClEll(z.cl||z,q.x,q.z);if(S.g.some(g=>(g.da||g.eil)&&(c(g)<2||vz&&vorn(g.x,g.z)&&g.x<96)))S.leer=Math.min(S.leer,ph==='tag'?-10:5);
-    if(S.leer>(vz&&S.sahN>=3?110:vz&&S.sahN?40:ph==='tag'?45:22)){S.leer=0;let best=null,sum=0,lockt=lockArt(ph);if(vz&&!lockt&&(austreten(z,105)||lebend>=wgMax()-3&&austreten(z,260)))return;const W=[];
-      for(let v=0;v<2&&!W.length;v++){if(v){if(!lockt)break;lockt=null}for(const g of S.g){const fw=lockt?lockt[KART[g.a]]||0:1;if(g.da||g.bau||g.zug||fw<=.08||!lockt&&ph==='tag'&&(g.a==='s'||g.ids.length>3))continue;const d=Math.hypot(g.x-z.x,g.z-z.z);if(d>520)continue;W.push([g,Math.pow(fw,1.5)*(!lockt&&g.a==='s'&&ph!=='nacht'?.6:1)/(1+(d/180)*(d/180))])}}
+    if(S.leer>(vz&&S.sahN>=3?110:vz&&S.sahN?40:ph==='tag'?45:22)){S.leer=0;let best=null,sum=0,lockt=lockArt(ph);const so=BAU.sitzObj(),fs=so&&so.fest?so.f:null;   // fester Hochsitz: vor allem Wild, das in dieser Fläche zu Hause ist
+     if(vz&&!lockt&&(austreten(z,105)||lebend>=wgMax()-3&&austreten(z,260)))return;const W=[];
+      for(let v=0;v<2&&!W.length;v++){if(v){if(!lockt)break;lockt=null}for(const g of S.g){const fw=lockt?lockt[KART[g.a]]||0:1;if(g.da||g.bau||g.zug||fw<=.08||!lockt&&ph==='tag'&&(g.a==='s'||g.ids.length>3))continue;const d=Math.hypot(g.x-z.x,g.z-z.z);if(d>520)continue;W.push([g,(fs?gebiet(g.hx,g.hz)===fs?2.5:.5:1)*Math.pow(fw,1.5)*(!lockt&&g.a==='s'&&ph!=='nacht'?.6:1)/(1+(d/180)*(d/180))])}}
       // auslosen: nahe Gruppen eher; häufige Arten (viele Rehe) verdrängen die seltenen nicht
       const na={};for(const [g] of W)na[g.a]=(na[g.a]||0)+1;for(const w of W)sum+=w[1]/=Math.sqrt(na[w[0].a]);let los=rnd()*sum;for(const w of W){best=w[0];if((los-=w[1])<=0)break}
       if(best){for(let n=0;n<40;n++){const an=rnd()*6.28,k=1.15+rnd()*.35,x=z.x+Math.cos(an)*z.rx*k,y=z.z+Math.sin(an)*z.rz*k;if(landOK(x,y)&&!gesperrt(x,y)&&!wgImBlick(x,y)&&R0.waldAn(x,y)>.5||n===39){best.zx=x;best.zz=y;best.eil=best.ruf=1;best.futter=!!lockt;best.weg=false;best.t=150+rnd()*120;break}}}}}else S.leer=0;
@@ -248,12 +250,13 @@ function zu(x,z,r){if(!R0.drin(x,z))return 'Hier endet die Karte';if(R0.belag(x,
 {const _v=vehBlocked;vehBlocked=function(x,z){const r=_v.apply(this,arguments);if(r||!isIsle())return r;const w=zu(x,z,.4);if(w)return w===' '?'Hindernis':w===HAUS_ZU?'Privatgrundstück':w[0]==='M'?'Moorloch':w;return null}}
 
 // ---------- Fremdes Land: Waffe eingesteckt ----------
-const fremd=()=>started&&!ended&&isIsle()&&!LODGE.in&&PL.onFoot&&!(typeof RANGE_FREE!=='undefined'&&RANGE_FREE.on)&&!R0.eigen(PL.x,PL.z);
+// dazu: auf einem festen Hochsitz in einer Fläche, die noch nicht gekauft ist (R0.SITZE.fremd) – auch von dort kein Schuss ins eigene Revier
+const fremd=()=>started&&!ended&&isIsle()&&!LODGE.in&&!(typeof RANGE_FREE!=='undefined'&&RANGE_FREE.on)&&(PL.onFoot?!R0.eigen(PL.x,PL.z):R0.SITZE.fremd());
 {const c=document.createElement('style');c.textContent='body.rvFremd #fire,body.rvFremd #zoom,body.rvFremd #stick{opacity:.35}';document.head.appendChild(c)}
 const FREMD='Fremdes Revier – Waffe ist eingesteckt';let fremdAn=false,fremdWeg=0;S.fremd=()=>fremdAn;
-const nein=()=>{if(!fremd())return false;hinweis(FREMD,2.6);return true};
+const nein=()=>{if(!fremd())return false;hinweis(R0.SITZE.fremd()?R0.SITZE.FREMD:FREMD,2.6);return true};
 function fremdTakt(dt){const f=fremd();
-  if(f){fremdWeg=0;if(!FZ.driving&&!fremdAn){fremdAn=true;msg(FREMD,3.6);try{clothSound()}catch(e){}}if(optWant==='scope'||optKind==='scope'&&optP>.02){optWant=null;zl=1}if(relT>=0){relT=-1;try{renderHud()}catch(e){}}}
+  if(f){fremdWeg=0;if(!FZ.driving&&!fremdAn){fremdAn=true;if(PL.onFoot)msg(FREMD,3.6);try{clothSound()}catch(e){}}if(optWant==='scope'||optKind==='scope'&&optP>.02){optWant=null;zl=1}if(relT>=0){relT=-1;try{renderHud()}catch(e){}}}
   else if(fremdAn&&(fremdWeg+=dt)>1.2)fremdAn=false;
   document.body.classList.toggle('rvFremd',!!f)}
 {const _u=updateViewmodel;updateViewmodel=function(){const r=_u.apply(this,arguments);if(isIsle()&&fremd())rifle.visible=false;return r}}
@@ -320,7 +323,8 @@ function wechselMalen(x,P,k){x.save();x.fillStyle='#2b1a0c';x.strokeStyle='rgba(
 function flaechen(x,P,W2,H2,z){x.save();
   for(const f of R0.FL)if(!R0.besitz.has(f.id)){x.beginPath();zugP(x,P,f.poly);x.fillStyle=kaufbar(f)?'rgba(30,24,12,.1)':'rgba(34,36,40,.24)';x.fill()}
   x.beginPath();zugP(x,P,R0.KARTE);x.lineWidth=2;x.strokeStyle='rgba(12,14,10,.8)';x.setLineDash([2,5]);x.stroke();x.restore();linien(x,P,z<.38?.8:1);if(z>.75)wechselMalen(x,P,1.2)}
-function beschriften(x,P,z,k){x.textAlign='center';for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f),[px,py]=P(f.mx,mein?f.mz-(f.id==='wald'?95:20):f.mz),fs=Math.round(clamp(z*44,14,30)*(k||1));x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.75)';const T=(t,y,s,c)=>{x.font='700 '+s+'px "Barlow Condensed",sans-serif';x.strokeText(t,px,y);x.fillStyle=c;x.fillText(t,px,y)};
+function beschriften(x,P,z,k){x.textAlign='center';const SF=S.schrift=[];   // Plätze der Schrift: Namen der Hochsitze weichen aus
+  for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f);let [px,py]=P(f.mx,mein?f.mz-(f.id==='wald'?95:20):f.mz),fs=Math.round(clamp(z*44,14,30)*(k||1)),so=R0.SITZE.liste().find(o=>o.f===f.id);if(so){const [a,b]=P(so.x,so.z),hb=mein?0:fs*(kb?1.1:1.8);if(Math.abs(a-px)<fs*3.2+14&&b>py-fs-14&&b<py+hb+16)py=b+16+fs}x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.75)';const T=(t,y,s,c)=>{x.font='700 '+s+'px "Barlow Condensed",sans-serif';x.strokeText(t,px,y);x.fillStyle=c;x.fillText(t,px,y);const w=x.measureText(t).width/2+2;SF.push([px-w,y-s*.85,px+w,y+s*.2])};
     T(f.name,py,fs,mein?'#fff4d0':'#ffffff');if(!mein){T(fmtD(f.preis),py+fs*1.02,Math.round(fs*.95),kb?'#ffe98a':'#d2d2d2');if(!kb)T('erst '+f.nb.map(n=>R0.BY[n].name).join('/'),py+fs*1.75,Math.round(fs*.6),'#e6e6e6')}}
   const [ox,oy]=P(446,-560),fs=Math.round(clamp(z*34,12,24)*(k||1));x.font='600 '+fs+'px "Barlow Condensed",sans-serif';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(R0.ORT.name,ox,oy);x.fillStyle='#f4efe2';x.fillText(R0.ORT.name,ox,oy)}
 {const _r=mapRender;mapRender=function(){if(!isIsle())return _r.apply(this,arguments);const cv=$('mapCv'),x=cv.getContext('2d'),ft=x.fillText,st=x.strokeText,di=x.drawImage,um=t=>t==='Lodge'?'Jagdhütte':t;
@@ -347,7 +351,7 @@ function kaufLeiste(){let b=$('rvKaufB');if(!b){b=document.createElement('button
 // ---------- Reviertafel (Fenster) ----------
 function bild(cv,W1,H1){const x=cv.getContext('2d');
   const z=Math.min(W1/1860,H1/1760),ox=W1/2+15*z,oz=H1/2-48*z,P=(X,Z)=>[ox+X*z,oz+Z*z];if(cv.id==='rvCv')tafelP=(a,b)=>R0.flaeche((a-ox)/z,(b-oz)/z);x.clearRect(0,0,W1,H1);x.fillStyle='#6f7d55';x.fillRect(0,0,W1,H1);KB().zeichnen(x,P,z,W1,H1,'tafel');KB().plan(x,P,z);flaechen(x,P,W1,H1,z);beschriften(x,P,z,1.15);
-  const [hx,hy]=P(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,hx,hy,1.3);const [kx,ky]=P(ISLE.kanz[0].x,ISLE.kanz[0].z);drawKanzIcon(x,kx,ky,1.2,1);return P}
+  const [hx,hy]=P(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,hx,hy,1.3);SITZNAME.tafel(x,P);return P}
 function tafelMalen(){if(!B.tafel||!KB()||!KB().bereit)return;const {c,t}=B.tafel.userData;bild(c,c.width,c.height);const x=c.getContext('2d');x.globalCompositeOperation='screen';x.fillStyle='rgb(64,62,52)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';   // die Tafel hängt im Schatten des Dachs
   x.fillStyle='rgba(40,30,18,.85)';x.fillRect(0,0,c.width,46);x.fillStyle='#f3e6c8';x.font='700 32px "Barlow Condensed",sans-serif';x.textAlign='center';x.fillText('REVIERTAFEL',c.width/2,34);t.needsUpdate=true}
 let warPause=false;const tafelOrt=(a,b)=>tafelP&&tafelP(a,b);

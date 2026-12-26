@@ -29,7 +29,7 @@ function raster(){blickePlan();RA=new Uint8Array(NW*NH);const kd=new Float32Arra
   S.stat.flaeche=n}
 // Platz um eigene Bauten bleibt frei (Hochsitze, Kirrungen): Liste [x,z,Radius]
 let FREI=[],FK='';
-function freiLesen(){const F=[];try{for(const b of BAU.obj||[])if(R0.imMoor(b.x,b.z))F.push([b.x,b.z,/^hs_/.test(b.typ)?4.5:6.5])}catch(e){}const k=F.map(q=>q.map(v=>v.toFixed(1)).join()).join(';');if(k===FK)return false;FK=k;FREI=F;return true}
+function freiLesen(){const F=[];try{for(const b of (BAU.obj||[]).concat(BAU.fest||[]))if(R0.imMoor(b.x,b.z))F.push([b.x,b.z,/^hs_/.test(b.typ)?4.5:6.5])}catch(e){}const k=F.map(q=>q.map(v=>v.toFixed(1)).join()).join(';');if(k===FK)return false;FK=k;FREI=F;return true}
 // 0…1: wie dicht das Schilf an dieser Stelle steht
 S.dicht=(x,z)=>{const i=Math.floor(x-X0),j=Math.floor(z-Z0);if(i<0||j<0||i>=NW||j>=NH)return 0;if(!RA)raster();const v=RA[j*NW+i];if(!v)return 0;for(const f of FREI)if((x-f[0])**2+(z-f[1])**2<f[2]*f[2])return 0;return v/255};
 S.an=(x,z)=>S.dicht(x,z)>.5;
