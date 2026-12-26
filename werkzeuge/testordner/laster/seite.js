@@ -16,7 +16,7 @@ function kn(p,t,tu,an,kl2){const b=document.createElement('button');b.className=
 let schluessel='';
 function leiste(){const nah=naheZum(),L=naheLaster(),k=[D.modus,D.farbe,D.licht,D.tuer,D.wand,D.fern,KN.phase,KN.selbst,KN.seite,nah&&nah.id,L.kran,L.wand,FZ.driving&&FZ.driving.id,f.fest].join('|');if(k===schluessel)return;schluessel=k;const m=$q('modus'),w=$q('werk'),t=$q('tun');m.textContent=w.textContent=t.textContent='';
   const kran=D.modus==='kran',bereit=KN.phase==='bereit';
-  if(!kran){kn(m,'Ansehen',()=>setze('ansehen'),D.modus==='ansehen');kn(m,'Fahren',()=>setze('fahren'),D.modus!=='ansehen')}else kn(m,'Fertig',()=>kranEnde(),0,'fertig');
+  if(!kran){kn(m,'Ansehen',()=>setze('ansehen'),D.modus==='ansehen');kn(m,'Fahren',()=>setze('fahren'),D.modus==='fahren')}else kn(m,'Fertig',()=>kranEnde(),0,'fertig');
   if(D.modus==='ansehen'){kn(w,D.farbe==='creme'?'Farbe: Creme':'Farbe: Grün',()=>{D.farbe=D.farbe==='creme'?'gruen':'creme';M.farbe(D.farbe)});kn(w,'Licht',licht,D.licht);kn(w,'Türen',()=>{D.tuer=1-D.tuer},D.tuer);kn(w,'Bordwände',()=>{D.wand=1-D.wand;for(const n in wandZ)wandZ[n]=D.wand},D.wand);kn(w,'Fernstufe',()=>{D.fern=!D.fern},D.fern);kn(w,'Ladung',wahlLadung)}
   else if(D.modus==='fahren'){kn(w,'Licht',licht,D.licht);kn(w,'Ort',wahlOrt);kn(w,'Ladung',wahlLadung);kn(w,FZ.driving&&FZ.driving.id==='truck'?'Laster fahren':'Truck fahren',tausch);kn(w,'Zurücksetzen',zurueck)}
   else if(D.modus==='fuss'){kn(w,'Ladung holen',wahlLadung);if(L.wand)kn(t,wandZ[L.wand]?'Bordwand hoch':'Bordwand runter',()=>{wandZ[L.wand]=1-wandZ[L.wand];schluessel=''});if(nah)kn(t,'Einsteigen ('+nah.t.name+')',()=>einsteigen(nah),0,L.kran?'':'haupt');if(L.kran)kn(t,'Kran benutzen',kranStart,0,'haupt')}
@@ -39,7 +39,7 @@ async function holen(k,wohin){const L=LAD.WAHL[k][1];if(D.holt)return;D.holt=tru
   D.holt=false;LAD.zaehlen();KN.frisch()}
 D.holen=holen;
 // ---------- Betriebsart ----------
-function setze(m){if(m===D.modus||m==='fahren'&&D.modus==='fuss')return;if(m==='ansehen'){if(FZ.driving){FZ.driving.v=0;vehDismount();if(FZ.driving)return}orb.d=9.5;orb.el=.24;orb.az=f.h+.75}
+function setze(m){if(m===D.modus)return;if(m==='ansehen'){if(FZ.driving){FZ.driving.v=0;vehDismount();if(FZ.driving)return}orb.d=9.5;orb.el=.24;orb.az=f.h+.75}
   else if(m==='fahren'){D.tuer=0;D.fern=false;einsteigen(f);return}D.modus=m;schluessel=''}
 D.setze=setze;
 function einsteigen(q){D.modus='fahren';FZ.kamera=FZ.kamera||'innen';D.tuer=0;vehMount(q);schluessel=''}
