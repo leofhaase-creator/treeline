@@ -8,14 +8,14 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI,F={V};
 function roh(P,N,I,E,U){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(I)g.setIndex(I);if(N)g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));else g.computeVertexNormals();if(U){g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.eigen=true}g.kante=E||null;return g}
 F.roh=roh;F.grob=false;   // grob = mittlere Stufe: einfache Kästen, weniger Ecken
 // Kasten, 44 Dreiecke (grob 12)
-F.kb=(w,h,d,r)=>{r=Math.min(r==null?.01:r,w*.45,h*.45,d*.45);const H=[w/2,h/2,d/2],P=[],N=[],E=[],I=[];if(F.grob)r=0;
+F.kb=(w,h,d,r)=>{r=Math.min(r==null?.01:r,w*.45,h*.45,d*.45);const H=[w/2,h/2,d/2],P=[],N=[],E=[],I=[];if(F.grob||Math.max(w,h,d)<.062||r<.0021)r=0;   // ganz Kleines ohne gebrochene Kante
   const id={},ecke=(a,s,k)=>{const key=a+s.join()+k;if(id[key]!=null)return id[key];const n=[0,0,0];n[a]=s[a];P.push(...[0,1,2].map(i=>s[i]*(i===a?H[i]:H[i]-r)));N.push(...n);E.push(k);return id[key]=E.length-1},p=i=>V(P[i*3],P[i*3+1],P[i*3+2]);
   const fl=L=>{const a=p(L[0]),n=p(L[1]).sub(a).cross(p(L[2]).sub(a)),m=L.reduce((q,i)=>q.add(p(i)),V(0,0,0));if(n.dot(m)<0)L.reverse();for(let i=1;i<L.length-1;i++)I.push(L[0],L[i],L[i+1])};
   for(let a=0;a<3;a++)for(const s of [-1,1]){const b=(a+1)%3,c=(a+2)%3;fl([[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const q=[0,0,0];q[a]=s;q[b]=i;q[c]=j;return ecke(a,q,0)}));
     if(r)for(const t of [-1,1]){const K=[-1,1].map(k=>{const q=[0,0,0];q[a]=s;q[b]=t;q[c]=k;return q});fl([ecke(a,K[0],1),ecke(a,K[1],1),ecke(b,K[1],1),ecke(b,K[0],1)])}}
   if(r)for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1])fl([0,1,2].map(a=>ecke(a,[x,y,z],1)));return roh(P,N,I,E)};
 // Stark gerundeter Kasten (Polster, Dach, Tank): n Stufen je Rundung
-F.rkb=(w,h,d,r,n,woelb)=>{n=F.grob?1:n||3;r=Math.min(r,w*.499,h*.499,d*.499);const H=[w/2,h/2,d/2],P=[],N=[],I=[],g=h=>{const L=[];for(let i=0;i<=n;i++)L.push(-h+r-r*Math.cos(i/n*PI/2)*1);const o=L.slice();if(woelb&&!F.grob)for(const t of [-.5,0,.5])o.push((h-r)*t);for(let i=n;i>=0;i--)o.push(h-r+r*Math.cos(i/n*PI/2));return o};
+F.rkb=(w,h,d,r,n,woelb)=>{n=F.grob||r<.016?1:r<.04?Math.min(n||2,2):n||3;r=Math.min(r,w*.499,h*.499,d*.499);const H=[w/2,h/2,d/2],P=[],N=[],I=[],g=h=>{const L=[];for(let i=0;i<=n;i++)L.push(-h+r-r*Math.cos(i/n*PI/2)*1);const o=L.slice();if(woelb&&!F.grob)for(const t of [-.5,0,.5])o.push((h-r)*t);for(let i=n;i>=0;i--)o.push(h-r+r*Math.cos(i/n*PI/2));return o};
   for(let a=0;a<3;a++)for(const s of [-1,1]){const b=(a+1)%3,c=(a+2)%3,A=g(H[b]),B=g(H[c]),o=P.length/3;for(const v of B)for(const u of A){const q=[0,0,0];q[a]=s*H[a];q[b]=u;q[c]=v;const k=q.map((x,i)=>Math.max(-H[i]+r,Math.min(H[i]-r,x))),n=V(q[0]-k[0],q[1]-k[1],q[2]-k[2]).normalize();const w=woelb?woelb*(1-Math.pow(Math.abs(u/H[b]),2))*(1-Math.pow(Math.abs(v/H[c]),2)):0,W=[0,0,0];W[a]=s*w;P.push(k[0]+n.x*r+W[0],k[1]+n.y*r+W[1],k[2]+n.z*r+W[2]);N.push(n.x,n.y,n.z)}
     const m=A.length;for(let j=0;j<B.length-1;j++)for(let i=0;i<m-1;i++){const q=o+j*m+i;s>0?I.push(q,q+1,q+m+1,q,q+m+1,q+m):I.push(q,q+m+1,q+1,q,q+m,q+m+1)}}
   const q=roh(P,N,I);if(woelb)glatt(q);return q};
@@ -27,9 +27,9 @@ F.dreh=(L,n,kante)=>{n=Math.max(5,Math.round((n||24)*(F.grob?.5:1)));const P=[],
     for(let k=0;k<n;k++){const a=o+k*2;if(L[i][0]>1e-6)I.push(a,a+2,a+1);if(L[i+1][0]>1e-6)I.push(a+1,a+2,a+3)}}
   return roh(P,N,I,E)};
 // Zylinder mit gebrochener Kante; stab = ohne Kante
-F.zyl=(r,h,n,f)=>{f=F.grob?0:Math.min(f==null?.006:f,r*.4,h*.4);return F.dreh(f?[[0,-h/2],[r-f,-h/2],[r,-h/2+f],[r,h/2-f],[r-f,h/2],[0,h/2]]:[[0,-h/2],[r,-h/2],[r,h/2],[0,h/2]],n||14,f?[1,3]:null)};
+F.zyl=(r,h,n,f)=>{if(!F.grob&&r<.021){n=Math.min(n||8,8);f=0}else if(r<.06)n=Math.min(n||12,14);f=F.grob?0:Math.min(f==null?.006:f,r*.4,h*.4);return F.dreh(f>.0011?[[0,-h/2],[r-f,-h/2],[r,-h/2+f],[r,h/2-f],[r-f,h/2],[0,h/2]]:[[0,-h/2],[r,-h/2],[r,h/2],[0,h/2]],n||14,f?[1,3]:null)};
 F.stab=(r,h,n)=>F.dreh([[r,-h/2],[r,h/2]],n||8);
-F.kegel=(r1,r2,h,n)=>F.dreh([[0,-h/2],[r1,-h/2],[r2,h/2],[0,h/2]],n||14);
+F.kegel=(r1,r2,h,n)=>F.dreh([[r1,-h/2],[r2,h/2],[0,h/2]],n||12);
 F.kugel=(r,n,m)=>{const g=new THREE.SphereGeometry(r,F.grob?6:n||12,F.grob?4:m||8);g.kante=null;return g};
 F.ring=(R,r,n,m,bogen)=>new THREE.TorusGeometry(R,r,F.grob?4:n||6,F.grob?Math.ceil((m||20)/2):m||20,bogen||2*PI);
 F.rohr=(L,r,n,seg)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L.map(p=>V(...p)),false,'catmullrom',.12),F.grob?Math.ceil((seg||L.length*4)/2):seg||L.length*4,r,F.grob?4:n||7,false);

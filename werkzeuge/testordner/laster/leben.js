@@ -4,7 +4,7 @@
 LASTER.LEBEN=(()=>{
 const W=LASTER.W,U=LASTER.STOFF.uni,L=U.uL.value,kl=(x,a,b)=>Math.max(a,Math.min(b,x)),V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const D={licht:false,blink:0,rund:false,brems:false,rueck:false,dunkel:0,art:'klar',staerke:0,wisch:0,t:0,blinkT:0,an:false};let M,f,kegel,spot,schatten,wetterM,sKey='';
-const SCHM={start:.42,moor:.011,wiese:.0032,weg:.0014,hoechst:1.05,trocken:75};
+const SCHM={start:.36,moor:.011,wiese:.0032,weg:.0014,hoechst:1.05,trocken:75};
 D.einbauen=(m,q)=>{M=m;f=q;U.uSchmutz.value=SCHM.start;
   spot=new THREE.SpotLight(0xfff0cf,0,52,.60,.6,1.1);spot.position.set(0,1.5,-2.75);spot.target.position.set(0,.1,-15);M.nah.add(spot,spot.target);
   // Lichtkegel in dunstiger Luft

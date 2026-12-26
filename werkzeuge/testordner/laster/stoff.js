@@ -8,8 +8,8 @@ const s=(lage,je,farbe,rau,metall,x)=>Object.assign({lage,je,farbe,rau,metall},x
 const ST={ // Kachel, Kacheln je Meter, Grundfarbe, Rauheit, Metall
  lack:s(0,2.2,0xffffff,.33,0,{art:1}),lackDunkel:s(0,2.2,0x26282a,.42,0),kranlack:s(0,3,0x3a3d40,.62,.15,{art:2}),fahrwerk:s(3,2,0x25272a,.68,.12),
  kunst:s(1,5,0x2a2c2d,.74,0),kunstFein:s(1,11,0x2c2d2f,.7,0),glatt:s(0,3,0x18191a,.38,0),gummi:s(2,4,0x1b1b1b,.92,0),reifen:s(2,3,0x232322,.93,0,{art:3}),
- stahl:s(3,3,0x9da1a2,.40,.82),guss:s(3,3,0x55585a,.62,.5),felge:s(3,2.4,0x6d7173,.52,.42,{art:4}),chrom:s(3,1,0xe4e8ea,.09,1),alu:s(4,1.6,0xb9bdbe,.44,.62),spiegel:s(3,.1,0xf4f7f8,.02,1,{sauber:1}),
- holz:s(5,2.6,0x4a3a2e,.56,0),stoff:s(6,3.2,0x4b4842,.96,0,{sauber:.8}),riffel:s(7,3.4,0x8f9395,.42,.6),rost:s(8,3,0x7a4c33,.88,.25),nieten:s(9,3.3,0x25272a,.66,.12),
+ stahl:s(3,3,0x9da1a2,.40,.82),guss:s(3,3,0x55585a,.62,.5),felge:s(3,2.4,0x6d7173,.52,.42,{art:4}),chrom:s(0,1,0xe4e8ea,.10,1),alu:s(4,1.6,0xb9bdbe,.44,.62),spiegel:s(0,.05,0xf4f7f8,.02,1,{sauber:1}),
+ holz:s(5,2.6,0x40372f,.60,0,{art:7}),stoff:s(6,3.2,0x4b4842,.96,0,{sauber:.8}),riffel:s(7,3.4,0x8f9395,.42,.6),rost:s(8,3,0x7a4c33,.88,.25),nieten:s(9,3.3,0x25272a,.66,.12),
  netz:s(11,7,0x33373a,.7,.3,{art:5}),rippen:s(12,4,0x1f2021,.86,0),naht:s(13,9,0x4a4d50,.55,.35,{art:2}),leuchte:s(0,1,0xffffff,.16,0,{sauber:.75}),blatt:s(0,1,0xffffff,.5,0,{sauber:.35}),erde:s(8,3,0x6a5540,1,0),seil:s(1,20,0x151515,.6,0),himmel:s(1,6,0xb0aca0,.95,0,{sauber:1})};
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),FARBEN={creme:[.80,.755,.635],gruen:[.170,.225,.125]};
 const uni={uK:{value:null},uB:{value:null},uAO:{value:null},uAOa:{value:V(-1.4,-.1,-3.1)},uAOb:{value:V(2.8,3.1,6.4)},uLack:{value:V(...FARBEN.creme)},uMatsch:{value:V(.315,.25,.175)},uSchmutz:{value:.42},uNass:{value:0},uRegen:{value:0},uWisch:{value:0},uRad:{value:new THREE.Vector3(LASTER.W.mass.rad,LASTER.W.mass.vorn,LASTER.W.mass.hinten)},uL:{value:new Float32Array(16)}};
@@ -27,7 +27,7 @@ const FARBE=`
  float lage=floor(vM.x+.5),art=floor(vE.y+.5);bool bl=lage>15.;vec2 dU=dFdx(vU),dV=dFdy(vU);
  vec3 kt=texture(uK,vec3(vU,bl?0.:lage)).rgb;vec3 fa=vC.rgb;
  if(bl){fa*=textureGrad(uB,vec3(vU,0.),dU,dV).rgb;kt=textureGrad(uB,vec3(vU,1.),dU,dV).rgb;}
- vec2 q=vec2(vR.z+vR.x*.71,vR.y+vR.x*.33);vec3 rs1=texture(uK,vec3(q*.31+.13,10.)).rgb,rs2=texture(uK,vec3(q*1.7+.37,10.)).rgb;
+ vec2 q=vec2((vR.z-vR.x)*.80,(vR.y*2.-vR.x-vR.z)*.52);vec3 rs1=texture(uK,vec3(q*.31+.13,10.)).rgb,rs2=texture(uK,vec3(q*1.7+.37,10.)).rgb;
  gN=vec3(kt.xy*2.-1.,1.);gRau=vM.y/255.;gMet=vM.z/255.;float ab=kt.b-.5,kante=vM.w/255.;
  bool lack=art==1.;
  if(lack)fa*=uLack*(.985+.04*rs1.g);
@@ -49,6 +49,7 @@ const FARBE=`
  if(art==3.||art==4.){vec2 m=vR.yz-vec2(uRad.x,vR.z<0.?uRad.y:uRad.z);float rr=length(m);
   if(art==3.){float ri=smoothstep(.40,.49,rr)*(1.-smoothstep(.518,.545,rr));gSch=ri*(.55+.7*rs2.g)+smoothstep(.55,.8,rs1.g)*.35+.16+smoothstep(.62,.75,rs2.b)*.25;fa*=1.+.30*smoothstep(.538,.548,rr);}
   else gSch=smoothstep(.13,.29,rr)*(.25+.75*rs2.g)*.75+.10+smoothstep(.62,.75,rs2.b)*.2;}
+ if(art==7.)gSch=(smoothstep(.50,.82,rs1.r)*.75*(.4+rs2.g)+smoothstep(.70,.80,rs2.b)*.5+.10);
  gSch=clamp(gSch*uSchmutz*(1.-sauber)*1.25,0.,.94);
  vec3 ma=uMatsch*(.72+.56*rs2.g)*(1.+.45*smoothstep(1.,2.2,vR.y));
  float nass=(art==3.||art==4.)?uNass:uNass*(1.-smoothstep(.5,1.3,hh));ma*=1.-.52*nass;fa*=1.-.35*nass;
@@ -63,7 +64,7 @@ function setze(sh,glas){Object.assign(sh.uniforms,uni);
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nvU=uv;vC=aC;vM=aM;vE=aE.xyz;vR=position;vRn=normal;')
    .replace('#include <skinbase_vertex>','mat4 kM=getBoneMatrix(aB);').replace('#include <skinnormal_vertex>','objectNormal=(bindMatrixInverse*(kM*(bindMatrix*vec4(objectNormal,0.)))).xyz;').replace('#include <skinning_vertex>','transformed=(bindMatrixInverse*(kM*(bindMatrix*vec4(transformed,1.)))).xyz;');
   let f=sh.fragmentShader.replace('#include <common>',KOPF).replace('#include <lights_fragment_maps>',TEILE.lights_fragment_maps.replace(/iblIrradiance \+= .*;/,''));
-  if(glas)f=f.replace('#include <color_fragment>',`vec2 q=vec2(vR.z+vR.x*.71,vR.y+vR.x*.33);vec3 rs2=texture(uK,vec3(q*1.3,10.)).rgb;float st=.035+.09*smoothstep(.5,.9,rs2.r)*uSchmutz;
+  if(glas)f=f.replace('#include <color_fragment>',`vec2 q=vec2((vR.z-vR.x)*.80,(vR.y*2.-vR.x-vR.z)*.52);vec3 rs2=texture(uK,vec3(q*1.3,10.)).rgb;float st=.035+.09*smoothstep(.5,.9,rs2.r)*uSchmutz;
    if(vE.y>5.5){vec2 a=vR.xy-vec2(-.62,1.95),b=vR.xy-vec2(.22,1.95);float la=length(a),lb=length(b);float w=max(step(.10,la)*(1.-smoothstep(.50,.52,la)),step(.10,lb)*(1.-smoothstep(.50,.52,lb)));st=mix(st+.13*uSchmutz*(.5+rs2.g),.012,w);st+=uRegen*(1.-w*uWisch)*smoothstep(.62,.7,rs2.b)*.32;}
    else st+=uRegen*smoothstep(.62,.7,rs2.b)*.28;gSch=st;diffuseColor.rgb=mix(vec3(.05,.065,.06),uMatsch*1.7,min(1.,st*4.));`)
    .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);float al=clamp(.17+gSch+fr*.55,0.,.92);gl_FragColor=vec4(outgoingLight/max(al,.25),al);');
