@@ -66,6 +66,7 @@ T.weglegen=async b=>{const m=await neuK('wl'),A=await G(b);
   await H.oeffne(A.pg);await H.bisWahl(A.pg,m);await H.waehle(A.pg,'frei');await geld(A.pg,1000);await H.sichern(A.pg);
   await H.wechsle(A.pg,'story');await A.pg.q('STUT.on=false');await geld(A.pg,2000);await H.sichern(A.pg);
   await geraetB(m,(x,t)=>spielt(x.frei,9999,t));
-  await A.pg.q('SH.money=2002;shopSave();Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>"hidden"});document.dispatchEvent(new Event("visibilitychange"))');await W(8000);
+  await A.pg.q('SH.money=2002;shopSave();Object.defineProperty(document,"visibilityState",{configurable:true,get:()=>"hidden"});document.dispatchEvent(new Event("visibilitychange"))');for(let i=0;i<60&&stand(m).story!==2002;i++)await W(1000);
+  console.log('     Zustand:',await A.pg.q('JSON.stringify({p:SAVE.pending,u:SAVE.uploading,st:SAVE.status,g:SH.money,cur:SAVE.cur&&SAVE.cur.geld})'));
   soll(stand(m).story===2002&&stand(m).frei===9999,'Story hochgeladen, Freie Jagd vom anderen Gerät bleibt',stand(m));await A.ctx.close()};
 (async()=>{const b=await H.start();for(const k of (process.argv.length>2?process.argv.slice(2):Object.keys(T))){console.log('== '+k);try{await T[k](b)}catch(e){console.log('FEHLT Abbruch: '+e.message.split('\n')[0]);fehler++}}await b.close();console.log(fehler?fehler+' Fehler':'alles OK')})();
