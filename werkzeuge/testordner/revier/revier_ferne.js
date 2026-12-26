@@ -112,7 +112,7 @@ function* fuelle(c,soll){let k=c.k,n=c.n;if(!c.A||c.A.length<soll*8){const a=new
   for(;k<soll;k++){const x=c.x0+((c.s+k*.7548776662)%1)*ZG,z=c.z0+((c.t+k*.5698402910)%1)*ZG;n+=platz(x,z,(k+.5)/NZ,c.A,n*8);if(k%60===59){c.k=k+1;c.n=n;yield}}c.k=soll;c.n=n}
 const grenze=d=>Math.min(1,P().dicht*Math.pow(P().D0/Math.max(d,P().D0),1.1));
 let FREI=[],FK='',freiT=0,laeuft=false,lx=1e9,lz=1e9;
-function freiLesen(){const F=[];try{for(const b of BAU.obj||[])F.push([b.x,b.z,/^hs_/.test(b.typ)?2.2:2.6]);for(const st of KIRRUNG.stellen||[])if(isFinite(st.x))F.push([st.x,st.z,2.4]);const m=KIRRUNG.stelle&&KIRRUNG.stelle();if(m&&isFinite(m.x))F.push([m.x,m.z,2.4])}catch(e){}const k=F.map(q=>q.map(v=>v.toFixed(1)).join()).join(';');if(k===FK)return false;FK=k;FREI=F;return true}
+function freiLesen(){const F=[];try{for(const b of (BAU.obj||[]).concat(BAU.fest||[]))F.push([b.x,b.z,/^hs_/.test(b.typ)?2.2:2.6]);for(const st of KIRRUNG.stellen||[])if(isFinite(st.x))F.push([st.x,st.z,2.4]);const m=KIRRUNG.stelle&&KIRRUNG.stelle();if(m&&isFinite(m.x))F.push([m.x,m.z,2.4])}catch(e){}const k=F.map(q=>q.map(v=>v.toFixed(1)).join()).join(';');if(k===FK)return false;FK=k;FREI=F;return true}
 S.leeren=(x,z,r)=>{for(const [k,c] of ZE)if(x==null||Math.hypot(c.x0+10-x,c.z0+10-z)<r+15)ZE.delete(k);lx=1e9};
 // Zellen um den Spieler füllen: nächste zuerst, höchstens bis zur gebrauchten Dichte
 function* zellenGen(cx,cz){const R=P().bis+10,i0=Math.floor((cx-R)/ZG),i1=Math.floor((cx+R)/ZG),j0=Math.floor((cz-R)/ZG),j1=Math.floor((cz+R)/ZG),L=[];
