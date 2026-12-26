@@ -321,7 +321,7 @@ function drawMeArrow(x,px,py,h,s){x.save();x.translate(px,py);x.rotate(-h);x.sca
 function isleMiniPins(x,toP,S){
   if(!isIsle())return;const inV=(p)=>p[0]>-10&&p[1]>-10&&p[0]<S+10&&p[1]<S+10;
   {const p=toP(ISLE.lodge.x,ISLE.lodge.z);if(inV(p))drawLodgeIcon(x,p[0],p[1],1)}
-  ISLE.kanz.forEach((k,i)=>{const p=toP(k.x,k.z);if(inV(p))drawKanzIcon(x,p[0],p[1],1,i+1)});
+  if(typeof SITZNAME!=='undefined')SITZNAME.mini(x,toP,S);else ISLE.kanz.forEach((k,i)=>{const p=toP(k.x,k.z);if(inV(p))drawKanzIcon(x,p[0],p[1],1,i+1)});
   for(const w of WP){const p=toP(w.x,w.z);if(inV(p))drawWpIcon(x,p[0],p[1],1,w.n)}
   for(const q of isleShots()){const p=toP(q.x,q.z);if(inV(p))drawShotIcon(x,p[0],p[1],1,q)}
 }
@@ -358,7 +358,8 @@ function mapRender(){
   MAPV.pins=[];const sc=clamp(.8+MAPV.z*.5,1,1.6);
   {const [px,py]=mapW2S(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,px,py,sc*1.2);MAPV.pins.push({t:'lodge',px,py,name:'Lodge',x:ISLE.lodge.x,z:ISLE.lodge.z});
    if(MAPV.z>.45){x.font='600 14px "Barlow Condensed",sans-serif';x.fillStyle='#fff6ea';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.textAlign='center';x.strokeText('Lodge',px,py+24);x.fillText('Lodge',px,py+24)}}
-  ISLE.kanz.forEach((k,i)=>{const [px,py]=mapW2S(k.x,k.z);drawKanzIcon(x,px,py,sc*1.2,i+1);MAPV.pins.push({t:'kanz',px,py,name:k.name,sub:k.kurz,x:k.x,z:k.z});
+  // Testordner: Zeichen und Namen aller Hochsitze (werkzeuge/testordner/sitznamen.js); im echten Spiel gibt es SITZNAME nicht
+  if(typeof SITZNAME!=='undefined')SITZNAME.karte(x,sc);else ISLE.kanz.forEach((k,i)=>{const [px,py]=mapW2S(k.x,k.z);drawKanzIcon(x,px,py,sc*1.2,i+1);MAPV.pins.push({t:'kanz',px,py,name:k.name,sub:k.kurz,x:k.x,z:k.z});
     if(MAPV.z>.45){x.font='600 14px "Barlow Condensed",sans-serif';x.fillStyle='#ffe6b0';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.textAlign='center';x.strokeText(k.name,px,py+24);x.fillText(k.name,px,py+24)}});
   for(const wp of WP){const [px,py]=mapW2S(wp.x,wp.z);drawWpIcon(x,px,py,sc*1.15,wp.n);MAPV.pins.push({t:'wp',px,py,name:'Wegpunkt '+wp.n,id:wp.id,x:wp.x,z:wp.z})}
   for(const q of isleShots()){const [px,py]=mapW2S(q.x,q.z);drawShotIcon(x,px,py,sc,q);MAPV.pins.push({t:'shot',px,py,name:q.label,sub:q.sub,x:q.x,z:q.z})}

@@ -37,7 +37,7 @@ S.packen=()=>Object.fromEntries(S.liste().map(o=>[o.f,[o.x,o.z]]));
 S.eigenes=eigenes;S.boden=boden;
 // ---------- Freies Schussfeld: einzelne Bäume und Büsche direkt vor dem Sitz und auf seinem Platz ----------
 // weg(x,z,busch): nur kurzer Kegel nach vorn. Alles andere (Wald dahinter und daneben, Hecken weiter weg) bleibt.
-S.weg=(x,z,busch)=>{for(const o of S.liste()){const dx=x-o.x,dz=z-o.z;if(dx*dx+dz*dz>1700)continue;const [fx,fz]=vorn(o.yaw),t=dx*fx+dz*fz,q=Math.abs(dx*fz-dz*fx);if(busch?t>-5.5&&t<3&&q<2.9:t>-6&&t<6&&q<6.5)return true;if(t>0&&t<(busch?24:38)&&q<3+t*.5)return true}return false};
+S.weg=(x,z,busch)=>{for(const o of S.liste()){const dx=x-o.x,dz=z-o.z;if(dx*dx+dz*dz>1700)continue;const [fx,fz]=vorn(o.yaw),t=dx*fx+dz*fz,q=Math.abs(dx*fz-dz*fx);if(busch?t>-5.5&&t<3&&q<2.9:t>-6&&t<6&&q<6.5)return true;if(t>0&&t<38&&q<3+t*(busch?.3:.5))return true}return false};
 S.lichten=function(by,gr){const weg=new Set();for(const n in by){const b=/^Bush|^Hedge|^Busch/.test(n);by[n]=by[n].filter(e=>{const r=S.weg(e[0],e[1],b);if(r)weg.add(e[0]+','+e[1]);return !r})}
   if(weg.size)for(let i=gr.length-1;i>=0;i--)if(weg.has(gr[i][0]+','+gr[i][1]))gr.splice(i,1)};
 S.amFuss=(x,z)=>S.liste().some(o=>Math.abs(x-o.x)<4&&Math.abs(z-o.z)<4&&Math.hypot(x-o.x,z-o.z)<2.6);

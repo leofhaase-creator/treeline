@@ -323,7 +323,8 @@ function wechselMalen(x,P,k){x.save();x.fillStyle='#2b1a0c';x.strokeStyle='rgba(
 function flaechen(x,P,W2,H2,z){x.save();
   for(const f of R0.FL)if(!R0.besitz.has(f.id)){x.beginPath();zugP(x,P,f.poly);x.fillStyle=kaufbar(f)?'rgba(30,24,12,.1)':'rgba(34,36,40,.24)';x.fill()}
   x.beginPath();zugP(x,P,R0.KARTE);x.lineWidth=2;x.strokeStyle='rgba(12,14,10,.8)';x.setLineDash([2,5]);x.stroke();x.restore();linien(x,P,z<.38?.8:1);if(z>.75)wechselMalen(x,P,1.2)}
-function beschriften(x,P,z,k){x.textAlign='center';for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f),[px,py]=P(f.mx,mein?f.mz-(f.id==='wald'?95:20):f.mz),fs=Math.round(clamp(z*44,14,30)*(k||1));x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.75)';const T=(t,y,s,c)=>{x.font='700 '+s+'px "Barlow Condensed",sans-serif';x.strokeText(t,px,y);x.fillStyle=c;x.fillText(t,px,y)};
+function beschriften(x,P,z,k){x.textAlign='center';const SF=S.schrift=[];   // Plätze der Schrift: Namen der Hochsitze weichen aus
+  for(const f of R0.FL){const mein=R0.besitz.has(f.id),kb=kaufbar(f);let [px,py]=P(f.mx,mein?f.mz-(f.id==='wald'?95:20):f.mz),fs=Math.round(clamp(z*44,14,30)*(k||1)),so=R0.SITZE.liste().find(o=>o.f===f.id);if(so){const [a,b]=P(so.x,so.z),hb=mein?0:fs*(kb?1.1:1.8);if(Math.abs(a-px)<fs*3.2+14&&b>py-fs-14&&b<py+hb+16)py=b+16+fs}x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.75)';const T=(t,y,s,c)=>{x.font='700 '+s+'px "Barlow Condensed",sans-serif';x.strokeText(t,px,y);x.fillStyle=c;x.fillText(t,px,y);const w=x.measureText(t).width/2+2;SF.push([px-w,y-s*.85,px+w,y+s*.2])};
     T(f.name,py,fs,mein?'#fff4d0':'#ffffff');if(!mein){T(fmtD(f.preis),py+fs*1.02,Math.round(fs*.95),kb?'#ffe98a':'#d2d2d2');if(!kb)T('erst '+f.nb.map(n=>R0.BY[n].name).join('/'),py+fs*1.75,Math.round(fs*.6),'#e6e6e6')}}
   const [ox,oy]=P(446,-560),fs=Math.round(clamp(z*34,12,24)*(k||1));x.font='600 '+fs+'px "Barlow Condensed",sans-serif';x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.7)';x.strokeText(R0.ORT.name,ox,oy);x.fillStyle='#f4efe2';x.fillText(R0.ORT.name,ox,oy)}
 {const _r=mapRender;mapRender=function(){if(!isIsle())return _r.apply(this,arguments);const cv=$('mapCv'),x=cv.getContext('2d'),ft=x.fillText,st=x.strokeText,di=x.drawImage,um=t=>t==='Lodge'?'Jagdhütte':t;
@@ -350,7 +351,7 @@ function kaufLeiste(){let b=$('rvKaufB');if(!b){b=document.createElement('button
 // ---------- Reviertafel (Fenster) ----------
 function bild(cv,W1,H1){const x=cv.getContext('2d');
   const z=Math.min(W1/1860,H1/1760),ox=W1/2+15*z,oz=H1/2-48*z,P=(X,Z)=>[ox+X*z,oz+Z*z];if(cv.id==='rvCv')tafelP=(a,b)=>R0.flaeche((a-ox)/z,(b-oz)/z);x.clearRect(0,0,W1,H1);x.fillStyle='#6f7d55';x.fillRect(0,0,W1,H1);KB().zeichnen(x,P,z,W1,H1,'tafel');KB().plan(x,P,z);flaechen(x,P,W1,H1,z);beschriften(x,P,z,1.15);
-  const [hx,hy]=P(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,hx,hy,1.3);const [kx,ky]=P(ISLE.kanz[0].x,ISLE.kanz[0].z);drawKanzIcon(x,kx,ky,1.2,1);return P}
+  const [hx,hy]=P(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,hx,hy,1.3);SITZNAME.tafel(x,P);return P}
 function tafelMalen(){if(!B.tafel||!KB()||!KB().bereit)return;const {c,t}=B.tafel.userData;bild(c,c.width,c.height);const x=c.getContext('2d');x.globalCompositeOperation='screen';x.fillStyle='rgb(64,62,52)';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';   // die Tafel hängt im Schatten des Dachs
   x.fillStyle='rgba(40,30,18,.85)';x.fillRect(0,0,c.width,46);x.fillStyle='#f3e6c8';x.font='700 32px "Barlow Condensed",sans-serif';x.textAlign='center';x.fillText('REVIERTAFEL',c.width/2,34);t.needsUpdate=true}
 let warPause=false;const tafelOrt=(a,b)=>tafelP&&tafelP(a,b);
