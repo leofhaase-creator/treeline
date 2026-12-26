@@ -38,10 +38,13 @@ function waehle(L,S,x,konflikt){
   if(la&&!sa)return L;if(sa&&!la)return S;if(la&&sa&&konflikt)return S;return a>=b?L:S}
 // ---------- Eigene Sicherung des Reviers im Gerät: eine ältere Fassung (noch offener Tab) kennt diesen Schlüssel nicht und fasst ihn nie an ----------
 const sKey=()=>'treeline-revier:'+SAVE.code;
-function sichern(env){const e=env&&env.modusAblage&&env.modusAblage.revier;if(!SAVE.code||!obj(e))return;const a=ls.json(sKey());if(!obj(a)||zeit(e)>=zeit(a))ls.set(sKey(),JSON.stringify(e))}
+// hart: Bei einem Konflikt hat der Server gewonnen – dann darf die neuer gestempelte, verworfene Fassung nicht wiederkommen.
+function sichern(env,hart){const e=env&&env.modusAblage&&env.modusAblage.revier;if(!SAVE.code||!obj(e))return;const a=ls.json(sKey());if(hart||!obj(a)||zeit(e)>=zeit(a))ls.set(sKey(),JSON.stringify(e))}
 // Sicherung neuer als der Konto-Stand (oder Revier fehlt dort)? Dann die Sicherung nehmen.
 function ergaenzen(env){const a=SAVE.code&&ls.json(sKey());if(!obj(env)||!obj(a))return env;const e=env.modusAblage&&env.modusAblage.revier;
   if(obj(e)&&zeit(e)>=zeit(a))return env;return Object.assign({},env,{modusAblage:Object.assign({},env.modusAblage,{revier:a})})}
+// ---------- Konflikt-Merker: welcher Modus wurde woanders später gespielt? ('1' = alter Merker ohne Angabe) ----------
+const kKey=()=>'treeline-konflikt:'+SAVE.code,MODI=['frei','story','revier'];
 // ---------- Größe: Der Server nimmt höchstens 300 000 Bytes (er zählt etwa 15 % mehr als JSON.stringify) ----------
 // Wird es eng, fallen nur die ältesten Einträge der Strecken-Chronik weg (je Modus bleiben mindestens 40). Punkte, Geld, Trophäen bleiben.
 const MAXLEN=245000;
@@ -58,7 +61,7 @@ function stempel(e){const b=body(e);if(letzter!==null&&b!==letzter){mt=Math.max(
   if(!REV){stempel(s);if(obj(s.modusAblage))s.modusAblage=klon(s.modusAblage);return passend(s)}
   if(!D.env)return s;
   delete s.modusAblage;stempel(s);s.t=flachT||s.t||0;s.mk=s.t;
-  const env=klon(D.env);env.mt=zeit(D.env);env.v=Math.max(SAVE_V,env.v||0);if(!obj(env.modusAblage))env.modusAblage={};env.modusAblage.revier=s;passend(env);sichern(env);return env}}
+  const env=klon(D.env);env.mt=zeit(D.env);env.v=Math.max(SAVE_V,env.v||0);if(!obj(env.modusAblage))env.modusAblage={};env.modusAblage.revier=s;passend(env);if(D.gesperrt!=='revier')sichern(env);return env}}
 // ---------- Stand ins Spiel: Revier auspacken ----------
 function neuesRevier(){const s=saveMigrate({v:1,keys:{}});
   s.einstellungen=Object.assign({},cfg,{weapon:'r308',glass:'g8',stock:'holz',map:'insel'});
@@ -74,7 +77,10 @@ function neuesRevier(){const s=saveMigrate({v:1,keys:{}});
   return _a.call(this,f)}}
 {const _b=saveBegin;saveBegin=function(save,from){
   if(REV&&SAVE.code&&!save){D.env=saveMigrate({v:1,keys:{}});D.env.spielmodus='frei';D.env.mt=0;save=D.env;from='neu'}
+  uebernehmen();
   const r=_b.call(this,save,from);
+  // Start ohne Internet nach einem Konflikt: nur diesen Modus zurückhalten, die anderen weiter hochladen
+  const k=SAVE.code&&ls.get(kKey());if(MODI.includes(k)){D.gesperrt=k;if(SAVE.status==='aelter')SAVE.status='offline'}
   if(REV&&SAVE.code){if(D.neuesRevier){TLMODUS.neu=true;TLMODUS.modus=null}else{TLMODUS.neu=false}}
   return r}}
 // ---------- Server ----------
@@ -86,60 +92,88 @@ async function serverHolen(){
 {const _p=savePickNewest;savePickNewest=function(server,serverT){
   if(!SAVE.code)return _p.apply(this,arguments);
   if(typeof server==='string'){try{server=JSON.parse(server)}catch(e){return _p.apply(this,arguments)}}
+  const merker=ls.get(kKey()),verloren=k=>merker==='1'||merker===k;
   let local=ls.json(saveKey(SAVE.code));if(obj(local))local=ergaenzen(local);
   if(!obj(server)||!Object.keys(server).length||!obj(local)||'unlesbar' in server){
-    const r=_p.call(this,server,serverT);if(r.s&&r.from==='server'){merken(r.s);const e=ergaenzen(r.s);if(e!==r.s){e.t=(r.s.t||0)+1;e.mk=e.t;SAVE.pending=true;r.s=e;r.from='geraet';ls.set(saveKey(SAVE.code),JSON.stringify(e))}}
+    const r=_p.call(this,server,serverT);
+    if(r.s&&r.from==='server'){merken(r.s);if(verloren('revier'))sichern(r.s,true);else{const e=ergaenzen(r.s);if(e!==r.s){e.t=(r.s.t||0)+1;e.mk=e.t;SAVE.pending=true;r.s=e;r.from='geraet';ls.set(saveKey(SAVE.code),JSON.stringify(e))}}}
     if(r.s)sichern(r.s);return r}
-  const L=saveMigrate(klon(local)),S=saveMigrate(klon(server));S.t=Math.max(serverT||0,S.t||0);
-  const konflikt=!!ls.get('treeline-konflikt:'+SAVE.code);ls.del('treeline-konflikt:'+SAVE.code);
+  const L=saveMigrate(klon(local)),S=saveMigrate(klon(server));S.t=Math.max(serverT||0,S.t||0);ls.del(kKey());
   const tl=teile(L),ts=teile(S),b=stand(ts),neu={};let vomGeraet=false;
-  for(const k of ['frei','story','revier']){const e=waehle(tl[k],ts[k],b[k]||0,konflikt);if(!e)continue;neu[k]=e;if(!ts[k]||(e===tl[k]&&body(e)!==body(ts[k])))vomGeraet=true}
-  merken(S);if(neu.revier)sichern({modusAblage:{revier:neu.revier}});
+  for(const k of MODI){const e=verloren(k)&&ts[k]?ts[k]:waehle(tl[k],ts[k],b[k]||0,false);if(!e)continue;neu[k]=e;if(!ts[k]||(e===tl[k]&&body(e)!==body(ts[k])))vomGeraet=true}
+  merken(S);if(neu.revier)sichern({modusAblage:{revier:neu.revier}},verloren('revier'));
   if(!vomGeraet){ls.set(saveKey(SAVE.code),JSON.stringify(S));return {s:S,from:'server'}}
   const oben=modusVon((L.t||0)>S.t?L:S),m=zusammen(oben,neu,S);m.t=Math.max(L.t||0,S.t)+1;m.mk=m.t;SAVE.pending=true;
   ls.set(saveKey(SAVE.code),JSON.stringify(m));return {s:m,from:'geraet'}}}
-// Vor dem Hochladen: Was haben andere Geräte inzwischen gespeichert? Liefert false, wenn der gespielte Modus woanders weitergespielt wurde.
+// Vor dem Hochladen: Was haben andere Geräte inzwischen gespeichert? Wurde der gespielte Modus woanders weitergespielt, gilt für
+// IHN der Server-Stand – die anderen Modi werden trotzdem hochgeladen. Liefert den Namen dieses Modus, sonst ''.
 async function abgleich(){
-  const S=await serverHolen();D.lastSync=Date.now();if(!S||!SAVE.cur)return true;
+  const code=SAVE.code,S=await serverHolen();D.lastSync=Date.now();if(!S||!SAVE.cur||SAVE.code!==code)return '';
   const m=REV?'revier':modusVon(SAVE.cur),ts=teile(S),tl=teile(SAVE.cur),b=stand(ts);
-  if(ts[m]&&zeit(ts[m])>(b[m]||0)&&(!tl[m]||body(ts[m])!==body(tl[m])))return false;
-  let anders=false;const neu={};
-  for(const k of ['frei','story','revier']){if(k===m){if(tl[k])neu[k]=tl[k];continue}
-    const e=waehle(tl[k],ts[k],b[k]||0,false);if(!e)continue;neu[k]=e;if(e===ts[k]&&(!tl[k]||body(e)!==body(tl[k])))anders=true}
+  const zu=D.gesperrt;if(zu&&zu!==m){D.gesperrt=null;ls.del(kKey())}
+  const konflikt=!!ts[m]&&(zu===m||(zeit(ts[m])>(b[m]||0)&&(!tl[m]||body(ts[m])!==body(tl[m]))));
+  let anders=konflikt;const neu={};
+  for(const k of MODI){
+    if(k===m){const e=konflikt?ts[k]:tl[k];if(e)neu[k]=e;continue}
+    const e=zu===k&&ts[k]?ts[k]:waehle(tl[k],ts[k],b[k]||0,false);if(!e)continue;neu[k]=e;if(e===ts[k]&&(!tl[k]||body(e)!==body(tl[k])))anders=true}
   const oben=REV?modusVon((S.t||0)>(SAVE.cur.t||0)?S:SAVE.cur):m;
-  if(!anders&&(S.t||0)<(SAVE.cur.t||0))return true;
+  if(!anders&&(S.t||0)<(SAVE.cur.t||0))return '';
   const env=zusammen(oben,neu,SAVE.cur);env.t=Math.max(Date.now(),(S.t||0)+1,(SAVE.cur.t||0)+1);env.mk=env.t;env.v=Math.max(SAVE_V,S.v||0,env.v||0);
   passend(env);if(REV)D.env=env;else if(typeof TLMODUS!=='undefined')TLMODUS.ablage=klon(env.modusAblage);
-  SAVE.cur=env;SAVE.lastBody=saveBody(env);ls.set(saveKey(SAVE.code),JSON.stringify(env));sichern(env);return true}
-let laeuft=false,aussetzer=0;
+  SAVE.cur=env;SAVE.lastBody=saveBody(env);ls.set(saveKey(SAVE.code),JSON.stringify(env));sichern(env,konflikt&&m==='revier');return konflikt?m:''}
+let laeuft=null,aussetzer=0;
 function ohneNetz(e){const off=svOffline(e);SAVE.status=off?'offline':'fehler';if(!off)console.warn('Abgleich:',e&&e.message);
   else if(++aussetzer>1&&!SAVE.offlineWarned){SAVE.offlineWarned=true;try{msg('Kein Internet – es wird auf diesem Gerät gespeichert und später hochgeladen',3.5)}catch(x){}}saveStatusRender()}
-function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-konflikt:'+SAVE.code,'1');
-  if(!SAVE.olderWarned){SAVE.olderWarned=true;try{msg('Auf einem anderen Gerät wurde später gespielt – dieser Stand wird nicht hochgeladen. Zum Holen: Einstellungen → Abmelden und neu anmelden.',6)}catch(e){}}saveStatusRender()}
-{const _u=saveUpload;saveUpload=async function(why){
-  if(!SAVE.code||!SAVE.token||SAVE.uploading||laeuft||!SAVE.pending||!SAVE.cur||SAVE.status==='aelter')return;
-  laeuft=true;
-  try{
-    // Seite geht zu und eben erst abgeglichen: direkt senden, für eine Rückfrage bleibt keine Zeit
-    let eilig=document.visibilityState==='hidden'&&Date.now()-D.lastSync<150000;
-    // Lehnt der Server als „älter“ ab, hat ein anderes Gerät zwischen Abgleich und Hochladen gespeichert: neu abgleichen und noch einmal.
-    // Gesperrt wird nur, wenn der Abgleich sagt, dass derselbe Modus woanders weitergespielt wurde.
-    for(let n=0;n<4;n++){
-      if(!eilig){let ok=true;
-        // Ohne Abgleich nichts hochladen – sonst könnte der Stand eines anderen Geräts überschrieben werden
-        try{ok=await abgleich();aussetzer=0}catch(e){ohneNetz(e);return}
-        if(!ok){andererWar();return}}
-      const s=SAVE.cur,gewarnt=SAVE.olderWarned;SAVE.olderWarned=true;
-      gesendet(s);
-      try{await _u.call(this,why)}finally{SAVE.olderWarned=gewarnt}
-      if(SAVE.status==='aelter'){ls.del('treeline-konflikt:'+SAVE.code);SAVE.status='';SAVE.pending=true;eilig=false;continue}
-      if(SAVE.serverCopy===s){merken(s);D.lastSync=Date.now()}
-      else if(SAVE.status==='fehler'&&JSON.stringify(s).length>290000)try{msg('Spielstand zu groß für das Konto – er bleibt auf diesem Gerät gespeichert',5)}catch(e){}
-      break}
-  }finally{laeuft=false}
-  if(SAVE.pending&&SAVE.status==='ok'&&SAVE.cur!==SAVE.serverCopy)setTimeout(()=>saveUpload('nach'),400)}}
-{const _l=saveLogout;saveLogout=async function(){const code=SAVE.code,u=await _l.apply(this,arguments);if(!u&&code){ls.del('treeline-revier:'+code);ls.del('treeline-sync:'+code);ls.del('treeline-gesendet:'+code)}
-  for(const k of SAVE_LEGACY.concat('treeline-modi'))if(k!=='ansitz-tut1'){ls.del(k);ls.del('tlr:'+k)}return u}}
+function andererWar(k){D.gesperrt=k;ls.set(kKey(),k);
+  if(!SAVE.olderWarned){SAVE.olderWarned=true;try{msg('Auf einem anderen Gerät wurde in diesem Modus später gespielt – dieser Modus wird hier nicht hochgeladen. Zum Holen: Seite neu laden.',6)}catch(e){}}}
+async function hochladen(_u,why){
+  const code=SAVE.code;
+  // Lehnt der Server als „älter“ ab, hat ein anderes Gerät zwischen Abgleich und Hochladen gespeichert: neu abgleichen und noch einmal.
+  for(let n=0;n<4;n++){
+    let k='';
+    // Ohne Abgleich nichts hochladen – sonst könnte der Stand eines anderen Geräts überschrieben werden (auch beim Schließen)
+    try{k=await abgleich();aussetzer=0}catch(e){ohneNetz(e);return}
+    if(SAVE.code!==code||D.alt)return;
+    if(k)andererWar(k);
+    const s=SAVE.cur,gewarnt=SAVE.olderWarned;SAVE.olderWarned=true;
+    gesendet(s);
+    try{await _u.call(this,why)}finally{SAVE.olderWarned=gewarnt}
+    if(SAVE.code!==code)return;
+    if(SAVE.status==='aelter'){if(D.gesperrt)ls.set(kKey(),D.gesperrt);else ls.del(kKey());SAVE.status='';SAVE.pending=true;continue}
+    if(SAVE.serverCopy===s){merken(s);D.lastSync=Date.now()}
+    else if(SAVE.status==='fehler'&&JSON.stringify(s).length>290000)try{msg('Spielstand zu groß für das Konto – er bleibt auf diesem Gerät gespeichert',5)}catch(e){}
+    return}}
+// Läuft schon ein Hochladen, bekommt der Aufrufer dasselbe Versprechen (Abmelden wartet darauf)
+{const _u=saveUpload;saveUpload=function(why){
+  if(laeuft)return laeuft;
+  if(D.alt||!SAVE.code||!SAVE.token||SAVE.uploading||!SAVE.pending||!SAVE.cur||SAVE.status==='aelter')return Promise.resolve();
+  return laeuft=hochladen(_u,why).finally(()=>{laeuft=null;
+    if(SAVE.pending&&SAVE.status==='ok'&&SAVE.cur!==SAVE.serverCopy)setTimeout(()=>saveUpload('nach'),400)})}}
+// ---------- Nur ein offener Tab spielt: Die Modi teilen sich Geräte-Schlüssel (Laden, Wegpunkte, Nullung) ----------
+const TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,8);let dran=false;
+function uebernehmen(){if(window.TL_TESTORDNER)return;dran=true;ls.set('treeline-tab',TAB)}
+function abgeloest(){
+  if(!dran||D.alt||ls.get('treeline-tab')===TAB||!ls.get('treeline-tab'))return;
+  D.alt=true;try{paused=true}catch(e){}
+  const o=document.createElement('div');o.id='tabZu';
+  o.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:rgba(8,12,10,.86);color:#e8efe9;font:16px system-ui,sans-serif';
+  o.innerHTML='<div>Treeline wurde in einem anderen Fenster geöffnet.<br>Hier wird nicht mehr gespeichert.</div><button style="font:600 16px system-ui,sans-serif;padding:12px 22px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff">Hier weiterspielen</button>';
+  o.querySelector('button').onclick=()=>location.reload();document.body.appendChild(o)}
+addEventListener('storage',e=>{if(e.key==='treeline-tab')abgeloest()});
+addEventListener('pageshow',abgeloest);addEventListener('visibilitychange',abgeloest);
+{const _n=saveNow;saveNow=function(){if(D.alt)return false;return _n.apply(this,arguments)}}
+// ---------- Abmelden ----------
+// Geräte-Schlüssel beider Seiten löschen. Im Revier lenkt start.js die Schlüssel um – darum hier an der Umlenkung vorbei.
+D.geraetLeeren=()=>{const weg=window.TL_ROH_DEL||(k=>ls.del(k));
+  for(const k of SAVE_LEGACY.concat('treeline-modi'))if(k!=='ansitz-tut1'){weg(k);weg('tlr:'+k)}};
+{const _l=saveLogout;saveLogout=async function(){const code=SAVE.code;
+  // erst alles hochladen (auch ein gerade laufendes Hochladen abwarten), dann abmelden
+  if(code)for(let i=0;i<3;i++){saveNow('abmelden',true);await saveUpload('abmelden');
+    if(!SAVE.pending||['offline','fehler','sitzung','aelter'].includes(SAVE.status))break}
+  const u=await _l.apply(this,arguments);
+  // die Sicherung des Reviers (treeline-revier:) bleibt: sie gehört zum Konto und rettet das Revier, falls eine alte Fassung darüber speichert
+  if(!u&&code){ls.del('treeline-sync:'+code);ls.del('treeline-gesendet:'+code)}
+  D.geraetLeeren();return u}}
 // Alle Modus-Stände des Kontos (nur lesen, z. B. Trophäen, Jagdschein). Der Testordner ersetzt diese Funktion (testende.js).
 D.alle=()=>teile(REV?D.env:SAVE.cur||SAVE.base);
 D.passend=passend;D.teile=teile;D.zusammen=zusammen;D.waehle=waehle;D.zeit=zeit;D.merken=merken;

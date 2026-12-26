@@ -11,6 +11,7 @@
   // Im Revier eigene Geräte-Schlüssel: nichts davon vermischt sich mit Freier Jagd und Story
   if(window.TL_REVIER){const EIGEN=['ansitz-shop1','ansitz-cfg5','treeline-wp','treeline-zero','treeline-quad','ansitz-tut1','treeline-modi','treeline-ferne'];
     const S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,k=x=>EIGEN.includes(x)?'tlr:'+x:x;
+    window.TL_ROH_DEL=x=>{r.call(localStorage,x);r.call(sessionStorage,x)};   // Abmelden: auch die Schlüssel der Insel löschen
     S.getItem=function(x){return g.call(this,k(x))};S.setItem=function(x,v){return s.call(this,k(x),v)};S.removeItem=function(x){return r.call(this,k(x))}}
   if(imLaden)return;
   let h=null;try{h=JSON.parse(sessionStorage.getItem('treeline-weiter')||'null');sessionStorage.removeItem('treeline-weiter')}catch(e){}
