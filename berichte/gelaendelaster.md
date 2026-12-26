@@ -46,6 +46,7 @@ Beim Antippen einer Last sucht der Kran einmal seinen Weg. Das dauert gebremst 7
 ## Geprüft
 - Bilder von vorn, hinten, beiden Seiten, oben und aus der Fahrersicht: Ladefläche leer, keine Marke, keine Lücken. Flackern gemessen (Kamera minimal verschoben, nah und aus 25 m): am Laster keines. Nur das ferne Schilf flimmert etwas.
 - Ganzer Ablauf mit echter Eingabe (Finger und Tastatur): Gas, lenken, bremsen, aussteigen, zum Kran laufen, Last antippen, wieder losfahren, Truck tauschen.
+- Online geprüft (`main` `a2ae5c6`): derselbe Ablauf und eine gemischte Ladung, keine fehlenden Dateien, keine Konsolenfehler.
 - Spielstände: Die Testseite schreibt nichts in den Browser-Speicher (gesperrt in `vorspiel.js` und geprüft).
 - Alle acht Ladungen von beiden Seiten auf und ab: alles oben, alles wieder unten. Keine Überlappung, nichts schwebt, nichts ragt durch die Bordwand, kein Zusammenstoß von Last oder Arm.
 - Selbst steuern mit Holz, Reh, Sau, Rotwild, Futter und Quad, beide Seiten: anhängen, auf die Pritsche, wieder herunter. Dazu je rund 8000 Schritte mit zufälligen Knöpfen, kein Zusammenstoß der Last.
