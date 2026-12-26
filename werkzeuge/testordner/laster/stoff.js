@@ -8,7 +8,7 @@ const s=(lage,je,farbe,rau,metall,x)=>Object.assign({lage,je,farbe,rau,metall},x
 const ST={ // Kachel, Kacheln je Meter, Grundfarbe, Rauheit, Metall
  lack:s(0,2.2,0xffffff,.33,0,{art:1}),lackDunkel:s(0,2.2,0x26282a,.42,0),kranlack:s(0,3,0x3a3d40,.62,.15,{art:2}),fahrwerk:s(3,2,0x25272a,.68,.12),
  kunst:s(1,5,0x2a2c2d,.74,0),kunstFein:s(1,11,0x2c2d2f,.7,0),glatt:s(0,3,0x18191a,.38,0),gummi:s(2,4,0x1b1b1b,.92,0),reifen:s(2,3,0x232322,.93,0,{art:3}),
- stahl:s(3,3,0x9da1a2,.40,.82),guss:s(3,3,0x55585a,.62,.5),felge:s(3,2.4,0x6d7173,.52,.42,{art:4}),chrom:s(0,1,0xe4e8ea,.10,1),alu:s(4,1.6,0xb9bdbe,.44,.62),spiegel:s(0,.05,0xf4f7f8,.02,1,{sauber:1}),
+ stahl:s(3,3,0x9da1a2,.40,.82),guss:s(3,3,0x55585a,.62,.5),felge:s(3,2.4,0x6d7173,.52,.42,{art:4}),chrom:s(0,1,0xe4e8ea,.10,1),alu:s(4,1.6,0xb9bdbe,.44,.62),reflektor:s(12,9,0xd4d8da,.24,.9),spiegel:s(0,.05,0xf4f7f8,.02,1,{sauber:1}),
  holz:s(5,2.6,0x40372f,.60,0,{art:7}),stoff:s(6,3.2,0x4b4842,.96,0,{sauber:.8}),riffel:s(7,3.4,0x8f9395,.42,.6),rost:s(8,3,0x7a4c33,.88,.25),nieten:s(9,3.3,0x25272a,.66,.12),
  netz:s(11,7,0x33373a,.7,.3,{art:5}),rippen:s(12,4,0x1f2021,.86,0),naht:s(13,9,0x4a4d50,.55,.35,{art:2}),leuchte:s(0,1,0xffffff,.16,0,{sauber:.75}),blatt:s(0,1,0xffffff,.5,0,{sauber:.35}),erde:s(8,3,0x6a5540,1,0),seil:s(1,20,0x151515,.6,0),himmel:s(1,6,0xb0aca0,.95,0,{sauber:1})};
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),FARBEN={creme:[.80,.755,.635],gruen:[.170,.225,.125]};
