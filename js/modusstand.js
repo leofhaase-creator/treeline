@@ -42,15 +42,23 @@ function sichern(env){const e=env&&env.modusAblage&&env.modusAblage.revier;if(!S
 // Sicherung neuer als der Konto-Stand (oder Revier fehlt dort)? Dann die Sicherung nehmen.
 function ergaenzen(env){const a=SAVE.code&&ls.json(sKey());if(!obj(env)||!obj(a))return env;const e=env.modusAblage&&env.modusAblage.revier;
   if(obj(e)&&zeit(e)>=zeit(a))return env;return Object.assign({},env,{modusAblage:Object.assign({},env.modusAblage,{revier:a})})}
+// ---------- Größe: Der Server nimmt höchstens 300 000 Bytes (er zählt etwa 15 % mehr als JSON.stringify) ----------
+// Wird es eng, fallen nur die ältesten Einträge der Strecken-Chronik weg (je Modus bleiben mindestens 40). Punkte, Geld, Trophäen bleiben.
+const MAXLEN=245000;
+function passend(env){
+  let n=0;while(n++<12&&new TextEncoder().encode(JSON.stringify(env)).length>MAXLEN){
+    const L=[env].concat(Object.values(env.modusAblage||{})).filter(e=>obj(e)&&Array.isArray(e.strecke)&&e.strecke.length>40);if(!L.length)break;
+    L.sort((a,b)=>b.strecke.length-a.strecke.length);for(const e of L.slice(0,3))e.strecke=e.strecke.slice(-Math.max(40,Math.floor(e.strecke.length*.75)))}
+  return env}
 // ---------- Änderungszeit des gerade gespielten Modus ----------
 let letzter=null,mt=0,flachT=0;
 function stempel(e){const b=body(e);if(letzter!==null&&b!==letzter){mt=Math.max(Date.now(),mt+1);flachT=mt}letzter=b;e.mt=mt;return e}
 {const _c=saveCollect;saveCollect=function(){
   const s=_c.apply(this,arguments);if(!SAVE.code)return s;
-  if(!REV){stempel(s);return s}
+  if(!REV){stempel(s);if(obj(s.modusAblage))s.modusAblage=klon(s.modusAblage);return passend(s)}
   if(!D.env)return s;
   delete s.modusAblage;stempel(s);s.t=flachT||s.t||0;s.mk=s.t;
-  const env=klon(D.env);env.mt=zeit(D.env);env.v=Math.max(SAVE_V,env.v||0);if(!obj(env.modusAblage))env.modusAblage={};env.modusAblage.revier=s;sichern(env);return env}}
+  const env=klon(D.env);env.mt=zeit(D.env);env.v=Math.max(SAVE_V,env.v||0);if(!obj(env.modusAblage))env.modusAblage={};env.modusAblage.revier=s;passend(env);sichern(env);return env}}
 // ---------- Stand ins Spiel: Revier auspacken ----------
 function neuesRevier(){const s=saveMigrate({v:1,keys:{}});
   s.einstellungen=Object.assign({},cfg,{weapon:'r308',glass:'g8',stock:'holz',map:'insel'});
@@ -101,7 +109,7 @@ async function abgleich(){
   const oben=REV?modusVon((S.t||0)>(SAVE.cur.t||0)?S:SAVE.cur):m;
   if(!anders&&(S.t||0)<(SAVE.cur.t||0))return true;
   const env=zusammen(oben,neu,SAVE.cur);env.t=Math.max(Date.now(),(S.t||0)+1,(SAVE.cur.t||0)+1);env.mk=env.t;env.v=Math.max(SAVE_V,S.v||0,env.v||0);
-  if(REV)D.env=env;else if(typeof TLMODUS!=='undefined')TLMODUS.ablage=klon(env.modusAblage);
+  passend(env);if(REV)D.env=env;else if(typeof TLMODUS!=='undefined')TLMODUS.ablage=klon(env.modusAblage);
   SAVE.cur=env;SAVE.lastBody=saveBody(env);ls.set(saveKey(SAVE.code),JSON.stringify(env));sichern(env);return true}
 let laeuft=false;
 function ohneNetz(e){const off=svOffline(e);SAVE.status=off?'offline':'fehler';if(!off)console.warn('Abgleich:',e&&e.message);
@@ -134,5 +142,5 @@ function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-k
   for(const k of SAVE_LEGACY.concat('treeline-modi'))if(k!=='ansitz-tut1'){ls.del(k);ls.del('tlr:'+k)}return u}}
 // Alle Modus-Stände des Kontos (nur lesen, z. B. Trophäen, Jagdschein). Der Testordner ersetzt diese Funktion (testende.js).
 D.alle=()=>teile(REV?D.env:SAVE.cur||SAVE.base);
-D.teile=teile;D.zusammen=zusammen;D.waehle=waehle;D.zeit=zeit;D.merken=merken;
+D.passend=passend;D.teile=teile;D.zusammen=zusammen;D.waehle=waehle;D.zeit=zeit;D.merken=merken;
 return D})();
