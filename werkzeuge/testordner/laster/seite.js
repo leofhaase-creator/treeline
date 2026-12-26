@@ -1,14 +1,14 @@
 'use strict';
 // ===================== Testseite Geländelaster: Ansehen, Fahren, zu Fuß, Kran-Bedienung =====================
 LASTER.SEITE=(()=>{
-const W=LASTER.W,$q=id=>document.getElementById(id),kl=(x,a,b)=>Math.max(a,Math.min(b,x)),V=(x,y,z)=>new THREE.Vector3(x,y,z),F=LASTER.FAHRT,f=F.f,LAD=LASTER.LAD,KN=LASTER.KRAN,G=LASTER.G;
-const D={modus:'ansehen',farbe:'creme',licht:false,tuer:0,wand:0,fern:false,fertig:false,bilder:0,zeit:0};let M,mt=0,scheinw;
+const W=LASTER.W,$q=id=>document.getElementById(id),kl=(x,a,b)=>Math.max(a,Math.min(b,x)),V=(x,y,z)=>new THREE.Vector3(x,y,z),F=LASTER.FAHRT,f=F.f,LAD=LASTER.LAD,KN=LASTER.KRAN,G=LASTER.G,LB=LASTER.LEBEN;
+const D={modus:'ansehen',farbe:'creme',licht:false,tuer:0,wand:0,fern:false,fertig:false,bilder:0,ablauf:0};let M,mt=0;
 const orb={az:.75,el:.24,d:9.5,z:V(0,1.3,0)},tuerK={vl:0,vr:0,hl:0,hr:0},wandK={l:0,r:0,h:0},wandZ={l:0,r:0,h:0};
 D.meldung=(t,d)=>{const m=$q('msg');m.textContent=t;m.classList.add('show');mt=d||2.6};
 // ---------- Welt ----------
 function welt(){ISLE.kanz.length=0;document.body.classList.toggle('pc',!('ontouchstart' in window));renderer.autoClear=true;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
-  skyU.bot.value.setRGB(.79,.85,.88);skyU.top.value.setRGB(.34,.50,.70);skyU.sunCol.value.setRGB(.9,.84,.7);skyU.sunDir.value.set(-.5,.62,-.6).normalize();skyU.cloudy.value=.6;scene.fog.color.copy(skyU.bot.value);scene.fog.near=110;scene.fog.far=420;stars.visible=false;hemi.color.set(0xf2f4f6);hemi.groundColor.set(0x6a6750);hemi.intensity=.74;sun.color.set(0xfff0da);sun.intensity=.82;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:20,far:120});sun.shadow.camera.updateProjectionMatrix();
-  G.bauen();M=LASTER.modell();D.M=M;F.einbauen(M);KN.einbauen(M);scheinw=new THREE.SpotLight(0xfff0cf,0,46,.55,.55,1.2);scheinw.position.set(0,1.5,-2.75);scheinw.target.position.set(0,.2,-16);M.nah.add(scheinw,scheinw.target);
+  LASTER.ZEIT.setzen('tag');scene.fog.near=110;scene.fog.far=420;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:20,far:120});sun.shadow.camera.updateProjectionMatrix();
+  G.bauen();LASTER.STOFF.himmel();M=LASTER.modell();D.M=M;F.einbauen(M);KN.einbauen(M);LB.einbauen(M,f);
   F.setzen(f,G.orte.Hof[0]-3,G.orte.Hof[1],0);vehSync();const w=setInterval(()=>{const q=FZ.by.truck;if(q.ready){clearInterval(w);F.setzen(q,G.HOF.x+11,G.HOF.z-4,0);q.g.traverse(o=>{if(o.isMesh)o.castShadow=true})}},100)}
 const lichtFolgt=(x,z)=>{const d=skyU.sunDir.value,y=heightAt(x,z);sun.target.position.set(x,y,z);sun.position.set(x+d.x*60,y+d.y*60,z+d.z*60);sun.target.updateMatrixWorld()};
 // ---------- Knöpfe ----------
@@ -22,7 +22,8 @@ function leiste(){const nah=naheZum(),L=naheLaster(),k=[D.modus,D.farbe,D.licht,
   else if(D.modus==='fuss'){kn(w,'Ladung holen',wahlLadung);if(L.wand)kn(t,wandZ[L.wand]?'Bordwand hoch':'Bordwand runter',()=>{wandZ[L.wand]=1-wandZ[L.wand];schluessel=''});if(nah)kn(t,'Einsteigen ('+nah.t.name+')',()=>einsteigen(nah),0,L.kran?'':'haupt');if(L.kran)kn(t,'Kran benutzen',kranStart,0,'haupt')}
   else if(kran){if(!KN.selbst){kn(w,'Ladung holen',wahlLadung).disabled=!bereit;kn(w,'Alles auf',()=>KN.alles(true)).disabled=!bereit;kn(w,'Alles ab',()=>KN.alles(false)).disabled=!bereit;kn(w,'Ablage: '+(KN.seite<0?'links':'rechts'),()=>{KN.seite*=-1})}kn(w,'Selbst steuern',()=>{if(!KN.selbstAn(!KN.selbst))D.meldung(KN.last?'Erst die Last ablegen':'Einen Moment, der Kran arbeitet noch',2)},KN.selbst)}
   for(const [id,d] of [['hl','flex'],['hh','flex'],['hr','grid']])$q(id).style.display=kran&&KN.selbst?d:'none';$q('joy').style.display=D.modus==='fuss'?'block':'none';$q('info').style.bottom=kran&&KN.selbst?'112px':''}
-const licht=()=>{D.licht=!D.licht;M.uni.uLicht.value=D.licht?1:0;scheinw.intensity=D.licht?1.5:0};
+const licht=()=>D.setzeLicht(!D.licht);
+D.setzeLicht=j=>{D.licht=LB.licht=!!j;schluessel=''};D.zeit='tag';D.setzeZeit=n=>{D.zeit=n;LASTER.ZEIT.setzen(n);LB.dunkel=LASTER.ZEIT.wert.dunkel;LASTER.STOFF.himmel();schluessel=''};
 function fenster(titel,zeilen){const w=$q('wahl');w.textContent='';const p=document.createElement('div');p.className='panel';w.appendChild(p);for(const [h,L] of zeilen){const a=document.createElement('h3');a.textContent=h;p.appendChild(a);const z=document.createElement('div');z.className='z';p.appendChild(z);for(const [t,tu,an,bleibt] of L)kn(z,t,()=>{if(!bleibt)w.style.display='none';tu()},an)}w.style.display='grid'}
 $q('wahl').addEventListener('click',e=>{if(e.target===$q('wahl'))$q('wahl').style.display='none'});
 let wo='rechts';
@@ -79,13 +80,13 @@ const ringe=[];const rG=new THREE.RingGeometry(.9,1,40).rotateX(-Math.PI/2),rM=n
 function markieren(dt){const an=D.modus==='kran'&&KN.phase!=='klappen';if((rt-=dt)>0)return;rt=.2;const L=an?LAD.unten():[];for(let i=0;i<Math.max(L.length,ringe.length);i++){let r=ringe[i];if(!r){r=new THREE.Mesh(rG,rM);scene.add(r);ringe.push(r)}const it=L[i];r.visible=!!it&&KN.reichbar(it);if(it){r.position.set(it.x,heightAt(it.x,it.z)+.03,it.z);r.scale.set(it.F.b/2+.1,1,it.F.l/2+.1);r.rotation.y=it.ry}}}
 function schritt(dt){time+=dt;if(mt>0&&(mt-=dt)<=0)$q('msg').classList.remove('show');
   const za=D.tuer;for(const n in tuerK)if(Math.abs(tuerK[n]-za)>1e-3){tuerK[n]+=kl(za-tuerK[n],-dt*1.6,dt*1.6);M.tuer(n,weichT(tuerK[n]))}for(const n in wandK)if(Math.abs(wandK[n]-wandZ[n])>1e-3){wandK[n]+=kl(wandZ[n]-wandK[n],-dt*1.3,dt*1.3);M.wand(n,weichT(wandK[n]));KN.wandAuf[n]=wandK[n]}
-  if(FZ.driving&&KN.an)KN.sofortRuhe();updatePirsch(dt);if(FZ.driving!==f)F.ruhe(dt);KN.takt(dt);const q=FZ.driving;markieren(dt);if(!q)vehAudio(-1)}
+  if(FZ.driving&&KN.an)KN.sofortRuhe();updatePirsch(dt);if(FZ.driving!==f)F.ruhe(dt);KN.takt(dt);LB.takt(dt);const q=FZ.driving;markieren(dt);if(!q)vehAudio(-1)}
 const weichT=t=>t*t*(3-2*t);D.schritt=schritt;
 function anzeige(){leiste();const i=$q('info'),q=FZ.driving;let t='';if(D.modus==='kran')t=(KN.phase==='auto'?'Der Kran arbeitet … ':'')+'Plätze '+LAD.belegt()+'/'+W.plaetze+' · '+Math.round(f.kg)+' kg';if(D.modus==='fuss')t='Laster: '+LAD.belegt()+'/'+W.plaetze+' Plätze';if(i.textContent!==t)i.textContent=t;i.style.display=t?'block':'none';
   if(D.modus==='kran'&&KN.selbst){const h=KN.hakenInfo(),b=$q('hakenK');if(b.textContent!==h.t)b.textContent=h.t;b.classList.toggle('an',!!h.tu)}
   const s=$q('sink'),w=q===f?F.stufe:0,tr=q&&q.id==='truck'?q.sink||0:0,an=w>0||tr>.05;s.style.display=an?'flex':'none';if(an){s.firstChild.textContent=q.fest?'Festgefahren':w===1?'Weicher Boden – bitte weiterfahren':'Der Boden gibt nach';s.querySelector('b').style.width=Math.round((w===1?(f.stand-W.moor.warnung)/(W.moor.stand-W.moor.warnung):q.sink)*100)+'%'}}
 function bild(dt){updateViewmodel(dt);if(D.modus==='ansehen'||D.modus==='kran'){if(cam.fov!==42){cam.fov=42;cam.updateProjectionMatrix()}orbit(dt)}else if(!FZ.driving&&cam.fov!==62){cam.fov=62;cam.updateProjectionMatrix()}
-  const q=FZ.driving||(D.modus==='fuss'?null:f),x=q?q.x:PL.x,z=q?q.z:PL.z;lichtFolgt(x,z);G.takt(cam.position.x,cam.position.z);sky.position.copy(cam.position);const fd=cam.position.distanceTo(M.g.position)>62||D.fern;M.fern.visible=fd;M.nah.visible=!fd;anzeige();renderer.render(scene,cam)}
-D.bild=bild;let alt=0;function loop(t){if(!D.halt){const dt=Math.min(.05,Math.max(.001,(t-alt)/1000));alt=t;const a=performance.now();schritt(dt);bild(dt);D.rechen=performance.now()-a;D.bilder++}requestAnimationFrame(loop)}
-setTimeout(()=>{try{welt();D.fertig=true;$q('lade').style.display='none';orb.az=f.h+Math.PI-.75;orb.z.set(f.x,f.y+1.3,f.z);requestAnimationFrame(loop)}catch(e){console.error(e);$q('lade').textContent='Fehler: '+e.message}},30);
+  const q=FZ.driving||(D.modus==='fuss'?null:f),x=q?q.x:PL.x,z=q?q.z:PL.z;lichtFolgt(x,z);G.takt(cam.position.x,cam.position.z);sky.position.copy(cam.position);const cd=cam.position.distanceTo(M.g.position);M.stufe(D.fern||cd>62?2:cd>17?1:0);M.schlauch();LB.bild(!!FZ.driving&&FZ.driving===f&&FZ.kamera!=='aussen');D.kameraFest&&D.kameraFest();anzeige();renderer.render(scene,cam)}
+D.bild=bild;D.bildFest=f=>{D.kameraFest=f;bild(.02);D.kameraFest=null};let alt=0;function loop(t){if(!D.halt){const dt=Math.min(.05,Math.max(.001,(t-alt)/1000));alt=t;const a=performance.now();schritt(dt);bild(dt);D.rechen=performance.now()-a;D.bilder++}requestAnimationFrame(loop)}
+setTimeout(async()=>{try{await LASTER.STOFF.laden();welt();D.fertig=true;$q('lade').style.display='none';orb.az=f.h+Math.PI-.75;orb.z.set(f.x,f.y+1.3,f.z);requestAnimationFrame(loop)}catch(e){console.error(e);$q('lade').textContent='Fehler: '+e.message}},30);
 return D})();

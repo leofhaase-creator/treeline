@@ -12,7 +12,7 @@ const LASTER={W:{
   vollGas:.62,vollBremse:.72,    // Faktor voll beladen
   abbremsen:2.6,                 // so stark bremst weicher Boden, wenn man zu schnell hineinfährt (m/s²)
   rollen:.32,hang:.42,           // Rollwiderstand, Wirkung von Steigungen
-  lenkung:.55,lenkTempo:3.2,     // größter Einschlag (rad), wie schnell die Räder folgen
+  lenkung:.602,lenkTempo:3.2,    // größter Einschlag (rad; zum längeren Radstand passend, Wendekreis wie in Runde 1), wie schnell die Räder folgen
   leer:5200,nutzlast:1800,
   // ---------- Federung ----------
   feder:{hz:1.35,daempfung:.36,wankHz:1.05,wankDaempfung:.27,seite:.021,nick:.012,weg:.085,einfedern:.05},   // seite/nick = Neigung je m/s² Quer-/Längsbeschleunigung
@@ -21,7 +21,7 @@ const LASTER={W:{
   // Truck zum Vergleich: Abschrift aus werkzeuge/testordner/revier/revier_moor.js (pruefung/pruefen.js vergleicht die Zahlen)
   truckMoor:{sink:.0188,steht:.93,geparkt:.27,tiefe:.32,tempo:2.8,last:1.2,vollgas:1.9},
   // ---------- Maße ----------
-  mass:{l:5.88,b:2.3,h:2.8,rad:.55,reifen:.36,spur:1.86,vorn:-2.15,hinten:1.3,hw:1.15,hl:2.94},
+  mass:{l:5.95,b:2.34,h:2.76,rad:.55,reifen:.37,spur:1.86,vorn:-2.15,hinten:1.7,hw:1.17,hl:2.975},
   auge:[-.47,2.13,-1.36],blick:-.13,aussen:[8.6,3.3],
   // Ladefläche innen (3,01 × 2,10 m)
   bett:{x0:-1.05,x1:1.05,y:1.3,z0:-.08,z1:2.93,wand:.45,hoch:1.45},   // hoch = höchste Ladung über dem Boden der Pritsche
