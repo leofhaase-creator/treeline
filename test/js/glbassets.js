@@ -260,10 +260,21 @@ function glbPose(a,dt){
   boneRotate(G.head,_lat,hx+(nb.length<3?px*.2:0));boneRotate(G.head,_up,py*.4);
   if(N)gangBeine(a,dt);
 }
-// Beim Autofahren („Flüssig“, 12/2026): Wild weiter als 90 m wird nur jedes 3. Bild neu gestellt (mit dem aufgelaufenen Zeitschritt) – aus dem Auto nicht zu sehen. Zu Fuß: jedes Bild wie vorher.
-let glbBild=0;
-function glbUpdateAll(dt){glbBild++;const fahr=typeof FZ!=='undefined'&&FZ.driving&&typeof cam!=='undefined';let i=0;
-  for(const a of animals){if(!a.glb)continue;i++;
-    if(fahr&&a.state!=='down'){const p=a.g.position,dx=p.x-cam.position.x,dz=p.z-cam.position.z;
-      if(dx*dx+dz*dz>8100){a.lsDt=(a.lsDt||0)+dt;if((glbBild+i)%3)continue;glbPose(a,a.lsDt);a.lsDt=0;continue}}
-    a.lsDt=0;glbPose(a,dt)}}
+// Wild sparsam rechnen (12/2026): Nah (unter 60 m, im Fernglas entsprechend weiter) und im Bild: jedes Bild wie bisher. Weiter weg oder nicht im Bild wird
+// nur 10- bis 30-mal je Sekunde neu gestellt (mit dem aufgelaufenen Zeitschritt) und beim Zeichnen nicht neu durchgerechnet; hinter der Kamera und
+// weiter als 35 m wird es gar nicht gezeichnet. Solange eine Kugel fliegt, rechnet alles jedes Bild – Treffer bleiben gleich.
+let glbBild=0,glbImBild=false;
+const _fr=new THREE.Frustum(),_pm=new THREE.Matrix4(),_ks=new THREE.Sphere(),_um=THREE.Object3D.prototype.updateMatrixWorld;
+function glbRuhe(f){if(glbImBild&&this.ruhtBild===glbBild)return;_um.call(this,f)}
+function glbSicht(){cam.updateMatrixWorld();_fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))}
+function glbImBlick(a,r){_ks.center.copy(a.g.position);_ks.center.y+=1;_ks.radius=r;return _fr.intersectsSphere(_ks)}
+function glbUpdateAll(dt){glbBild++;const fliegt=typeof shots!=='undefined'&&shots.length>0,zoom=cam.fov/60;glbSicht();
+  for(const a of animals){if(!a.glb||a.haltung)continue;if(a.g.updateMatrixWorld!==glbRuhe)a.g.updateMatrixWorld=glbRuhe;
+    a.lsDt=(a.lsDt||0)+dt;
+    if(!fliegt&&!(a.state==='down'&&a.fall<1)&&a.glbNeu){const d=a.g.position.distanceTo(cam.position)*zoom,takt=!glbImBlick(a,4)?(d<25?0:.1):d<60?0:d<130?1/30:.05;
+      if(a.lsDt<takt-.004){a.g.ruhtBild=glbBild;continue}}
+    glbPose(a,a.lsDt);a.lsDt=0;a.glbNeu=true}}
+const glbWeg=[];
+{const _r=renderer.render;renderer.render=function(s,c){if(s!==scene||c!==cam)return _r.apply(this,arguments);glbSicht();
+  for(const a of animals)if(a.glb&&!a.haltung&&a.g.visible&&!glbImBlick(a,5)&&a.g.position.distanceToSquared(cam.position)>1225){a.g.visible=false;glbWeg.push(a.g)}
+  glbImBild=true;try{return _r.apply(this,arguments)}finally{glbImBild=false;for(const g of glbWeg)g.visible=true;glbWeg.length=0}}}

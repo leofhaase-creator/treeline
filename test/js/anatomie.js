@@ -589,7 +589,7 @@ function bodyHit(o,d,maxT){let best=null;const v=V3(0,0,0);
       if(l.z<M.z0||l.z>M.z1||l.y<M.B(l.z)||l.y>M.T(l.z)||Math.abs(l.x-M.cx(l.z))>M.hw(l.z,l.y))continue;if(!best||t<best.distance)best={distance:t,point:p,object:pr};break}}
   return best}
 // Im Hintergrund vorbauen (je Wildart einmal), damit der erste Treffer nicht hakt
-function prebuild(){const ks=Object.keys(GLB_VAR).filter(k=>!(k in CACHE));if(!ks.length||!GLBA.ready)return;kindData(ks[0]);setTimeout(prebuild,1500)}
+function prebuild(){const ks=Object.keys(GLB_VAR).filter(k=>!(k in CACHE));if(!ks.length||!GLBA.ready)return;kindData(ks[0]);setTimeout(prebuild,typeof started!=='undefined'&&started?1500:60)}
 return {WHOLE,T222,vStop,PART,PART_ORDER,MAT,kindData,attach,shot,review,infoText,legendHTML,partName,CACHE,GT,bodyHit,prebuild,
   CUT_BASE,CUT_ORDER,MATM,PRICE,SHARE,KEULE_TEIL,MEAT_FRAC,GROUP_OF,KG_TYP,cutName,cutColor,musBuild,musRefList,musAcc,musEval,volKg,musValue,musCombine,balgLossOf,cutsHTML,musLegendHTML,musDamageMesh};
 })();
@@ -599,4 +599,4 @@ if(typeof ORGAN_BLOOD!=='undefined')ORGAN_BLOOD.kiefer='neck';
 if(typeof HP_ZONE!=='undefined')HP_ZONE.kiefer=[15,.6,65];
 // Trefferprüfung auf Wild ergänzen (nur Stücke mit echtem Modell)
 if(typeof animalHit==='function'){const _ah=animalHit;animalHit=function(o,d){const h=_ah(o,d);let h2=null;try{h2=ANA.bodyHit(o,d,h?h.distance:1500)}catch(e){}return h2&&(!h||h2.distance<h.distance-.02)?h2:h}}
-setTimeout(function warte(){if(typeof GLBA!=='undefined'&&GLBA.ready)ANA.prebuild();else setTimeout(warte,4000)},15000);
+setTimeout(function warte(){if(typeof GLBA!=='undefined'&&GLBA.ready)ANA.prebuild();else setTimeout(warte,500)},800);   // möglichst noch hinter dem Start-/Ladebild

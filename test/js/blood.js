@@ -64,14 +64,14 @@ let mistTex=null;
 function mistTexture(){
   if(mistTex)return mistTex;
   const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext&&c.getContext('2d');
-  if(x){const gr=x.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(150,12,12,.9)');gr.addColorStop(.5,'rgba(110,8,8,.45)');gr.addColorStop(1,'rgba(90,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64)}
+  if(x){const gr=x.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'#e6e6e6');gr.addColorStop(.5,'#737373');gr.addColorStop(1,'#000');x.fillStyle=gr;x.fillRect(0,0,64,64)}   // nur die Deckkraft (Grauwert), die Farbe kommt aus dem Material
   mistTex=new THREE.CanvasTexture(c);return mistTex;
 }
 // Anschuss: Schweißwolke am Einschuss, Spritzer fliegen in Schussrichtung weiter und fallen zu Boden, dort breitet sich die Lache aus
 function anschuss(a,hp,dir,zone){
   const fx=BLOOD_FX[zone]||BLOOD_FX.body,tint=BLOOD_TINT[zone]||BLOOD_TINT.leg;
   // Wolke
-  const sm=new THREE.SpriteMaterial({map:mistTexture(),transparent:true,depthWrite:false,opacity:.85});
+  const sm=new THREE.SpriteMaterial({color:0x7c0a0a,alphaMap:mistTexture(),transparent:true,depthWrite:false,opacity:.85});
   const s=new THREE.Sprite(sm);s.position.copy(hp).addScaledVector(dir,.25);s.scale.setScalar(.25);scene.add(s);mists.push({s,t:0,big:.6+fx.size*.8});
   // Spritzer: Kegel in Schussrichtung
   for(let i=0;i<fx.spray;i++){
@@ -98,7 +98,7 @@ function bloodTrail(a,step){
   for(let i=0;i<n;i++)bloodDrop(x+R(-.3,.3),z+R(-.3,.3),R(.26,.5)*(b.zone==='leg'?.8:1),b.zone,(b.zone==='vital'||b.zone==='liver')&&Math.random()<.15?RI(14,15):null);
 }
 // Wo das Stück verendet: kleine Lache
-function bloodPool(a){if(!a.bleed)return;const p=a.g.position;bloodDrop(p.x+R(-.3,.3),p.z+R(-.3,.3),R(1,1.5),a.bleed.zone,RI(14,15));for(let i=0;i<RI(2,4);i++)bloodDrop(p.x+R(-1,1),p.z+R(-1,1),R(.2,.45),a.bleed.zone)}
+function bloodPool(a){if(!a.bleed)return;const p=a.haltung&&a.haltung.ort||a.g.position;bloodDrop(p.x+R(-.3,.3),p.z+R(-.3,.3),R(1,1.5),a.bleed.zone,RI(14,15));for(let i=0;i<RI(2,4);i++)bloodDrop(p.x+R(-1,1),p.z+R(-1,1),R(.2,.45),a.bleed.zone)}
 const _sp=new THREE.Object3D();
 // Leuchten je nach Licht: am Tag schwach, in Dämmerung und Nacht stärker (damit man nachsuchen kann)
 // Skill „Spuren lesen“ (Forschungsbaum → Können, nur Story-Modus): Stufe 0–3. Je Stufe stärkeres Leuchten, Tropfen werden mit der Entfernung größer

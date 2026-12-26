@@ -62,7 +62,7 @@ async function isleLoadAssets(){
 function placeLodge(){if(!LODGE.ext)return;const L=ISLE.lodge;LODGE.ext.position.set(L.x,heightAt(L.x,L.z),L.z);LODGE.ext.rotation.y=0;LODGE.ext.updateMatrixWorld(true)}
 const lodgeDoorWorld=()=>({x:ISLE.lodge.x-5.6,z:ISLE.lodge.z+5.5});
 // Hausgrundriss (Welt): man läuft nicht durch die Wände
-const lodgeFoot=(x,z)=>{const L=ISLE.lodge,lx=x-L.x,lz=z-L.z;return lx>-7.7&&lx<5.1&&lz>-4.25&&lz<4.65};
+let lodgeFoot=(x,z)=>{const L=ISLE.lodge,lx=x-L.x,lz=z-L.z;return lx>-7.7&&lx<5.1&&lz>-4.25&&lz<4.65};
 
 // ---------- Innenraum ----------
 function plankTex(rgb,seed,rx,ry){const t=hsPlankTex(rgb,seed);if(THREE.LinearEncoding)t.encoding=THREE.LinearEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(t.repeat&&t.repeat.set)t.repeat.set(rx,ry);return t}
@@ -321,7 +321,7 @@ function drawMeArrow(x,px,py,h,s){x.save();x.translate(px,py);x.rotate(-h);x.sca
 function isleMiniPins(x,toP,S){
   if(!isIsle())return;const inV=(p)=>p[0]>-10&&p[1]>-10&&p[0]<S+10&&p[1]<S+10;
   {const p=toP(ISLE.lodge.x,ISLE.lodge.z);if(inV(p))drawLodgeIcon(x,p[0],p[1],1)}
-  ISLE.kanz.forEach((k,i)=>{const p=toP(k.x,k.z);if(inV(p))drawKanzIcon(x,p[0],p[1],1,i+1)});
+  if(typeof SITZNAME!=='undefined')SITZNAME.mini(x,toP,S);else ISLE.kanz.forEach((k,i)=>{const p=toP(k.x,k.z);if(inV(p))drawKanzIcon(x,p[0],p[1],1,i+1)});
   for(const w of WP){const p=toP(w.x,w.z);if(inV(p))drawWpIcon(x,p[0],p[1],1,w.n)}
   for(const q of isleShots()){const p=toP(q.x,q.z);if(inV(p))drawShotIcon(x,p[0],p[1],1,q)}
 }
@@ -342,7 +342,9 @@ function mapBaseImg(){
     img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=255}
   x.putImageData(img,0,0);MAPV.img=c;MAPV.imgS=S;
 }
-function mapSize(){const cv=$('mapCv');return {cv,w:cv.clientWidth||600,h:cv.clientHeight||400}}
+// Größe der großen Karte nur einmal ausmessen (jedes Ausmessen rechnet die Oberfläche neu); neu nach Öffnen oder Drehen
+function mapSize(){if(MAPV.ms&&MAPV.ms.cv.isConnected)return MAPV.ms;const cv=$('mapCv'),w=cv.clientWidth,h=cv.clientHeight,s={cv,w:w||600,h:h||400};if(w&&h)MAPV.ms=s;return s}
+window.addEventListener('resize',()=>{MAPV.ms=null});
 function mapW2S(wx,wz){const {w,h}=mapSize();return [w/2+(wx-MAPV.cx)*MAPV.z,h/2+(wz-MAPV.cz)*MAPV.z]}
 function mapS2W(sx,sy){const {w,h}=mapSize();return [MAPV.cx+(sx-w/2)/MAPV.z,MAPV.cz+(sy-h/2)/MAPV.z]}
 function mapClampZ(){const {w,h}=mapSize(),S=ISL*2+80;MAPV.z=clamp(MAPV.z,Math.min(w,h)/S,5);MAPV.cx=clamp(MAPV.cx,-S/2,S/2);MAPV.cz=clamp(MAPV.cz,-S/2,S/2)}
@@ -356,7 +358,8 @@ function mapRender(){
   MAPV.pins=[];const sc=clamp(.8+MAPV.z*.5,1,1.6);
   {const [px,py]=mapW2S(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,px,py,sc*1.2);MAPV.pins.push({t:'lodge',px,py,name:'Lodge',x:ISLE.lodge.x,z:ISLE.lodge.z});
    if(MAPV.z>.45){x.font='600 14px "Barlow Condensed",sans-serif';x.fillStyle='#fff6ea';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.textAlign='center';x.strokeText('Lodge',px,py+24);x.fillText('Lodge',px,py+24)}}
-  ISLE.kanz.forEach((k,i)=>{const [px,py]=mapW2S(k.x,k.z);drawKanzIcon(x,px,py,sc*1.2,i+1);MAPV.pins.push({t:'kanz',px,py,name:k.name,sub:k.kurz,x:k.x,z:k.z});
+  // Testordner: Zeichen und Namen aller Hochsitze (werkzeuge/testordner/sitznamen.js); im echten Spiel gibt es SITZNAME nicht
+  if(typeof SITZNAME!=='undefined')SITZNAME.karte(x,sc);else ISLE.kanz.forEach((k,i)=>{const [px,py]=mapW2S(k.x,k.z);drawKanzIcon(x,px,py,sc*1.2,i+1);MAPV.pins.push({t:'kanz',px,py,name:k.name,sub:k.kurz,x:k.x,z:k.z});
     if(MAPV.z>.45){x.font='600 14px "Barlow Condensed",sans-serif';x.fillStyle='#ffe6b0';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.textAlign='center';x.strokeText(k.name,px,py+24);x.fillText(k.name,px,py+24)}});
   for(const wp of WP){const [px,py]=mapW2S(wp.x,wp.z);drawWpIcon(x,px,py,sc*1.15,wp.n);MAPV.pins.push({t:'wp',px,py,name:'Wegpunkt '+wp.n,id:wp.id,x:wp.x,z:wp.z})}
   for(const q of isleShots()){const [px,py]=mapW2S(q.x,q.z);drawShotIcon(x,px,py,sc,q);MAPV.pins.push({t:'shot',px,py,name:q.label,sub:q.sub,x:q.x,z:q.z})}
@@ -379,7 +382,7 @@ function mapPopHide(){MAPV.sel=null;$('mapPop').style.display='none'}
 toggleMap=function(show){
   if(MP.mode!=='pirsch')return;const ov=$('mapOv');const on=show===undefined?ov.style.display!=='flex':show;
   if(!on){ov.style.display='none';mapPopHide();return}
-  const opening=ov.style.display!=='flex';ov.style.display='flex';
+  const opening=ov.style.display!=='flex';ov.style.display='flex';if(opening)MAPV.ms=null;
   if(opening){const me=isleMe();MAPV.cx=me.x;MAPV.cz=me.z;const {w}=mapSize();MAPV.z=w/800;mapClampZ();mapPopHide();
     if(!MAPV.img){$('mapWait').style.display='block';setTimeout(()=>{mapBaseImg();$('mapWait').style.display='none';mapRender()},30);return}}
   mapRender();

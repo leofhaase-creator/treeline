@@ -1,0 +1,43 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Treeline – Wild-Haltung</title><base href="../../">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#23261f;color:#f2efe6;font:15px -apple-system,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game,#game canvas{position:fixed;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+.g,button,select{background:rgba(22,24,22,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.17);border-radius:12px;color:inherit}
+button,select{font:inherit;height:44px;min-width:44px;padding:0 13px;cursor:pointer;margin:0;white-space:nowrap}
+select{-webkit-appearance:none;appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,#ddd 50%),linear-gradient(-45deg,transparent 50%,#ddd 50%);background-size:6px 6px;background-position:calc(100% - 15px) 20px,calc(100% - 9px) 20px;background-repeat:no-repeat}
+option{color:#111}
+button.an{background:rgba(214,140,52,.88);border-color:rgba(255,220,160,.5);color:#1a1208}
+.r{position:fixed;display:flex;gap:6px}
+#oben{top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));align-items:center}
+#name{height:44px;display:flex;flex-direction:column;justify-content:center;padding:0 13px;min-width:0;flex:0 1 270px;line-height:1.2;overflow:hidden}#name b,#name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#name b{font-size:14px;font-weight:600}#name span{font-size:11.5px;opacity:.75}
+#unten{bottom:calc(10px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right));justify-content:flex-end}
+#hang{bottom:calc(10px + env(safe-area-inset-bottom));left:calc(10px + env(safe-area-inset-left));height:44px;align-items:center;padding:0 13px;width:min(250px,27vw)}
+#regler{left:calc(10px + env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top));flex-direction:column;gap:0;padding:8px 13px 10px;width:min(330px,42vw);display:none}
+#regler label,#hang label{display:flex;align-items:center;gap:9px;height:40px;width:100%}#regler label span{width:86px;flex:none}label output{width:40px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+#regler>div{display:flex;gap:6px;margin-top:4px}#regler>div button{flex:1}
+input[type=range]{flex:1;min-width:0;height:40px;margin:0;accent-color:#d68c34;touch-action:none}
+#lade{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 22px;display:block;text-align:center}
+@media(max-height:430px){body{font-size:13px}button,select{padding:0 10px}select{padding-right:24px}#regler label{height:36px}#regler{top:calc(57px + env(safe-area-inset-top));padding:4px 12px 7px}#regler label span{width:76px}}
+</style></head><body>
+<div id="game"></div>
+<div id="oben" class="r"><button data-t="liegen">Liegen</button><button data-t="haengen">Hängen</button><select id="art" aria-label="Wildart"></select><button id="vor" aria-label="vorige Haltung">◀</button><div id="name" class="g"><b></b><span></span></div><button id="nach" aria-label="nächste Haltung">▶</button></div>
+<div id="hang" class="r g"><label>Hang<input type="range" id="grad" min="0" max="25" step="1" value="0"><output>0°</output></label></div>
+<div id="regler" class="r g"></div>
+<div id="unten" class="r"></div>
+<div id="lade" class="r g">Wild wird geladen …</div>
+<script>
+// Platzhalter für Teile des Spiels, die es auf dieser Seite nicht gibt (die Modell-Dateien hängen sich beim Laden daran)
+window.TL_TESTORDNER=true;var BOUNTY={},KK_SEX={},WK_SMALL={};
+function hitAnimal(){}function bagIt(){}function revPanels(){}function showCard(){}function updateAnimals(){}function fire(){}
+function clockText(){return ''}function tdHud(){}function tdNewDay(){}function tdTick(){}function tdLoad(){}function saveCollect(){return {}}function saveApply(){}function saveBegin(){}
+</script>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/SkeletonUtils.js"></script>
+<script src="test/js/world.js"></script><script src="test/js/animals.js"></script><script src="test/js/boar3d.js"></script>
+<script src="test/haltung/vorher.js"></script>
+<script src="test/js/hirschtrophaeen.js"></script><script src="test/js/glbassets.js"></script><script src="test/js/anatomie.js"></script><script src="test/js/tageslauf.js"></script><script src="test/js/jahreszeit_werte.js"></script><script src="test/js/jahreslauf.js"></script><script src="test/js/wildbestand.js"></script><script src="test/js/geweihfell.js"></script><script src="test/js/rehbockstufen.js"></script><script src="test/js/geweihwuchs.js"></script><script src="test/js/rotwildscan.js"></script><script src="test/js/rehbockscan.js"></script><script src="test/js/trophaeenbrett.js"></script><script src="test/js/damwild.js"></script><script src="test/js/damwild_scanschaufel.js"></script><script src="test/js/damwild_spiel.js"></script>
+<script src="test/gebaeude/gebaeude.js"></script>
+<script src="test/haltung/haltung.js"></script><script src="test/haltung/haltung_haken.js"></script><script src="test/haltung/haltung_zustand.js"></script>
+<script src="test/haltung/seite.js"></script>
+</body></html>
