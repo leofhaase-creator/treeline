@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # Kopf-Schulter-Präparate (Posen h_*) aufbereiten: lose Teile weg, Ansatzfläche mittig auf den Ursprung,
 # runder Abschluss zum Brett, Schwarzwild schaut etwas höher. Ganze Stücke und Schädel bleiben Byte für Byte gleich.
-# Liest immer den Ausgangsstand aus git (QUELLE), schreibt nach ../daten/stk/. Aufruf: python3 praep_haupt.py
+# Liest immer den Ausgangsstand aus git (QUELLE), schreibt nach models/lodge/daten/stk/. Aufruf: python3 praep_haupt.py
 import json, subprocess, os, numpy as np
 QUELLE = 'fb4be50'
 ROOT = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], cwd=os.path.dirname(os.path.abspath(__file__)), text=True).strip()
-REL = 'werkzeuge/testordner/revier/lodge/daten/stk/'
+REL = 'werkzeuge/testordner/revier/lodge/daten/stk/'   # Pfad im alten Stand (QUELLE)
+ZIEL = 'models/lodge/daten/stk/'                      # dorthin wird geschrieben
 alt = lambda f: subprocess.check_output(['git', 'show', f'{QUELLE}:{REL}{f}'], cwd=ROOT)
 J = json.loads(alt('stuecke.json'))
 BIN = {}
@@ -188,7 +189,7 @@ for kk, K in J['koerper'].items():
         x['p'] = put(np.round((P - lo) / ex * 65535).clip(0, 65535).astype('<u2').tobytes())
         x['q'] = put(q['Q'].tobytes()); x['u'] = put(q['U'].tobytes())
         x['i'] = put(q['I'].astype('<u2' if w == 2 else '<u4').tobytes())
-    open(os.path.join(ROOT, REL, 'k_' + kk + '.bin'), 'wb').write(out)
+    open(os.path.join(ROOT, ZIEL, 'k_' + kk + '.bin'), 'wb').write(out)
     BIN['k_' + kk] = bytes(out)
 
 # Kästen der Kopf-Schulter-Haltungen (Körper, Geweih/Gewaff) neu messen
@@ -206,6 +207,6 @@ for m, mo in J['modelle'].items():
             for t in J['geweih'][mo['g']]['teile']: dazu(t, datei('g_' + mo['g']), K['kopf'])
         V = np.vstack(alle)
         mo['box'][h] = [[round(float(v), 3) for v in V.min(0)], [round(float(v), 3) for v in V.max(0)]]
-json.dump(J, open(os.path.join(ROOT, REL, 'stuecke.json'), 'w'), separators=(',', ':'))
+json.dump(J, open(os.path.join(ROOT, ZIEL, 'stuecke.json'), 'w'), separators=(',', ':'))
 for k, v in bericht.items(): print(k, v)
 print('Bretter', {k: K['brett'] for k, K in J['koerper'].items() if 'brett' in K})

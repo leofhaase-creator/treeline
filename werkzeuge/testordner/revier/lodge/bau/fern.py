@@ -1,4 +1,4 @@
-# Einfache Fernansicht der Jagdlodge: python3 bau/fern.py (im Ordner lodge/, braucht numpy, pillow, fast-simplification)
+# Einfache Fernansicht der Jagdlodge: python3 ../../werkzeuge/testordner/revier/lodge/bau/fern.py (im Ordner models/lodge/, braucht numpy, pillow, fast-simplification)
 # Nimmt aus daten/haus.bin nur, was man von außen sieht (Stufen 1–3 und die Fenster), rechnet die Formen klein und mischt die Farben der Texturen in die Eckpunkte.
 # Ergebnis daten/fern.bin: Kopf (Uint32 Länge, JSON), dann je Teil Lage Float32, Farbe Uint8 x4, Index Uint16; nach Baustufen sortiert.
 import json,struct,numpy as np,fast_simplification as fs

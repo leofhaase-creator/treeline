@@ -57,7 +57,7 @@ const css=document.createElement('style');css.textContent=`
 .wdK{display:flex;align-items:center;gap:6px;color:#fff6ea;font:600 13px 'Barlow Condensed',sans-serif;white-space:nowrap;line-height:1.1}
 .wdK svg{width:34px;height:34px;flex:none}
 #mmInfo .wdK{margin-top:3px}
-#wdBig{position:absolute;left:12px;bottom:12px;padding:6px 12px 6px 7px;border-radius:12px;background:rgba(16,18,15,.7);border:1px solid rgba(255,255,255,.25);font-size:16px;pointer-events:none;z-index:2}
+#wdBig{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 72px);padding:6px 12px 6px 7px;border-radius:12px;background:rgba(16,18,15,.7);border:1px solid rgba(255,255,255,.25);font-size:16px;pointer-events:none;z-index:2}
 #wdBig svg{width:52px;height:52px}
 `;document.head.appendChild(css);
 const bild=()=>'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.35)"/>'+

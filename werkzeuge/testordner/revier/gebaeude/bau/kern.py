@@ -1,6 +1,6 @@
 """Baukasten für die Gebäude: Formen, Licht vorrechnen, Datei schreiben. Maße in Metern, y = oben, +z = vorne."""
 import numpy as np, json, gzip, os, subprocess, struct, math, sys
-HIER=os.path.dirname(os.path.abspath(__file__)); DATEN=os.path.join(HIER,'..','daten')
+HIER=os.path.dirname(os.path.abspath(__file__)); DATEN=os.path.join(HIER,'../../../../../models/gebaeude/daten')
 BACK=os.environ.get('BACKEN','/tmp/backen')
 # mittlere Helligkeit der Texturen (für das Streulicht)
 ALB={'holz':.8,'ziegel':.45,'ton':.8,'stein':.82,'glatt':1,'fliesen':.9,'bild':.45,'glas':0}

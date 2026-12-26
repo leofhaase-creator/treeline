@@ -111,9 +111,9 @@ async function abgleich(){
   const env=zusammen(oben,neu,SAVE.cur);env.t=Math.max(Date.now(),(S.t||0)+1,(SAVE.cur.t||0)+1);env.mk=env.t;env.v=Math.max(SAVE_V,S.v||0,env.v||0);
   passend(env);if(REV)D.env=env;else if(typeof TLMODUS!=='undefined')TLMODUS.ablage=klon(env.modusAblage);
   SAVE.cur=env;SAVE.lastBody=saveBody(env);ls.set(saveKey(SAVE.code),JSON.stringify(env));sichern(env);return true}
-let laeuft=false;
+let laeuft=false,aussetzer=0;
 function ohneNetz(e){const off=svOffline(e);SAVE.status=off?'offline':'fehler';if(!off)console.warn('Abgleich:',e&&e.message);
-  else if(!SAVE.offlineWarned){SAVE.offlineWarned=true;try{msg('Kein Internet – es wird auf diesem Gerät gespeichert und später hochgeladen',3.5)}catch(x){}}saveStatusRender()}
+  else if(++aussetzer>1&&!SAVE.offlineWarned){SAVE.offlineWarned=true;try{msg('Kein Internet – es wird auf diesem Gerät gespeichert und später hochgeladen',3.5)}catch(x){}}saveStatusRender()}
 function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-konflikt:'+SAVE.code,'1');
   if(!SAVE.olderWarned){SAVE.olderWarned=true;try{msg('Auf einem anderen Gerät wurde später gespielt – dieser Stand wird nicht hochgeladen. Zum Holen: Einstellungen → Abmelden und neu anmelden.',6)}catch(e){}}saveStatusRender()}
 {const _u=saveUpload;saveUpload=async function(why){
@@ -127,7 +127,7 @@ function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-k
     for(let n=0;n<4;n++){
       if(!eilig){let ok=true;
         // Ohne Abgleich nichts hochladen – sonst könnte der Stand eines anderen Geräts überschrieben werden
-        try{ok=await abgleich()}catch(e){ohneNetz(e);return}
+        try{ok=await abgleich();aussetzer=0}catch(e){ohneNetz(e);return}
         if(!ok){andererWar();return}}
       const s=SAVE.cur,gewarnt=SAVE.olderWarned;SAVE.olderWarned=true;
       gesendet(s);
