@@ -1,5 +1,5 @@
-// ===================== Revier: ALLE PREISE AN EINER STELLE – nur im Testordner =====================
-// Hier ändern, danach werkzeuge/testordner.sh laufen lassen. Karte, Reviertafel, Laden und Meldungen lesen die Werte von hier.
+// ===================== Revier: ALLE PREISE AN EINER STELLE =====================
+// Hier ändern. Karte, Reviertafel, Laden und Meldungen lesen die Werte von hier.
 // Schon gekaufte Dinge bleiben gekauft. Nicht hier, weil auch für die Insel: Fahrzeuge (shop.html, VEHICLES), Wildhändler-Anteil (js/wildkammer.js, WK_F.revier).
 const REVIER_PREISE={
   // Flächen

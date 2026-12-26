@@ -30,7 +30,7 @@ S.suchen=function(d,E){if(frei(d,d.x,d.z,E,0))return [d.x,d.z];
   for(const nah of [2,0])for(const max of [15,40])for(let r=3;r<=max;r++){const n=Math.ceil(r*2.2);for(let i=0;i<n;i++){const a=d.yaw+Math.PI/2+(i%2?-1:1)*Math.ceil(i/2)/n*6.2832,x=d.x+Math.sin(a)*r,z=d.z+Math.cos(a)*r;if(frei(d,x,z,E,nah)&&boden(d,x,z))return [Math.round(x*10)/10,Math.round(z*10)/10]}}
   return [d.x,d.z]};
 let L=null;
-S.liste=function(){if(L)return L;let st={};try{st=JSON.parse(localStorage.getItem('treeline-gast')||'null')||{}}catch(e){}
+S.liste=function(){if(L)return L;const st=window.TL_BOOT||{};
   const fest=st.revier&&st.revier.s||{};let E=null;L=DEF.map(d=>{const g=fest[d.f];let p=Array.isArray(g)&&isFinite(g[0])&&isFinite(g[1])&&Math.hypot(g[0]-d.x,g[1]-d.z)<60?g:null;if(!p)try{p=S.suchen(d,E||(E=eigenes(st)))}catch(e){console.warn('Hochsitz-Platz',d.f,e);p=[d.x,d.z]}
     return {id:'f_'+d.f,f:d.f,typ:d.typ,x:p[0],z:p[1],yaw:d.yaw,holz:0,fertig:true,fest:true,nah:false}});return L};
 S.packen=()=>Object.fromEntries(S.liste().map(o=>[o.f,[o.x,o.z]]));

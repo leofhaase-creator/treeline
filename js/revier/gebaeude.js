@@ -2,8 +2,7 @@
 // Gebäude-Modelle (Jagdhütte, Schuppen, Schlachthäuser, Baustoffhandel, Paletten). Einziger globaler Name: GEBAEUDE.
 // Formen und vorberechnetes Licht: daten/*.bin, Texturen: texturen/*.jpg (erzeugt mit bau/*.py). three.js r128.
 const GEBAEUDE=(()=>{
-const S=(typeof document!=='undefined'&&document.currentScript&&document.currentScript.src)||'';
-let BASIS=S?S.replace(/[^/]*$/,''):'';
+let BASIS='models/gebaeude/';
 const NAMEN={huette:'Jagdhütte',schuppen:'Holzschuppen',schlachthaus:'Schlachthaus Stadt',eigenes:'Eigenes Schlachthaus',handel:'Werkstoffhof'};
 const MATERIAL=['palette_holz','palette_holz_teil','palette_steine','palette_steine_teil','palette_ziegel','palette_ziegel_teil','paket_steine','paket_ziegel'];
 const kl=(x,a,b)=>Math.max(a,Math.min(b,x)),daten={},warten={};

@@ -5,7 +5,7 @@
 // Betreten, Licht, Bett (Kaminzimmer), Waffenschrank (Kaminzimmer, neben dem Bett; beide stecken im Hausmodell, siehe lodge/bau/), Schnellreise zur Hütte, Einrichten mit eigenen Präparaten (revier_praep.js). Fern: lodge/daten/fern.bin (bau/fern.py). Parkplatz: revier_parkplatz.js.
 // Spielstand: revier.lodge = {v:1, p:Pläne, m:[Steine,Balken,Ziegel], f:fertige Stufen, auf:Aufstellung}, darf fehlen. Kein eigener globaler Name: REVIER.LODGE.
 REVIER.LODGE=(()=>{
-const R0=REVIER,H=R0.HAUS,D=R0.HANDEL,C=R0.KASSE,B=R0.WELTB,PR=REVIER_PREISE,$=id=>document.getElementById(id),fmt=n=>fmtD(Math.round(n)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),BASIS='test/js/lodge/';
+const R0=REVIER,H=R0.HAUS,D=R0.HANDEL,C=R0.KASSE,B=R0.WELTB,PR=REVIER_PREISE,$=id=>document.getElementById(id),fmt=n=>fmtD(Math.round(n)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),BASIS='models/lodge/';
 const STUFE=['Sockel','Wände','Dach','Innenausbau'],BRAUCHT=[[15,0,0],[0,15,0],[0,0,15],[5,5,5]],JE=20,F=.7,G=3.1,X={BASIS};
 const S=X.S={p:0,m:[0,0,0],f:0,auf:{}};let zeig=0;                              // zeig: sichtbarer Baufortschritt 0…4
 const summe=D.summe,rest=()=>S.p&&S.f<4?S.m.map(n=>Math.max(0,JE-n)):[0,0,0],fertig=()=>S.f>=4;
@@ -202,8 +202,7 @@ function wildRaus(it){const p=e.lokal(it.x,it.z),q=e.welt(clamp(p.x,-12,12),13.2
 {const _s=wkSpawnField;wkSpawnField=function(it){if(S.f&&it&&imWeg(it.x,it.z))wildRaus(it);return _s.apply(this,arguments)}}
 function allesRaus(){if(!S.f||typeof animals==='undefined')return;for(const a of animals.slice())if(a.wkDropped&&a.wkItem&&imWeg(a.wkItem.x,a.wkItem.z)){scene.remove(a.g);animals.splice(animals.indexOf(a),1);wkSpawnField(a.wkItem)}
   if(PL.onFoot&&!FZ.driving&&H.stand==null&&imWeg(PL.x,PL.z)){const p=e.welt(0,13);PL.x=p.x;PL.z=p.z}}
-// ---------- Test-Knopf: Plan und Material für die nächste Stufe ----------
-X.testMaterial=function(){if(!R0.besitz.has('guts'))return 'Erst die Gutsfelder kaufen';if(fertig())return 'Die Jagdlodge ist schon fertig';if(kann(S.f))return 'Es wird gerade gebaut';if(S.p<=S.f)S.p=S.f+1;const u=soll(S.f+1);for(let k=0;k<3;k++)S.m[k]=Math.max(S.m[k],u[k]);langT=0;D.dirty();saveSoon('lodge');return 'Plan und Material für „'+STUFE[S.f]+'“ sind da'};
+// (Test-Einschub „Lodge-Material“)
 // ===================== Spielstand =====================
 const ganz=(v,a,b)=>isFinite(v)?clamp(Math.floor(v),a,b):a;X.packen=()=>({v:1,p:S.p,m:S.m.slice(),f:S.f,auf:S.auf});
 X.laden=function(o){if(!o||typeof o!=='object'||o.v!==1)o={};S.p=ganz(+o.p||0,0,4);S.m=[0,1,2].map(k=>ganz(+(o.m&&o.m[k])||0,0,JE));S.f=ganz(+o.f||0,0,S.p);const u=soll(S.f);S.m=S.m.map((n,k)=>Math.max(n,u[k]));S.auf=o.auf&&typeof o.auf==='object'?o.auf:{};zeig=S.f;standK=palK='';langT=0;if(X.PR){X.PR.neuLesen();aufbauen()}D.dirty();allesRaus()};

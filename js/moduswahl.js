@@ -1,10 +1,9 @@
 'use strict';
-// ===================== Moduswahl mit drei Modi – NUR im Testordner =====================
-// Revier Haasenbrück (test/?revier=1, Speicher tlrevier:), Freie Jagd und Story (test/, Speicher tltest:, wechseln wie im echten Spiel über js/modi.js).
-// Jeder Modus behält Geld, Level und Spielstand für sich. Beim Seitenwechsel sagt die Adresse, wohin: test/?revier=1 oder test/?modus=frei|story.
-// Ein globaler Name: MODUSWAHL.
+// ===================== Moduswahl mit drei Modi =====================
+// Revier Haasenbrück (Seite ?revier=1), Freie Jagd und Story (Startseite, wechseln über js/modi.js). Jeder Modus behält Geld, Level und Spielstand für sich.
+// Im echten Spiel kommt die Wahl nach der Anmeldung bei jedem Öffnen. Der Seitenwechsel gibt das Ziel einmalig weiter (js/revier/start.js). Ein globaler Name: MODUSWAHL.
 const MODUSWAHL=(()=>{
-const rev=!!window.TL_REVIER,NAME={revier:'Revier Haasenbrück',frei:'Freie Jagd',story:'Story-Modus'},ordner=location.pathname.replace(/[^/]*$/,''),ziel=(/[?&]modus=(frei|story)(&|$)/.exec(location.search)||[])[1]||null;
+const rev=!!window.TL_REVIER,NAME={revier:'Revier Haasenbrück',frei:'Freie Jagd',story:'Story-Modus'},ordner=location.pathname.replace(/[^/]*$/,''),ziel=window.TL_ZIEL||null;
 const jetzt=()=>rev?'revier':TLMODUS.modus==='story'?'story':TLMODUS.modus==='frei'?'frei':null;
 const css=document.createElement('style');css.textContent=`
 #wkCarry button{min-height:44px;flex:none;white-space:nowrap}
@@ -21,12 +20,21 @@ body.optic #mwKnopf,body.drive #mwKnopf,body.wkov #mwKnopf,body.rvLeise #mwKnopf
 #tlGate .tlLink#tlmZurueck{min-height:44px}
 @media(max-height:480px){#tlGate .mwTitel{display:none}.mwGross{margin-top:4px;padding:11px 15px}.mwGross b{font-size:24px}}
 `;document.head.appendChild(css);
-const sichern=()=>{try{if(typeof started!=='undefined'&&SAVE.gateDone)saveNow('wechsel')}catch(e){console.warn('Speichern',e)}};
-function hin(m){sichern();SAVE.gateDone=false;setTimeout(()=>{location.href=ordner+(m==='revier'?'?revier=1':'?modus='+m)},80)}
+const sichern=()=>{try{if(typeof started!=='undefined'&&SAVE.gateDone)saveNow('wechsel',true)}catch(e){console.warn('Speichern',e)}};
+const merke=z=>{try{sessionStorage.setItem('treeline-weiter',JSON.stringify({z,c:SAVE.code}))}catch(e){}};
+// Seitenwechsel: erst sicher auf dem Gerät speichern, dann höchstens 6 Sekunden aufs Hochladen warten (sonst wird es beim nächsten Start nachgeholt)
+async function hin(m){
+  sichern();const seite=ordner+(m==='revier'?'?revier=1':'?modus='+m);
+  if(!SAVE.code){SAVE.gateDone=false;setTimeout(()=>{location.href=seite},80);return}   // Testordner: ohne Konto
+  if(!SAVE.gateDone&&SAVE.cur)ls.set(saveKey(SAVE.code),JSON.stringify(SAVE.cur));SAVE.gateDone=false;
+  for(const t0=Date.now();Date.now()-t0<6000&&SAVE.pending&&SAVE.status!=='offline'&&SAVE.status!=='aelter';){
+    await Promise.race([saveUpload('wechsel'),new Promise(r=>setTimeout(r,3000))]);await new Promise(r=>setTimeout(r,200))}
+  merke(m);const q=location.search.replace(/([?&])(revier|modus)=[^&]*&?/g,'$1').replace(/[?&]$/,'').replace(/^\?/,'');
+  location.href=ordner+(m==='revier'?'?revier=1'+(q?'&'+q:''):q?'?'+q:'')}
 // fertig: neuer Spielstand auf der Insel (Freie Jagd oder Story startet hier) · abbrechen: aus dem laufenden Spiel geöffnet
-TLMODUS_wahl=function(fertig,abbrechen){
+TLMODUS_wahl=function(fertig,abbrechen,zuletzt){
   if(!abbrechen&&(rev||ziel)){fertig(rev?'story':ziel);return}
-  TLMODUS.wahlOffen=true;const da=abbrechen?jetzt():null,c=m=>m===da?' mwDa':'',hier=m=>m===da?' · läuft gerade':'';
+  TLMODUS.wahlOffen=true;const da=abbrechen?jetzt():zuletzt||null,c=m=>m===da?' mwDa':'',hier=m=>m===da?(abbrechen?' · läuft gerade':' · zuletzt gespielt'):'';
   tlShow('<h2 class="mwTitel">Wie willst du jagen?</h2><p>Jeder Modus hat seinen eigenen Spielstand. Wechseln kannst du jederzeit – nichts geht verloren.</p><p class="mwJe">Geld, Level und Fahrzeuge gelten je Modus. Trophäen gelten überall.</p>'+
     '<button id="tlmRevier" class="mwGross'+c('revier')+'"><em>Empfohlen</em><b>'+NAME.revier+hier('revier')+'</b>Dein eigenes Revier auf dem Festland: erst der Jagdschein, dann Flächen kaufen, Hochsitze, Schlachthaus und Jagdlodge bauen, Wild hegen. Mit Level und Forschung.</button>'+
     '<div class="mwKlein"><button id="tlmFrei" class="'+c('frei')+'"><b>'+NAME.frei+hier('frei')+'</b>Insel. Alles ist sofort kaufbar, ohne Einführung.</button><button id="tlmStory" class="'+c('story')+'"><b>'+NAME.story+hier('story')+'</b>Insel. Jagdschein, Level und Forschung.</button></div>'+
@@ -44,8 +52,21 @@ function oeffnen(){if(!SAVE.gateDone||TLMODUS.wahlOffen)return;const s=document.
 // ---------- Knopf oben rechts ----------
 const b=document.createElement('button');b.id='mwKnopf';b.type='button';b.textContent='Modus';document.body.appendChild(b);
 for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation(),{passive:true});b.addEventListener('click',e=>{e.stopPropagation();oeffnen()});
-// Im Testordner liegt der ganze Stand unter „treeline-gast“ (testhilfen.js). Beim Wechsel Freie Jagd ↔ Story muss auch dort der neue Modus stehen, sonst lädt danach wieder der alte.
-{const _w=TLMODUS_wechsel;TLMODUS_wechsel=function(m){if(m===TLMODUS.modus||TLMODUS.wechselt)return _w.apply(this,arguments);const _a=saveApply;saveApply=function(z){saveApply=_a;const r=_a.apply(this,arguments);localStorage.setItem('treeline-gast',JSON.stringify(z));return r};return _w.apply(this,arguments)}}
-// ---------- Aus dem Revier zurück auf die Insel: gewünschten Modus einstellen ----------
-if(ziel&&!rev){const t=setInterval(()=>{if(!SAVE.gateDone||!TLMODUS.modus)return;clearInterval(t);history.replaceState(null,'',ordner);if(TLMODUS.modus!==ziel)TLMODUS_wechsel(ziel)},150)}
+// ---------- Echtes Spiel: Moduswahl bei jedem Öffnen ----------
+// Zuletzt gespielt = Modus mit der neuesten Änderungszeit; ältere Stände ohne diese Zeit: der oberste Modus.
+function zuletzt(){if(TLMODUS.neu&&!TLMODUS.modus)return null;let m=null,b=0;const a=DREI.alle();for(const k in a)if((a[k].mt||0)>b){b=a[k].mt;m=k}return m||TLMODUS.modus||'frei'}
+{const _f=tlFinish;tlFinish=function(note){
+  const args=arguments,weiter=()=>_f.apply(this,args);
+  if(!SAVE.code||TL_LATE||rev)return weiter();
+  const waehle=m=>{
+    if(m==='revier'){tlShow('<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>Revier Haasenbrück</h2><p>Wird geladen…</p>');hin('revier');return}
+    if(TLMODUS.neu&&!TLMODUS.modus){TLMODUS.neu=false;TLMODUS_start(m);weiter();return}
+    if(m!==TLMODUS.modus){tlShow('<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>'+NAME[m]+'</h2><p>Wird geladen…</p>');SAVE.gateDone=false;TLMODUS_wechsel(m);return}
+    weiter()};
+  if(ziel){const z=ziel;window.TL_ZIEL=null;return waehle(z)}
+  TLMODUS_wahl(waehle,null,zuletzt())}}
+// Jeder Wechsel zwischen Freier Jagd und Story lädt neu – das Ziel geht mit, damit nicht noch einmal gefragt wird
+{const _w=TLMODUS_wechsel;TLMODUS_wechsel=function(m){if(m!==TLMODUS.modus&&!TLMODUS.wechselt&&SAVE.code)merke(m);return _w.apply(this,arguments)}}
+// ---------- Testordner: aus dem Revier zurück auf die Insel (ohne Konto) ----------
+if(ziel&&!rev){const t=setInterval(()=>{if(SAVE.code){clearInterval(t);return}if(!SAVE.gateDone||!TLMODUS.modus)return;clearInterval(t);history.replaceState(null,'',ordner);if(TLMODUS.modus!==ziel)TLMODUS_wechsel(ziel)},150)}
 return {oeffnen,jetzt,hin,NAME}})();

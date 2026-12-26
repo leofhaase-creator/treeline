@@ -96,7 +96,7 @@ const PLAETZE=[
   {id:'handel',name:'Werkstoffhof',x:604.5,z:-508.5,w:27,d:21,dreh:-.18,eben:1},
   {id:'bauplatz',name:'Bauplatz an der Hütte',x:-85,z:98,w:15,d:12,dreh:-.08}];
 // Steht im gespeicherten Stand schon etwas (Hochsitz, Holzstapel, eigenes Schlachthaus) auf dem Platz des Werkstoffhofs, zieht der Handel um – nie der Hochsitz. Ausweichplätze liegen an derselben Straße.
-const ALTBAU=(()=>{try{const s=JSON.parse(localStorage.getItem('treeline-gast')||'null')||{},b=s.bauen||{},h=s.revier&&s.revier.h||{};return [].concat(b.obj||[],b.stapel||[],h.haus||[]).filter(o=>o&&isFinite(o.x)&&isFinite(o.z)).map(o=>[o.x,o.z])}catch(e){return []}})();
+const ALTBAU=(()=>{try{const s=window.TL_BOOT||{},b=s.bauen||{},h=s.revier&&s.revier.h||{};return [].concat(b.obj||[],b.stapel||[],h.haus||[]).filter(o=>o&&isFinite(o.x)&&isFinite(o.z)).map(o=>[o.x,o.z])}catch(e){return []}})();
 const HP=PLAETZE.find(p=>p.id==='handel');
 {const frei=([x,z,dr])=>!ALTBAU.some(o=>{const dx=o[0]-x,dz=o[1]-z,c=Math.cos(dr),s=Math.sin(dr);return Math.abs(dx*c+dz*s)<HP.w/2+3.5&&Math.abs(-dx*s+dz*c)<HP.d/2+3.5}),a=[[HP.x,HP.z,HP.dreh],[640,-515.2,-.192],[700,-527.2,-.202],[730,-533.4,-.205]].find(frei);if(a)[HP.x,HP.z,HP.dreh]=a}
 const platzAn=(x,z,m)=>{m=m||0;for(const p of PLAETZE){const dx=x-p.x,dz=z-p.z;if(Math.abs(dx)+Math.abs(dz)>90)continue;const c=Math.cos(p.dreh),s=Math.sin(p.dreh);if(Math.abs(dx*c+dz*s)<p.w/2+m&&Math.abs(-dx*s+dz*c)<p.d/2+m)return p}return null};

@@ -32,7 +32,6 @@ function waehle(L,S,x,konflikt){
   if(la&&!sa)return L;if(sa&&!la)return S;if(la&&sa&&konflikt)return S;return a>=b?L:S}
 // ---------- Änderungszeit des gerade gespielten Modus ----------
 let letzter=null,mt=0,flachT=0;
-const jetztModus=()=>REV?'revier':modusVon({spielmodus:typeof TLMODUS!=='undefined'?TLMODUS.modus:'frei'});
 function stempel(e){const b=body(e);if(letzter!==null&&b!==letzter){mt=Math.max(Date.now(),mt+1);flachT=mt}letzter=b;e.mt=mt;return e}
 {const _c=saveCollect;saveCollect=function(){
   const s=_c.apply(this,arguments);if(!SAVE.code)return s;
@@ -81,7 +80,7 @@ async function serverHolen(){
 // Vor dem Hochladen: Was haben andere Geräte inzwischen gespeichert? Liefert false, wenn der gespielte Modus woanders weitergespielt wurde.
 async function abgleich(){
   const S=await serverHolen();D.lastSync=Date.now();if(!S||!SAVE.cur)return true;
-  const m=jetztModus(),ts=teile(S),tl=teile(SAVE.cur),b=basis();
+  const m=REV?'revier':modusVon(SAVE.cur),ts=teile(S),tl=teile(SAVE.cur),b=basis();
   if(ts[m]&&zeit(ts[m])>(b[m]||0)&&(!tl[m]||body(ts[m])!==body(tl[m])))return false;
   let anders=false;const neu={};
   for(const k of ['frei','story','revier']){if(k===m){if(tl[k])neu[k]=tl[k];continue}
@@ -108,5 +107,5 @@ function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-k
   if(SAVE.pending&&SAVE.status==='ok'&&SAVE.cur!==SAVE.serverCopy)setTimeout(()=>saveUpload('nach'),400)}}
 // Alle Modus-Stände des Kontos (nur lesen, z. B. Trophäen, Jagdschein). Im Testordner ersetzt testhilfen.js diese Funktion.
 D.alle=()=>teile(REV?D.env:SAVE.cur||SAVE.base);
-D.jetzt=jetztModus;D.teile=teile;D.zusammen=zusammen;D.waehle=waehle;D.zeit=zeit;D.merken=merken;
+D.teile=teile;D.zusammen=zusammen;D.waehle=waehle;D.zeit=zeit;D.merken=merken;
 return D})();

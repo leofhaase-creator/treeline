@@ -12,7 +12,7 @@
 //   v10 = Jahreszeiten 12/2026: + monat (1–12), jahr (ab 1), wild (fester Wildbestand, wildbestand.js) – alte Stände starten im September, Jahr 1, mit neuem Startbestand
 //   v11 = Sterne & Marken 12/2026: + marken (Marken im Fernglas: {n: nächste Nummer, l: [[id, seed, nr, name, kk, t, m0, s0, erlegt, g], …]}, marken.js) – alte Stände starten ohne Marken
 //   v12 = Benannte Stücke 12/2026 (Testordner): + benannt ([[id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf, nr, name], …]: lebende benannte Stücke mit ganzer Bestandszeile, marken.js) – alte Stände starten ohne benannte Stücke
-//   v13 = Revier Haasenbrück und Wind 12/2026: + wind (Wind je Modus, wind.js), modusAblage.revier (Revier-Stand, revier/konto.js), praeparate, sitznamen
+//   v13 = Revier Haasenbrück und Wind 12/2026: + wind (Wind je Modus, wind.js), modusAblage.revier (Revier-Stand, modusstand.js), praeparate, sitznamen
 //   v7 = Fahrzeuge 09.12.2026: Carry + Truck (ausruestung.vehicles 'carry'/'truck'); Ladung gehört einem Fahrzeug: wildkammer.items[].fz und kirrung.ql[].fz ('quad'|'carry'|'truck', alte Ladung = 'quad')
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.

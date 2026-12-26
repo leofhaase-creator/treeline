@@ -19,9 +19,8 @@ function anheben(){const alt=TLMODUS.modus==='story'?TLMODUS.story:null;TLMODUS.
   st.tut=Object.assign({i:0},st.tut,{fertig:1});M.gehoben=true}
 {const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);if(s.revier&&M.da)s.revier.modus={v:1,nur:M.nur?1:undefined};return s}}
 {const _a=saveApply;saveApply=function(){const r=_a.apply(this,arguments),b=SAVE.base;try{const m=b&&b.revier&&b.revier.modus;if(m){M.da=true;M.nur=m.nur?1:0;TLMODUS.modus='story'}else if(b&&!TLMODUS.neu){M.da=true;anheben()}}catch(e){console.error('Revier-Modus laden',e)}return r}}
-// ---------- Jagdschein aus dem Story-Modus der Insel? (nur lesen, Speicher tltest:) ----------
-M.scheinDa=function(){const lies=k=>{try{return JSON.parse(localStorage['tltest:'+k]||'null')}catch(e){return null}};
-  for(const s of [lies('treeline-gast'),lies('treeline-modi')]){if(!s)continue;for(const st of [s.story,s.modusAblage&&s.modusAblage.story&&s.modusAblage.story.story])if(st&&st.tut&&st.tut.fertig)return true}return false};
+// ---------- Jagdschein aus dem Story-Modus der Insel? (aus dem Konto, nur lesen) ----------
+M.scheinDa=function(){const s=DREI.alle().story;return !!(s&&s.story&&s.story.tut&&s.story.tut.fertig)};
 const nr=id=>STUT_STEPS.findIndex(s=>s.id===id);
 {const _s=TLMODUS_start;TLMODUS_start=function(m){const r=_s.call(this,'story');M.da=true;M.nur=M.scheinDa()?1:0;if(M.nur)Object.assign(P.st().tut,{i:nr('rStart'),geborgen:1});return r}}
 {const _n=TLMODUS_nachStart;TLMODUS_nachStart=function(){if(!TLMODUS.modus||TLMODUS.modus==='frei'){TLMODUS.modus='story';if(!M.da){M.da=true;anheben()}}const r=_n.apply(this,arguments);
