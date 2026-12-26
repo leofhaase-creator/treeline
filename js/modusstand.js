@@ -30,6 +30,12 @@ function merken(env){if(!SAVE.code||!obj(env))return;const t=teile(env),b=basis(
 function waehle(L,S,x,konflikt){
   if(!L)return S;if(!S)return L;const a=zeit(L),b=zeit(S),la=a>x,sa=b>x;
   if(la&&!sa)return L;if(sa&&!la)return S;if(la&&sa&&konflikt)return S;return a>=b?L:S}
+// ---------- Eigene Sicherung des Reviers im Gerät: eine ältere Fassung (noch offener Tab) kennt diesen Schlüssel nicht und fasst ihn nie an ----------
+const sKey=()=>'treeline-revier:'+SAVE.code;
+function sichern(env){const e=env&&env.modusAblage&&env.modusAblage.revier;if(!SAVE.code||!obj(e))return;const a=ls.json(sKey());if(!obj(a)||zeit(e)>=zeit(a))ls.set(sKey(),JSON.stringify(e))}
+// Sicherung neuer als der Konto-Stand (oder Revier fehlt dort)? Dann die Sicherung nehmen.
+function ergaenzen(env){const a=SAVE.code&&ls.json(sKey());if(!obj(env)||!obj(a))return env;const e=env.modusAblage&&env.modusAblage.revier;
+  if(obj(e)&&zeit(e)>=zeit(a))return env;return Object.assign({},env,{modusAblage:Object.assign({},env.modusAblage,{revier:a})})}
 // ---------- Änderungszeit des gerade gespielten Modus ----------
 let letzter=null,mt=0,flachT=0;
 function stempel(e){const b=body(e);if(letzter!==null&&b!==letzter){mt=Math.max(Date.now(),mt+1);flachT=mt}letzter=b;e.mt=mt;return e}
@@ -38,7 +44,7 @@ function stempel(e){const b=body(e);if(letzter!==null&&b!==letzter){mt=Math.max(
   if(!REV){stempel(s);return s}
   if(!D.env)return s;
   delete s.modusAblage;stempel(s);s.t=flachT||s.t||0;s.mk=s.t;
-  const env=klon(D.env);env.v=Math.max(SAVE_V,env.v||0);if(!obj(env.modusAblage))env.modusAblage={};env.modusAblage.revier=s;return env}}
+  const env=klon(D.env);env.v=Math.max(SAVE_V,env.v||0);if(!obj(env.modusAblage))env.modusAblage={};env.modusAblage.revier=s;sichern(env);return env}}
 // ---------- Stand ins Spiel: Revier auspacken ----------
 function neuesRevier(){const s=saveMigrate({v:1,keys:{}});
   s.einstellungen=Object.assign({},cfg,{weapon:'r308',glass:'g8',stock:'holz',map:'insel'});
@@ -47,7 +53,7 @@ function neuesRevier(){const s=saveMigrate({v:1,keys:{}});
 {const _a=saveApply;saveApply=function(env){
   if(!SAVE.code){return _a.apply(this,arguments)}
   if(!REV){const r=_a.apply(this,arguments);mt=(SAVE.base&&SAVE.base.mt)||0;flachT=(SAVE.base&&SAVE.base.t)||0;letzter=null;return r}
-  env=saveMigrate(klon(env));D.env=env;
+  env=saveMigrate(klon(ergaenzen(env)));D.env=env;
   let f=obj(env.modusAblage)&&env.modusAblage.revier;D.neuesRevier=!f;
   if(f)f=klon(f);else{f=neuesRevier();TLMODUS.neu=true}
   mt=f.mt||0;flachT=f.t||0;letzter=null;
@@ -66,14 +72,15 @@ async function serverHolen(){
 {const _p=savePickNewest;savePickNewest=function(server,serverT){
   if(!SAVE.code)return _p.apply(this,arguments);
   if(typeof server==='string'){try{server=JSON.parse(server)}catch(e){return _p.apply(this,arguments)}}
-  const local=ls.json(saveKey(SAVE.code));
+  let local=ls.json(saveKey(SAVE.code));if(obj(local))local=ergaenzen(local);
   if(!obj(server)||!Object.keys(server).length||!obj(local)||'unlesbar' in server){
-    const r=_p.call(this,server,serverT);if(r.from==='server')merken(r.s);return r}
+    const r=_p.call(this,server,serverT);if(r.s&&r.from==='server'){merken(r.s);const e=ergaenzen(r.s);if(e!==r.s){e.t=(r.s.t||0)+1;e.mk=e.t;SAVE.pending=true;r.s=e;r.from='geraet';ls.set(saveKey(SAVE.code),JSON.stringify(e))}}
+    if(r.s)sichern(r.s);return r}
   const L=saveMigrate(klon(local)),S=saveMigrate(klon(server));S.t=Math.max(serverT||0,S.t||0);
   const konflikt=!!ls.get('treeline-konflikt:'+SAVE.code);ls.del('treeline-konflikt:'+SAVE.code);
   const tl=teile(L),ts=teile(S),b=basis(),neu={};let vomGeraet=false;
   for(const k of ['frei','story','revier']){const e=waehle(tl[k],ts[k],b[k]||0,konflikt);if(!e)continue;neu[k]=e;if(!ts[k]||(e===tl[k]&&body(e)!==body(ts[k])))vomGeraet=true}
-  merken(S);
+  merken(S);if(neu.revier)sichern({modusAblage:{revier:neu.revier}});
   if(!vomGeraet){ls.set(saveKey(SAVE.code),JSON.stringify(S));return {s:S,from:'server'}}
   const oben=modusVon((L.t||0)>S.t?L:S),m=zusammen(oben,neu,S);m.t=Math.max(L.t||0,S.t)+1;m.mk=m.t;SAVE.pending=true;
   ls.set(saveKey(SAVE.code),JSON.stringify(m));return {s:m,from:'geraet'}}}
@@ -89,7 +96,7 @@ async function abgleich(){
   if(!anders&&(S.t||0)<(SAVE.cur.t||0))return true;
   const env=zusammen(oben,neu,SAVE.cur);env.t=Math.max(Date.now(),(S.t||0)+1,(SAVE.cur.t||0)+1);env.mk=env.t;env.v=Math.max(SAVE_V,S.v||0,env.v||0);
   if(REV)D.env=env;else if(typeof TLMODUS!=='undefined')TLMODUS.ablage=klon(env.modusAblage);
-  SAVE.cur=env;SAVE.lastBody=saveBody(env);ls.set(saveKey(SAVE.code),JSON.stringify(env));return true}
+  SAVE.cur=env;SAVE.lastBody=saveBody(env);ls.set(saveKey(SAVE.code),JSON.stringify(env));sichern(env);return true}
 let laeuft=false;
 function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-konflikt:'+SAVE.code,'1');
   if(!SAVE.olderWarned){SAVE.olderWarned=true;try{msg('Auf einem anderen Gerät wurde später gespielt – dieser Stand wird nicht hochgeladen. Zum Holen: Einstellungen → Abmelden und neu anmelden.',6)}catch(e){}}saveStatusRender()}
@@ -105,6 +112,8 @@ function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-k
     else if(SAVE.status==='fehler'&&JSON.stringify(s).length>290000)try{msg('Spielstand zu groß für das Konto – er bleibt auf diesem Gerät gespeichert',5)}catch(e){}
   }finally{laeuft=false}
   if(SAVE.pending&&SAVE.status==='ok'&&SAVE.cur!==SAVE.serverCopy)setTimeout(()=>saveUpload('nach'),400)}}
+{const _l=saveLogout;saveLogout=async function(){const code=SAVE.code,u=await _l.apply(this,arguments);if(!u&&code){ls.del('treeline-revier:'+code);ls.del('treeline-sync:'+code)}
+  for(const k of SAVE_LEGACY.concat('treeline-modi'))if(k!=='ansitz-tut1'){ls.del(k);ls.del('tlr:'+k)}return u}}
 // Alle Modus-Stände des Kontos (nur lesen, z. B. Trophäen, Jagdschein). Im Testordner ersetzt testhilfen.js diese Funktion.
 D.alle=()=>teile(REV?D.env:SAVE.cur||SAVE.base);
 D.teile=teile;D.zusammen=zusammen;D.waehle=waehle;D.zeit=zeit;D.merken=merken;
