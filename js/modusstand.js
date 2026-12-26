@@ -105,11 +105,17 @@ function andererWar(){SAVE.status='aelter';SAVE.pending=false;ls.set('treeline-k
   laeuft=true;
   try{
     // Seite geht zu und eben erst abgeglichen: direkt senden, für eine Rückfrage bleibt keine Zeit
-    const eilig=document.visibilityState==='hidden'&&Date.now()-D.lastSync<150000;
-    if(!eilig){let ok=true;try{ok=await abgleich()}catch(e){/* ohne Netz: das Hochladen meldet es */}if(!ok){andererWar();return}}
-    const s=SAVE.cur;await _u.call(this,why);
-    if(SAVE.serverCopy===s){merken(s);D.lastSync=Date.now()}
-    else if(SAVE.status==='fehler'&&JSON.stringify(s).length>290000)try{msg('Spielstand zu groß für das Konto – er bleibt auf diesem Gerät gespeichert',5)}catch(e){}
+    let eilig=document.visibilityState==='hidden'&&Date.now()-D.lastSync<150000;
+    // Lehnt der Server als „älter“ ab, hat ein anderes Gerät zwischen Abgleich und Hochladen gespeichert: neu abgleichen und noch einmal.
+    // Gesperrt wird nur, wenn der Abgleich sagt, dass derselbe Modus woanders weitergespielt wurde.
+    for(let n=0;n<4;n++){
+      if(!eilig){let ok=true;try{ok=await abgleich()}catch(e){/* ohne Netz: das Hochladen meldet es */}if(!ok){andererWar();return}}
+      const s=SAVE.cur,gewarnt=SAVE.olderWarned;SAVE.olderWarned=true;
+      try{await _u.call(this,why)}finally{SAVE.olderWarned=gewarnt}
+      if(SAVE.status==='aelter'){ls.del('treeline-konflikt:'+SAVE.code);SAVE.status='';SAVE.pending=true;eilig=false;continue}
+      if(SAVE.serverCopy===s){merken(s);D.lastSync=Date.now()}
+      else if(SAVE.status==='fehler'&&JSON.stringify(s).length>290000)try{msg('Spielstand zu groß für das Konto – er bleibt auf diesem Gerät gespeichert',5)}catch(e){}
+      break}
   }finally{laeuft=false}
   if(SAVE.pending&&SAVE.status==='ok'&&SAVE.cur!==SAVE.serverCopy)setTimeout(()=>saveUpload('nach'),400)}}
 {const _l=saveLogout;saveLogout=async function(){const code=SAVE.code,u=await _l.apply(this,arguments);if(!u&&code){ls.del('treeline-revier:'+code);ls.del('treeline-sync:'+code)}

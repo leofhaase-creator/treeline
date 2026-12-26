@@ -9,5 +9,9 @@ const H=require('./h.js'),{W}=H;
       await pg.q(`SH.money=${g};shopSave();saveNow("p",true)`);const t0=Date.now();await W(1000);
       for(let i=0;i<120&&await pg.q('SAVE.pending||SAVE.uploading');i++)await W(1000);
       console.log('nach',(Date.now()-t0)/1000,'s');await zust(n,pg)}
+    // Wettlauf erzwingen: der Server lehnt einmal als „älter“ ab → das Gerät darf nicht gesperrt bleiben
+    await B.pg.q("{const _k=kontoRpc;let einmal=1;kontoRpc=async function(f,a){if(einmal&&f==='treeline_konto_speichern'){einmal=0;return {ok:false,fehler:'aelter'}}return _k.apply(this,arguments)}}");
+    await B.pg.q('SH.money=28000;shopSave();saveNow("p",true)');await W(1000);for(let i=0;i<120&&await B.pg.q('SAVE.pending||SAVE.uploading');i++)await W(1000);
+    await zust('Wettlauf B',B.pg);
   }catch(e){console.log('FEHLER',e.message)}
   console.log(A.pg.fehler().concat(B.pg.fehler()).slice(0,5));await b.close()})();
