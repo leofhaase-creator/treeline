@@ -12,11 +12,12 @@
 //   v10 = Jahreszeiten 12/2026: + monat (1–12), jahr (ab 1), wild (fester Wildbestand, wildbestand.js) – alte Stände starten im September, Jahr 1, mit neuem Startbestand
 //   v11 = Sterne & Marken 12/2026: + marken (Marken im Fernglas: {n: nächste Nummer, l: [[id, seed, nr, name, kk, t, m0, s0, erlegt, g], …]}, marken.js) – alte Stände starten ohne Marken
 //   v12 = Benannte Stücke 12/2026 (Testordner): + benannt ([[id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf, nr, name], …]: lebende benannte Stücke mit ganzer Bestandszeile, marken.js) – alte Stände starten ohne benannte Stücke
+//   v13 = Revier Haasenbrück und Wind 12/2026: + wind (Wind je Modus, wind.js), modusAblage.revier (Revier-Stand, revier/konto.js), praeparate, sitznamen
 //   v7 = Fahrzeuge 09.12.2026: Carry + Truck (ausruestung.vehicles 'carry'/'truck'); Ladung gehört einem Fahrzeug: wildkammer.items[].fz und kirrung.ql[].fz ('quad'|'carry'|'truck', alte Ladung = 'quad')
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=12;
+const SAVE_V=13;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
 // Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server, nur localhost) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
@@ -136,8 +137,15 @@ const SAVE_MIGR={
   11:o=>{const n=Object.assign({},o,{v:12});if(!('benannt' in n))n.benannt=null;
     if(n.modusAblage&&typeof n.modusAblage==='object'&&!Array.isArray(n.modusAblage)){n.modusAblage=Object.assign({},n.modusAblage);
       for(const k of Object.keys(n.modusAblage)){const x=n.modusAblage[k];if(x&&typeof x==='object'&&!Array.isArray(x)&&!('benannt' in x))n.modusAblage[k]=Object.assign({},x,{benannt:null})}}
+    return n},
+  // v13 (Revier und Wind 12/2026): neues Feld wind (null = neuer Wind beim Start). Nur dazu, nichts wird verändert; mehrfaches Ausführen ist harmlos.
+  12:o=>{const n=Object.assign({},o,{v:13});if(!('wind' in n))n.wind=null;
+    if(n.modusAblage&&typeof n.modusAblage==='object'&&!Array.isArray(n.modusAblage)){n.modusAblage=Object.assign({},n.modusAblage);
+      for(const k of Object.keys(n.modusAblage)){const x=n.modusAblage[k];if(x&&typeof x==='object'&&!Array.isArray(x)&&!('wind' in x))n.modusAblage[k]=Object.assign({},x,{wind:null})}}
     return n}
 };
+// Wind (v13): nur ein vollständiger Zahlen-Satz bleibt, sonst null (wind.js würfelt dann neu)
+function saveWind(w){return w&&typeof w==='object'&&['t','h','c','z','r','v','vz'].every(k=>typeof w[k]==='number'&&isFinite(w[k]))?w:null}
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}
 function saveMigrate(o){
@@ -213,6 +221,7 @@ function saveNormalize(s){
   if(!s.wild||typeof s.wild!=='object'||Array.isArray(s.wild)||!Array.isArray(s.wild.l))s.wild=null;
   s.marken=saveMarken(s.marken);
   s.benannt=saveBenannt(s.benannt);
+  s.wind=saveWind(s.wind);
   if(s.sicherung!=null&&!Array.isArray(s.sicherung))s.sicherung=[s.sicherung];
   s.t=num(s.t,0);return s;
 }
