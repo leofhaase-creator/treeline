@@ -31,10 +31,11 @@ function grund(k) {
   const by = k.knochen[K.BONES.indexOf('brust')].h[1];
   const wahl = []; for (let i = 0; i < K.NB; i++) if (Math.abs(P[i][0]) < .17 && P[i][1] > by - .3 && P[i][1] < by + .18 && N[i][2] > .2) wahl.push(i);
   let Q = P.slice();
-  for (let it = 0; it < 14; it++) { const R = Q.slice(); for (const i of wahl) { const m = [0, 0, 0]; for (const j of nb[i]) for (let c = 0; c < 3; c++) m[c] += Q[j][c] / nb[i].size; R[i] = M.lerp(Q[i], m, .65); } Q = R; }
+  for (let it = 0; it < (k.sex === 'f' ? 90 : 25); it++) { const R = Q.slice(); for (const i of wahl) { const m = [0, 0, 0]; for (const j of nb[i]) for (let c = 0; c < 3; c++) m[c] += Q[j][c] / nb[i].size; R[i] = M.lerp(Q[i], m, .65); } Q = R; }
   return { P: Q, N: normalen(Q, F), F, W, roh: P };
 }
 const gew = (W, namen) => namen.reduce((t, n) => t + (W[BI(n)] || 0), 0);
+const mix = (a, b, t) => a + (b - a) * t;
 const top4 = o => { const a = Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 4), s = a.reduce((t, x) => t + x[1], 0) || 1; return a.map(([b, g]) => [+b, g / s]); };
 
 // Teil der Körperfläche, in dem feld(i) >= 0 ist, sauber an der Null-Linie abgeschnitten
@@ -90,6 +91,55 @@ function schale(G, o) {
       return r;
     });
   }
+  let mantel = null;
+  if (o.huelle != null) {
+    // Rumpfteil als glatter Mantel: Radius je Richtung und Höhe, nach außen aufgefüllt und weich gezeichnet.
+    // So folgt der Stoff keiner Körperform (Brust, Nabel, Hosentaschen), sondern fällt wie Kleidung.
+    const NA = 40, DY = .02, y0 = o.huelle - .2, NY = 34;
+    const rumpfI = P.map((p, i) => i).filter(i => !o.arm(S.W[i]) && S.P[i][1] < o.huelle + .5);
+    const winkel = p => Math.atan2(p[0], p[2] - o.mz), radius = p => Math.hypot(p[0], p[2] - o.mz);
+    let R = o.mantel;
+    if (!R && rumpfI.length) {
+    R = Array.from({ length: NY }, () => new Array(NA).fill(0));
+    for (const i of rumpfI) {
+      const p = P[i], a = Math.round(winkel(p) / (2 * Math.PI) * NA + NA) % NA, y = Math.max(0, Math.min(NY - 1, Math.round((p[1] - y0) / DY)));
+      R[y][a] = Math.max(R[y][a], radius(p));
+    }
+    for (const z of R) { // Lücken ringsum füllen
+      if (!z.some(v => v)) continue;
+      const c = z.slice();
+      for (let a = 0; a < NA; a++) if (!c[a]) { let l = 1, r = 1; while (!c[(a - l + NA) % NA]) l++; while (!c[(a + r) % NA]) r++; z[a] = (c[(a - l + NA) % NA] * r + c[(a + r) % NA] * l) / (l + r); }
+    }
+    for (let y = 0; y < NY; y++) if (!R[y].some(v => v)) { let n = y; while (n < NY && !R[n].some(v => v)) n++; R[y] = (R[n] || R[y - 1]).slice(); }
+
+    const je = f => R.map((z, y) => z.map((v, a) => f(y, a, (dy, da) => R[Math.max(0, Math.min(NY - 1, y + dy))][(a + da + NA) % NA])));
+    R = je((y, a, g) => Math.max(g(0, 0), g(1, 0), g(2, 0) - .006, g(-1, 0) - .004, g(0, 1) - .003, g(0, -1) - .003));
+    for (let y = NY - 2; y >= 0; y--) for (let a = 0; a < NA; a++) R[y][a] = Math.max(R[y][a], R[y + 1][a] - .0055); // Stoff fällt von oben
+    for (let it = 0; it < 6; it++) R = je((y, a, g) => g(0, 0) * .28 + (g(1, 0) + g(-1, 0) + g(0, 1) + g(0, -1)) * .18);
+    }
+    mantel = R;
+    const lies = p => {
+      const fa = winkel(p) / (2 * Math.PI) * NA + NA, fy = Math.max(0, Math.min(NY - 1.001, (p[1] - y0) / DY)), a = Math.floor(fa) % NA, y = Math.floor(fy), u = fa % 1, v = fy % 1;
+      return mix(mix(R[y][a], R[y][(a + 1) % NA], u), mix(R[y + 1][a], R[y + 1][(a + 1) % NA], u), v);
+    };
+    for (const i of (R ? rumpfI : [])) {
+      const p = P[i], l = radius(p) || 1, w = M.stufe(o.huelle + .46 - S.P[i][1], 0, .09);
+      const zu = .004 + .008 * M.stufe(o.huelle + .05 - p[1], 0, .08) + (o.dick || 0);
+      const r = mix(l, Math.max(l - .006, lies(p) + zu), w);
+      P[i] = [p[0] / l * r, p[1], o.mz + (p[2] - o.mz) / l * r];
+    }
+    // Gewichte unterhalb der Taille glatt vorgeben: vorn folgt der Saum dem Oberschenkel stärker als hinten
+    S.W = S.W.map((w, i) => {
+      if (o.arm(w)) return w;
+      const q = S.P[i], t = M.stufe(o.huelle + .03 - q[1], 0, .13);
+      if (t <= 0) return w;
+      const vorn = M.stufe(P[i][2] - o.mz + .06, 0, .12), s = .34 + .48 * vorn, li = M.stufe(P[i][0] + .07, 0, .14);
+      const m = {}; for (const b in w) m[b] = w[b] * (1 - t);
+      const add = (b, g) => { m[b] = (m[b] || 0) + g; };
+      add(BI('becken'), t * (1 - s)); add(BI('L_oberschenkel'), t * s * li); add(BI('R_oberschenkel'), t * s * (1 - li));
+      return m;
+    });
+  }
   let n = normalen(P, S.F);
   if (o.falte) P = P.map((p, i) => M.add(p, M.mul(n[i], Math.max(0, o.falte(S.P[i], S.W[i], n[i])))));
   n = normalen(P, S.F);
@@ -102,7 +152,7 @@ function schale(G, o) {
     const innen = i => { if (neu.has(i)) return neu.get(i); const tief = o.kante === true ? off[i] * .75 : o.kante; const j = net.v(M.sub(P[i], M.mul(n[i], tief)), n[i], net.w[i], [net.a[i][0], 80, 255, net.a[i][3]], net.bid[i]); neu.set(i, j); return j; };
     for (const [a, b] of raender(S)) { const x = innen(a), y = innen(b); net.q(b, a, x, y, o.detail); }
   }
-  net.schale = { S, P, n, off };
+  net.schale = { S, P, n, off, mantel };
   return net;
 }
 

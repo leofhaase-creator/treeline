@@ -168,6 +168,7 @@ const FIGUR = (() => {
     const h = mats.haut.userData.uni;
     h.uHaut.value.copy(lin(P.haut[a.haut])); h.uLippe.value.copy(lin(P.lippe[a.haut])); h.uHaar.value.copy(lin(P.haarfarbe[a.haarfarbe][1]));
     h.uStoppel.value = a.geschlecht === 'm' ? [0.12, 1, 1, .6][a.bart] : 0;
+    mats.kleid.userData.uni.uBand.value = F.basis.kopf.maske.becken;
     mats.kleid.userData.uni.uHaar.value.copy(lin(P.haarfarbe[a.haarfarbe][1]));
     mats.auge.userData.uni.uIris.value.copy(lin(P.iris[(a.gesicht + (a.haut === 2 ? 0 : 0)) % 3]));
     if (a.haut === 2) mats.auge.userData.uni.uIris.value.copy(lin(P.iris[0]));

@@ -92,9 +92,9 @@ function alle(k) {
   // ======================= Jacken =======================
   const jacken = {
     wolle: { stoff: S.wolle, off: .009, hem: -.005, falte: 1, kragen: 'rund' },
-    loden: { stoff: S.loden, off: .017, hem: -.095, falte: .7, kragen: 'um', leiste: true, knopf: true, taschen: [[.075, .02, .115, .12], [.075, .33, .08, .08]] },
-    regen: { stoff: S.regen, off: .016, hem: -.10, falte: 1.3, kragen: 'hoch', leiste: true, kapuze: true, taschen: [[.085, .06, .09, .13]] },
-    tarn: { stoff: S.wald, off: .016, hem: -.08, falte: 1.1, kragen: 'um', leiste: true, taschen: [[.082, .035, .11, .13], [.078, .31, .095, .11]] },
+    loden: { stoff: S.loden, off: .017, hem: -.07, falte: .7, kragen: 'um', leiste: true, knopf: true, taschen: [[.075, .02, .115, .12], [.075, .33, .08, .08]] },
+    regen: { stoff: S.regen, off: .016, hem: -.078, falte: 1.3, kragen: 'hoch', leiste: true, kapuze: true, taschen: [[.085, .06, .09, .13]] },
+    tarn: { stoff: S.wald, off: .016, hem: -.065, falte: 1.1, kragen: 'um', leiste: true, taschen: [[.082, .035, .11, .13], [.078, .31, .095, .11]] },
     warn: { stoff: S.warn, off: .018, hem: -.04, falte: .8, kragen: 'hoch', leiste: true, reflex: true, taschen: [[.08, .05, .10, .10]] }
   };
   const kragenC = [0, hals[1] - (sex === 'm' ? .012 : .008), hals[2]], kragenN = M.norm([0, 1, .5]);
@@ -136,13 +136,15 @@ function alle(k) {
       }
       return Math.min(d, .0255);
     };
-    const basis = { feld, abstand: weit, stoff: j.stoff, falte, naht, glatt: 14, halt: .85, kante: true };
+    const basis = { feld, abstand: weit, stoff: j.stoff, falte, naht, glatt: 14, halt: .85, kante: true, huelle: becken + .05, mz: hals[2] - .01, arm: W => armW(W) > .4,
+      // Reflexband an den Ärmeln der Warnjacke (im Shader gezeichnet)
+      maske: name === 'warn' ? (p, W) => (unterarm(W) > .5 && Math.abs(-handweg(p, W) - .12) < .026 ? 255 : 0) : null };
     const net = schale(G, basis);
     const P = net.schale;
     // Punkt auf der Jacke vorn bei (x,y)
-    const vorn = (x, y) => { let z = vornZ(x, y), b = null, bd = 1e9; for (let i = 0; i < P.P.length; i++) { const q = P.P[i]; if (q[2] < hals[2]) continue; const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd) { bd = d; b = q; } } return Math.max(z + j.off, b ? b[2] : z); };
+    const vorn = (x, y) => { let z = vornZ(x, y), b = null, bd = 1e9; for (let i = 0; i < P.P.length; i++) { const q = P.P[i]; if (q[2] < hals[2]) continue; const d = (q[0] - x) ** 2 + (q[1] - y) ** 2; if (d < bd) { bd = d; b = q; } } return Math.max(z + j.off, b ? b[2] : z) + .004; };
     // Bündchen an Saum und Ärmeln
-    const band = (zus, breit, dick, ton, stoff) => net.dazu(schale(G, Object.assign({}, basis, { feld: i => Math.min(feld(i), breit - zus(i)), abstand: (p, W) => weit(p, W) + dick, falte: null, naht: null, ton: () => ton, stoff: stoff || j.stoff, kante: .004, glatt: 8, detail: false })));
+    const band = (zus, breit, dick, ton, stoff) => net.dazu(schale(G, Object.assign({}, basis, { feld: i => Math.min(feld(i), breit - zus(i)), abstand: (p, W) => weit(p, W) + dick, falte: null, naht: null, ton: () => ton, stoff: stoff || j.stoff, kante: .004, glatt: 8, detail: false, mantel: P.mantel, dick })));
     band(i => armW(G.W[i]) < .5 ? G.P[i][1] - hem : 1, .05, .0035, name === 'wolle' ? 60 : 105);
     band(i => unterarm(G.W[i]) > .5 ? -handweg(G.P[i], G.W[i]) - .012 : 1, name === 'wolle' ? .065 : .04, .004, name === 'wolle' ? 60 : 105);
     // Kragen: vom Halsausschnitt aus
@@ -180,9 +182,6 @@ function alle(k) {
       net.dazu(schale(G, Object.assign({}, basis, { feld: kasten(yc + h / 2 - .008, b / 2 + .004, .017), abstand: (p, W) => weit(p, W) + .0105, falte: null, naht: null, ton: () => 106, kante: .004, glatt: 6, detail: true })));
       if (name !== 'regen') net.dazu(scheibe([s * x, yc + h / 2 - .014, vorn(s * x, yc + h / 2 - .014) + .0115], [s * .1, 0, 1], .007, .004, name === 'warn' ? S.plastik : S.metall, naechste(G, q => G.P[q][2] > hals[2] && armW(G.W[q]) < .3), 7));
     }
-    if (j.reflex) for (const [y0, arm] of [[becken + .07, 0], [becken + .17, 0], [0, 1]]) net.dazu(schale(G, Object.assign({}, basis, {
-      feld: i => { const p = G.P[i], W = G.W[i]; if (arm) { if (unterarm(W) < .5) return -1; const d = -handweg(p, W) - .1; return Math.min(d, .05 - d); } return armW(W) > .4 ? -1 : Math.min(feld(i), p[1] - y0, y0 + .05 - p[1]); },
-      abstand: (p, W) => weit(p, W) + .006, falte: null, naht: null, stoff: S.reflex, kante: .003, glatt: 10 })));
     // Kapuze, liegt im Nacken
     if (j.kapuze) {
       const c = [0, hals[1] - .1];

@@ -39,7 +39,7 @@ float fb(vec3 p){return rs(p)*.57+rs(p*2.13+7.1)*.29+rs(p*4.37+3.3)*.14;}
 
   // ---------- Kleidung und Haar ----------
   const KLEID = `
-uniform vec3 uHaar; uniform vec3 uFarbe[21]; uniform float uNass;
+uniform vec3 uHaar; uniform vec3 uFarbe[21]; uniform float uNass; uniform float uBand;
 // verschwindet fein gemustertes aus der Ferne, statt zu flimmern
 float fein(float f){ return clamp(1.35-length(fwidth(vRest))*f*1.6,0.,1.); }
 vec3 tarnWald(vec3 p){
@@ -85,6 +85,9 @@ vec3 tarnSchnee(vec3 p){
  } else if(st==4){ gC=tarnWald(p); gR=.93; gH=.0005*rs(p*230.)*fein(230.)+.0012*rs(p*48.);
  } else if(st==5){ gC=tarnSchnee(p); gR=.82; gH=.0004*rs(p*230.)*fein(230.)+.0012*rs(p*48.);
  } else if(st==6){ gC=F(6)*(.93+.14*rs(p*180.)); gR=.72; gH=.0005*sin(u*6.2831/.004)*sin(v*6.2831/.004)*fein(250.)+.001*rs(p*40.);
+  // Reflexstreifen: zwei um den Rumpf, je einer um die Unterarme
+  float a=p.y-uBand; float band=max(step(abs(a-.085),.024),step(abs(a-.175),.024))*step(abs(p.x),.21); band=max(band,step(.5,vAt.w));
+  if(band>.5){ gC=vec3(.6,.62,.64)*(.9+.2*rs(p*700.)*fein(700.)); gR=.24; gM=.55; gH*=.3; gGlanz=1.; ton=1.; }
  } else if(st==7){ // Jeans: Köper schräg, an Knien und Vorderseite heller
   float k=sin((u+v)*6.2831/.0042); float hell=smoothstep(.45,.85,fb(p*vec3(14.,5.,14.)))*smoothstep(-.1,.8,n.z);
   gC=F(7)*(.86+.16*k*fein(240.)+.2*rs(vec3(u*520.,v*60.,p.z*40.)))*(1.+.42*hell); gR=.88; gH=.00045*k*fein(240.);
@@ -95,7 +98,7 @@ vec3 tarnSchnee(vec3 p){
   float s=abs(sin(v*3.1416/.034));
   gC=F(10)*(.9+.16*rs(p*120.)); gR=.62; gH=.0028*pow(s,.35)+.0002*rs(p*400.)*fein(400.);
  } else if(st==11){ gC=F(11)*(.94+.1*rs(p*20.))*(1.-.0); gR=.24; gH=.0006*rs(p*55.); gGlanz=1.;
-  if(p.y<.09) gC=mix(gC,vec3(.11,.09,.06),.55*smoothstep(.48,.66,fb(p*40.)));
+  if(p.y<.05) gC=mix(gC,vec3(.11,.09,.06),.35*smoothstep(.5,.75,fb(p*70.))*(1.-smoothstep(.02,.05,p.y)));
  } else if(st==12){ float a=rs(p*330.); gC=F(12)*(.85+.3*a)*(.92+.16*rs(p*30.)); gR=1.; gH=.0005*a*fein(330.);
  } else if(st==13){ // Haar: Strähnen in Wuchsrichtung, äußere Lagen durchbrochen
   float lage=vAt.w*255.;
@@ -128,7 +131,7 @@ vec3 tarnSchnee(vec3 p){
 `;
   function kleid() {
     const farben = ['#888888', '#4a5138', '#4d5535', '#1f3b44', '#000000', '#000000', '#e86414', '#27374f', '#4a4636', '#4a2d18', '#2b2f33', '#203322', '#3b3a2c', '#000000', '#8d7a5a', '#cccccc', '#55502f', '#000000', '#000000', '#000000', '#233238'].map(c => new THREE.Color(c).convertSRGBToLinear());
-    const uni = { uHaar: { value: new THREE.Color('#3a2417') }, uFarbe: { value: farben }, uNass: { value: 0 } };
+    const uni = { uHaar: { value: new THREE.Color('#3a2417') }, uFarbe: { value: farben }, uNass: { value: 0 }, uBand: { value: .97 } };
     const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, envMapIntensity: .6 });
     einbau(mat, uni, { kopf: KLEID, farbe: KLEID_F }, 'figur-kleid');
     mat.userData.uni = uni;
