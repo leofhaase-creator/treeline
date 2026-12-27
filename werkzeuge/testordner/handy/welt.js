@@ -9,7 +9,7 @@ scene.background=new THREE.Color();scene.fog=new THREE.Fog(0xffffff,50,170);
 const himmel=new THREE.HemisphereLight(0xffffff,0x4d5236,.8),sonne=new THREE.DirectionalLight(0xfff0d8,.8);sonne.position.set(30,50,25);scene.add(himmel,sonne);
 const PL={x:0,z:30,yaw:0,pitch:-.03,sitz:false},SITZ={x:6,z:33};
 // ---------- Wald ----------
-const z=Q.zufall('lichtung'),staemme=[],kronen=[];
+const z=Q.zufall('lichtung'),staemme=[],kronen=[],kisten=[];   // verdecken die Sicht auf Wild
 const frei=(x,zz)=>(x/27)**2+((zz+14)/58)**2<1;
 function boden(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#5d6b37';x.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){x.fillStyle=`hsla(${60+z()*40},${22+z()*25}%,${18+z()*24}%,.5)`;x.fillRect(z()*256,z()*256,1+z()*2,2+z()*4)}
@@ -35,14 +35,16 @@ function sitzBauen(){const m=new THREE.MeshLambertMaterial({color:0x7a5c3c}),d=n
   for(const x of [-.7,.7])for(const zz of [-.7,.7])k(.13,3.1,.13,x,1.55,zz,d);
   k(1.7,.1,1.7,0,3.1,0);k(1.7,.8,.07,0,3.55,.82);for(const x of [-.82,.82])k(.07,.8,1.7,x,3.55,0);k(1.7,.45,.07,0,3.38,-.82);k(2,.1,2,0,5.3,0,d);
   for(const x of [-.8,.8])for(const zz of [-.8,.8])k(.09,1.4,.09,x,4.6,zz,d);for(let i=0;i<9;i++)k(.6,.05,.08,0,.35+i*.32,1.05+(8-i)*.04);
-  hochsitz.position.set(SITZ.x,0,SITZ.z);scene.add(hochsitz)}
+  hochsitz.position.set(SITZ.x,0,SITZ.z);scene.add(hochsitz);hochsitz.updateMatrixWorld(true);hochsitz.children.forEach(q=>kisten.push(new THREE.Box3().setFromObject(q)))}
 wald();buesche();gras();sitzBauen();
 // Erkennungszeichen an den vier Kamera-Standorten: Eiche, Suhle, Salzlecke, Feldzaun mit Korn
 function orte(){const m=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
-  const t=(g,mt,x,y,zz,ry)=>{const q=new THREE.Mesh(g,mt);q.position.set(x,y,zz);if(ry)q.rotation.y=ry;scene.add(q);return q};
-  const eiche=m(0x6a5038);t(new THREE.CylinderGeometry(.42,.6,4,10),eiche,-25.5,2,-23.5);for(const [x,y,zz,r] of [[-25.5,4.8,-23.5,2],[-24.4,4.2,-22.4,1.3],[-26.6,4.4,-24.8,1.4]])t(new THREE.IcosahedronGeometry(r,1),m(0x5a6a24),x,y,zz);
-  t(new THREE.CircleGeometry(2.6,22),m(0x3a2b1c),23.4,.012,-38.4).rotation.x=-Math.PI/2;t(new THREE.CircleGeometry(1.4,18),m(0x55606a),23.8,.02,-38.6).rotation.x=-Math.PI/2;
-  t(new THREE.CylinderGeometry(.09,.11,1.1,8),m(0x8a6a48),-22.6,.55,15.4);t(new THREE.BoxGeometry(.22,.2,.22),m(0x9a8578),-22.6,1.2,15.4,.4);
+  const t=(g,mt,x,y,zz,ry)=>{const q=new THREE.Mesh(g,mt);q.position.set(x,y,zz);if(ry)q.rotation.y=ry;scene.add(q);if(y>.05)kisten.push(new THREE.Box3().setFromObject(q));return q};
+  staemme.push({x:-25.5,z:-23.5,r:.5,h:4});
+  const eiche=m(0x6a5038);
+  for(const [x,y,zz,r] of [[-25.5,4.8,-23.5,1.9],[-24.4,4.2,-22.4,1.2],[-26.6,4.4,-24.8,1.3]])kronen.push({c:V(x,y,zz),r});t(new THREE.CylinderGeometry(.42,.6,4,10),eiche,-25.5,2,-23.5);for(const [x,y,zz,r] of [[-25.5,4.8,-23.5,2],[-24.4,4.2,-22.4,1.3],[-26.6,4.4,-24.8,1.4]])t(new THREE.IcosahedronGeometry(r,1),m(0x5a6a24),x,y,zz);
+  t(new THREE.CircleGeometry(2.6,22),m(0x3a2b1c,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),23.4,.03,-38.4).rotation.x=-Math.PI/2;t(new THREE.CircleGeometry(1.4,18),m(0x55606a,{polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}),23.8,.045,-38.6).rotation.x=-Math.PI/2;
+  t(new THREE.CylinderGeometry(.09,.11,1.1,8),m(0x8a6a48),-23.7,.55,13.8);t(new THREE.BoxGeometry(.22,.2,.22),m(0x9a8578),-23.7,1.2,13.8,.4);
   for(let i=0;i<9;i++){const x=25.5+i*.05,zz=15+i*1.3;t(new THREE.CylinderGeometry(.06,.07,1.1,6),eiche,x,.55,zz);if(i<8){t(new THREE.BoxGeometry(.05,.07,1.3),eiche,x,.9,zz+.65);t(new THREE.BoxGeometry(.05,.07,1.3),eiche,x,.55,zz+.65)}}
   const halm=new THREE.ConeGeometry(.05,.75,4),korn=new THREE.InstancedMesh(halm,m(0xc9a94e),600),o=new THREE.Object3D();for(let i=0;i<600;i++){o.position.set(26.2+z()*4,.35,14+z()*12);o.updateMatrix();korn.setMatrixAt(i,o.matrix)}scene.add(korn)}
 orte();
@@ -56,6 +58,7 @@ function kugel(a,d,len,c,r){const ox=c.x-a.x,oy=c.y-a.y,oz=c.z-a.z,t=ox*d.x+oy*d
 function sicht(von,nach,ziel){const d=nach.clone().sub(von),len=d.length();d.multiplyScalar(1/len);const hx=d.x,hz=d.z,q=hx*hx+hz*hz;
   for(const s of staemme){const t=kl(((s.x-von.x)*hx+(s.z-von.z)*hz)/(q||1),0,len-.3),x=von.x+hx*t-s.x,zz=von.z+hz*t-s.z,y=von.y+d.y*t;if(x*x+zz*zz<s.r*s.r&&y<s.h&&y>0)return false}
   for(const k of kronen)if(kugel(von,d,len-.25,k.c,k.r))return false;
+  const strahl=new THREE.Ray(von,d),treff=V(0,0,0);for(const k of kisten)if(strahl.intersectBox(k,treff)&&treff.distanceTo(von)<len-.25)return false;
   for(const w of wild)if(w!==ziel){if(kugel(von,d,len-.3,w.kern,w.r))return false}
   // eigener Körper verdeckt das eigene Stück nicht; Boden
   return nach.y>-.05}

@@ -37,7 +37,7 @@ function zeichneSchirm(){M.dreck=false;const x=schirmC.getContext('2d'),D=H.sper
   const g=x.createLinearGradient(0,0,60,360);g.addColorStop(0,n?'#1c0806':'#1f2a20');g.addColorStop(1,n?'#0b0302':'#141a14');x.fillStyle=g;x.fillRect(0,0,720,360);
   x.fillStyle=n?'rgba(150,50,35,.16)':'rgba(120,160,110,.10)';for(let i=0;i<19;i++){const px=i*40,h=46+((i*47)%58);x.beginPath();x.moveTo(px-30,360);x.lineTo(px,360-h);x.lineTo(px+30,360);x.fill()}
   const f=n?'#e08070':'#f4efe6';x.fillStyle=f;x.textAlign='left';x.textBaseline='alphabetic';
-  x.font='600 15px system-ui,sans-serif';x.fillText(D.uhr,20,19);x.textAlign='right';x.fillText('▂▄▆█'.slice(0,Math.max(1,D.empfang))+'   '+D.akku+' %',700,19);x.textAlign='left';
+  x.font='600 15px system-ui,sans-serif';x.fillText(D.uhr,20,19);x.textAlign='right';x.fillText('▂▄▆█'.slice(0,Math.max(1,D.empfang))+'        '+D.akku+' %',700,19);const bx=700-x.measureText(D.akku+' %').width-34;x.strokeStyle=f;x.lineWidth=1.5;x.strokeRect(bx,8,22,12);x.fillStyle=f;x.fillRect(bx+23,11,2.5,6);x.fillRect(bx+2,10,18*D.akku/100,8);x.textAlign='left';
   x.font='200 104px system-ui,sans-serif';x.fillText(D.uhr,22,186);x.font='500 19px system-ui,sans-serif';x.fillText(D.datum,24,224);
   x.fillStyle=n?'rgba(200,60,40,.13)':'rgba(255,244,226,.085)';x.fillRect(24,244,240,46);x.fillStyle=f;x.textAlign='center';x.font='500 16px system-ui,sans-serif';x.fillText('Entsperren',144,273);x.textAlign='left';
   if(!D.meld.length){x.fillStyle=n?'#b0685a':'#c4beb0';x.textAlign='center';x.fillText('Keine Meldungen',536,196);x.textAlign='left'}
@@ -98,8 +98,8 @@ function handPose(s,ziel){const A=arme,i=n=>A.idx(s+'_'+n),bp=n=>pos(A.bind[i(n)
     const q=QU().setFromUnitVectors(a,b);q.slerp(QU(),1-.45);const vorher=ks.map(k=>A.welt[k].clone());dreh(ks,j,q);
     let stoss=false;for(let k=j+1;k<4;k++){const u=pos(A.welt[ks[k-1]]),v=pos(A.welt[ks[k]]);if(drin(v,.6)||drin(u.lerp(v,.5),.7))stoss=true}if(stoss)ks.forEach((k,x)=>A.welt[k].copy(vorher[x]))}}
 const ZIEL={
-  R:{hand:V(11.2,-6.5,-4.2),f:V(-.82,.55,.02),n:V(-.05,0,1),ellbogen:V(30,-26,2),daumen:V(9.1,-1.6,1.9),max:20},
-  L:{hand:V(-11.2,-6.5,-4.2),f:V(.82,.55,.02),n:V(.05,0,1),ellbogen:V(-30,-26,2),daumen:V(-9.1,-1.6,1.9),max:20}};
+  R:{hand:V(11.9,-6.5,-4.2),f:V(-.82,.55,.02),n:V(-.05,0,1),ellbogen:V(30,-26,2),daumen:V(9.9,-2.4,1.3),max:20},
+  L:{hand:V(-11.9,-6.5,-4.2),f:V(.82,.55,.02),n:V(.05,0,1),ellbogen:V(-30,-26,2),daumen:V(-9.9,-2.4,1.3),max:20}};
 const LOKAL={};
 function haltung(){handPose('R',ZIEL.R);handPose('L',ZIEL.L);const A=arme;
   // Welt-Matrizen in lokale Knochenwerte umrechnen (Eltern zuerst)

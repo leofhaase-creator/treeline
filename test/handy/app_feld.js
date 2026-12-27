@@ -99,7 +99,7 @@ let tab='kontakte';
 const wann=t=>{const a=Math.floor(t/1440);return (a===Q.heute()?'':Q.datum(a).tag+'. ')+Q.uhr(t)};
 H.apps.telefon={imGespraech:()=>!!G&&!G.vorbei,auflegen(){clearTimeout(uhrZeit);G=null},
   annehmen(a){H.apps.telefon.auflegen();S.anrufe.push({von:a.von,absMin:Q.absMin(),ein:true});H.sichern();G={von:a.von,blasen:[],antworten:[],baum:a,klingelt:false};zeigeKnoten(a.start);H.ui.stapel=[null];H.ui.ansicht='app';H.ui.app='telefon';H.ui.unter={anruf:1};H.neu()},
-  verpasst(a){S.anrufe.push({von:a.von,absMin:Q.absMin(),verpasst:true});H.sichern();H.meldung('Verpasster Anruf: '+a.name,'telefon')},
+  verpasst(a){S.anrufe.push({von:a.von,absMin:Q.absMin(),verpasst:true});H.sichern();H.meldung('Verpasster Anruf: '+a.name,'telefon',{anrufe:true})},
   eingehend(){const n=S.eingehNr||0;S.eingehNr=n+1;const e=EINGEHEND[n%EINGEHEND.length];H.klingeln(Object.assign({name:KONTAKTE[e.von].name},e))},
   zeit(t){const rest=[],faellig=[];for(const x of S.termine)(x.faellig<=t?faellig:rest).push(x);if(!faellig.length)return;S.termine=rest;
     for(const x of faellig){if(x.typ==='bauer')nachricht('bauer','Dein Wagen steht wieder auf festem Boden.');
@@ -109,6 +109,7 @@ H.apps.telefon={imGespraech:()=>!!G&&!G.vorbei,auflegen(){clearTimeout(uhrZeit);
   zeige(u){
     if(u&&u.anruf){if(!G)return {titel:'Telefon',html:'<p class="hLeer">Gespräch beendet.</p>'};const k=KONTAKTE[G.von];
       return {titel:k.name,kopf:'<button class="hKnopf rot" data-a="auflegen">Auflegen</button>',html:'<div class="hGespraech"><div class="hBlasen" data-scroll="g">'+(G.klingelt?'<p class="hLeer">Es klingelt …</p>':G.blasen.map(([w,t])=>'<p class="'+w+'">'+E(t)+'</p>').join(''))+'</div><div class="hAntworten">'+G.antworten.map((a,i)=>'<button class="hKnopf" data-a="antwort" data-i="'+i+'">'+E(a[0])+'</button>').join('')+'</div></div>'}}
+    if(u&&u.anrufe){tab='verlauf';delete u.anrufe}
     if(u&&u.sms){const m=S.nachrichten.find(x=>x.id===u.sms);if(!m)return {titel:'Nachricht',html:'<p class="hLeer">Weg</p>'};m.neu=false;const k=KONTAKTE[m.von];
       return {titel:k.name,html:'<div class="hGespraech"><div class="hBlasen"><p class="sie">'+E(m.text)+'<small>'+wann(m.absMin)+'</small></p>'+(m.antwort?'<p class="ich">'+E(m.antwort)+'</p>':'')+'</div><div class="hAntworten">'+
         (m.antworten&&!m.antwort?m.antworten.map((a,i)=>'<button class="hKnopf" data-a="smsAntwort" data-i="'+i+'">'+E(a)+'</button>').join(''):'')+'<button class="hKnopf gruen" data-a="ruf" data-k="'+m.von+'">'+k.name.split(' ')[0]+' anrufen</button></div></div>'}}
@@ -147,7 +148,7 @@ H.apps.bestellen={
   aktion(a,d){if(a==='kat')kat=d.k;else if(a==='mehr')S.korb[d.id]=Math.min(99,(S.korb[d.id]||0)+1);else if(a==='weniger'){S.korb[d.id]=Math.max(0,(S.korb[d.id]||0)-1);if(!S.korb[d.id])delete S.korb[d.id]}
     else if(a==='lieferungen')return H.unter('weg');
     else if(a==='kaufen'){const K=korbListe(),sum=summe();if(!K.length||!H.zahlen(sum))return;const t=Q.absMin();
-      S.bestellungen.push({id:S.nr++,summe:sum,bestellt:t,faellig:t+dauer()*60,text:K.map(p=>p.n+'× '+p.a.name).join(', '),da:false});if(S.bestellungen.length>12)S.bestellungen.shift();S.korb={};H.sichern();return H.unter('weg')}
+      S.bestellungen.push({id:S.nr++,summe:sum,bestellt:t,faellig:t+dauer()*60,text:K.map(p=>p.n+'× '+p.a.name).join(', '),da:false});while(S.bestellungen.length>12){const i=S.bestellungen.findIndex(b=>b.da);if(i<0)break;S.bestellungen.splice(i,1)}S.korb={};H.sichern();return H.unter('weg')}
     H.sichern();H.neu()}};
 start();
 })();

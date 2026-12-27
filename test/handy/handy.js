@@ -23,7 +23,8 @@ function bau(){if(root)return;
    '<div class="hSchirm" hidden><div class="hStatus"><span class="hUhr"></span><span class="hDatum"></span><span class="hFrei"></span><span class="hEmpfang" title="Empfang"></span><span class="hAkku"></span></div><div class="hFlaeche"></div></div>'+
    '<div class="hRand" hidden><button class="hAussen" data-h="senken">'+I('senken')+'<span>In der Hand halten</span></button><button class="hAussen" data-h="zu">'+I('zu')+'<span>Wegstecken</span></button></div>';
   document.body.appendChild(root);schirm=root.querySelector('.hSchirm');flaeche=root.querySelector('.hFlaeche');rahmen=root.querySelector('.hRand');
-  root.addEventListener('click',klick);wischen(schirm);
+  root.addEventListener('click',klick);
+  schirm.addEventListener('wheel',e=>{for(let el=e.target;el&&el!==schirm;el=el.parentElement)if(el.scrollWidth>el.clientWidth+4&&el.scrollHeight<=el.clientHeight+4){el.scrollLeft+=e.deltaY||e.deltaX;e.preventDefault();break}},{passive:false});wischen(schirm);
   for(const t of ['pointerdown','wheel','touchstart'])root.addEventListener(t,e=>e.stopPropagation(),{passive:true})}
 // Größe und Lage: exakt über dem Bildschirm des 3D-Geräts
 function lage(){const vw=innerWidth,vh=innerHeight,s=Math.min((vw-40)/B,(vh-70)/HOCH,1.7),sk=Math.max(Math.min(s,1.7),Math.min((vw-24)/B,(vh-16)/HOCH,1));
@@ -56,7 +57,7 @@ function appSeite(){const a=H.apps[O.app],r=a.zeige(O.unter)||{};
 let anim='';
 function zeichne(){if(!schirm||!O.offen)return;
   const alt=flaeche.querySelector('main'),sc=alt?[...flaeche.querySelectorAll('[data-scroll]')].map(e=>[e.dataset.scroll,e.scrollTop]):[];
-  schirm.classList.toggle('nacht',nachtAn());schirm.classList.toggle('sucher',O.ansicht==='app'&&O.app==='kamera');
+  schirm.classList.toggle('nacht',nachtAn());schirm.classList.toggle('sucher',!O.klingelt&&O.ansicht==='app'&&O.app==='kamera');
   let h=O.klingelt?anrufSeite():O.ansicht==='sperre'?sperrbild():O.ansicht==='start'?startseite():appSeite();
   flaeche.innerHTML='<div class="hSeite '+anim+'">'+h+'</div>';anim='';
   for(const [k,v] of sc){const e=flaeche.querySelector('[data-scroll="'+k+'"]');if(e)e.scrollTop=v}

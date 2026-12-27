@@ -7,7 +7,7 @@ const staerke=v=>v<1.2?'leise':v<2.2?'schwach':v<3.2?'mäßig':'frisch';
 // Kompassbild: Fächer (möglicher Bereich) und Pfeil; zeigt, wohin der Wind weht (Norden oben, wie der Kompass im Spiel)
 function bild(v,gr,ring){const r=20,zu=v.grad+180,pt=(a,l)=>(24+Math.sin(a*G)*l).toFixed(1)+' '+(24-Math.cos(a*G)*l).toFixed(1);
   let f='';if(v.spanne>0){const a=zu-v.spanne,b=zu+v.spanne;f='<path class="faecher" d="M24 24L'+pt(a,r+3)+'A'+(r+3)+' '+(r+3)+' 0 '+(v.spanne>90?1:0)+' 1 '+pt(b,r+3)+'Z"/>'}
-  return '<svg class="hKompass" viewBox="0 0 48 48" width="'+gr+'" height="'+gr+'">'+(ring?'<circle cx="24" cy="24" r="23" class="ring"/><text x="24" y="7">N</text>':'')+f+
+  return '<svg class="hKompass" viewBox="0 0 48 48" width="'+gr+'" height="'+gr+'">'+(ring?'<circle cx="24" cy="24" r="23" class="ring"/><text x="24" y="9">N</text>':'')+f+
     '<g transform="rotate('+zu.toFixed(0)+' 24 24)"><path class="pfeil" style="opacity:'+(.35+.65*v.sicher/100).toFixed(2)+'" d="M24 7l8 14h-5v19h-6V21h-5z"/></g></svg>'}
 const klasse={gut:'gut',geht:'geht',schlecht:'schlecht'};
 // ---------- Wind ----------
@@ -26,7 +26,7 @@ function kalender(){const heute=Q.heute(),M=monatAb(wm);if(wahl==null||wahl<M.a|
       '<ul class="hSitzListe">'+sitze+'</ul></div></div>'}
 function sitzTafel(){const heute=Q.heute(),T=[0,1,2,3,4,5,6].map(n=>({n,a:heute+n,v:Q.windVorhersage(heute+n)}));
   return '<div class="hTafel"><table><tr><th>Hochsitz</th>'+T.map(t=>'<th>'+(t.n===0?'Heute':Q.wochentag(t.a)+' '+Q.datum(t.a).tag+'.')+'<small>'+t.v.sicher+' %</small></th>').join('')+'</tr>'+
-    Q.sitze().map(s=>'<tr><td>'+s.name+'</td>'+T.map(t=>{const u=Q.sitzUrteil(s,t.v.grad),vage=t.v.sicher<72;return '<td><b class="'+u+(vage?' vage':'')+'">'+u+'</b></td>'}).join('')+'</tr>').join('')+
+    Q.sitze().map(s=>'<tr><td>'+s.name+'</td>'+T.map(t=>{const u=Q.sitzUrteil(s,t.v.grad),vage=t.v.sicher<89;return '<td><b class="'+u+(vage?' vage':'')+'">'+u+'</b></td>'}).join('')+'</tr>').join('')+
     '</table><p>gut = Wind trägt deine Witterung nicht ins Schussfeld · schlecht = er weht hinein. Blasse Felder: noch unsicher.</p></div>'}
 H.apps.wind={zeige(){const a=monatAb(0),b=monatAb(1);
   return {kopf:[[0,Q.MON[a.monat-1]],[1,Q.MON[b.monat-1]]].map(([n,t])=>'<button class="hKnopf'+(ansicht==='kal'&&wm===n?' an':'')+'" data-a="monat" data-n="'+n+'">'+t+'</button>').join('')+'<button class="hKnopf'+(ansicht==='sitze'?' an':'')+'" data-a="sitze">Hochsitze</button>',
@@ -56,5 +56,5 @@ H.apps.jagd={zeige(){const JZ=Q.jagdzeiten(),mo=((Q.zeit.monat-1+jm+12)%12)+1;
     T.rows.map(r=>{const f=JZ.offen(r[0],mo);return '<div class="hZeile"><span>'+r[1]+'</span><small>'+JZ.zeitText(r[2])+'</small><b class="'+(f?'gut':'schlecht')+'">'+(f?'frei':'Schonzeit')+'</b></div>'}).join('')+'</section>'}).join('');
   return {titel:'Jagdzeiten',kopf,html:'<div class="hJagd" data-scroll="jagd">'+karten+'<p>¹ Führende Bachen sind immer geschont.</p></div>'}},
   aktion(a,d){if(a==='m')jm=Math.max(-11,Math.min(11,jm+ +d.n));else if(a==='jahr')jahres=!jahres;H.neu()},
-  wisch(r){jm=Math.max(-11,Math.min(11,jm+r));if(jm===0&&r<0)return false;H.neu();return true},weg(){jm=0;jahres=false}};
+  wisch(r){if(jm===0&&r<0)return false;jm=Math.max(-11,Math.min(11,jm+r));H.neu();return true},weg(){jm=0;jahres=false}};
 })();
