@@ -80,7 +80,7 @@ function neuesRevier(){const s=saveMigrate({v:1,keys:{}});
   uebernehmen();
   const r=_b.call(this,save,from);
   // Start ohne Internet nach einem Konflikt: nur diesen Modus zurückhalten, die anderen weiter hochladen
-  const k=SAVE.code&&ls.get(kKey());if(MODI.includes(k)){D.gesperrt=k;if(SAVE.status==='aelter')SAVE.status='offline'}
+  const k=SAVE.code&&ls.get(kKey());if(MODI.includes(k)){D.gesperrt=k;if(SAVE.status==='aelter')SAVE.status='offline';hinweis()}
   if(REV&&SAVE.code){if(D.neuesRevier){TLMODUS.neu=true;TLMODUS.modus=null}else{TLMODUS.neu=false}}
   return r}}
 // ---------- Server ----------
@@ -110,7 +110,7 @@ async function serverHolen(){
 async function abgleich(){
   const code=SAVE.code,S=await serverHolen();D.lastSync=Date.now();if(!S||!SAVE.cur||SAVE.code!==code)return '';
   const m=REV?'revier':modusVon(SAVE.cur),ts=teile(S),tl=teile(SAVE.cur),b=stand(ts);
-  const zu=D.gesperrt;if(zu&&zu!==m){D.gesperrt=null;ls.del(kKey())}
+  const zu=D.gesperrt;if(zu&&zu!==m){D.gesperrt=null;ls.del(kKey());hinweis()}
   const konflikt=!!ts[m]&&(zu===m||(zeit(ts[m])>(b[m]||0)&&(!tl[m]||body(ts[m])!==body(tl[m]))));
   let anders=konflikt;const neu={};
   for(const k of MODI){
@@ -124,7 +124,16 @@ async function abgleich(){
 let laeuft=null,aussetzer=0;
 function ohneNetz(e){const off=svOffline(e);SAVE.status=off?'offline':'fehler';if(!off)console.warn('Abgleich:',e&&e.message);
   else if(++aussetzer>1&&!SAVE.offlineWarned){SAVE.offlineWarned=true;try{msg('Kein Internet – es wird auf diesem Gerät gespeichert und später hochgeladen',3.5)}catch(x){}}saveStatusRender()}
-function andererWar(k){D.gesperrt=k;ls.set(kKey(),k);
+// Solange ein Modus nicht hochgeladen wird, bleibt ein Hinweis stehen (die Meldung allein ist schnell verpasst)
+function hinweis(){
+  let o=document.getElementById('modusZu');
+  if(!D.gesperrt){if(o)o.remove();return}
+  if(o)return;o=document.createElement('button');o.id='modusZu';o.textContent='Dieser Modus wird nicht gespeichert – zum Holen hier neu laden';
+  o.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:2147483000;max-width:92vw;font:600 14px system-ui,sans-serif;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,190,90,.6);background:rgba(14,18,16,.82);color:#ffd9a0';
+  o.onclick=()=>location.reload();document.body.appendChild(o)}
+{const _r=saveStatusRender;saveStatusRender=function(){const r=_r.apply(this,arguments);hinweis();
+  const e=D.gesperrt&&document.getElementById('svState');if(e)e.textContent='Dieser Modus wird nicht gespeichert: Er wurde auf einem anderen Gerät später gespielt. Seite neu laden.';return r}}
+function andererWar(k){D.gesperrt=k;ls.set(kKey(),k);hinweis();
   if(!SAVE.olderWarned){SAVE.olderWarned=true;try{msg('Auf einem anderen Gerät wurde in diesem Modus später gespielt – dieser Modus wird hier nicht hochgeladen. Zum Holen: Seite neu laden.',6)}catch(e){}}}
 async function hochladen(_u,why){
   const code=SAVE.code;
@@ -151,7 +160,7 @@ async function hochladen(_u,why){
     if(SAVE.pending&&SAVE.status==='ok'&&SAVE.cur!==SAVE.serverCopy)setTimeout(()=>saveUpload('nach'),400)})}}
 // ---------- Nur ein offener Tab spielt: Die Modi teilen sich Geräte-Schlüssel (Laden, Wegpunkte, Nullung) ----------
 const TAB=Date.now().toString(36)+Math.random().toString(36).slice(2,8);let dran=false;
-function uebernehmen(){if(window.TL_TESTORDNER)return;dran=true;ls.set('treeline-tab',TAB)}
+function uebernehmen(){if(window.TL_TESTORDNER)return;dran=ls.set('treeline-tab',TAB)}   // voller Speicher: lieber keine Sperre
 function abgeloest(){
   if(!dran||D.alt||ls.get('treeline-tab')===TAB||!ls.get('treeline-tab'))return;
   D.alt=true;try{paused=true}catch(e){}

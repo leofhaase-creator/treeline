@@ -20,6 +20,7 @@ T.konflikt=async b=>{const m=await neuK('kf'),A=await G(b);
   await H.oeffne(A.pg);await H.bisWahl(A.pg,m);await H.waehle(A.pg,'revier');await A.pg.q('STUT.on=false');await geld(A.pg,1000);await H.sichern(A.pg);
   await aus(A.ctx);await geld(A.pg,3333);await geraetB(m,(x,t)=>spielt(x.revier,4444,t));await W(1500);await geld(A.pg,3334);await an(A.ctx);await geld(A.pg,3335);await W(6000);
   soll(stand(m).revier===4444,'online: der Server behält den Stand von Gerät B',stand(m));
+  soll(await A.pg.q('!!document.getElementById("modusZu")'),'der Hinweis bleibt stehen');await A.pg.shot('modus_gesperrt');
   for(const n of [1,2]){await H.oeffne(A.pg);await H.bisWahl(A.pg,m);await H.waehle(A.pg,'revier');await W(10000);const g=await A.pg.q('SH.money');
     soll(g===4444&&stand(m).revier===4444,'Neuladen '+n+': Stand von B, auch auf dem Server',{geraet:g,server:stand(m)})}
   await A.ctx.close()};
