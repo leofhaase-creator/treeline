@@ -1,0 +1,4 @@
+# Noten je Prüfrunde (1 Körper · 2 Gesicht/Hände · 3 Stoffe · 4 Bewegung · 5 Eigene Sicht · 6 Bedienung)
+| Runde | Stand | 1 | 2 | 3 | 4 | 5 | 6 | Harte Grenzen durchgefallen |
+|---|---|---|---|---|---|---|---|---|
+| 1 | c5d7925 | 5 | 4 | 4 | 4 | 4 | 5 | Marke am Quad, Hose durch Stiefel, Konsolenfehler beim Antippen |
