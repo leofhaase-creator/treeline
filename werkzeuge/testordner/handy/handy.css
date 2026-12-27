@@ -24,6 +24,7 @@
 .hKnopf.breit{width:100%}.hKnopf.gruen{background:#4d7a34!important;color:#fff!important}.hKnopf.rot{background:#97372a!important;color:#fff!important}
 .nacht .hKnopf.gruen{background:#5a2a14!important;color:#e8a080!important}.nacht .hKnopf.rot{background:#6a1a10!important;color:#e8a080!important}
 .hReihe{display:flex;gap:10px;justify-content:center}
+#handyUi small{font-size:14px}
 .hLeer{color:var(--t2);text-align:center;padding:18px!important;grid-column:1/-1}
 .hInfo{color:var(--t2);font-size:15px;white-space:nowrap}.hInfo b{color:var(--t)}
 .gut{color:var(--gut)}.geht{color:var(--mittel)}.schlecht{color:var(--schlecht)}.vage{opacity:.55}

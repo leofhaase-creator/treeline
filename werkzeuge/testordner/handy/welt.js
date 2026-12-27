@@ -56,7 +56,7 @@ function licht(){const t=Q.zeit,s=Q.sonne(t.monat),m=t.min,key=t.monat+'|'+Math.
   const rein=kl((m-(s.auf-50))/90,0,1),raus=kl(((s.unter+50)-m)/90,0,1),h=Math.min(rein,raus);       // 0 Nacht … 1 Tag
   const daemmer=h>.02&&h<.98,winter=[12,1,2].includes(t.monat);
   L.hell=.1+.9*h;L.farbe=h<.15?0x8ea6d8:daemmer?0xffc08a:0xfff2de;
-  himmel.color.set(h<.15?0x6a80b8:daemmer?0xd8b8b8:0xffffff);himmel.intensity=.16+.66*h;sonne.color.set(L.farbe);sonne.intensity=.07+.75*h;
+  himmel.color.set(h<.15?0x6a80b8:daemmer?0xd8b8b8:0xffffff);himmel.intensity=.3+.52*h;sonne.color.set(L.farbe);sonne.intensity=.07+.75*h;
   const c=scene.background;c.set(0x070b16).lerp(new THREE.Color(daemmer?0x9a7a86:0xa9c2d2),h<.5?h*2:1);if(daemmer)c.lerp(new THREE.Color(0xd09a78),.3);scene.fog.color.copy(c);
   bodenM.material.color.set(winter?0xc9d0d4:[10,11].includes(t.monat)?0xd8c496:[3].includes(t.monat)?0xd0c8a0:0xffffff)}
 // ---------- Gehen und Umsehen ----------

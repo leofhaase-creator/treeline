@@ -43,7 +43,7 @@ function pruefe(c){const out=[],ort=c.position;
     if(!drin)continue;const h=Math.max(0,Math.min(1,y1)-Math.max(-1,y0))/2;
     out.push({art:t.art,name:t.name,dist:Math.round(ort.distanceTo(t.kern)),hoehe:+h.toFixed(3),drin:+(drin/n).toFixed(2),frei:+(frei/drin).toFixed(2),kern})}
   return out}
-const erkannt=i=>i.drin>=.5&&i.frei>=.6&&i.kern&&i.hoehe>=.035;
+const erkannt=i=>i.drin>=.75&&i.frei>=.6&&i.kern&&i.hoehe>=.035;
 async function ausloesen(){if(K.nimmt||!H.host)return false;const L=await fotos();if(L.length>=MAX){voll();return false}if(K.nimmt)return false;K.nimmt=true;
   try{const r=H.host.renderer,asp=K.hoch?2/3:3/2;let h=innerHeight,w=h*asp;if(w>innerWidth){w=innerWidth;h=w/asp}w=Math.floor(w);h=Math.floor(h);
     r.setViewport(0,0,w,h);r.setScissor(0,0,w,h);r.setScissorTest(true);r.clear();const c=szeneBild(asp);const info=K.selbst?[]:pruefe(c);
@@ -113,7 +113,7 @@ const pz=x=>Math.round(x*100)+' %';
 // Warum zählt das beste passende Stück nicht?
 function mangel(f,arten,was,o){const L=f.info.filter(i=>arten.includes(i.art));if(!L.length)return 'Kein '+was+' im Bild.';
   const i=L.slice().sort((a,b)=>(erkannt(b)-erkannt(a))||b.hoehe-a.hoehe)[0];
-  if(i.drin<(o.ganz?.97:.5))return i.name+' ist nur zum Teil im Bild.';if(i.frei<.6||!i.kern)return i.name+' ist zu stark verdeckt.';
+  if(i.drin<(o.ganz?.97:.75))return i.name+' ist nur zum Teil im Bild.';if(i.frei<.6||!i.kern)return i.name+' ist zu stark verdeckt.';
   if(i.hoehe<o.h)return i.name+' ist zu klein: '+pz(i.hoehe)+' der Bildhöhe, nötig sind '+pz(o.h)+'.';if(o.nah&&i.dist>=o.nah)return 'Zu weit weg: '+i.dist+' m, nötig unter '+o.nah+' m.';if(o.fern&&i.dist<o.fern)return 'Zu nah: '+i.dist+' m, nötig ab '+o.fern+' m.';return ''}
 const AUFGABEN=[
   {id:'hirsch',titel:'Rothirsch unter 80 m',info:'Ein Hirsch mit Geweih, gut zu sehen.',lohn:150,pruef:f=>mangel(f,['hirsch'],'Rothirsch',{h:.10,nah:80})},

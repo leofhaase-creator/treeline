@@ -125,7 +125,7 @@ const api={
     schirmC=document.createElement('canvas');schirmC.width=720;schirmC.height=360;schirmT=new THREE.CanvasTexture(schirmC);schirmT.anisotropy=4;
     const sm=new THREE.Mesh(new THREE.PlaneGeometry(.150,.075),new THREE.MeshBasicMaterial({map:schirmT}));sm.position.z=.0077;sm.name='schirm';dev.add(sm);
     glasM=new THREE.Mesh(new THREE.PlaneGeometry(.1575,.0812),new THREE.MeshBasicMaterial({map:glasBild(),transparent:true,opacity:.20,blending:THREE.AdditiveBlending,depthWrite:false}));glasM.position.z=.0080;glasM.name='glas';dev.add(glasM);
-    weltSchein=new THREE.PointLight(0xa9c6ff,0,3.2,2);weltSchein.visible=false;welt.add(weltSchein);
+    weltSchein=new THREE.PointLight(0xa9c6ff,0,6,1.5);weltSchein.visible=false;welt.add(weltSchein);
     setze(TASCHE());schein.position.set(0,0,0);
     const a=await fetch('models/arms.json').then(r=>{if(!r.ok)throw new Error('arms.json');return r.json()});arme=armeBauen(a);haltung();dev.add(arme.gruppe);linke(0);bereit=true;
     // beide Licht-Varianten vorab übersetzen, damit das erste Öffnen nicht hängt
@@ -147,8 +147,8 @@ const api={
     // Licht der Welt und Schein des Bildschirms
     const L=Q.welt.licht(),dunkel=Math.max(0,Math.min(1,(.6-L.hell)/.5)),nacht=H.nachtAn();
     hemi.intensity=.12+.78*L.hell;hemi.color.set(L.farbe);sonne.intensity=.06+.66*L.hell;sonne.color.set(L.farbe);
-    schein.color.set(nacht?0xff5a3c:0xbfd8ff);schein.intensity=dunkel*(nacht?.55:.95);schein.position.copy(V(0,.01,.09).applyQuaternion(dev.quaternion).add(dev.position));
-    weltSchein.visible=dunkel>.02&&M.lage!=='steckt';weltSchein.color.copy(schein.color);weltSchein.intensity=dunkel*(nacht?.35:.7);kamera.getWorldDirection(weltSchein.position).multiplyScalar(.45).add(kamera.position);weltSchein.position.y-=.2},
+    schein.color.set(nacht?0xff5a3c:0xbfd8ff);schein.intensity=dunkel*(nacht?1.25:1.6);schein.position.copy(V(0,.01,.09).applyQuaternion(dev.quaternion).add(dev.position));
+    weltSchein.visible=dunkel>.02&&M.lage!=='steckt';weltSchein.color.copy(schein.color);weltSchein.intensity=dunkel*(nacht?1.1:1.4);kamera.getWorldDirection(weltSchein.position).multiplyScalar(.45).add(kamera.position);weltSchein.position.y-=.2},
   zeichnen(){if(!M.aktiv||!bereit)return;renderer.clearDepth();renderer.render(szene,cam)},
   dreiecke(){let g=0,a=0;dev.traverse(o=>{if(!o.isMesh)return;const n=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;if(o.isSkinnedMesh)a+=n;else g+=n});return {geraet:g,arme:a}}};
 return api;
