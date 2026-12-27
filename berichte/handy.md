@@ -88,5 +88,5 @@ Neuer globaler Name: `HANDY` (`HANDY.auf()`, `HANDY.zu()`, `HANDY.meldung(text, 
 ## Stand im Repo
 
 - Branch `feature/handy`, Pull Request #55 nach `entwicklung` (nicht zusammengeführt).
-- `main`: nur `test/handy/`, Commit `d91de87`. **Rückweg:** `775929d` (letzter Stand davor); `git revert d91de87` nimmt die Testseite wieder weg.
+- `main`: nur `test/handy/`, Commits `d91de87` und `b68470e`. **Rückweg:** `775929d` (letzter Stand davor); zum Entfernen beide zurücknehmen, den neueren zuerst: `git revert b68470e d91de87`.
 - Online geprüft (27.12.2026): Seite, Handy, Wind, Jagdzeiten, Wildkameras, Bestellen und Kamera im Testbrowser in 844×390 ohne Konsolenfehler und ohne fehlende Dateien.
