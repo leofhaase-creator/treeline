@@ -32,10 +32,10 @@ function rad(S){const R=RAD,B=W.mass.reifen/2,m=new THREE.Matrix4().makeRotation
   const u=2*PI*R/n;for(const s of [-1,1]){const P=(nah?[[.085,-.012],[B*1.0,-.022],[B*1.0,.036],[.085,.048],[.012,.024],[.012,-.030]]:[[.012,-.03],[B,-.02],[B,.036],[.012,.024]]).map(p=>[p[0]*s,p[1]]);const g=block(P,.502,R,.1),sch=nah?block([[B*.985,-.034],[B*1.035,-.026],[B*1.035,.040],[B*.985,.050]].map(p=>[p[0]*s,p[1]]),.425,.512,.12):null,zw=nah?block([[.016,-.014],[.072,.004],[.072,.022],[.016,.006]].map(p=>[p[0]*s,p[1]]),.503,R-.012,.1):null;
     for(let i=0;i<n;i++){const w=(i+(s>0?.5:0))*u/R;S.add(g,'reifen',null,null,[w,0,0]);if(sch)S.add(sch,'reifen',null,null,[w,0,0]);if(zw)S.add(zw,'reifen',null,null,[w+u/R*.5,0,0])}}
   // Felge: tief, mit Horn, Schüssel, acht Muttern, Nabe mit Radgetriebe-Deckel, Ventil
-  add(dreh([[.283,-B*.80],[.268,-B*.5],[.260,.0],[.262,B*.45],[.283,B*.74],[.297,B*.80],[.299,B*.90],[.292,B*.93],[.284,B*.88],[.276,B*.70],[.262,B*.62],[.252,.045],[.236,.022],[.205,.018],[.178,.040],[.150,.052],[.122,.055]],nah?39:16,[7]),'felge');
+  add(dreh([[.283,-B*.80],[.268,-B*.5],[.260,.0],[.262,B*.45],[.283,B*.74],[.297,B*.80],[.299,B*.90],[.292,B*.93],[.284,B*.88],[.276,B*.70],[.262,B*.62],[.252,.045],[.236,.022],[.205,.018],[.178,.040],[.150,.052],[.122,.055]],nah?38:16,[7]),'felge');
   add(dreh([[.122,.040],[.122,.072],[.112,.080],[.094,.082],[.090,.128],[.080,.138],[.046,.140],[.042,.150],[0,.151]],nah?18:10,[4]),'felge',0x55595b);add(dreh([[0,-B*.45],[.262,-B*.45],[.284,-B*.80]],nah?18:10),'fahrwerk');
   if(nah){for(let i=0;i<8;i++){const w=i/8*2*PI,c=Math.cos(w)*.150,q=Math.sin(w)*.150;S.add(kegel(.0195,.0175,.008,8),'guss',null,[.057,c,q],[0,0,-PI/2]);S.add(kegel(.0150,.0135,.024,6),'stahl',0x8a8d8d,[.070,c,q],[0,0,-PI/2]);S.add(kegel(.007,.006,.012,6),'stahl',null,[.087,c,q],[0,0,-PI/2])}
-    for(let i=0;i<8;i++){const w=(i+.5)/8*2*PI;S.add(kegel(.029,.029,.003,10),'loch',null,[.0225,Math.cos(w)*.215,Math.sin(w)*.215],[0,0,-PI/2])}
+    for(let i=0;i<8;i++){const w=(i+.5)/8*2*PI;S.add(kegel(.029,.029,.003,9),'loch',null,[.0225,Math.cos(w)*.215,Math.sin(w)*.215],[0,0,-PI/2])}
     for(let i=0;i<6;i++){const w=i/6*2*PI;S.add(kegel(.009,.006,.007,6),'stahl',null,[.1415,Math.cos(w)*.063,Math.sin(w)*.063],[0,0,-PI/2])}
     S.add(stab(.006,.05,6),'glatt',null,[.10,.245,.02],[0,0,1.2]);S.add(zyl(.009,.012,8,.003),'stahl',null,[.122,.236,.02],[0,0,1.2])}}
 
