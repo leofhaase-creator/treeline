@@ -32,6 +32,8 @@ Maßstab: `werkzeuge/testordner/figur/massstab.md` (vor dem Bauen geschrieben, n
 | Fußrutschen eben (Mitte / größtes) | 0–2 mm / 14 mm | |
 | Fußrutschen am 33°-Hang | 0–3 mm / 33 mm (Laufen) | |
 
+Online geprüft (https://leofhaase-creator.github.io/treeline/test/figur/) in 1180×820 und 844×390: alle vier Ansichten öffnen, keine Fehler.
+
 Die Bildrate auf echtem iPad oder Handy und im Stromsparmodus ist **nicht geprüft** (hier nur Grafik in Software).
 
 ## Was drin ist
