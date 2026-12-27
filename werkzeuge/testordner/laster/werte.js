@@ -31,7 +31,7 @@ const LASTER={W:{
   // ---------- Kran ----------
   kran:{x:-.72,z:-.3,hoehe:2.34,arm1:1.66,knick:.19,arm2:1.1,ausschub:2.0,kette:.5,seil:.3,
     alpha:[0,105],beta:[14,180],schwenk:[-100,100],       // Grad: Hubarm, Knickarm, Drehung (0 = nach hinten, 90 = rechts)
-    auf:[6.2,8.8],                                       // Dauer, bis eine Last von selbst liegt
+    auf:[6.8,11],                                       // Dauer, bis eine Last von selbst liegt
     drehen:32,heben:.75,ausfahren:.9,                    // „Selbst steuern“: Grad/s, m/s, m/s
     pendel:.34,pendelMax:7,schraeg:6}                    // Dämpfung, größter Ausschlag (Grad), Fahrzeug darf höchstens so schräg stehen (Grad)
 }};
