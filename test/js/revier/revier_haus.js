@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test): Gebäude im Spiel – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier: Gebäude im Spiel – nur im Revier =====================
 // Laden, Laufen, Licht, Fenster und die Jagdhütte selbst stehen in ../haus_basis.js (gemeinsam mit der Insel). Hier: Holzschuppen, überdachte Futter-Palette, Parkplätze, Texte und Dächer auf der Karte.
 // Metzger, Werkstoffhof und eigenes Schlachthaus: revier_handel.js. Kein eigener globaler Name: REVIER.HAUS.
 REVIER.HAUS=(()=>{

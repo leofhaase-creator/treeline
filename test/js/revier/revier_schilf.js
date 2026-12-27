@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test): Schilf im Moor – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier: Schilf im Moor – nur im Revier =====================
 // Lädt nach revier_frucht.js und vor revier_welt.js. Ein globaler Name bleibt REVIER (REVIER.SCHILF).
 // Wo Schilf steht, sagt ein 1-m-Raster (dicht): Gürtel um alle Wasserlöcher, große Flächen dazwischen, mit Lücken, Gassen und ausgefranstem Rand.
 // Frei bleiben Wege, Dämme, Wechsel der Sauen, feste Blickschneisen und der Platz um eigene Bauten.

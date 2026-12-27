@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Jagdlodge: Präparate aufstellen – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Jagdlodge: Präparate aufstellen – nur im Revier =====================
 // Einrichten mit Podesten, Gruppen, Racks und Wandplätzen (vom fertigen Testmodell übernommen, material/jagdlodge/praeparate.js). Eigene Stücke kommen über L.stuecke() (alle Modi), Schädel mit Geweih sind die echte Trophäe aus dem Spiel (L.echt).
 // Wird von revier_lodge.js gestartet: REVIER.PRAEP(L) → {start, oeffne, uebersicht, schliesse, …}. Kein eigener globaler Name.
 // Zustand: AUF[platz] = {form,auf,reihen,items:[{id,art,pose,mir,x,z,r}]} · Formen: Podest/Sockel = einzel | gruppe | gestell (Rack) · Wand = einzel | rack. Jedes Stück steht nur einmal im Haus.

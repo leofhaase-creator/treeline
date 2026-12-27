@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test) 3/6: Feldfrüchte und Wildpflanzen – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier 3/6: Feldfrüchte und Wildpflanzen – nur im Revier =====================
 // Eigene Modelle aus Formen im Code: Mais, Weizen, Raps, Zuckerrüben, Stoppeln (je 3 Varianten, Wuchsstufe je Monat), dazu Klatschmohn, Distel, Brennnessel,
 // Schafgarbe, Wollgras, Binse und Moor-Birke. Vier Stufen je Feld, damit es flüssig bleibt:
 //   nah A (volle Pflanzen) → nah B (dieselben Pflanzen, weniger Dreiecke) → Karten (Bild aus dem echten Modell) → Bestandsdecke (ein Netz für alle Felder, mit Reihen und Fahrgassen).

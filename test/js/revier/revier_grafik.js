@@ -1,6 +1,6 @@
 'use strict';
-// ===================== Revier (Test): Einstellung „Sichtweite und Gras“, Bildraten-Wächter, „Leistung messen“ =====================
-// NUR im Testordner bei test/?revier=1. Die Darstellung selbst steckt in revier_ferne.js. Eigener Schlüssel: treeline-ferne (mit Präfix tlrevier:).
+// ===================== Revier: Einstellung „Sichtweite und Gras“, Bildraten-Wächter, „Leistung messen“ =====================
+// Nur im Revier (?revier=1). Die Darstellung selbst steckt in revier_ferne.js. Eigener Schlüssel: treeline-ferne.
 REVIER.GRAFIK=(()=>{
 const FE=REVIER.FERNE,W=REVIER.WELTB,KEY='treeline-ferne',NAMEN=['Niedrig','Mittel','Hoch'],S={wache:true,misst:false,NAMEN};const $=i=>document.getElementById(i),now=()=>performance.now();
 try{const v=localStorage.getItem(KEY);if(v!=null&&NAMEN[+v])FE.stufe=+v}catch(e){}

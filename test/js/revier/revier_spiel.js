@@ -1,8 +1,8 @@
 'use strict';
-// ===================== Revier (Test) 6/6: Spielregeln – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier 6/6: Spielregeln – nur im Revier =====================
 // Kaufen (Reviertafel, große Karte) · Grenzen · Hütte · fester Wildbestand, der auch weit weg weiterlebt · Schuss- und Bauregeln · Speicher.
 // Wird nach allen Spiel-Skripten geladen und hängt sich wie diese an vorhandene Funktionen ({const _f=fn;fn=function(){…}}).
-// Spielstand: ein eigenes Feld „revier“ im Speicher tlrevier: → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js), m:Fahrzeuge im Moor (revier_moor.js, darf fehlen), s:Orte der festen Hochsitze (revier_sitze.js, darf fehlen), z:1 = Wild für Gutsfelder und Moorfelder ist schon dazugekommen (fehlt in Ständen vor Revier 3), z:2 = dazu auch das zusätzliche Wild im Waldstück (Weihnachts-Update)}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
+// Spielstand: ein eigenes Feld „revier“ im Spielstand → {v:2, b:[gekaufte Flächen], g:[[x,z,heimX,heimZ,Stück-Nummern…],…], f:Flurschaden (revier_flur.js), m:Fahrzeuge im Moor (revier_moor.js, darf fehlen), s:Orte der festen Hochsitze (revier_sitze.js, darf fehlen), z:1 = Wild für Gutsfelder und Moorfelder ist schon dazugekommen (fehlt in Ständen vor Revier 3), z:2 = dazu auch das zusätzliche Wild im Waldstück (Weihnachts-Update)}. Ein Stand mit v:1 (alte Karte) beginnt neu. SAVE_V/SAVE_MIGR bleiben unverändert.
 REVIER.SPIEL=(()=>{
 const R0=REVIER,B=R0.WELTB,BC=R0.BC,FLUR=R0.FLUR,$=id=>document.getElementById(id),S={g:[],stat:{}};
 const frei=()=>started&&!ended&&!paused&&isIsle();

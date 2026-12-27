@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test): Metzger, Werkstoffhof, eigenes Schlachthaus – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier: Metzger, Werkstoffhof, eigenes Schlachthaus – nur im Revier =====================
 // Metzger in Haasenbrück: Wild nur abgeben, 75 % vom vollen Wert sofort. Schlachtreste gibt es an jeder Schlachterei gratis. Werkstoffhof: Gekauftes steht auf dem Hof und wird hier verladen; gekauft wird nur an der Kasse im Büro (revier_kasse.js).
 // Eigenes Schlachthaus: Bauplan einmal, 30 Pakete je Haus (je 10 Steine, Balken, Dachziegel), höchstens 3 Häuser, jedes mit eigenen Haken und eigenem Lager (die Fenster und das Zerwirken kommen aus js/wildkammer.js).
 // Spielstand: Feld revier.h (siehe packen()). Preise: revier_preise.js. Kein eigener globaler Name: REVIER.HANDEL.

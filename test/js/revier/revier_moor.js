@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test) 7/8: Moor – Pfosten, Knüppeldamm, Einsinken und Festfahren, Seilwinde, Bauer. NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier 7/8: Moor – Pfosten, Knüppeldamm, Einsinken und Festfahren, Seilwinde, Bauer. Nur im Revier =====================
 // Spielstand: optionales Feld revier.m = {fahrzeug:[x,z,Richtung,Einsinken 0–1,fest 0/1], bauer:[fahrzeug,Sekunden bis er da ist]} (fehlt = kein Fahrzeug steckt im Moor). Gekaufte Winden: ausruestung.extras „winde_quad“, „winde_carry“, „winde_truck“ (Verkauf: testladen.js).
 REVIER.MOOR=(()=>{
 // ---------- Werte (hier ändern) ----------

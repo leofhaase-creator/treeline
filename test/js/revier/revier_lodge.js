@@ -1,11 +1,11 @@
 'use strict';
-// ===================== Revier (Test): große Jagdlodge – NUR im Testordner bei test/?revier=1 =====================
+// ===================== Revier: große Jagdlodge – nur im Revier =====================
 // Fertiges Hausmodell aus lodge/daten/ (haus.json, haus.bin mit vorberechnetem Licht; nicht neu gebaut, nur eingebaut) auf dem Lodge-Grundstück der Gutsfelder.
 // Vier Stufen: Sockel 15 Steine, Wände 15 Balken, Dach 15 Ziegel, Innenausbau je 5. Je Stufe ein Bauplan an der Kasse; Material darf ab dem ersten Plan gemischt und im Voraus kommen.
 // Betreten, Licht, Bett (Kaminzimmer), Waffenschrank (Kaminzimmer, neben dem Bett; beide stecken im Hausmodell, siehe lodge/bau/), Schnellreise zur Hütte, Einrichten mit eigenen Präparaten (revier_praep.js). Fern: lodge/daten/fern.bin (bau/fern.py). Parkplatz: revier_parkplatz.js.
 // Spielstand: revier.lodge = {v:1, p:Pläne, m:[Steine,Balken,Ziegel], f:fertige Stufen, auf:Aufstellung}, darf fehlen. Kein eigener globaler Name: REVIER.LODGE.
 REVIER.LODGE=(()=>{
-const R0=REVIER,H=R0.HAUS,D=R0.HANDEL,C=R0.KASSE,B=R0.WELTB,PR=REVIER_PREISE,$=id=>document.getElementById(id),fmt=n=>fmtD(Math.round(n)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),BASIS='test/js/lodge/';
+const R0=REVIER,H=R0.HAUS,D=R0.HANDEL,C=R0.KASSE,B=R0.WELTB,PR=REVIER_PREISE,$=id=>document.getElementById(id),fmt=n=>fmtD(Math.round(n)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),BASIS='models/lodge/';
 const STUFE=['Sockel','Wände','Dach','Innenausbau'],BRAUCHT=[[15,0,0],[0,15,0],[0,0,15],[5,5,5]],JE=20,F=.7,G=3.1,X={BASIS};
 const S=X.S={p:0,m:[0,0,0],f:0,auf:{}};let zeig=0;                              // zeig: sichtbarer Baufortschritt 0…4
 const summe=D.summe,rest=()=>S.p&&S.f<4?S.m.map(n=>Math.max(0,JE-n)):[0,0,0],fertig=()=>S.f>=4;

@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Wild-Haltung im Spiel (nur Testordner, Insel und Revier) =====================
+// ===================== Wild-Haltung im Spiel (Insel und Revier) =====================
 // Setzt HALTUNG ein: Umfallen (knockDown), abgelegtes Wild, Ladung auf Fahrzeugen, Haken in allen Schlachthäusern.
 // Fehlt HALTUNG oder das Modell, bleibt überall die alte Haltung. Neue Spielstand-Felder: keine (die Nummer ist it.id).
 if(typeof HALTUNG!=='undefined'){(()=>{

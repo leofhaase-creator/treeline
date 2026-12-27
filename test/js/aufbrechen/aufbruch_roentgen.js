@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Neue Organe und Knochen in der Röntgen-Ansicht (nur Testordner, Insel und Revier) =====================
+// ===================== Neue Organe und Knochen in der Röntgen-Ansicht (Insel und Revier) =====================
 // Die Auswertung zeigt eine Kopie des Stücks. Nur in dieser Kopie werden die alten Formen aus js/anatomie.js gegen die neuen getauscht (gleicher Knochen, gleiche Stelle).
 // Trefferberechnung, Wildbret-Werte und Muskeln bleiben, wie sie sind: am Stück selbst hängen weiter die alten Formen. Lädt nach js/muskeln_innen.js, damit auch die neuen Formen hinter die Haut gesetzt werden.
 if(typeof AUFBRUCH!=='undefined'&&typeof ANA!=='undefined'){(()=>{

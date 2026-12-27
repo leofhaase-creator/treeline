@@ -1,6 +1,6 @@
 'use strict';
-// ===================== Revier (Test): Gras, Felder und Büsche bis in die Ferne =====================
-// NUR im Testordner bei test/?revier=1. Lädt vor revier_welt.js, das die Funktionen hier aufruft (bauen, sortieren, monat).
+// ===================== Revier: Gras, Felder und Büsche bis in die Ferne =====================
+// Nur im Revier (?revier=1). Lädt vor revier_welt.js, das die Funktionen hier aufruft (bauen, sortieren, monat).
 // Vorbild ist das Schilf: feine Halme (bis 17 m) · einfache Halme (bis etwa 60 m) · Büschel als Bild (bis 270 m, aus denselben Halmen gezeichnet).
 // Alle drei Stufen stehen auf denselben Plätzen. Jeder Platz hat einen Rang; mit der Entfernung schrumpfen erst die hohen Ränge weg, darum taucht nichts plötzlich auf.
 // Das Bild-Netz zeichnet auch Feldfrüchte und Büsche in der Ferne: ein einziger Zeichenaufruf für alles. Halme sind echte Dreiecke ohne durchsichtige Ränder.

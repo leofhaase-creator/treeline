@@ -167,7 +167,7 @@ function renderGear(){const box=$('sGear');box.textContent='';for(const [k,v] of
   const b=document.createElement('button');b.className='sec';b.textContent='Im Waffenladen ändern';b.addEventListener('click',openShop);box.appendChild(b)}
 // Waffenladen als Fenster über dem Spiel (gleicher Spielstand im Browser)
 let shopWasPaused=false;
-const SHOP_DIR=window.TL_TESTORDNER?'test/':'';   // beim Laden festgelegt: Testordner nimmt seinen eigenen Laden
+const SHOP_DIR=window.TL_BASIS||'';   // beim Laden festgelegt: ein Unterordner nimmt seinen eigenen Laden
 function openShop(){shopWasPaused=paused;paused=true;optWant=null;$('shopFr').src=SHOP_DIR+'shop.html?embed=1&t='+Date.now();$('shopOv').style.display='block'}
 function closeShop(){$('shopOv').style.display='none';$('shopFr').src='about:blank';paused=shopWasPaused;
   applyShop();buildRifle();buildReticle();renderAmmo();renderHud();updateStartInfo();

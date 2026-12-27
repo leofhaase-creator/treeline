@@ -1,5 +1,5 @@
 'use strict';
-// ===================== Revier (Test): Holz der Hochsitze, Futterschalen und Salzlecken wie an der Jagdhütte – NUR im Testordner =====================
+// ===================== Revier: Holz der Hochsitze, Futterschalen und Salzlecken wie an der Jagdhütte =====================
 // Nimmt die Holztextur der Gebäude (gebaeude/texturen/holz.jpg, holz_n.jpg) für die Holzteile der Modelle in models/bauen/ sowie Trog und Pfahl der ersten Kirrung.
 // Die Form bleibt. Nur die Texturlage wird je Brett neu gerechnet: Faser entlang der längsten Seite. Der Hochsitz aus dem Foto-Scan bleibt, wie er ist. Kein globaler Name.
 (()=>{

@@ -19,7 +19,7 @@ function kandidaten(){const L=[];
   if(typeof wkDoorW==='function'&&typeof WK!=='undefined'&&!WK.in){const d=wkDoorW();if(Math.hypot(d.x-PL.x,d.z-PL.z)<=3.4){
     const uf=wkUnloadFz(d.x,d.z,14),aq=uf?wkAufQ(uf.id):[];if(uf&&aq.length)L.push({k:'wk_unload',fz:uf.id,label:'Wild abladen ('+aq.length+(aq.length>1?' Stücke)':' Stück)')});
     L.push({k:'wk_in',label:WK.carry?WK.carry.name+' ins Schlachthaus bringen':'Schlachthaus betreten'})}}
-  if(window.REVIER_AKT)L.unshift(...window.REVIER_AKT());   // Anschluss Testordner-Revier (Metzger, Baustoffhandel, eigenes Schlachthaus)
+  if(window.REVIER_AKT)L.unshift(...window.REVIER_AKT());   // Anschluss Revier (Metzger, Baustoffhandel, eigenes Schlachthaus)
   return L}
 let REIHE=[];
 function reiheZeigen(L){let r=$('aktReihe');
