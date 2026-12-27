@@ -46,9 +46,9 @@ D.bodenplatz=bodenplatz;
 const Q0=()=>Object.assign({},KR.RUHE);
 const misch=(a,b,t)=>({phi:a.phi+(b.phi-a.phi)*t,a:a.a+(b.a-a.a)*t,b:a.b+(b.b-a.b)*t,e:a.e+(b.e-a.e)*t});
 function klappen(auf,fertig){const Z={phi:90*G,r:1.9,h:.75},q1=KR.ziel(Z.phi,Z.r,Z.h),hoch=Object.assign({},KR.RUHE,{a:58*G});D.phase='klappen';
-  if(auf){return {T:2.6,tick:t=>{KR.stelle(t<.45?misch(Q0(),hoch,weich(t/.45)):misch(hoch,q1,weich((t-.45)/.55)));sp=Object.assign({},Z)},ende:fertig}}
+  if(auf){return {T:3.4,tick:t=>{KR.stelle(t<.45?misch(Q0(),hoch,weich(t/.45)):misch(hoch,q1,weich((t-.45)/.55)));sp=Object.assign({},Z)},ende:fertig}}
   const s0=Object.assign({},sp),w={phi:Z.phi,r:Z.r,h:Math.max(1.5,s0.h)};let pl=plane(s0,Z,null,0,0);const v=pl?pl.w:t=>({phi:s0.phi+(Z.phi-s0.phi)*weich((t-.35)/.4),r:s0.r+(Z.r-s0.r)*weich((t-.35)/.4),h:s0.h+(1.7-s0.h)*weich(t/.35)+(Z.h-1.7)*weich((t-.75)/.25)});
-  return {T:3.4,tick:t=>{if(t<.45){const p=v(t/.45),q=geht(p);if(q){sp={phi:p.phi,r:p.r,h:p.h};KR.stelle(q)}}else KR.stelle(t<.75?misch(q1,hoch,weich((t-.45)/.3)):misch(hoch,Q0(),weich((t-.75)/.25)))},ende:fertig}}
+  return {T:4.2,tick:t=>{if(t<.45){const p=v(t/.45),q=geht(p);if(q){sp={phi:p.phi,r:p.r,h:p.h};KR.stelle(q)}}else KR.stelle(t<.75?misch(q1,hoch,weich((t-.45)/.3)):misch(hoch,Q0(),weich((t-.75)/.25)))},ende:fertig}}
 D.start=(fertig)=>{if(D.an)return;D.an=true;D.selbst=false;frisch();bodenListe();ablauf=klappen(true,()=>{D.phase='bereit';fertig&&fertig()})};
 D.ende=(fertig)=>{if(!D.an){fertig&&fertig();return true}if(D.last||D.phase!=='bereit')return false;D.schlange=[];D.selbst=false;ablauf=klappen(false,()=>{D.an=false;D.phase='ruhe';KR.ruhe();fertig&&fertig()});return true};
 D.sofortRuhe=()=>{D.schlange=[];ablauf=null;D.an=false;D.selbst=false;D.phase='ruhe';KR.ruhe();stz=0};
@@ -82,7 +82,7 @@ function haengen(dt){const it=D.last,p=KR.spitze(KR.q);if(!it){M.kran.kette.rota
 const UP=V(0,1,0);
 function pendeln(dt){const p=KR.spitze(KR.q);if(altT&&dt>0){const vx=(p.x-altT.x)/dt,vz=(p.z-altT.z)/dt,ax=kl((vx-altT.vx)/dt,-5,5),az=kl((vz-altT.vz)/dt,-5,5),l=D.last?OBEN+D.last.F.hoehe*.5:.5,w=9.81/l,d=2*K.pendel*Math.sqrt(w)*.6,m=l*Math.tan(K.pendelMax*G);const n=Math.ceil(dt/.01);for(let i=0;i<n;i++){const h=dt/n;pv.x+=(-w*pend.x-d*pv.x-ax*.8)*h;pv.z+=(-w*pend.z-d*pv.z-az*.8)*h;pend.x+=pv.x*h;pend.z+=pv.z*h}const r=Math.hypot(pend.x,pend.z);if(r>m){pend.multiplyScalar(m/r);pv.multiplyScalar(.6)}altT={x:p.x,z:p.z,vx,vz}}else altT={x:p.x,z:p.z,vx:0,vz:0}}
 // ---------- Selbst steuern ----------
-function selbst(dt){const E=D.ein,z={phi:E.dreh*K.drehen*G,r:E.aus*K.ausfahren,h:E.heb*K.heben},k=Math.min(1,dt*5);for(const a in vs)vs[a]+=(z[a]-vs[a])*k;D.stat.anschlag=null;
+function selbst(dt){const E=D.ein,z={phi:E.dreh*K.drehen*G,r:E.aus*K.ausfahren,h:E.heb*K.heben},k=Math.min(1,dt*(D.last?2.2:3.2));for(const a in vs)vs[a]+=(z[a]-vs[a])*k;D.stat.anschlag=null;
   for(const a of ['phi','r','h']){if(Math.abs(vs[a])<.002)continue;const n=Object.assign({},sp);n[a]+=vs[a]*dt;const q=geht(n);let ok=!!q;if(ok){const [x,zz]=KR.xz(n.phi,n.r),it=D.last;if(it){const y=n.h+K.hoehe-OBEN-it.F.hoehe,w=lyaw;ok=lastFrei(it,x,y,zz,w,.012)&&armFrei(q,it,x,y,zz,w)||(!lastFrei(it,x,y+.0,zz,w,.012)&&a==='h'&&vs.h>0)}else ok=n.h+K.hoehe-HAKEN-.06>hoehe(x,zz)&&armFrei(q)||a==='h'&&vs.h>0}
     if(ok){sp=n}else{vs[a]*=.2;D.stat.anschlag=a}}
   // die Last richtet sich von selbst gerade zum Laster aus, solange nichts im Weg ist

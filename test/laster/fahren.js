@@ -20,7 +20,7 @@ function federn(dt,ax,ay){const [vl,vr,hl,hr]=raeder(),F=W.feder,zv=(vl+vr)/2,zh
   f.rad=[vl,vr,hl,hr]}
 function zeigen(){const g=f.g;g.position.set(f.x,f.y,f.z);g.rotation.set(0,0,0);g.rotateY(f.h);g.rotateX(f.pitch);g.rotateZ(f.roll);const [vl,vr,hl,hr]=f.rad||raeder();
   for(const [A,z,a,b] of [[M.achsen.achse_v,m.vorn,vl,vr],[M.achsen.achse_h,m.hinten,hl,hr]]){const auf=f.y-z*Math.sin(f.pitch),dy=(a+b)/2-auf;A.position.y=m.rad+kl(dy,-.24,.12);A.rotation.z=kl(Math.atan2(b-a,m.spur)-f.roll,-.17,.17);
-    for(const q of M.federn)if((q.position.z<0)===(z<0)){const u=A.position.y+.21+Math.sin(A.rotation.z)*q.position.x;q.position.y=u;q.scale.y=Math.max(.08,1.11-u)}}
+    for(const q of M.federn)if((q.position.z<0)===(z<0)){const u=A.position.y+.225+Math.sin(A.rotation.z)*q.position.x;q.position.y=u;q.scale.y=Math.max(.08,1.125-u)}}
   const sa=f.steer*t.STEER;for(const w of M.raeder){w.steer.rotation.y=w.front?sa:0;w.spin.rotation.x=-f.spin}
   M.lenk.g.quaternion.copy(M.lenk.q0).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),f.steer*4.2));g.updateMatrixWorld(true)}
 D.federn=federn;D.zeigen=zeigen;
@@ -49,7 +49,7 @@ function schritt(dt){const kb=keys,gas=QIN.gas||kb.w||kb.arrowup?1:0,brk=QIN.bra
   if(hit&&hit!=='Baum'){nx=f.x;nz=f.z}if(hit){if(Math.abs(v)>2)msg(hit+'! Langsamer fahren',1.4);v=hit==='Baum'&&Math.abs(v)>2.5?-v*.2:0}
   f.x=nx;f.z=nz;f.v=v;if(!f.fest)f.spin+=v/t.WR*dt;const ax=(v-v0)/dt;f.ax+=(kl(ax,-7,7)-f.ax)*Math.min(1,dt*7);f.ay+=(v*dh-f.ay)*Math.min(1,dt*6);
   moor(dt);federn(dt,f.ax,-f.ay);zeigen();if(b==='moor'||b==='wiese'&&Math.abs(v)>1)LASTER.G.spuren(f,.17);
-  M.uni.uBrems.value=brk&&v>=0?1:0;const S=M.uni.uSchmutz;if(b==='moor'&&Math.abs(v)>1)S.value=Math.min(1.15,S.value+dt*.012);
+  LASTER.LEBEN.brems=!!(brk&&v>=0&&!(f.rev>.4));LASTER.LEBEN.rueck=v<-.1||f.rev>.4;
   PL.x=f.x;PL.z=f.z;PL.moving=Math.abs(v)>.3;PL.speed=Math.abs(v);vehAudio(gas);return {gear:v<-.1?'R':gas||v>.1?'D':'N'}}
 D.schritt=schritt;D.moor=moor;
 // ---------- Truck zum Vergleich: Moor-Regeln wie in revier_moor.js ----------
@@ -61,6 +61,6 @@ function truckSinken(dt,k){const q=FZ.by.truck,Q=W.truckMoor,vor=q.sink||0;q.sin
 {const _s=vehStep;vehStep=function(dt){const q=FZ.driving;if(q===f)return schritt(dt);if(q&&q.id==='truck')return truckMoor(dt,d=>_s.call(this,d));return _s.apply(this,arguments)}}
 {const _p=vehPose;vehPose=function(snap,q){q=q||fzCur();if(q===f){if(snap){federn(0,0,0);if(f.g)zeigen()}return {tp:f.pitch,tr:f.roll,ty:f.y}}const r=_p.call(this,0,q);if(q.sink>0){const s=q.sink*q.sink*(3-2*q.sink);r.ty-=W.truckMoor.tiefe*s;r.tp+=.045*s;r.tr+=.05*s}if(snap){q.pitch=r.tp;q.roll=r.tr;q.y=r.ty;if(q.g)vehApply(q)}return r}}
 {const _a=vehApply;vehApply=function(q){q=q||fzCur();if(q===f)return zeigen();return _a.call(this,q)}}
-D.ruhe=dt=>{f.v=0;f.ax*=.9;f.ay*=.9;if(imMoor())moor(dt);else{f.stand=0;f.sink=Math.max(0,f.sink-dt*.1);D.stufe=0}federn(dt,0,0);zeigen();M.uni.uBrems.value=0};
+D.ruhe=dt=>{f.v=0;f.ax*=.9;f.ay*=.9;if(imMoor())moor(dt);else{f.stand=0;f.sink=Math.max(0,f.sink-dt*.1);D.stufe=0}federn(dt,0,0);zeigen();LASTER.LEBEN.brems=LASTER.LEBEN.rueck=false};
 D.setzen=(q,x,z,h)=>{q.x=x;q.z=z;q.h=h;q.v=0;q.steer=0;q.sink=0;q.fest=false;q.stand=0;q.gasT=q.stT=0;vehPose(1,q)};
 return D})();

@@ -17,7 +17,7 @@ D.wandAuf={l:0,r:0,h:0};
 function hoehe(x,z,ohneSaeule){let h=boden(x,z);const ax=Math.abs(x);
   if(ax<1.12&&z>-.16&&z<3.0){h=Math.max(h,B.y);if(z<B.z0)return Math.max(h,B.y+B.wand+.05);if(x>B.x0&&x<B.x1&&z<B.z1){const i=Math.floor((x-B.x0)/LAD.Z),j=Math.floor((z-B.z0)/LAD.Z);if(i>=0&&j>=0&&i<LAD.NX&&j<LAD.NZ)h=Math.max(h,B.y+bettK()[j*LAD.NX+i])}else{const w=z>=B.z1?'h':x<0?'l':'r';if(D.wandAuf[w]<.5)h=Math.max(h,B.y+B.wand+.03)}}
   else if(ax<1.2&&z>-.16&&z<3.05)h=Math.max(h,B.y);
-  else if(ax<1.06&&z<-.47&&z>-2.92)h=Math.max(h,z>-2.1?2.70:1.95);else if(z<=-1.85&&z>-2.15&&ax<1.36)h=Math.max(h,2.82);
+  else if(ax<1.06&&z<-.47&&z>-2.92)h=Math.max(h,z>-2.1?(Math.abs(x+.80)<.07&&z<-1.52?3.04:2.80):1.95);else if(ax>.98&&ax<1.14&&z>-.49&&z<-.33)h=Math.max(h,1.64);else if(z<=-1.85&&z>-2.15&&ax<1.36)h=Math.max(h,2.82);
   else if(!ohneSaeule&&Math.abs(x-K.x)<.17&&z<=-.12&&z>-.5)h=Math.max(h,K.hoehe+.15);
   for(const o of bodenL){const dx=x-o.x,dz=z-o.z;if(dx*dx+dz*dz>o.r*o.r)continue;const s=Math.sin(o.ry),c=Math.cos(o.ry),u=dx*c-dz*s,w=dx*s+dz*c,q=o.it.F[0],i=Math.floor(u/LAD.Z+q.nx/2),j=Math.floor(w/LAD.Z+q.nz/2);if(i<0||j<0||i>=q.nx||j>=q.nz)continue;const t=q.o[j*q.nx+i];if(t>-5)h=Math.max(h,o.y+t)}
   return h}
@@ -46,9 +46,9 @@ D.bodenplatz=bodenplatz;
 const Q0=()=>Object.assign({},KR.RUHE);
 const misch=(a,b,t)=>({phi:a.phi+(b.phi-a.phi)*t,a:a.a+(b.a-a.a)*t,b:a.b+(b.b-a.b)*t,e:a.e+(b.e-a.e)*t});
 function klappen(auf,fertig){const Z={phi:90*G,r:1.9,h:.75},q1=KR.ziel(Z.phi,Z.r,Z.h),hoch=Object.assign({},KR.RUHE,{a:58*G});D.phase='klappen';
-  if(auf){return {T:2.6,tick:t=>{KR.stelle(t<.45?misch(Q0(),hoch,weich(t/.45)):misch(hoch,q1,weich((t-.45)/.55)));sp=Object.assign({},Z)},ende:fertig}}
+  if(auf){return {T:3.4,tick:t=>{KR.stelle(t<.45?misch(Q0(),hoch,weich(t/.45)):misch(hoch,q1,weich((t-.45)/.55)));sp=Object.assign({},Z)},ende:fertig}}
   const s0=Object.assign({},sp),w={phi:Z.phi,r:Z.r,h:Math.max(1.5,s0.h)};let pl=plane(s0,Z,null,0,0);const v=pl?pl.w:t=>({phi:s0.phi+(Z.phi-s0.phi)*weich((t-.35)/.4),r:s0.r+(Z.r-s0.r)*weich((t-.35)/.4),h:s0.h+(1.7-s0.h)*weich(t/.35)+(Z.h-1.7)*weich((t-.75)/.25)});
-  return {T:3.4,tick:t=>{if(t<.45){const p=v(t/.45),q=geht(p);if(q){sp={phi:p.phi,r:p.r,h:p.h};KR.stelle(q)}}else KR.stelle(t<.75?misch(q1,hoch,weich((t-.45)/.3)):misch(hoch,Q0(),weich((t-.75)/.25)))},ende:fertig}}
+  return {T:4.2,tick:t=>{if(t<.45){const p=v(t/.45),q=geht(p);if(q){sp={phi:p.phi,r:p.r,h:p.h};KR.stelle(q)}}else KR.stelle(t<.75?misch(q1,hoch,weich((t-.45)/.3)):misch(hoch,Q0(),weich((t-.75)/.25)))},ende:fertig}}
 D.start=(fertig)=>{if(D.an)return;D.an=true;D.selbst=false;frisch();bodenListe();ablauf=klappen(true,()=>{D.phase='bereit';fertig&&fertig()})};
 D.ende=(fertig)=>{if(!D.an){fertig&&fertig();return true}if(D.last||D.phase!=='bereit')return false;D.schlange=[];D.selbst=false;ablauf=klappen(false,()=>{D.an=false;D.phase='ruhe';KR.ruhe();fertig&&fertig()});return true};
 D.sofortRuhe=()=>{D.schlange=[];ablauf=null;D.an=false;D.selbst=false;D.phase='ruhe';KR.ruhe();stz=0};
@@ -82,7 +82,7 @@ function haengen(dt){const it=D.last,p=KR.spitze(KR.q);if(!it){M.kran.kette.rota
 const UP=V(0,1,0);
 function pendeln(dt){const p=KR.spitze(KR.q);if(altT&&dt>0){const vx=(p.x-altT.x)/dt,vz=(p.z-altT.z)/dt,ax=kl((vx-altT.vx)/dt,-5,5),az=kl((vz-altT.vz)/dt,-5,5),l=D.last?OBEN+D.last.F.hoehe*.5:.5,w=9.81/l,d=2*K.pendel*Math.sqrt(w)*.6,m=l*Math.tan(K.pendelMax*G);const n=Math.ceil(dt/.01);for(let i=0;i<n;i++){const h=dt/n;pv.x+=(-w*pend.x-d*pv.x-ax*.8)*h;pv.z+=(-w*pend.z-d*pv.z-az*.8)*h;pend.x+=pv.x*h;pend.z+=pv.z*h}const r=Math.hypot(pend.x,pend.z);if(r>m){pend.multiplyScalar(m/r);pv.multiplyScalar(.6)}altT={x:p.x,z:p.z,vx,vz}}else altT={x:p.x,z:p.z,vx:0,vz:0}}
 // ---------- Selbst steuern ----------
-function selbst(dt){const E=D.ein,z={phi:E.dreh*K.drehen*G,r:E.aus*K.ausfahren,h:E.heb*K.heben},k=Math.min(1,dt*5);for(const a in vs)vs[a]+=(z[a]-vs[a])*k;D.stat.anschlag=null;
+function selbst(dt){const E=D.ein,z={phi:E.dreh*K.drehen*G,r:E.aus*K.ausfahren,h:E.heb*K.heben},k=Math.min(1,dt*(D.last?2.2:3.2));for(const a in vs)vs[a]+=(z[a]-vs[a])*k;D.stat.anschlag=null;
   for(const a of ['phi','r','h']){if(Math.abs(vs[a])<.002)continue;const n=Object.assign({},sp);n[a]+=vs[a]*dt;const q=geht(n);let ok=!!q;if(ok){const [x,zz]=KR.xz(n.phi,n.r),it=D.last;if(it){const y=n.h+K.hoehe-OBEN-it.F.hoehe,w=lyaw;ok=lastFrei(it,x,y,zz,w,.012)&&armFrei(q,it,x,y,zz,w)||(!lastFrei(it,x,y+.0,zz,w,.012)&&a==='h'&&vs.h>0)}else ok=n.h+K.hoehe-HAKEN-.06>hoehe(x,zz)&&armFrei(q)||a==='h'&&vs.h>0}
     if(ok){sp=n}else{vs[a]*=.2;D.stat.anschlag=a}}
   // die Last richtet sich von selbst gerade zum Laster aus, solange nichts im Weg ist
@@ -105,7 +105,7 @@ D.hakenInfo=()=>{if(!D.selbst||D.phase!=='bereit')return {t:'Haken',tu:null};con
     D.phase='haken';it.ziel=Zl.art==='bett'?'bett':null;ablauf={T,tick:t=>{const p=w(t);sp={phi:p.phi,r:p.r,h:p.h};lyaw=y0+(y1-y0)*p.quer;const q=geht(sp);q&&KR.stelle(q)},ende:()=>{ablegen(it,Zl.art,Zl);sp.h+=.1;const q=geht(sp);q&&KR.stelle(q);D.phase='bereit';D.fertig&&D.fertig(it,Zl.art)}}}}};
 D.selbstAn=an=>{if(D.phase!=='bereit')return false;if(!an&&D.last)return false;D.selbst=an;vs={phi:0,r:0,h:0};D.schlange=[];return true};
 D.reichbar=it=>{const L=lageVon(it);return !!geht(ueber(it,L.x,L.y,L.z))};D.schraeg=()=>Math.max(Math.abs(f.pitch),Math.abs(f.roll))/G;
-D.takt=dt=>{if(!M)return;const w=D.an?1:0;stz+=kl(w-stz,-dt*.9,dt*.9);M.stuetzen.forEach((s,i)=>{const x=s.position.x,b=D.an||stz>.01?boden(x,s.position.z):0;s.position.y=.62+(Math.max(b,-.3)-.62)*weich(stz)});
+D.takt=dt=>{if(!M)return;const w=D.an?1:0;stz+=kl(w-stz,-dt*.9,dt*.9);M.stuetzen.forEach((s,i)=>{const x=s.position.x,b=D.an||stz>.01?boden(x,s.position.z):0;s.position.y=.62+(Math.max(b,-.16)-.62)*weich(stz)});
   if(!D.an){for(const s of seile)s.visible=false;f.kranlast=0;return}D.zeit+=dt;
   if(ablauf){const a=ablauf;a.t=(a.t||0)+dt;a.tick(Math.min(1,a.t/a.T));if(a.t>=a.T){ablauf=null;a.ende()}}else if(D.selbst&&D.phase==='bereit')selbst(dt);
   pendeln(dt);haengen(dt);const L=D.last;const z=L?-kl((L.lx||0)*L.kg/30000,-.012,.012):0;f.kranlast=(f.kranlast||0)+(z-(f.kranlast||0))*Math.min(1,dt*2)};

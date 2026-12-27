@@ -15,7 +15,7 @@ const LASTER={W:{
   lenkung:.602,lenkTempo:3.2,    // größter Einschlag (rad; zum längeren Radstand passend, Wendekreis wie in Runde 1), wie schnell die Räder folgen
   leer:5200,nutzlast:1800,
   // ---------- Federung ----------
-  feder:{hz:1.35,daempfung:.36,wankHz:1.05,wankDaempfung:.27,seite:.021,nick:.012,weg:.085,einfedern:.05},   // seite/nick = Neigung je m/s² Quer-/Längsbeschleunigung
+  feder:{hz:1.35,daempfung:.36,wankHz:1.05,wankDaempfung:.27,seite:.021,nick:.012,weg:.085,einfedern:.085},   // seite/nick = Neigung je m/s² Quer-/Längsbeschleunigung
   // ---------- Moor ----------
   moor:{warnung:45,stand:60,dauer:150,tiefe:.42,heraus:.1},   // nur VOLL beladen und im STAND: ab 45 s Warnung, ab 60 s sinkt er, nach weiteren 150 s steckt er fest
   // Truck zum Vergleich: Abschrift aus werkzeuge/testordner/revier/revier_moor.js (pruefung/pruefen.js vergleicht die Zahlen)
@@ -31,7 +31,7 @@ const LASTER={W:{
   // ---------- Kran ----------
   kran:{x:-.72,z:-.3,hoehe:2.34,arm1:1.66,knick:.19,arm2:1.1,ausschub:2.0,kette:.5,seil:.3,
     alpha:[0,105],beta:[14,180],schwenk:[-100,100],       // Grad: Hubarm, Knickarm, Drehung (0 = nach hinten, 90 = rechts)
-    auf:[5.4,7.8],                                       // Dauer, bis eine Last von selbst liegt
+    auf:[6.2,8.8],                                       // Dauer, bis eine Last von selbst liegt
     drehen:32,heben:.75,ausfahren:.9,                    // „Selbst steuern“: Grad/s, m/s, m/s
     pendel:.34,pendelMax:7,schraeg:6}                    // Dämpfung, größter Ausschlag (Grad), Fahrzeug darf höchstens so schräg stehen (Grad)
 }};
