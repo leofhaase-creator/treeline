@@ -375,7 +375,8 @@ function alle(k) {
 
   // Haare: mehrere dünne Lagen auf der Kopfhaut, äußere Lagen durchbrochen (Maske = Lage)
   const hl = a => { const t = Math.abs(a) / Math.PI; const pkte = sex === 'm' ? [[0, .079], [.14, .074], [.24, .08], [.33, .03], [.37, -.02], [.41, -.02], [.45, .018], [.53, .028], [.62, -.008], [.75, -.058], [1, -.066]] : [[0, .08], [.18, .072], [.3, .045], [.38, -.005], [.43, -.01], [.47, .016], [.53, .022], [.62, -.02], [.75, -.068], [1, -.074]]; for (let i = 1; i < pkte.length; i++) if (t <= pkte[i][0]) { const [a0, v0] = pkte[i - 1], [a1, v1] = pkte[i]; return v0 + (v1 - v0) * (t - a0) / (a1 - a0); } return -.06; };
-  const haarFeld = i => { if (kopfW(G.W[i]) < .35 || ohr(i)) return -.01; const p = G.P[i]; return haarAb(p); };
+  // um das Ohr bleibt ein rundes Stück frei
+  const haarFeld = i => { if (kopfW(G.W[i]) < .35) return -.01; const p = G.P[i]; let f = haarAb(p); if (Math.abs(p[0]) > xMax - .02) f = Math.min(f, (Math.hypot((p[1] - auge[1] + .014) / .034, (p[2] - zc + .012) / .024) - 1) * .02); return f; };
   const haarAb = p => p[1] - auge[1] - hl(Math.atan2(p[0], p[2] - zc)) + .007 * (M.rauschen(p[0] * 160, p[1] * 160, p[2] * 160) - .5);
   const lagen = (abst, opt = {}) => {
     const net = new Netz();

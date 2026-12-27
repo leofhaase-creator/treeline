@@ -5,7 +5,7 @@ const FIGUR_SEITE = (() => {
   const SCHLUESSEL = 'figur-auswahl';
   const Z = { ansicht: 'umziehen', reiter: 'saetze', jahr: 'sommer', tag: 'tag', wild: false, draussen: 'quad', steht: false, halt: false, fertig: false, bilder: 0, offen: true };
   let R, C, szenen = {}, blick, auswahl;
-  const dreh = { umziehen: { a: .3, h: .06, r: 3.45, ziel: .93 }, bewegen: { a: 0, h: .28, r: 3.6 }, sicht: { a: 0, h: -1.05 }, draussen: { a: .5, h: .2, r: 4.2 } };
+  const dreh = { umziehen: { a: .3, h: .06, r: 3.45, ziel: .93 }, bewegen: { a: 0, h: .28, r: 3.6 }, sicht: { a: 0, h: -1.1 }, draussen: { a: .5, h: .2, r: 4.2 } };
   const joy = { x: 0, y: 0, an: false };
   let kreis = 0;
 
@@ -137,7 +137,7 @@ const FIGUR_SEITE = (() => {
       const auge = FIGUR.basis.kopf.augen[FIGUR.auswahl.gesicht][0], e = V(0, auge[1], auge[2] + .015).sub(FIGUR.ki.map.kopf.ruhe).applyQuaternion(k.q).add(k.p).add(p);
       fov = 72;
       // beim Hinunterschauen den Blickpunkt vorschieben, sonst verdeckt die Brust Beine und Schuhe
-      const unten = Math.max(0, Math.min(1, (-d.h - .8) / .5)); e.x += Math.sin(o.rotation.y) * .25 * unten; e.z += Math.cos(o.rotation.y) * .25 * unten;
+      const unten = Math.max(0, Math.min(1, (-d.h - .5) / .45)); e.x += Math.sin(o.rotation.y) * .2 * unten; e.z += Math.cos(o.rotation.y) * .2 * unten;
       C.position.copy(e);
       const h = B.name === 'anschlag' ? Math.max(d.h, -.5) * .1 - .02 : B.name === 'fernglas' ? 0 : d.h;
       C.lookAt(e.x + Math.sin(d.a) * Math.cos(h), e.y + Math.sin(h), e.z + Math.cos(d.a) * Math.cos(h));
@@ -150,6 +150,9 @@ const FIGUR_SEITE = (() => {
       if (Z.ansicht === 'umziehen') { C.position.x = Math.max(-2, Math.min(2, C.position.x)); C.position.z = Math.min(3.38, C.position.z); C.position.x = Math.max(-2.1, C.position.x); C.position.y = Math.max(.15, Math.min(2.6, C.position.y)); }
       C.lookAt(p.x, p.y + ziel, p.z);
     }
+    // Blick durchs Fernglas: rundes Bild, Hände und Glas sind dabei nicht im Weg
+    const glas = Z.ansicht === 'sicht' && B.name === 'fernglas' && B.blendFertig();
+    o.visible = !glas; $('#glasbild').style.display = glas ? 'block' : 'none'; if (glas) fov = 16;
     if (C.fov !== fov) { C.fov = fov; C.updateProjectionMatrix(); }
     // Bildmitte neben die Tafel schieben
     const frei = Z.ansicht === 'umziehen' ? $('#tafel').offsetWidth - $('#werte').offsetWidth * .6 : 0;
@@ -174,7 +177,7 @@ const FIGUR_SEITE = (() => {
       const d = dreh[Z.ansicht];
       if (finger.size === 2) { const [a, b] = [...finger.values()], n = Math.hypot(a[0] - b[0], a[1] - b[1]); if (abstand) zoom(abstand / n); abstand = n; return; }
       const dx = e.clientX - alt[0], dy = e.clientY - alt[1];
-      if (Z.ansicht === 'sicht') { d.a += dx * .005; d.h = Math.max(-1.5, Math.min(.5, d.h - dy * .005)); }
+      if (Z.ansicht === 'sicht') { d.a += dx * .005; d.h = Math.max(-1.35, Math.min(.5, d.h - dy * .005)); }
       else { d.a -= dx * .008; d.h = Math.max(-.15, Math.min(1.1, d.h + dy * .004)); if (Z.ansicht === 'umziehen') d.ziel = Math.max(.35, Math.min(1.75, d.ziel + dy * .0016 * (d.r < 1.8 ? 1 : 0))); }
     });
     const los = e => {

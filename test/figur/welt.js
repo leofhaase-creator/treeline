@@ -181,6 +181,7 @@ const FIGUR_WELT = (() => {
 void main(){ vec3 c=texture2D(t,u).rgb*.4; for(int i=0;i<4;i++){float a=float(i)*1.5708+.6; c+=texture2D(t,u+vec2(cos(a),sin(a))*px*1.7).rgb*.15;}
  float gruen=dot(c,vec3(.12,.86,.02));            // Rot fällt fast weg
  float blau=c.b*.92+c.g*.08;
+ gruen*=1.-.5*clamp((c.r-c.g)*1.8,0.,1.);       // Rot und Orange wirken matt
  vec3 o=vec3(gruen,gruen*.98,mix(gruen,blau,1.9)*1.06);
  gl_FragColor=vec4(max(o,0.),1.); }` });
     S.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m));

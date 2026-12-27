@@ -12,12 +12,15 @@ const FIGUR_BEWEGEN = (() => {
 
   function neu(figur) {
     F = figur; M = F.ki.map; ruhe = {}; for (const n in M) ruhe[n] = M[n].ruhe.clone();
-    fuss = null; von = null; blend = 1; altPos = null; handy = null;
+    fuss = null; start = letzteZiele = null; von = null; blend = 1; altPos = null; handy = null;
     fetch(F.pfad + 'griffe.json').then(r => r.json()).then(g => (B.griffe = g)).catch(e => console.error('griffe.json fehlt', e));
   }
+  let start = null, letzteZiele = null;
   function setze(name, sofort) {
     if (!NAMEN.includes(name)) return B.name;
-    if (name !== B.name) { von = letzte; blend = von && !sofort ? 0 : 1; dauer = /sitzen|knien|fahren|leiter/.test(name) || /sitzen|knien|fahren|leiter/.test(B.name) ? .7 : .42; B.name = name; fuss = null; }
+    if (name !== B.name) { von = letzte; blend = von && !sofort ? 0 : 1; dauer = /sitzen|knien|fahren|leiter/.test(name) || /sitzen|knien|fahren|leiter/.test(B.name) ? .7 : .42; B.name = name; fuss = null;
+      // Füße gehen von dort los, wo sie gerade stehen
+      start = !sofort && letzteZiele ? letzteZiele : null; if (sofort) letzteZiele = null; }
     return B.name;
   }
 
@@ -100,7 +103,7 @@ const FIGUR_BEWEGEN = (() => {
       H.handR = { p: V(-.16, m.knoechel + .48, .32), finger: V(.35, -.55, .75), flaeche: V(.2, -.8, -.4), kruemm: [.2, .4, .45, .5, .55], pol: V(-1, -.3, -.2) };
     }
     if (name === 'knien') {
-      H.huefte.set(0, m.knoechel + m.bein1 + .045, -.02); H.becken = eu(.04, -.12, 0); H.wirbel.set(.1 + atem * .01, .08, 0); H.kopf.set(-.08, Math.sin(t * .2) * .18, 0);
+      H.huefte.set(0, m.knoechel + m.bein1 - .04, -.02); H.becken = eu(.04, -.12, 0); H.wirbel.set(.1 + atem * .01, .08, 0); H.kopf.set(-.08, Math.sin(t * .2) * .18, 0);
       H.fussL.p.set(m.hx + .07, m.knoechel, .34); H.fussL.y = .1; H.knieL.set(.15, .2, 1);
       // rechtes Knie am Boden, Unterschenkel nach hinten, Zehen aufgestellt
       H.fussR = { p: V(-m.hx - .04, m.knoechel + .128, -.43), y: 0, x: 1.15, fest: true, spitze: true }; H.knieR.set(0, -1, .5);
@@ -259,14 +262,14 @@ const FIGUR_BEWEGEN = (() => {
   const vonWelt = p => p.clone().sub(F.objekt.position).applyQuaternion(F.objekt.quaternion.clone().invert());
   const bodenFigur = p => { const w = zurWelt(V(p.x, 0, p.z)); return B.boden(w.x, w.z) - F.objekt.position.y; };
 
-  function beine(H, dt) {
+  function beine(H, Z, dt) {
     const m = maass(), geht = TEMPO[B.name] !== undefined;
     if (!fuss) fuss = { L: null, R: null };
     const ziele = {};
     for (const s of ['L', 'R']) {
-      const f = H['fuss' + s];
+      const f = Z['fuss' + s];
       let p = f.p.clone(), steht = !!f.fest && H.boden > .5, hebt = 0, roll = f.x || 0, gier = f.y || 0;
-      if (geht && blend > .2) {
+      if (geht) {
         const lauf = B.name === 'laufen', leise = B.name === 'schleichen';
         const duty = lauf ? .38 : leise ? .68 : .62, schritt = lauf ? 2.3 : leise ? .85 : 1.45;
         const ph = (phase + (s === 'L' ? 0 : .5)) % 1;
@@ -297,14 +300,35 @@ const FIGUR_BEWEGEN = (() => {
       }
       const bo = H.boden > .5 ? bodenFigur(p) : 0;
       p.y += bo + hebt + Math.max(0, roll) * .06 * (f.spitze ? 0 : 1) + (F.sohle || 0) * (H.boden > .5 ? 1 : 0);
+      if (blend < 1 && start && start[s]) {
+        const w = weich(blend), a = vonWelt(start[s].w), weit = Math.hypot(p.x - a.x, p.z - a.z);
+        p = a.lerp(p, w); roll = start[s].roll + (roll - start[s].roll) * w; gier = start[s].gier + (gier - start[s].gier) * w;
+        if (weit > .05) { p.y += Math.sin(Math.PI * w) * Math.min(.09, weit * .25); steht = false; }
+      }
       ziele[s] = { p, roll, gier, steht, f };
     }
+    letzteZiele = {}; for (const s of ['L', 'R']) letzteZiele[s] = { w: zurWelt(ziele[s].p), roll: ziele[s].roll, gier: ziele[s].gier };
     return ziele;
   }
   function bodenNeigung(p) {
     const e = .09, h = (x, z) => bodenFigur(V(x, 0, z));
     const n = V(-(h(p.x + e, p.z) - h(p.x - e, p.z)) / (2 * e), 1, -(h(p.x, p.z + e) - h(p.x, p.z - e)) / (2 * e)).normalize();
     return Qu().setFromUnitVectors(V(0, 1, 0), n);
+  }
+
+  // Gurt vom vorderen Riemenbügel über die rechte Schulter in die Faust und unter dem Arm zum Schaft
+  let gurt = null;
+  function schultergurt(an) {
+    if (!an) { if (gurt) gurt.visible = false; return; }
+    const g = B.gewehr, am = (x, y, z) => V(x, y, z).applyQuaternion(g.quaternion).add(g.position);
+    const br = welt.brust, rumpf = (x, y, z) => V(x, y, z).sub(ruhe.brust).applyQuaternion(br.q).add(br.p);
+    const s = ruhe.R_arm_024, faust = welt.R_wrist_026.p.clone().add(V(.02, .02, .05));
+    const punkte = [am(0, -.07, .3), rumpf(s.x + .07, s.y + .085, s.z - .08), rumpf(s.x + .075, s.y + .1, s.z + .01), rumpf(s.x + .07, s.y + .03, s.z + .14), faust, rumpf(s.x - .02, s.y - .26, s.z + .1), rumpf(s.x - .03, s.y - .3, s.z - .1), am(0, -.005, -.36)];
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punkte), 40, .007, 6);
+    if (!gurt) { gurt = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2a1a0c, roughness: .7 })); gurt.name = 'gurt'; gurt.frustumCulled = false; gurt.castShadow = true; }
+    else { gurt.geometry.dispose(); gurt.geometry = geo; }
+    if (gurt.parent !== F.objekt) F.objekt.add(gurt);
+    gurt.visible = true;
   }
 
   // ---------- ein Bild ----------
@@ -322,17 +346,20 @@ const FIGUR_BEWEGEN = (() => {
     if (geht && !B.halt) { const schritt = B.name === 'laufen' ? 2.3 : B.name === 'schleichen' ? .85 : 1.45; phase = (phase + weg / schritt) % 1; }
     if (B.name === 'leiter' && !B.halt) leiterH += dt * (B.leiterTempo == null ? .34 : B.leiterTempo);
     let H = haltung(B.name, phase, zeit);
+    const ziel = H;
     if (blend < 1) {
       blend = Math.min(1, blend + dt / dauer);
-      // Gewehr kommt von unten mit den Händen hoch (bzw. geht so weg), statt fertig in der Luft zu stehen
-      const tief = g => ({ p: g.p.clone().add(V(0, -.28, -.06)), q: g.q.clone().premultiply(eu(.95, 0, 0)) });
-      const vonG = von && von.gewehr, nachG = H.gewehr;
-      const a = !vonG && nachG && von ? Object.assign({}, von, { gewehr: tief(nachG) }) : von;
-      const b = vonG && !nachG ? Object.assign({}, H, { gewehr: tief(vonG) }) : H;
-      H = misch(a, b, weich(blend));
-      if (vonG && !nachG && blend >= 1) H.gewehr = null;
+      const w = weich(blend), vonG = von && von.gewehr, nachG = ziel.gewehr;
+      H = misch(von, ziel, w);
+      // Gewehr hängt während des Übergangs an der rechten Hand, statt frei in der Luft zu stehen
+      if (!vonG !== !nachG && von && H.handR) {
+        const g = nachG || vonG, hr = (nachG ? ziel : von).handR, teil = nachG ? w : 1 - w;
+        const q = g.q.clone().premultiply(eu(.95, 0, 0)).slerp(g.q, teil);
+        const rel = g.p.clone().sub(hr.p).applyQuaternion(g.q.clone().invert());
+        H.gewehr = blend >= 1 && !nachG ? null : { p: H.handR.p.clone().add(rel.applyQuaternion(q)), q };
+      }
     }
-    const fz = beine(H, dt);
+    const fz = beine(H, ziel, dt);
     // Becken senken, wenn ein Bein nicht lang genug ist (Hang, weiter Schritt)
     const m = maass();
     let huefte = H.huefte.clone();
@@ -373,14 +400,16 @@ const FIGUR_BEWEGEN = (() => {
     // Gewehr und Handy
     if (B.gewehr) {
       const g = H.gewehr && H.gewehr.p;
-      B.gewehr.visible = !!g && !(blend < .2 && !(von && von.gewehr));
+      B.gewehr.visible = !!g && (blend > .3 || !!(von && von.gewehr));
       if (g) {
         let p = H.gewehr.p, q = H.gewehr.q;
         if (B.name === 'geschultert') { const e = welt.brust; p = p.clone().sub(ruhe.brust).applyQuaternion(e.q).add(e.p); q = e.q.clone().multiply(q); }
         B.gewehr.position.copy(p); B.gewehr.quaternion.copy(q);
-        const riemen = B.gewehr.getObjectByName('riemen'); if (riemen) riemen.visible = B.name === 'geschultert';
+        const riemen = B.gewehr.getObjectByName('riemen'); if (riemen) riemen.visible = false;
+        schultergurt(B.name === 'geschultert' && blend >= 1);
       }
     }
+    if (!B.gewehr || !(H.gewehr && H.gewehr.p)) schultergurt(false);
     if (B.name === 'handy') {
       if (!handy) { handy = new THREE.Mesh(new THREE.BoxGeometry(.074, .152, .009), new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: .25, metalness: .4 })); const sch = new THREE.Mesh(new THREE.PlaneGeometry(.066, .14), new THREE.MeshBasicMaterial({ color: 0x5b7f8f })); sch.position.z = -.0047; sch.rotation.y = Math.PI; handy.add(sch); handy.name = 'handy'; }
       if (handy.parent !== F.objekt) F.objekt.add(handy);

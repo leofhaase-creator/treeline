@@ -26,6 +26,20 @@ function grund(k) {
   for (const q of K.flaeche()) { F.push([q[0], q[1], q[2]]); if (q.length > 3) F.push([q[0], q[2], q[3]]); }
   const P = k.V.slice(0, K.NB), N = normalen(P, F), W = [];
   for (let i = 0; i < K.NB; i++) { const o = {}; for (const [b, g] of K.vier(i)) o[b] = g; W.push(o); }
+  // Gewichte um die Hüfte weich verteilen: Hose und Jacke nutzen dieselben und bewegen sich so gemeinsam
+  {
+    const bk = k.knochen[BI('becken')].h[1], nb = P.map(() => new Set());
+    for (const [a, b, c] of F) { nb[a] && nb[a].add(b).add(c); nb[b] && nb[b].add(a).add(c); nb[c] && nb[c].add(a).add(b); }
+    for (let it = 0; it < 12; it++) {
+      const alt = W.slice();
+      for (let i = 0; i < W.length; i++) {
+        if (Math.abs(P[i][1] - bk + .02) > .2 || Math.abs(P[i][0]) > .24 || !nb[i].size) continue;
+        const m = {}; for (const b in alt[i]) m[b] = alt[i][b] * .4;
+        for (const j of nb[i]) if (alt[j]) for (const b in alt[j]) m[b] = (m[b] || 0) + alt[j][b] * .6 / nb[i].size;
+        W[i] = m;
+      }
+    }
+  }
   // unter der Kleidung: Rumpf vorn glätten (keine Brustwarzen, kein Nabel)
   const nb = P.map(() => new Set()); for (const [a, b, c] of F) { nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b); }
   const by = k.knochen[K.BONES.indexOf('brust')].h[1];
@@ -128,17 +142,6 @@ function schale(G, o) {
       const r = mix(l, Math.max(l - .006, lies(p) + zu), w);
       P[i] = [p[0] / l * r, p[1], o.mz + (p[2] - o.mz) / l * r];
     }
-    // Gewichte unterhalb der Taille glatt vorgeben: vorn folgt der Saum dem Oberschenkel stärker als hinten
-    S.W = S.W.map((w, i) => {
-      if (o.arm(w)) return w;
-      const q = S.P[i], t = M.stufe(o.huelle + .03 - q[1], 0, .13);
-      if (t <= 0) return w;
-      const vorn = M.stufe(P[i][2] - o.mz + .06, 0, .12), s = .52 + .34 * vorn, li = M.stufe(P[i][0] + .07, 0, .14);
-      const m = {}; for (const b in w) m[b] = w[b] * (1 - t);
-      const add = (b, g) => { m[b] = (m[b] || 0) + g; };
-      add(BI('becken'), t * (1 - s)); add(BI('L_oberschenkel'), t * s * li); add(BI('R_oberschenkel'), t * s * (1 - li));
-      return m;
-    });
   }
   let n = normalen(P, S.F);
   if (o.falte) P = P.map((p, i) => M.add(p, M.mul(n[i], Math.max(0, o.falte(S.P[i], S.W[i], n[i])))));

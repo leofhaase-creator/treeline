@@ -42,7 +42,7 @@ const FIGUR = (() => {
     if (a.fernglas) nimm('fernglas', { art: 'fernglas' });
     if (a.kopf === 'tarnm') nimm('netz', { art: 'netz', stoff: a.jacke === 'schnee' ? [4, 5] : null });
     // Eigene Sicht: nichts, was am Kopf sitzt
-    return F.ichSicht ? l.filter(x => !['kopf', 'haar', 'bart', 'netz'].includes(x.art)) : l;
+    return F.ichSicht ? l.filter(x => !['kopf', 'haar', 'bart', 'netz', 'fernglas'].includes(x.art)) : l;
   }
 
   function skelett(basis) {
@@ -108,7 +108,7 @@ const FIGUR = (() => {
       if (t.art === 'haut' && a.hand !== 'ohne') t.weg = (d, a0, b, c) => amArm(d, a0) || amArm(d, b) || amArm(d, c);
       if ((t.art === 'haar') && hut) {
         const s = hut.d.kopf.schnitt, ue = (d, i) => (d.pos[i * 3] * s.n[0] + d.pos[i * 3 + 1] * s.n[1] + d.pos[i * 3 + 2] * s.n[2]) / Q - s.d;
-        t.weg = (d, a0, b, c) => Math.max(ue(d, a0), ue(d, b), ue(d, c)) > .006;
+        t.weg = (d, a0, b, c) => Math.max(ue(d, a0), ue(d, b), ue(d, c)) > .014;
       }
     }
   }
