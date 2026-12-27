@@ -1,4 +1,4 @@
-# Release „Revier Haasenbrück“ ins echte Spiel (läuft noch)
+# Release „Revier Haasenbrück“ ins echte Spiel
 
 **Rückweg:** `main` vor dem Release = `0a8edc05db626495f9f3cc8034ae532f18e12088` (Branch `archiv/2026-12-26-main`).
 Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>` rückgängig machen.
@@ -9,7 +9,7 @@ Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>`
 - [x] Schritt 2: Konto (`js/modusstand.js`, `js/revier/start.js`)
 - [x] Schritt 3: Teile nach `js/` und `models/` verschoben
 - [x] Schritt 4: Moduswahl bei jedem Öffnen
-- [ ] Schritt 5: Prüfungen (i hat Fehler gefunden, behoben; Nachprüfung läuft)
+- [x] Schritt 5: Prüfungen a–i grün (i hatte Fehler gefunden; behoben und nachgeprüft)
 - [ ] Schritt 6: Veröffentlichen
 
 ## Prüfungen bisher
@@ -25,6 +25,11 @@ Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>`
 - h) iPad 1180×820, Handy 844×390, PC 1600×900: keine 404, keine Konsolenfehler (`groessen.js`). Insel-Start: 85,6 MB statt 88,7 MB, nichts von der Lodge. Messstrecke Revier: gleiche Zeichenaufrufe und Dreiecke wie im Testordner (`messen.js`), Rechenzeit unter 0,5 ms je Bild.
 - Testordner aus diesem Stand in einer Kopie gebaut: Insel und Revier laufen, Knopf „Test“ da, keine 404, keine Konsolenfehler.
 - Größe: frisch mit drei Modi rund 37 KB; alle Listen randvoll 449 KB → Chronik wird gekürzt, danach 281 KB (Grenze 300 000).
+
+## Endlauf mit dem fertigen Stand (27.12.)
+- `angriffe.js` (7 Angriffe), `revier_ablauf.js`, `groessen.js` (iPad, Handy, PC, Testordner): alles OK. Insel-Start 85,6 MB statt 91,0 MB, nichts von der Lodge.
+- Offen: Beim Schließen der Seite kommt der letzte Stand manchmal nicht mehr zum Server (er bleibt im Gerät und wird beim nächsten Start hochgeladen). Spielt vorher ein anderes Gerät denselben Modus, gilt dessen Stand.
+- Nicht geprüft: echtes iPad/Safari, echter Server, falsch gehende Geräte-Uhr.
 
 ## Hinweise
 - Gefunden und behoben: (1) ein Insel-Stand ohne Änderungszeit galt bei jedem Revier-Speichern als neu gespielt; (2) speicherte ein zweites Gerät zwischen Abgleich und Hochladen, wurde das erste dauerhaft gesperrt.
