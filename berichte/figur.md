@@ -10,14 +10,29 @@ Maßstab: `werkzeuge/testordner/figur/massstab.md` (vor dem Bauen geschrieben, n
 | 1 | c5d7925 | 5 | 4 | 4 | 4 | 4 | 5 | Marke am Quad, Hose durch Stiefel, Konsolenfehler beim Antippen |
 | 2 | 1847ced | 5 | 4 | 5 | 4 | 4 | 6 | Emblem am Kühler, Hose durch Jacke in der Hocke |
 | 3 | fe98e8a | 5 | 4 | 5 | 4 | 5 | 7 | Hose durch Jacke (Hocke, seitlich) und am Stiefelschaft |
-RUNDEN_REST
+| 4 | 00c6e09 | 5 | 5 | 5 | 5 | 5 | 7 | Haare durch Mützen, Winterhandschuh durch den Ärmelrand |
+
+**Ziel nicht erreicht:** Keine Note ist bei 8. Die Schleife endete nach vier Runden. Bester Stand ist der letzte. Nach Runde 4 wurden noch die zwei Durchstöße und das Fernglas ohne Gurt behoben (0bc7a2b); das habe nur ich geprüft, kein Prüfer.
 
 ## Bilder
 ![Umziehen, Gesicht, Eigene Sicht](figur_bilder/figur.jpg)
 ![Hocke, Anschlag, Quad](figur_bilder/bewegung.jpg)
 
 ## Messwerte (`werkzeuge/testordner/figur/pruefung/messen.js`)
-MESSWERTE
+| Messung | Ergebnis | Grenze |
+|---|---|---|
+| Dreiecke, schwerste Kombination (nah / mittel / fern) | 37.635 / 9.281 / 1.614 | 45.000 / 12.000 / 2.000 |
+| Zeichenaufrufe der Figur nah (ohne / mit Schatten) | 4 / 7 | 8 |
+| Dateien `test/figur/` | 5,7 MB | 10 MB |
+| Dazu vorhandenes Quad und Gewehr aus `models/` | zusammen rund 11 MB | zählt nicht zur Figur, hier genannt |
+| Figur rechnen je Bild, Prozessor 4-fach gebremst | unter 1 ms | |
+| Knöpfe in 1180×820, 844×390, 1920×1080 | mindestens 44 Punkte, keine Überlappung | |
+| Auswahl nach Neuladen | bleibt | |
+| Konsolenfehler, fehlende Dateien | keine | |
+| Fußrutschen eben (Mitte / größtes) | 0–2 mm / 14 mm | |
+| Fußrutschen am 33°-Hang | 0–3 mm / 33 mm (Laufen) | |
+
+Die Bildrate auf echtem iPad oder Handy und im Stromsparmodus ist **nicht geprüft** (hier nur Grafik in Software).
 
 ## Was drin ist
 - Körper mit 57 Knochen, Mann 1,80 m und Frau 1,69 m, je drei Gesichter, Hauttöne, Haare, Bart beim Mann, Blinzeln, fünf bewegliche Finger.
@@ -32,7 +47,17 @@ MESSWERTE
 - Verkleinern der Netze: meshoptimizer (MIT), nur beim Bauen.
 
 ## Offene Mängel
-MAENGEL
+Aus Runde 4, nicht behoben:
+- Körper wirkt noch puppenhaft: runde, breite Schultern, Einschnitt am Ärmelansatz, Jacke liegt in der Hocke eng am Gesäß.
+- Haare sehen aus wie ein Helm, lange Haare wie Platten mit Stufe. Finger kurz und dick.
+- Regenjacke und Regenhose wirken wie Latex, fast ohne Falten.
+- Laufen stampft (Becken bewegt sich 15 cm); bei manchen Übergängen sind beide Füße kurz in der Luft (bis 20 cm, Schleichen → Laufen).
+- Anschlag: ein Finger geht durch den Schaft, Auge sitzt neben dem Zielfernrohr. Handy: Finger decken eine Bildschirmecke.
+- Eigene Sicht: Beim Startblick sieht man nur die Stiefel, die Brust erst ganz unten; in der Hocke fast nur Hände.
+- Die Stiefelspitze steckt am Quad im Rahmen.
+- Handy quer: Beim Umziehen liegt der Hut hinter der oberen Knopfleiste.
+
+Nächster sinnvoller Schritt wäre ein fertiges, von Hand modelliertes Menschen- und Kleidungsmodell mit CC0-Lizenz. Die rechnerisch erzeugte Kleidung und Haare sind die Grenze dieses Ansatzes.
 
 ## Für den Einbau ins Spiel nötig
 - Dateien: `werte.js`, `stoff.js`, `bewegen.js`, `figur.js`, `daten/`. `welt.js` und `seite.js` sind nur Testseite.
@@ -50,4 +75,4 @@ MAENGEL
 - Armlängen an die vorhandenen Arme angeglichen, deshalb ist der Unterarm eher lang.
 
 ## Rückweg
-RUECKWEG
+Nach `main` kam nur der neue Ordner `test/figur/`. Zurück: diesen einen Commit auf `main` mit `git revert` zurücknehmen. Stand von `main` davor: `46424c8`.
