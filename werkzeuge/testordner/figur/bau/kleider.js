@@ -442,6 +442,9 @@ function alle(k) {
     }
   }
 
+  // Gurte liegen außen auf jeder Jacke
+  let jp = null;
+  const aussen = (x, y) => (jp || (jp = ['wolle', 'loden', 'regen', 'tarn', 'warn'].flatMap(j => teile['jacke_' + j].netz.p))).reduce((z, q) => (Math.abs(q[0] - x) < .024 && Math.abs(q[1] - y) < .024 ? Math.max(z, q[2]) : z), vornZ(x, y)) + .006;
   // ======================= Rucksack =======================
   {
     const net = new Netz(), gwT = naechste(G, i => armW(G.W[i]) < .2 && kopfW(G.W[i]) < .2);
@@ -467,7 +470,7 @@ function alle(k) {
       let ys = 0; for (let i = 0; i < K.NB; i++) { const p = G.P[i]; if (Math.abs(p[0] - x) < .02 && armW(G.W[i]) < .5 && kopfW(G.W[i]) < .5 && p[1] < hals[1] + .03) ys = Math.max(ys, p[1]); }
       pfad.push([[x, ys + ab, hals[2] - .03], [0, 1, -.2]]);
       pfad.push([[x, ys + ab - .012, hals[2] + .035], [0, 1, .5]]);
-      for (const y of [hals[1] - .11, hals[1] - .19, hals[1] - .28]) pfad.push([[x * 1.08, y, vornZ(x, y) + ab], [0, 0, 1]]);
+      for (const y of [hals[1] - .11, hals[1] - .15, hals[1] - .19, hals[1] - .235, hals[1] - .28]) pfad.push([[x * 1.08, y, aussen(x * 1.08, y) + .002], [0, 0, 1]]);
       pfad.push([[s * .15, y0 + .09, vornZ(s * .12, y0 + .09) * .5 + ab * .5], [s, 0, .5]]);
       pfad.push([[s * .125, y0 + .06, zr - sr - .02], [s, 0, -.4]]);
       net.dazu(riemen(pfad, .042, .008, S.canvas, gwT, { ton: 90 }));
@@ -487,9 +490,6 @@ function alle(k) {
     }
     net.dazu(rohr(0, [[-.02, .011], [.03, .011]], S.plastik));
     net.dazu(riemen([[[c[0] - .033, c[1] - .005, c[2]], [0, 0, 1]], [[c[0] + .033, c[1] - .005, c[2]], [0, 0, 1]]], .03, .014, S.gummi, gwG, {}));
-    // Gurt liegt außen auf jeder Jacke
-    const jp = ['wolle', 'loden', 'regen', 'tarn', 'warn'].flatMap(j => teile['jacke_' + j].netz.p);
-    const aussen = (x, y) => jp.reduce((z, q) => (Math.abs(q[0] - x) < .022 && Math.abs(q[1] - y) < .022 ? Math.max(z, q[2]) : z), vornZ(x, y)) + .006;
     for (const s of [-1, 1]) {
       const vorne = [.1, .15, .2].map(dy => c[1] + dy).filter(y => y < hals[1] - .08);
       const pts = [[[s * .055, c[1] + .035, c[2]], [0, 0, 1], 1]].concat(vorne.map(y => [[s * .072, y, aussen(s * .072, y)], [0, 0, 1], .5]), [[[s * .068, hals[1] - .05, aussen(s * .068, hals[1] - .05)], [0, .3, 1], 0], [[s * .062, hals[1] + .022, hals[2] + .004], [s, .6, 0], 0], [[s * .02, hals[1] + .035, hals[2] - .062], [0, .3, -1], 0]]);

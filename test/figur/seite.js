@@ -5,7 +5,7 @@ const FIGUR_SEITE = (() => {
   const SCHLUESSEL = 'figur-auswahl';
   const Z = { ansicht: 'umziehen', reiter: 'saetze', jahr: 'sommer', tag: 'tag', wild: false, draussen: 'quad', steht: false, halt: false, fertig: false, bilder: 0, offen: true };
   let R, C, szenen = {}, blick, auswahl;
-  const dreh = { umziehen: { a: .3, h: .06, r: 3.45, ziel: .93 }, bewegen: { a: 0, h: .28, r: 3.6 }, sicht: { a: 0, h: -1.1 }, draussen: { a: .5, h: .2, r: 4.2 } };
+  const dreh = { umziehen: { a: .3, h: .06, r: 3.45, ziel: .93 }, bewegen: { a: 0, h: .28, r: 3.6 }, sicht: { a: 0, h: -1.18 }, draussen: { a: .5, h: .2, r: 4.2 } };
   const joy = { x: 0, y: 0, an: false };
   let kreis = 0;
 
@@ -137,7 +137,7 @@ const FIGUR_SEITE = (() => {
       const auge = FIGUR.basis.kopf.augen[FIGUR.auswahl.gesicht][0], e = V(0, auge[1], auge[2] + .015).sub(FIGUR.ki.map.kopf.ruhe).applyQuaternion(k.q).add(k.p).add(p);
       fov = 72;
       // beim Hinunterschauen den Blickpunkt vorschieben, sonst verdeckt die Brust Beine und Schuhe
-      const unten = Math.max(0, Math.min(1, (-d.h - .5) / .45)); e.x += Math.sin(o.rotation.y) * .2 * unten; e.z += Math.cos(o.rotation.y) * .2 * unten;
+      const unten = Math.max(0, Math.min(1, (-d.h - .5) / .45)); const vor = B.name === 'hocken' ? .06 : .2; e.x += Math.sin(o.rotation.y) * vor * unten; e.z += Math.cos(o.rotation.y) * vor * unten;
       C.position.copy(e);
       const h = B.name === 'anschlag' ? Math.max(d.h, -.5) * .1 - .02 : B.name === 'fernglas' ? 0 : d.h;
       C.lookAt(e.x + Math.sin(d.a) * Math.cos(h), e.y + Math.sin(h), e.z + Math.cos(d.a) * Math.cos(h));
@@ -156,7 +156,8 @@ const FIGUR_SEITE = (() => {
     if (C.fov !== fov) { C.fov = fov; C.updateProjectionMatrix(); }
     // Bildmitte neben die Tafel schieben
     const frei = Z.ansicht === 'umziehen' ? $('#tafel').offsetWidth - $('#werte').offsetWidth * .6 : 0;
-    if (frei) C.setViewOffset(innerWidth, innerHeight, frei / 2, innerHeight < 500 && dreh.umziehen.r > 2 ? -innerHeight * .06 : 0, innerWidth, innerHeight); else C.clearViewOffset();
+    const knopfbreite = innerHeight < 500 && (Z.ansicht === 'bewegen' || Z.ansicht === 'draussen') ? $('#tun').offsetWidth * .7 : 0;
+    if (knopfbreite) C.setViewOffset(innerWidth, innerHeight, knopfbreite / 2, 0, innerWidth, innerHeight); else if (frei) C.setViewOffset(innerWidth, innerHeight, frei / 2, innerHeight < 500 && dreh.umziehen.r > 2 ? -innerHeight * .06 : 0, innerWidth, innerHeight); else C.clearViewOffset();
   }
   function bild() {
     const s = szenen[Z.ansicht]; if (!s || !FIGUR.objekt) return;
@@ -200,7 +201,7 @@ const FIGUR_SEITE = (() => {
   function zoom(f) {
     const d = dreh[Z.ansicht]; if (!d.r) return;
     d.r = Math.max(Z.ansicht === 'umziehen' ? .55 : 1.8, Math.min(Z.ansicht === 'umziehen' ? 3.9 : 9, d.r * f));
-    if (Z.ansicht === 'umziehen') { if (d.r > 2) d.ziel = .95; else if (f < 1) d.ziel = Math.min(1.68, d.ziel + .16); }
+    if (Z.ansicht === 'umziehen') d.ziel = .93 + .72 * Math.max(0, Math.min(1, (3.2 - d.r) / 2.4));
   }
   // Teil antippen → passender Reiter
   function antippen(x, y) {

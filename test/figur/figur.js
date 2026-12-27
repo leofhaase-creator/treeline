@@ -99,16 +99,24 @@ const FIGUR = (() => {
     const y = (d, i) => d.pos[i * 3 + 1] / Q;
     const armIdx = new Set(); for (const [n, v] of Object.entries(ki.map)) if (/arm|elbow|wrist|thumb|point|middle|ring|pink|palm|dreh/.test(n)) armIdx.add(v.i);
     const amArm = (d, i) => { let s = 0; for (let c = 0; c < 4; c++) if (armIdx.has(d.ji[i * 4 + c])) s += d.jw[i * 4 + c]; return s > 140; };
+    const hutHat = daten.find(x => x.art === 'kopf');
+    if (hutHat) { const s = hutHat.d.kopf.schnitt, b = F.basis.kopf; s.kopf = b.augen[0][0][1] + .02; s.mitte = b.augen[0][0][2] - .085; }
     for (const t of daten) {
       t.weg = null;
       if (t.art === 'hose') {
-        const oben = jacke.d.kopf.saum + .045, unten = schuh.d.kopf.oben - .045;
+        const oben = jacke.d.kopf.saum + .022, unten = schuh.d.kopf.oben - .012;
         t.weg = (d, a0, b, c) => (y(d, a0) > oben && y(d, b) > oben && y(d, c) > oben) || (y(d, a0) < unten && y(d, b) < unten && y(d, c) < unten);
       }
       if (t.art === 'haut' && a.hand !== 'ohne') t.weg = (d, a0, b, c) => amArm(d, a0) || amArm(d, b) || amArm(d, c);
-      if ((t.art === 'haar') && hut) {
-        const s = hut.d.kopf.schnitt, ue = (d, i) => (d.pos[i * 3] * s.n[0] + d.pos[i * 3 + 1] * s.n[1] + d.pos[i * 3 + 2] * s.n[2]) / Q - s.d;
-        t.weg = (d, a0, b, c) => Math.max(ue(d, a0), ue(d, b), ue(d, c)) > .014;
+      if (t.art === 'haar' && hut) {
+        // Haar unter dem Hut an den Kopf drücken statt abschneiden: kein Spalt, nichts ragt durch
+        const s = hut.d.kopf.schnitt, d = t.d, pos = d.pos.slice(), c = [0, s.kopf, s.mitte];
+        for (let i = 0; i < d.kopf.nv; i++) {
+          const ue = (d.pos[i * 3] * s.n[0] + d.pos[i * 3 + 1] * s.n[1] + d.pos[i * 3 + 2] * s.n[2]) / Q - s.d, k = Math.max(0, Math.min(1, (ue + .012) / .024)) * .1;
+          if (k > 0) for (let j = 0; j < 3; j++) pos[i * 3 + j] = Math.round(c[j] * Q + (d.pos[i * 3 + j] - c[j] * Q) * (1 - k));
+        }
+        t.d = Object.assign({}, d, { pos });
+        t.weg = (d, a0, b, c2) => Math.min((d.pos[a0 * 3] * s.n[0] + d.pos[a0 * 3 + 1] * s.n[1] + d.pos[a0 * 3 + 2] * s.n[2]) / Q, (d.pos[b * 3] * s.n[0] + d.pos[b * 3 + 1] * s.n[1] + d.pos[b * 3 + 2] * s.n[2]) / Q, (d.pos[c2 * 3] * s.n[0] + d.pos[c2 * 3 + 1] * s.n[1] + d.pos[c2 * 3 + 2] * s.n[2]) / Q) - s.d > .045;
       }
     }
   }

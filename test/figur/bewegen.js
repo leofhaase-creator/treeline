@@ -12,7 +12,7 @@ const FIGUR_BEWEGEN = (() => {
 
   function neu(figur) {
     F = figur; M = F.ki.map; ruhe = {}; for (const n in M) ruhe[n] = M[n].ruhe.clone();
-    fuss = null; start = letzteZiele = null; von = null; blend = 1; altPos = null; handy = null;
+    fuss = null; start = letzteZiele = null; von = null; blend = 1; senk = 0; altPos = null; handy = null;
     fetch(F.pfad + 'griffe.json').then(r => r.json()).then(g => (B.griffe = g)).catch(e => console.error('griffe.json fehlt', e));
   }
   let start = null, letzteZiele = null;
@@ -81,7 +81,7 @@ const FIGUR_BEWEGEN = (() => {
     if (name === 'gehen' || name === 'laufen' || name === 'schleichen') {
       const lauf = name === 'laufen', leise = name === 'schleichen';
       const w = ph * Math.PI * 2;
-      H.huefte.y = m.becken - (leise ? .17 : lauf ? .075 : .03) + (lauf ? -Math.cos(w * 2) * .035 : Math.cos(w * 2) * (leise ? -.008 : -.018));
+      H.huefte.y = m.becken - (leise ? .17 : lauf ? .09 : .055) + (lauf ? -Math.cos(w * 2) * .035 : Math.cos(w * 2) * (leise ? -.008 : -.018));
       H.huefte.x = Math.sin(w) * (lauf ? .012 : .022);
       H.becken = eu(leise ? .18 : lauf ? .1 : .02, Math.sin(w) * (lauf ? .1 : .07), -Math.sin(w) * .03);
       H.wirbel.set(leise ? .4 : lauf ? .16 : .03, -Math.sin(w) * (lauf ? .22 : .13), Math.sin(w) * .02);
@@ -117,7 +117,7 @@ const FIGUR_BEWEGEN = (() => {
       H.boden = 1;
     }
     if (name === 'fahren') {
-      const lk = B.lenker || { sitz: .82, L: V(.325, 1.11, .2), R: V(-.325, 1.11, .2), fussL: V(.37, .4, .09), fussR: V(-.37, .4, .09) };
+      const lk = B.lenker || { sitz: .82, L: V(.325, 1.11, .2), R: V(-.325, 1.11, .2), fussL: V(.39, .4, .06), fussR: V(-.39, .4, .06) };
       H.huefte.set(0, lk.sitz + .11, -.14); H.becken = eu(.14, 0, 0); H.wirbel.set(.25 + atem * .008, 0, 0); H.kopf.set(-.34, Math.sin(t * .31) * .15, 0);
       for (const s of ['L', 'R']) { const v = s === 'L' ? 1 : -1, g = lk[s]; H['fuss' + s] = { p: lk['fuss' + s].clone(), y: v * .15, x: 0, fest: false }; H['knie' + s].set(v * .5, .3, 1);
         H['hand' + s] = { p: g.clone().add(V(v * .012, .035, -.07)), finger: V(-v * .28, -.2, .94), flaeche: V(0, -1, -.15), kruemm: [.7, 1.25, 1.3, 1.35, 1.4], pol: V(v * .8, -.6, -.4) }; }
@@ -170,7 +170,7 @@ const FIGUR_BEWEGEN = (() => {
     if (name === 'handy') {
       H.kopf.set(.22, -.04, 0);
       const k = kopfPunkt(auge());
-      H.handR = { p: V(-.1, k.p.y - .3, k.p.z + .25), finger: V(.45, .75, .3), flaeche: V(.45, .15, -.9), kruemm: [.15, .55, .7, .8, .9], pol: V(-.8, -1, -.2) };
+      H.handR = { p: V(-.1, k.p.y - .3, k.p.z + .25), finger: V(.45, .75, .3), flaeche: V(.45, .15, -.9), kruemm: [.1, .2, .28, .34, .4], pol: V(-.8, -1, -.2) };
       arme(0, 0, 0);
     }
     arme(0, .0, 0);
@@ -271,9 +271,9 @@ const FIGUR_BEWEGEN = (() => {
       let p = f.p.clone(), steht = !!f.fest && H.boden > .5, hebt = 0, roll = f.x || 0, gier = f.y || 0;
       if (geht) {
         const lauf = B.name === 'laufen', leise = B.name === 'schleichen';
-        const duty = lauf ? .38 : leise ? .68 : .62, schritt = lauf ? 2.3 : leise ? .85 : 1.45;
+        const duty = lauf ? .38 : leise ? .68 : .62, schritt = lauf ? 2.05 : leise ? .8 : 1.22;
         const ph = (phase + (s === 'L' ? 0 : .5)) % 1;
-        const vorn = schritt * duty / 2, mitte = lauf ? -.04 : .03;
+        const vorn = schritt * duty / 2, mitte = lauf ? -.04 : 0;
         const vx = (s === 'L' ? 1 : -1) * (lauf ? .075 : .095);
         if (ph < duty) {
           // Standfuß: beim Aufsetzen Weltpunkt merken und halten
@@ -301,9 +301,9 @@ const FIGUR_BEWEGEN = (() => {
       const bo = H.boden > .5 ? bodenFigur(p) : 0;
       p.y += bo + hebt + Math.max(0, roll) * .06 * (f.spitze ? 0 : 1) + (F.sohle || 0) * (H.boden > .5 ? 1 : 0);
       if (blend < 1 && start && start[s]) {
-        const w = weich(blend), a = vonWelt(start[s].w), weit = Math.hypot(p.x - a.x, p.z - a.z);
+        const w = weich(Math.max(0, Math.min(1, (blend - (s === 'L' ? 0 : .35)) / .65))), a = vonWelt(start[s].w), weit = Math.hypot(p.x - a.x, p.z - a.z);
         p = a.lerp(p, w); roll = start[s].roll + (roll - start[s].roll) * w; gier = start[s].gier + (gier - start[s].gier) * w;
-        if (weit > .05) { p.y += Math.sin(Math.PI * w) * Math.min(.09, weit * .25); steht = false; }
+        if (weit > .05) { p.y += Math.sin(Math.PI * w) * Math.min(.05, weit * .2); steht = w <= 0 || w >= 1 ? steht : false; }
       }
       ziele[s] = { p, roll, gier, steht, f };
     }
@@ -322,7 +322,7 @@ const FIGUR_BEWEGEN = (() => {
     if (!an) { if (gurt) gurt.visible = false; return; }
     const g = B.gewehr, am = (x, y, z) => V(x, y, z).applyQuaternion(g.quaternion).add(g.position);
     const br = welt.brust, rumpf = (x, y, z) => V(x, y, z).sub(ruhe.brust).applyQuaternion(br.q).add(br.p);
-    const s = ruhe.R_arm_024, faust = welt.R_wrist_026.p.clone().add(V(.02, .02, .05));
+    const s = ruhe.R_arm_024, faust = welt.R_wrist_026.p.clone().add(V(.04, .045, -.03));
     const punkte = [am(0, -.07, .3), rumpf(s.x + .07, s.y + .085, s.z - .08), rumpf(s.x + .075, s.y + .1, s.z + .01), rumpf(s.x + .07, s.y + .03, s.z + .14), faust, rumpf(s.x - .02, s.y - .26, s.z + .1), rumpf(s.x - .03, s.y - .3, s.z - .1), am(0, -.005, -.36)];
     const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punkte), 40, .007, 6);
     if (!gurt) { gurt = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2a1a0c, roughness: .7 })); gurt.name = 'gurt'; gurt.frustumCulled = false; gurt.castShadow = true; }
@@ -331,6 +331,7 @@ const FIGUR_BEWEGEN = (() => {
     gurt.visible = true;
   }
 
+  let senk = 0;
   // ---------- ein Bild ----------
   let letzte = null;
   function update(dt) {
@@ -343,7 +344,7 @@ const FIGUR_BEWEGEN = (() => {
     let weg = altPos ? Math.hypot(pos.x - altPos.x, pos.z - altPos.z) : 0; if (weg > 1) weg = 0;
     altPos = (altPos || V()).copy(pos);
     B.tempo = dt > 0 ? weg / dt : 0;
-    if (geht && !B.halt) { const schritt = B.name === 'laufen' ? 2.3 : B.name === 'schleichen' ? .85 : 1.45; phase = (phase + weg / schritt) % 1; }
+    if (geht && !B.halt) { const schritt = B.name === 'laufen' ? 2.05 : B.name === 'schleichen' ? .8 : 1.22; phase = (phase + weg / schritt) % 1; }
     if (B.name === 'leiter' && !B.halt) leiterH += dt * (B.leiterTempo == null ? .34 : B.leiterTempo);
     let H = haltung(B.name, phase, zeit);
     const ziel = H;
@@ -366,11 +367,16 @@ const FIGUR_BEWEGEN = (() => {
     if (H.boden > .5) {
       const b0 = Math.min(fz.L.p.y, fz.R.p.y) - m.knoechel - (F.sohle || 0);
       huefte.y += b0 + (F.sohle || 0);
+      const soll = huefte.y;
       for (const s of ['L', 'R']) {
-        const d = fz[s].p, hx = huefte.x + (s === 'L' ? m.hx : -m.hx), ab = Math.hypot(d.x - hx, d.z - huefte.z), lang = (m.bein1 + m.bein2) * .995;
+        const d = fz[s].p, hx = huefte.x + (s === 'L' ? m.hx : -m.hx), ab = Math.hypot(d.x - hx, d.z - huefte.z), lang = (m.bein1 + m.bein2) * .998;
         const max = d.y + Math.sqrt(Math.max(.01, lang * lang - ab * ab)) + (m.becken - m.hueft);
-        if (huefte.y > max && fz[s].steht) huefte.y = max;
+        if (huefte.y > max) huefte.y = Math.max(max, soll - .14);
       }
+      // Absenken höchstens 0,5 m/s, Aufrichten 0,35 m/s; im Stillstand sofort
+      const tiefer = soll - huefte.y;
+      if (geht || blend < 1) senk = tiefer > senk ? Math.min(tiefer, senk + .5 * dt) : Math.max(tiefer, senk - .35 * dt); else senk += (tiefer - senk) * Math.min(1, dt * 8);
+      huefte.y = soll - senk;
     } else huefte.y += F.sohle || 0;
     // Rumpf
     for (const n in welt) delete welt[n];
@@ -387,7 +393,8 @@ const FIGUR_BEWEGEN = (() => {
       const zp = ruhePos.clone().lerp(p, k), zq = e.q.clone().slerp(q, k);
       g.bone.position.copy(zp.sub(e.p).applyQuaternion(e.q.clone().invert())); g.bone.quaternion.copy(e.q.clone().invert().multiply(zq));
     }
-    arm('L', H.handL); arm('R', H.handR);
+    const mit = geht ? huefte.y - H.huefte.y - (F.sohle || 0) - (fz.L.p.y + fz.R.p.y) * 0 : 0;
+    for (const s of ['L', 'R']) { const h = H['hand' + s]; arm(s, mit ? Object.assign({}, h, { p: h.p.clone().add(V(0, Math.max(-.14, Math.min(.05, mit)), 0)) }) : h); }
     for (const s of ['L', 'R']) {
       const z = fz[s], ob = s + '_oberschenkel', un = s + '_unterschenkel', fu = s + '_fuss';
       const pol = H['knie' + s].clone().applyQuaternion(eu(0, z.gier * .5, 0));

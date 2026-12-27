@@ -138,7 +138,7 @@ function schale(G, o) {
     };
     for (const i of (R ? rumpfI : [])) {
       const p = P[i], l = radius(p) || 1, w = M.stufe(o.huelle + .46 - S.P[i][1], 0, .09);
-      const zu = .004 + .008 * M.stufe(o.huelle + .05 - p[1], 0, .08) + (o.dick || 0);
+      const zu = .004 + .014 * M.stufe(o.huelle + .05 - p[1], 0, .08) + (o.dick || 0);
       const r = mix(l, Math.max(l - .006, lies(p) + zu), w);
       P[i] = [p[0] / l * r, p[1], o.mz + (p[2] - o.mz) / l * r];
     }
