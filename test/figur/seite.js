@@ -135,12 +135,15 @@ const FIGUR_SEITE = (() => {
     if (Z.ansicht === 'sicht') {
       const k = B.welt.kopf; if (!k) return;
       const auge = FIGUR.basis.kopf.augen[FIGUR.auswahl.gesicht][0], e = V(0, auge[1], auge[2] + .015).sub(FIGUR.ki.map.kopf.ruhe).applyQuaternion(k.q).add(k.p).add(p);
-      fov = 72; C.position.copy(e);
+      fov = 72;
+      // beim Hinunterschauen den Blickpunkt vorschieben, sonst verdeckt die Brust Beine und Schuhe
+      const unten = Math.max(0, Math.min(1, (-d.h - .8) / .5)); e.x += Math.sin(o.rotation.y) * .25 * unten; e.z += Math.cos(o.rotation.y) * .25 * unten;
+      C.position.copy(e);
       const h = B.name === 'anschlag' ? Math.max(d.h, -.5) * .1 - .02 : B.name === 'fernglas' ? 0 : d.h;
       C.lookAt(e.x + Math.sin(d.a) * Math.cos(h), e.y + Math.sin(h), e.z + Math.cos(d.a) * Math.cos(h));
     } else {
       // Tafel rechts: Figur in der freien Fläche zentrieren
-      const nah = d.r, ziel = Z.ansicht === 'umziehen' ? d.ziel : Z.ansicht === 'draussen' && Z.draussen === 'quad' ? 1.05 : B.name === 'sitzen' || B.name === 'hocken' || B.name === 'knien' ? .75 : .98;
+      const flach = Z.ansicht === 'umziehen' && innerHeight < 500; const nah = flach && d.r > 2 ? d.r * 1.15 : d.r, ziel = Z.ansicht === 'umziehen' ? d.ziel : Z.ansicht === 'draussen' && Z.draussen === 'quad' ? 1.05 : B.name === 'sitzen' || B.name === 'hocken' || B.name === 'knien' ? .75 : .98;
       const basis = Z.ansicht === 'bewegen' ? o.rotation.y * 0 : o.rotation.y;
       const a = (Z.ansicht === 'draussen' && Z.draussen === 'quad' ? basis + Math.PI : 0) + d.a + (Z.ansicht === 'bewegen' ? Math.PI : 0);
       C.position.set(p.x + Math.sin(a) * Math.cos(d.h) * nah, p.y + ziel + Math.sin(d.h) * nah, p.z + Math.cos(a) * Math.cos(d.h) * nah);
@@ -150,7 +153,7 @@ const FIGUR_SEITE = (() => {
     if (C.fov !== fov) { C.fov = fov; C.updateProjectionMatrix(); }
     // Bildmitte neben die Tafel schieben
     const frei = Z.ansicht === 'umziehen' ? $('#tafel').offsetWidth - $('#werte').offsetWidth * .6 : 0;
-    if (frei) C.setViewOffset(innerWidth, innerHeight, frei / 2, 0, innerWidth, innerHeight); else C.clearViewOffset();
+    if (frei) C.setViewOffset(innerWidth, innerHeight, frei / 2, innerHeight < 500 && dreh.umziehen.r > 2 ? -innerHeight * .06 : 0, innerWidth, innerHeight); else C.clearViewOffset();
   }
   function bild() {
     const s = szenen[Z.ansicht]; if (!s || !FIGUR.objekt) return;
@@ -171,7 +174,7 @@ const FIGUR_SEITE = (() => {
       const d = dreh[Z.ansicht];
       if (finger.size === 2) { const [a, b] = [...finger.values()], n = Math.hypot(a[0] - b[0], a[1] - b[1]); if (abstand) zoom(abstand / n); abstand = n; return; }
       const dx = e.clientX - alt[0], dy = e.clientY - alt[1];
-      if (Z.ansicht === 'sicht') { d.a += dx * .005; d.h = Math.max(-1.35, Math.min(.5, d.h - dy * .005)); }
+      if (Z.ansicht === 'sicht') { d.a += dx * .005; d.h = Math.max(-1.5, Math.min(.5, d.h - dy * .005)); }
       else { d.a -= dx * .008; d.h = Math.max(-.15, Math.min(1.1, d.h + dy * .004)); if (Z.ansicht === 'umziehen') d.ziel = Math.max(.35, Math.min(1.75, d.ziel + dy * .0016 * (d.r < 1.8 ? 1 : 0))); }
     });
     const los = e => {
@@ -198,12 +201,23 @@ const FIGUR_SEITE = (() => {
   }
   // Teil antippen → passender Reiter
   function antippen(x, y) {
-    const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), C);
-    const g = FIGUR.netze()[FIGUR.stufe]; g.children.forEach(m => { m.geometry.boundingSphere.radius = 3; });
-    const t = ray.intersectObjects(g.children, false)[0]; if (!t) return;
-    const geo = t.object.geometry; let art = t.object.name === 'augen' ? 'haut' : geo.userData.arten[geo.userData.teil[t.face.a]];
+    // Eigenes Treffen: die bewegten Eckpunkte auf den Bildschirm rechnen, der vorderste nahe am Finger zählt
+    const g = FIGUR.netze()[FIGUR.stufe], v = new THREE.Vector3(), w = new THREE.Vector3();
+    FIGUR.objekt.updateMatrixWorld(true); C.updateMatrixWorld();
+    let t = null, beste = Infinity;
+    for (const m of g.children) {
+      if (m.name === 'augen') continue;
+      const geo = m.geometry, pos = geo.attributes.position, teiler = geo.attributes.skinWeight.normalized ? 255 : 1;
+      for (const i of geo.index.array) {
+        v.fromBufferAttribute(pos, i); m.boneTransform(i, v); v.divideScalar(teiler).applyMatrix4(m.matrixWorld); w.copy(v).project(C);
+        if (Math.hypot((w.x + 1) / 2 * innerWidth - x, (1 - w.y) / 2 * innerHeight - y) > 16 || w.z >= beste) continue;
+        beste = w.z; t = { m, i, y: v.y };
+      }
+    }
+    if (!t) return;
+    const geo = t.m.geometry; let art = geo.userData.arten[geo.userData.teil[t.i]];
     const ziel = { haut: 'person', haar: 'person', bart: 'person', jacke: 'jacke', hose: 'hose', hand: 'hand', schuh: 'schuh', kopf: 'kopf', netz: 'kopf', rucksack: 'dazu', fernglas: 'dazu' }[art];
-    if (art === 'haut' && geo.userData.arten && t.point.y - FIGUR.objekt.position.y < 1.2) { Z.reiter = 'hand'; } else Z.reiter = ziel || 'saetze';
+    if (art === 'haut' && t.y - FIGUR.objekt.position.y < 1.2) { Z.reiter = 'hand'; } else Z.reiter = ziel || 'saetze';
     zeichneUI(); const a = FIGUR.auswahl; melde(W.teile[Z.reiter] ? W.teile[Z.reiter][a[Z.reiter]].name : REITER.find(r => r[0] === Z.reiter)[1]);
   }
 

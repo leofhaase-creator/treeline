@@ -133,7 +133,7 @@ function schale(G, o) {
       if (o.arm(w)) return w;
       const q = S.P[i], t = M.stufe(o.huelle + .03 - q[1], 0, .13);
       if (t <= 0) return w;
-      const vorn = M.stufe(P[i][2] - o.mz + .06, 0, .12), s = .34 + .48 * vorn, li = M.stufe(P[i][0] + .07, 0, .14);
+      const vorn = M.stufe(P[i][2] - o.mz + .06, 0, .12), s = .52 + .34 * vorn, li = M.stufe(P[i][0] + .07, 0, .14);
       const m = {}; for (const b in w) m[b] = w[b] * (1 - t);
       const add = (b, g) => { m[b] = (m[b] || 0) + g; };
       add(BI('becken'), t * (1 - s)); add(BI('L_oberschenkel'), t * s * li); add(BI('R_oberschenkel'), t * s * (1 - li));

@@ -288,7 +288,9 @@ function alle(k) {
         const pts = nah.map(i => [G.P[i][0], G.P[i][2]]);
         const c = [(Math.max(...pts.map(p => p[0])) + Math.min(...pts.map(p => p[0]))) / 2, (Math.max(...pts.map(p => p[1])) + Math.min(...pts.map(p => p[1]))) / 2];
         const zus = o.rand + (art === 'gummi' ? .012 * M.stufe(y, .2, .4) + .004 : .004);
-        letzter = { c, y, r: Array.from({ length: seg }, (_, j) => stuetz(pts, c, j / seg * Math.PI * 2) + zus) };
+        // Der Schaft muss auch die weiteste Hose samt Falten umschließen
+        const hose = ['jeans', 'loden', 'regen', 'tarn'].flatMap(h => teile['hose_' + h].netz.p).filter(p => p[0] * (s === 'L' ? 1 : -1) > 0 && Math.abs(p[1] - y) < .03).map(p => [p[0], p[2]]);
+        letzter = { c, y, r: Array.from({ length: seg }, (_, j) => { const a = j / seg * Math.PI * 2; return Math.max(stuetz(pts, c, a) + zus, stuetz(hose, c, a) + .005); }) };
         sr.push(letzter.r.map((r, j) => [c[0] + Math.cos(j / seg * Math.PI * 2) * r, y, c[1] + Math.sin(j / seg * Math.PI * 2) * r]));
       }
       net.dazu(loft(sr, o.stoff, gw, { um: false }));
@@ -377,7 +379,7 @@ function alle(k) {
   const haarAb = p => p[1] - auge[1] - hl(Math.atan2(p[0], p[2] - zc)) + .007 * (M.rauschen(p[0] * 160, p[1] * 160, p[2] * 160) - .5);
   const lagen = (abst, opt = {}) => {
     const net = new Netz();
-    abst.forEach((d, L) => net.dazu(schale(G, { feld: haarFeld, abstand: (p, W) => { const oben = M.stufe(p[1], auge[1] + .03, kopfoben - .02); return (d * (1 + (opt.oben || 0) * oben)) * M.stufe(p[1] - auge[1] - hl(Math.atan2(p[0], p[2] - zc)), 0, .02) + .0012 + L * .0006 + (opt.scheitel && oben > .5 ? .006 * L / abst.length * (p[0] > .03 ? 1 : .3) : 0); }, stoff: S.haar, glatt: 3, halt: .9, naht: p => Math.min(.0255, Math.max(0, haarAb(p))), maske: () => 40 + L * 45, ton: p => 118 + Math.round(20 * M.rauschen(p[0] * 40, p[1] * 15, p[2] * 40)) })));
+    abst.forEach((d, L) => net.dazu(schale(G, { feld: haarFeld, abstand: (p, W) => { const oben = M.stufe(p[1], auge[1] + .03, kopfoben - .02); return (d * (1 + (opt.oben || 0) * oben)) * M.stufe(p[1] - auge[1] - hl(Math.atan2(p[0], p[2] - zc)), 0, .02) + .0012 + L * .0006 + (opt.scheitel && oben > .5 ? .006 * L / abst.length * (p[0] > .03 ? 1 : .3) : 0); }, stoff: S.haar, glatt: 3, halt: .9, naht: p => Math.min(.0255, 1.6 * Math.max(0, haarAb(p))), maske: () => 40 + L * 45, ton: p => 118 + Math.round(20 * M.rauschen(p[0] * 40, p[1] * 15, p[2] * 40)) })));
     return net;
   };
   // Haarvorhang (Bob, lang) und Pferdeschwanz
@@ -434,7 +436,7 @@ function alle(k) {
     const naechsterKopf = p => { let b = kopfIds[0], bd = 9; for (const i of kopfIds) { const q = G.P[i], d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
     for (const [name, o] of Object.entries({ voll: [.0016, .0045, .0075], schnauz: [.002, .005, .0075] })) {
       const net = new Netz();
-      o.forEach((d, L) => net.dazu(schale(G, { feld: bartFeld(name), abstand: () => d, stoff: S.haar, naht: p => Math.min(.0255, Math.max(0, bartFeld(name)(naechsterKopf(p)))), glatt: 2, halt: .9, maske: () => 70 + L * 50, ton: p => 112 + Math.round(30 * M.rauschen(p[0] * 90, p[1] * 40, p[2] * 90)) })));
+      o.forEach((d, L) => net.dazu(schale(G, { feld: bartFeld(name), abstand: () => d, stoff: S.haar, naht: p => Math.min(.0255, .003 + 3 * Math.max(0, bartFeld(name)(naechsterKopf(p)))), glatt: 2, halt: .9, maske: () => 50 + L * 40, ton: p => 112 + Math.round(30 * M.rauschen(p[0] * 90, p[1] * 40, p[2] * 90)) })));
       teile['bart_' + name] = { netz: net, ziel: [1400, 300, 60] };
     }
   }
@@ -484,8 +486,12 @@ function alle(k) {
     }
     net.dazu(rohr(0, [[-.02, .011], [.03, .011]], S.plastik));
     net.dazu(riemen([[[c[0] - .033, c[1] - .005, c[2]], [0, 0, 1]], [[c[0] + .033, c[1] - .005, c[2]], [0, 0, 1]]], .03, .014, S.gummi, gwG, {}));
+    // Gurt liegt außen auf jeder Jacke
+    const jp = ['wolle', 'loden', 'regen', 'tarn', 'warn'].flatMap(j => teile['jacke_' + j].netz.p);
+    const aussen = (x, y) => jp.reduce((z, q) => (Math.abs(q[0] - x) < .022 && Math.abs(q[1] - y) < .022 ? Math.max(z, q[2]) : z), vornZ(x, y)) + .006;
     for (const s of [-1, 1]) {
-      const pts = [[[s * .055, c[1] + .035, c[2]], [0, 0, 1], 1], [[s * .075, c[1] + .1, vornZ(s * .07, c[1] + .1) + .034], [0, 0, 1], .5], [[s * .07, hals[1] - .05, vornZ(s * .065, hals[1] - .06) + .03], [0, .3, 1], 0], [[s * .062, hals[1] + .015, hals[2]], [s, .6, 0], 0], [[s * .02, hals[1] + .03, hals[2] - .058], [0, .3, -1], 0]];
+      const vorne = [.1, .15, .2].map(dy => c[1] + dy).filter(y => y < hals[1] - .08);
+      const pts = [[[s * .055, c[1] + .035, c[2]], [0, 0, 1], 1]].concat(vorne.map(y => [[s * .072, y, aussen(s * .072, y)], [0, 0, 1], .5]), [[[s * .068, hals[1] - .05, aussen(s * .068, hals[1] - .05)], [0, .3, 1], 0], [[s * .062, hals[1] + .022, hals[2] + .004], [s, .6, 0], 0], [[s * .02, hals[1] + .035, hals[2] - .062], [0, .3, -1], 0]]);
       const gw = p => { const g = M.stufe(p[1], c[1] + .02, c[1] + .2); const u = 1 - g; return p[1] > hals[1] ? [[BI('hals'), 1]] : [[BI('fernglas'), u], [BI('brust'), g]]; };
       net.dazu(riemen(pts.map(q => [q[0], q[1]]), .012, .004, S.leder, gw, { ton: 85 }));
     }

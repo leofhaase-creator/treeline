@@ -137,10 +137,24 @@ const FIGUR_WELT = (() => {
     const sprossen = new THREE.Group(); for (let i = 0; i < 24; i++) kasten(sprossen, .52, .042, .05, m, 0, i * .28, .36); g.add(sprossen); g.sprossen = sprossen; return g;
   }
   let quadP = null, gewehrP = null;
+  // Die Quad-Textur zeigt Herstellerschrift auf roten Aufklebern: diese Flächen beim Laden mattschwarz übermalen.
+  function ohneSchrift(m) {
+    const t = m.map; if (!t || !t.image || t._sauber) return;
+    const B = t.image.width, H = t.image.height, c = document.createElement('canvas'); c.width = B; c.height = H;
+    const g = c.getContext('2d'); g.drawImage(t.image, 0, 0);
+    const d = g.getImageData(0, 0, B, H), x = d.data, K = 8, bk = Math.ceil(B / K), hk = Math.ceil(H / K), rot = new Uint16Array(bk * hk);
+    for (let y = 0; y < H; y++) for (let i = 0; i < B; i++) { const o = (y * B + i) * 4; if (x[o] > 90 && x[o] > x[o + 1] * 1.55 && x[o] > x[o + 2] * 1.45) rot[(y / K | 0) * bk + (i / K | 0)]++; }
+    g.fillStyle = '#3c4043';
+    for (let y = 0; y < hk; y++) for (let i = 0; i < bk; i++) {
+      let n = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (rot[(y + dy) * bk + i + dx] > 10) n++;
+      if (n) { g.beginPath(); g.arc(i * K + K / 2, y * K + K / 2, K * .9, 0, 7); g.fill(); }
+    }
+    t.image = c; t.needsUpdate = true; t._sauber = true;
+  }
   function quad() {
     return quadP || (quadP = fetch('../../models/quad.b64.txt').then(r => { if (!r.ok) throw new Error('quad fehlt'); return r.text(); }).then(t => new Promise((ja, nein) => {
       const b = atob(t.trim()), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-      new THREE.GLTFLoader().parse(u.buffer, '', g => { g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; o.material.roughness = .9; o.material.metalness = 0; o.material.color.setScalar(.82); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); const h = new THREE.Group(); g.scene.rotation.y = Math.PI; h.add(g.scene); ja(h); }, nein);
+      new THREE.GLTFLoader().parse(u.buffer, '', g => { g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; o.material.roughness = .9; o.material.metalness = 0; o.material.color.setScalar(.82); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; ohneSchrift(o.material); } }); const h = new THREE.Group(); g.scene.rotation.y = Math.PI; h.add(g.scene); ja(h); }, nein);
     })));
   }
   function gewehr(id) {

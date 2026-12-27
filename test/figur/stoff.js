@@ -107,7 +107,7 @@ vec3 tarnSchnee(vec3 p){
   float s=rs(vec3(p.x*750.+rs(p*38.)*3.,p.y*120.,p.z*750.));
   float s2=rs(vec3(p.x*260.,p.y*38.,p.z*260.)+5.);
   float rand=smoothstep(0.,.011,naht);
-  if(lage<250. && s*.62+s2*.38 < (lage-40.)/250.+(1.-rand)*.62) discard;
+  if(lage<250. && s*.62+s2*.38 < (lage-40.)/250.+(1.-rand)*.42) discard;
   gC=uHaar*(.55+.9*s*fein(700.)+(1.-fein(700.))*.45+.35*s2); gR=.55; gH=.0012*s*fein(700.)+.0012*s2; gGlanz=.25;
   if(lage>=250.) { gC=uHaar*.6; }
  } else if(st==14){ gC=F(14)*(.85+.3*rs(p*300.)); gR=.34; gM=.7; gGlanz=.4;

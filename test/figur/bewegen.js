@@ -103,7 +103,7 @@ const FIGUR_BEWEGEN = (() => {
       H.huefte.set(0, m.knoechel + m.bein1 + .045, -.02); H.becken = eu(.04, -.12, 0); H.wirbel.set(.1 + atem * .01, .08, 0); H.kopf.set(-.08, Math.sin(t * .2) * .18, 0);
       H.fussL.p.set(m.hx + .07, m.knoechel, .34); H.fussL.y = .1; H.knieL.set(.15, .2, 1);
       // rechtes Knie am Boden, Unterschenkel nach hinten, Zehen aufgestellt
-      H.fussR = { p: V(-m.hx - .04, m.knoechel + .035, -.44), y: 0, x: 1.15, fest: true, spitze: true }; H.knieR.set(0, -1, .5);
+      H.fussR = { p: V(-m.hx - .04, m.knoechel + .128, -.43), y: 0, x: 1.15, fest: true, spitze: true }; H.knieR.set(0, -1, .5);
       H.handL = { p: V(.13, H.huefte.y + .03, .33), finger: V(-.3, -.45, .85), flaeche: V(-.1, -1, -.3), kruemm: [.2, .3, .35, .4, .45], pol: V(1, -.2, -.5) };
       arme(0, .05, .05);
     }
@@ -114,7 +114,7 @@ const FIGUR_BEWEGEN = (() => {
       H.boden = 1;
     }
     if (name === 'fahren') {
-      const lk = B.lenker || { sitz: .82, L: V(.34, 1.13, .36), R: V(-.34, 1.13, .36), fussL: V(.3, .34, .28), fussR: V(-.3, .34, .28) };
+      const lk = B.lenker || { sitz: .82, L: V(.36, 1.1, .2), R: V(-.36, 1.1, .2), fussL: V(.37, .4, .09), fussR: V(-.37, .4, .09) };
       H.huefte.set(0, lk.sitz + .11, -.14); H.becken = eu(.14, 0, 0); H.wirbel.set(.25 + atem * .008, 0, 0); H.kopf.set(-.34, Math.sin(t * .31) * .15, 0);
       for (const s of ['L', 'R']) { const v = s === 'L' ? 1 : -1, g = lk[s]; H['fuss' + s] = { p: lk['fuss' + s].clone(), y: v * .15, x: 0, fest: false }; H['knie' + s].set(v * .5, .3, 1);
         H['hand' + s] = { p: g.clone().add(V(v * .012, .035, -.07)), finger: V(-v * .28, -.2, .94), flaeche: V(0, -1, -.15), kruemm: [.7, 1.25, 1.3, 1.35, 1.4], pol: V(v * .8, -.6, -.4) }; }
@@ -322,7 +322,16 @@ const FIGUR_BEWEGEN = (() => {
     if (geht && !B.halt) { const schritt = B.name === 'laufen' ? 2.3 : B.name === 'schleichen' ? .85 : 1.45; phase = (phase + weg / schritt) % 1; }
     if (B.name === 'leiter' && !B.halt) leiterH += dt * (B.leiterTempo == null ? .34 : B.leiterTempo);
     let H = haltung(B.name, phase, zeit);
-    if (blend < 1) { blend = Math.min(1, blend + dt / dauer); H = misch(von, H, weich(blend)); }
+    if (blend < 1) {
+      blend = Math.min(1, blend + dt / dauer);
+      // Gewehr kommt von unten mit den Händen hoch (bzw. geht so weg), statt fertig in der Luft zu stehen
+      const tief = g => ({ p: g.p.clone().add(V(0, -.28, -.06)), q: g.q.clone().premultiply(eu(.95, 0, 0)) });
+      const vonG = von && von.gewehr, nachG = H.gewehr;
+      const a = !vonG && nachG && von ? Object.assign({}, von, { gewehr: tief(nachG) }) : von;
+      const b = vonG && !nachG ? Object.assign({}, H, { gewehr: tief(vonG) }) : H;
+      H = misch(a, b, weich(blend));
+      if (vonG && !nachG && blend >= 1) H.gewehr = null;
+    }
     const fz = beine(H, dt);
     // Becken senken, wenn ein Bein nicht lang genug ist (Hang, weiter Schritt)
     const m = maass();
@@ -364,7 +373,7 @@ const FIGUR_BEWEGEN = (() => {
     // Gewehr und Handy
     if (B.gewehr) {
       const g = H.gewehr && H.gewehr.p;
-      B.gewehr.visible = !!g && blend > .35;
+      B.gewehr.visible = !!g && !(blend < .2 && !(von && von.gewehr));
       if (g) {
         let p = H.gewehr.p, q = H.gewehr.q;
         if (B.name === 'geschultert') { const e = welt.brust; p = p.clone().sub(ruhe.brust).applyQuaternion(e.q).add(e.p); q = e.q.clone().multiply(q); }
