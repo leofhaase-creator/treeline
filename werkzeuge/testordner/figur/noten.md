@@ -2,3 +2,4 @@
 | Runde | Stand | 1 | 2 | 3 | 4 | 5 | 6 | Harte Grenzen durchgefallen |
 |---|---|---|---|---|---|---|---|---|
 | 1 | c5d7925 | 5 | 4 | 4 | 4 | 4 | 5 | Marke am Quad, Hose durch Stiefel, Konsolenfehler beim Antippen |
+| 2 | 1847ced | 5 | 4 | 5 | 4 | 4 | 6 | Emblem am Quad-Kühler, Hose durch Jacke in der Hocke |
