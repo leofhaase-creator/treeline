@@ -42,8 +42,9 @@ function schritt(dt){const kb=keys,gas=QIN.gas||kb.w||kb.arrowup?1:0,brk=QIN.bra
     if(!gas&&!brk){const d=(W.rollen+.006*v*v+(b==='moor'?1.1:b==='wiese'?.4:0))*dt;v=Math.abs(v)<d?0:v-Math.sign(v)*d}
     const hz=9.81*Math.sin(f.pitch)*W.hang;if(Math.abs(v)>.05||gas||Math.abs(hz)>1.4)v-=hz*(1+.35*l)*dt*(gas||brk?1:.8)}
   const qm=3.1,sa0=f.steer*t.STEER*(1-.45*Math.abs(v)/t.VMAX);let dh=v/t.WB*Math.tan(sa0);const aq=Math.abs(v*dh);if(aq>qm)dh*=qm/aq;f.h+=dh*dt;yaw+=dh*dt;
-  let nx=f.x-Math.sin(f.h)*v*dt,nz=f.z-Math.cos(f.h)*v*dt,hit=null;const s=Math.sin(f.h),c=Math.cos(f.h);
-  for(const [o,r] of fzCircles(f)){const cx=nx+s*o,cz=nz+c*o,tr=vehTree(cx,cz,r+.3);if(tr){const ux=(cx-tr.t[0])/(tr.d||1),uz=(cz-tr.t[1])/(tr.d||1);nx+=tr.t[0]+ux*tr.min-cx;nz+=tr.t[1]+uz*tr.min-cz;hit='Baum'}}
+  let nx=f.x-Math.sin(f.h)*v*dt,nz=f.z-Math.cos(f.h)*v*dt,hit=null,streif=0;const s=Math.sin(f.h),c=Math.cos(f.h);
+  for(const [o,r] of fzCircles(f)){const cx=nx+s*o,cz=nz+c*o,tr=vehTree(cx,cz,r+.12);if(tr){const ux=(cx-tr.t[0])/(tr.d||1),uz=(cz-tr.t[1])/(tr.d||1);nx+=tr.t[0]+ux*tr.min-cx;nz+=tr.t[1]+uz*tr.min-cz;const auf=(s*ux+c*uz)*Math.sign(v);// 1 = frontal auf den Stamm, 0 = er streift nur die Seite
+    if(auf>.8)hit='Baum';else if(auf>0)streif=Math.max(streif,auf)}}if(streif&&!hit)v-=v*streif*streif*Math.min(1,dt*5);
   const o=fzOther(f,nx,nz);if(o&&!fzOther(f,f.x,f.z))hit=o.t.name;const G=LASTER.G.grenzen;if(nx<G[0]||nx>G[1]||nz<G[2]||nz>G[3])hit='Hier endet die Strecke';
   if(LASTER.LAD&&LASTER.LAD.imWeg(nx,nz,f.h)&&!LASTER.LAD.imWeg(f.x,f.z,f.h))hit='Ladung im Weg';
   if(hit&&hit!=='Baum'){nx=f.x;nz=f.z}if(hit){if(Math.abs(v)>2)msg(hit+'! Langsamer fahren',1.4);v=hit==='Baum'&&Math.abs(v)>2.5?-v*.2:0}
