@@ -27,7 +27,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
 #act,#harvest{display:none}
 /* Fahr-Knöpfe aus dem Spiel: hier mindestens 46 Punkte hoch */
 body #drvOff,body #drvCam{min-height:46px;padding:0;touch-action:none}
-@media(max-height:480px){body{font-size:14px}.k{padding:0 11px;min-height:44px}.r{gap:5px}#werk{max-width:calc(100vw - 230px)}#msg{top:calc(60px + env(safe-area-inset-top));font-size:14px;padding:7px 12px}#info{font-size:13px;padding:6px 11px}#sink{top:calc(104px + env(safe-area-inset-top));font-size:13px}.hand button{width:72px;height:72px;border-radius:16px;font-size:12px}#hr{grid-template-columns:72px 72px}#hh button{height:72px;font-size:14px}#joy{width:116px;height:116px}#joy i{left:32px;top:32px}#tun .k{min-height:46px}body #drvOff{font-size:13px}}
+body.cockpit .drvPedal,.cockpit .drvPedal{background:rgba(16,18,16,.24)!important}.cockpit #drvBrake{width:92px}
+@media(max-height:480px){#drvBrake{width:58px!important;right:calc(max(14px,env(safe-area-inset-right)) + 66px)!important}#drvGas{right:max(14px,env(safe-area-inset-right))!important}.cockpit .drvPedal{background:rgba(16,18,16,.28)!important}.cockpit .drvPedal .ribs{opacity:.45}body{font-size:14px}.k{padding:0 11px;min-height:44px}.r{gap:5px}#werk{max-width:calc(100vw - 230px)}#msg{top:calc(60px + env(safe-area-inset-top));font-size:14px;padding:7px 12px}#info{font-size:13px;padding:6px 11px}#sink{top:calc(104px + env(safe-area-inset-top));font-size:13px}.hand button{width:72px;height:72px;border-radius:16px;font-size:12px}#hr{grid-template-columns:72px 72px}#hh button{height:72px;font-size:14px}#joy{width:116px;height:116px}#joy i{left:32px;top:32px}#tun .k{min-height:46px}body #drvOff{font-size:13px}}
 </style></head><body>
 <div id="game"></div>
 <div id="modus" class="r"></div><div id="werk" class="r"></div><div id="tun" class="r"></div>

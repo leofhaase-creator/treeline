@@ -29,9 +29,9 @@ const FARBE=`
  if(bl){fa*=textureGrad(uB,vec3(vU,0.),dU,dV).rgb;kt=textureGrad(uB,vec3(vU,1.),dU,dV).rgb;}
  vec2 q=vec2((vR.z-vR.x)*.80,(vR.y*2.-vR.x-vR.z)*.52);vec3 rs1=texture(uK,vec3(q*.31+.13,10.)).rgb,rs2=texture(uK,vec3(q*1.7+.37,10.)).rgb;
  gN=vec3(kt.xy*2.-1.,1.);gRau=vM.y/255.;gMet=vM.z/255.;float ab=kt.b-.5,kante=vM.w/255.;
- bool lack=art==1.;
+ {float fw=length(vec4(dU,dV));if(lage==5.)ab*=clamp(1.25-fw*14.,.12,1.);}bool lack=art==1.;if(lack)ab*=.10;
  if(lack)fa*=uLack*(.995+.01*rs1.g);
- fa*=1.+ab*(lage==6.?1.25:lage==5.?1.3:lage==4.?.22:lage==3.?.65:lage==8.?.9:.32);gRau=clamp(gRau-ab*.28,.02,1.);
+ fa*=1.+ab*(lage==6.?1.25:lage==5.?1.3:lage==4.?.08:lage==3.?.65:lage==8.?.9:.32);gRau=clamp(gRau-ab*.28,.02,1.);
  if(art==5.){fa*=smoothstep(.2,.7,kt.b);}
  float rau2=rs2.g*.7+rs1.b*.3;
  // Abrieb an Kanten: Lack nur stellenweise bis auf den Grund, Kran blank gescheuert
@@ -44,20 +44,20 @@ const FARBE=`
  // Schmutz: unten viel, oben kaum; Spritzer; feiner Staub auf liegenden Flächen
  float hh=vR.y+(rs1.r-.5)*(lack?.55:.95)+(rs2.g-.5)*(lack?.26:.40),sauber=vC.a;
  float rz=min(abs(vR.z-uRad.y),abs(vR.z-uRad.z)),fahne=(1.-smoothstep(.5,1.15,rz))*(1.-smoothstep(1.0,1.75,vR.y));
- gSch=(1.-smoothstep(.45,1.45,hh))*(.35+.75*rs2.g)+smoothstep(.60,.78,rs2.b)*(1.-smoothstep(.8,2.0,hh))*(.25+.5*fahne)+fahne*.28*smoothstep(.3,.7,rs2.g);
+ gSch=(1.-smoothstep(.45,1.45,hh))*(lack?.75+.35*rs2.g:.35+.75*rs2.g)+smoothstep(.60,.78,rs2.b)*(1.-smoothstep(.8,2.0,hh))*(.25+.5*fahne)+fahne*.28*smoothstep(.3,.7,rs2.g);
  gSch+=smoothstep(.55,.95,vRn.y)*(lack?.10:.20)*(.4+rs2.g);
  if(art==3.||art==4.){vec2 m=vR.yz-vec2(uRad.x,vR.z<0.?uRad.y:uRad.z);float rr=length(m);
   if(art==3.){float ri=smoothstep(.40,.49,rr)*(1.-smoothstep(.518,.545,rr));gSch=ri*(.55+.7*rs2.g)+smoothstep(.55,.8,rs1.g)*.35+.16+smoothstep(.62,.75,rs2.b)*.25;fa*=1.+.30*smoothstep(.538,.548,rr);}
   else gSch=smoothstep(.13,.29,rr)*(.25+.75*rs2.g)*.75+.10+smoothstep(.62,.75,rs2.b)*.2;}
  if(art==7.)gSch=(smoothstep(.50,.82,rs1.r)*.75*(.4+rs2.g)+smoothstep(.70,.80,rs2.b)*.5+.10);
- if(lack)gSch*=mix(1.,.45,smoothstep(1.15,1.45,vR.y));
+ if(art==10.)gSch*=.35;if(lack)gSch*=mix(1.,.45,smoothstep(1.15,1.45,vR.y));
  gSch=clamp(gSch*uSchmutz*(1.-sauber)*1.25,0.,.94);
  vec3 ma=uMatsch*(.72+.56*rs2.g)*(1.+.45*smoothstep(1.,2.2,vR.y));
  float nass=(art==3.||art==4.)?uNass:uNass*(1.-smoothstep(.5,1.3,hh));ma*=1.-.52*nass;fa*=1.-.35*nass;
  fa=mix(fa,ma,gSch);gRau=mix(gRau,.97,min(1.,gSch*1.3));gMet*=1.-gSch;gRau=mix(gRau,.24,nass*.75);
  float wt=uRegen*(1.-sauber);gRau=mix(gRau,.16,wt*.5);fa*=1.-.14*wt;
  gN.xy*=(1.-gSch*.45)*(1.-nass*.3);if(lage==4.){float fw=length(vec4(dU,dV));float w=clamp(1.-fw*22.,.3,1.);gN.xy*=w;gRau+=(1.-w)*.18;}
- if(art==10.){float k=smoothstep(.15,.6,vRn.y)*step(vR.y,1.725);fa*=1.-.62*k;gRau=mix(gRau,.85,k);gMet*=1.-.7*k;float bu=texture(uK,vec3((vR.x+vR.z)*.22,vR.y*5.,10.)).g-.5;fa*=1.+.22*bu;gRau=clamp(gRau+.14*bu,.2,1.);}
+ if(art==10.){float k=smoothstep(.15,.6,vRn.y)*step(vR.y,1.725);fa*=1.-.62*k;gRau=mix(gRau,.85,k);gMet*=1.-.7*k;float bu=texture(uK,vec3((vR.x+vR.z)*.22,vR.y*16.,10.)).g-.5;fa*=1.+.10*bu;gN.xy*=.35;fa*=vec3(1.0,1.02,1.045);gRau=clamp(gRau+.14*bu,.2,1.);}
  if(art==8.){vec2 o=(vec2(abs(vR.x),vR.y)-vec2(.60,1.37))/vec2(.125,.105);float d=length(o);fa*=(.22+.50*smoothstep(1.3,.1,d))*(.80+.14*step(.5,fract(o.x*5.)));}
  if(uWeiss>0.&&vE.z<.5&&!(abs(vR.x)<.975&&vR.y>1.1&&vR.y<2.60&&vR.z>-2.02&&vR.z<-.52)){float sn=smoothstep(.45,.85,vRn.y)*step(.6,vR.y)*uWeiss*smoothstep(.25,.6,rs2.g+uWeiss*.4);fa=mix(fa,vec3(.86,.89,.93),sn);gRau=mix(gRau,.9,sn);gMet*=1.-sn;}
  if(vE.z>1.5){gAO=texture(uAO,(vR+vRn*.05-uAOa)/uAOb).r;gAO=.46+.85*gAO;}else if(vE.z<.5){gAO=texture(uAO,(vR+vRn*.06-uAOa)/uAOb).r;gAO=clamp(gAO*1.12,0.,1.);}else if(art==3.||art==4.){gAO=.55+.45*smoothstep(.0,.9,vR.y+.35);}
@@ -74,7 +74,7 @@ function setze(sh,glas){Object.assign(sh.uniforms,uni);
    .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);float al=clamp(.17+gSch+fr*.55,0.,.92);vec3 oc=outgoingLight/max(al,.25);float hl=.25+.5*smoothstep(.6,-.9,gTx.y);oc=mix(oc,vec3(.80,.86,.92)*hl*uHell+vec3(.7)*uHell*smoothstep(.45,.1,length(gTx-vec2(-.3,.45))),gTr);al=mix(al,max(al,.42),gTr);gl_FragColor=vec4(oc,al);');
   else f=f.replace('#include <color_fragment>',FARBE).replace('#include <roughnessmap_fragment>','float roughnessFactor=gRau;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMet;')
    .replace('#include <normal_fragment_maps>','normal=biege(normal,gN,-vViewPosition,1.);if(floor(vE.y+.5)==9.)normal=normalize(normal+(viewMatrix*vec4(0.,1.,0.,0.)).xyz*(.10+(vR.y-(vR.y>2.?2.19:1.905))*.9));')
-   .replace('#include <emissivemap_fragment>','int li=int(vE.x+.5);if(li>0){float e=uL[li];vec3 g=li==8?fa*fa*1.7:li==11?fa*.8:fa*1.68;if(li==6||li==7)g*=vec3(1.2,.06,.0);if(li==3)g*=.35+1.05*exp(-pow((vR.y-1.095)*30.,2.));if(li==1){vec2 o=(vec2(abs(vR.x),vR.y)-vec2(.60,1.37))/vec2(.125,.105);float d=dot(o,o);g=vec3(1.,.93,.76)*(.16+1.7*exp(-d*3.2))*(.8+.2*step(.5,fract(o.x*5.)));}totalEmissiveRadiance+=g*e;}if(vE.z>1.5&&uInn>0.){vec3 d=vR-vec3(-.47,1.86,-1.62);totalEmissiveRadiance+=fa*vec3(1.,.74,.46)*uInn*exp(-dot(d,d)*1.8);}')
+   .replace('#include <emissivemap_fragment>','int li=int(vE.x+.5);if(li>0){float e=uL[li];vec3 g=li==8?fa*fa*1.7:li==11?fa*.8:fa*1.68;if(li==6||li==7)g*=vec3(1.2,.06,.0);if(li==3)g*=.35+1.05*exp(-pow((vR.y-1.095)*30.,2.));if(li==1){vec2 o=(vec2(abs(vR.x),vR.y)-vec2(.60,1.37))/vec2(.125,.105);float d=dot(o,o);g=vec3(1.,.93,.76)*(.16+1.7*exp(-d*3.2))*(.8+.2*step(.5,fract(o.x*5.)));}totalEmissiveRadiance+=g*e;}if(vE.z<1.5&&uInn>0.){float fr=1.-abs(dot(normalize(vViewPosition),normal));totalEmissiveRadiance+=vec3(.030,.037,.052)*uInn*(art==3.||art==4.?.9+2.6*kt.b*kt.b:.8)*(.55+1.1*fr)*(.25+.75*gAO)*(1.-.5*step(.4,dot(fa,vec3(.33))));}if(vE.z>1.5&&uInn>0.){vec3 d=vR-vec3(-.47,1.86,-1.62);totalEmissiveRadiance+=fa*vec3(1.,.74,.46)*uInn*exp(-dot(d,d)*1.8);}')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=mix(gAO,1.,.12)*(1.-.55*gSch);reflectedLight.directDiffuse*=.55+.45*gAO;reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(.42));if(floor(vE.y+.5)==1.)reflectedLight.indirectSpecular*=1.+1.3*(1.-gSch);');
   sh.fragmentShader=f}
 const M={};
