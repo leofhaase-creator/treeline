@@ -12,7 +12,7 @@ Maßstab: `werkzeuge/testordner/figur/massstab.md` (vor dem Bauen geschrieben, n
 | 3 | fe98e8a | 5 | 4 | 5 | 4 | 5 | 7 | Hose durch Jacke (Hocke, seitlich) und am Stiefelschaft |
 | 4 | 00c6e09 | 5 | 5 | 5 | 5 | 5 | 7 | Haare durch Mützen, Winterhandschuh durch den Ärmelrand |
 
-**Ziel nicht erreicht:** Keine Note ist bei 8. Die Schleife endete nach vier Runden. Bester Stand ist der letzte. Nach Runde 4 wurden noch die zwei Durchstöße und das Fernglas ohne Gurt behoben (0bc7a2b); das habe nur ich geprüft, kein Prüfer.
+**Ziel nicht erreicht:** Keine Note ist bei 8. Die Schleife endete nach vier Runden. Bester Stand ist der letzte. In Runde 4 fiel „Nichts ragt durch“ durch. Danach habe ich die zwei Stellen und das Fernglas ohne Gurt nachgebessert (0bc7a2b). Geprüft habe nur ich, kein Prüfer: Haare mit Woll- und Schirmmütze (alle Haare, Mann und Frau, hinten und Seite) und Winterhandschuh mit Wollpullover (Stehen, Laufen, Hocken) zeigten kein Durchragen mehr. Andere Mischungen und Bewegungen sind damit nicht geprüft.
 
 ## Bilder
 ![Umziehen, Gesicht, Eigene Sicht](figur_bilder/figur.jpg)
@@ -33,6 +33,8 @@ Maßstab: `werkzeuge/testordner/figur/massstab.md` (vor dem Bauen geschrieben, n
 | Fußrutschen am 33°-Hang | 0–3 mm / 33 mm (Laufen) | |
 
 Online geprüft (https://leofhaase-creator.github.io/treeline/test/figur/) in 1180×820 und 844×390: alle vier Ansichten öffnen, keine Fehler.
+
+Das Fußrutschen oben zählt nur die Zeit, in der der Knöchel unten steht. Abrollen und Abdrücken fehlen darin: Prüfer 3 maß rund 5 cm Rutschen der Sohle beim Abdrücken, Prüfer 4 bis 4,6 cm Versatz je Bild (teils Abrollen).
 
 Die Bildrate auf echtem iPad oder Handy und im Stromsparmodus ist **nicht geprüft** (hier nur Grafik in Software).
 
@@ -57,6 +59,9 @@ Aus Runde 4, nicht behoben:
 - Anschlag: ein Finger geht durch den Schaft, Auge sitzt neben dem Zielfernrohr. Handy: Finger decken eine Bildschirmecke.
 - Eigene Sicht: Beim Startblick sieht man nur die Stiefel, die Brust erst ganz unten; in der Hocke fast nur Hände.
 - Die Stiefelspitze steckt am Quad im Rahmen.
+- Anschlag: Abzugfinger ist verbogen.
+- Eigene Sicht: schwarze Zackenlinien an den Taschen. Das getragene Fernglas ist dort absichtlich ausgeblendet, weil es sonst die Beine verdeckt.
+- Handschuhbund zeigt eine zackige Naht, der Wollmützenrand ist hinten zackig, unter der Schirmmütze sind an den Schläfen kahle Stellen.
 - Handy quer: Beim Umziehen liegt der Hut hinter der oberen Knopfleiste.
 
 Nächster sinnvoller Schritt wäre ein fertiges, von Hand modelliertes Menschen- und Kleidungsmodell mit CC0-Lizenz. Die rechnerisch erzeugte Kleidung und Haare sind die Grenze dieses Ansatzes.
