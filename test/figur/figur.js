@@ -41,7 +41,8 @@ const FIGUR = (() => {
     if (a.rucksack) nimm('rucksack', { art: 'rucksack' });
     if (a.fernglas) nimm('fernglas', { art: 'fernglas' });
     if (a.kopf === 'tarnm') nimm('netz', { art: 'netz', stoff: a.jacke === 'schnee' ? [4, 5] : null });
-    return l;
+    // Eigene Sicht: nichts, was am Kopf sitzt
+    return F.ichSicht ? l.filter(x => !['kopf', 'haar', 'bart', 'netz'].includes(x.art)) : l;
   }
 
   function skelett(basis) {
@@ -59,9 +60,9 @@ const FIGUR = (() => {
     const pos = new Float32Array(nv * 3), nrm = new Int8Array(nv * 4), ji = new Uint16Array(nv * 4), jw = new Uint8Array(nv * 4), at = new Uint8Array(nv * 4), idx = new (nv > 65535 ? Uint32Array : Uint16Array)(ni), blinz = mitMorph ? new Float32Array(nv * 3) : null;
     // Gesichtsform: Verschiebung je Körperpunkt
     const gid = basis['id' + gesicht], gd = basis['d' + gesicht], gmap = new Map(); for (let i = 0; i < gid.length; i++) gmap.set(gid[i], i);
-    let ov = 0, oi = 0;
-    for (const q of quellen) {
-      const d = q.d, n = d.kopf.nv;
+    let ov = 0, oi = 0; const teil = new Uint8Array(nv);
+    for (const [qi, q] of quellen.entries()) {
+      const d = q.d, n = d.kopf.nv; teil.fill(qi, ov, ov + n);
       for (let i = 0; i < n; i++) {
         const g = gmap.get(d.bid[i]);
         const kopfig = q.art === 'haut' || q.art === 'haar' || q.art === 'bart' || q.art === 'kopf';
@@ -87,6 +88,7 @@ const FIGUR = (() => {
     geo.setAttribute('at', new THREE.BufferAttribute(at, 4, true));
     geo.setIndex(new THREE.BufferAttribute(idx.subarray(0, oi), 1));
     if (mitMorph) { geo.morphTargetsRelative = true; geo.morphAttributes.position = [new THREE.BufferAttribute(blinz, 3)]; }
+    geo.userData = { teil, arten: quellen.map(q => q.art) };
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 2.5);
     return geo;
   }
@@ -189,7 +191,7 @@ const FIGUR = (() => {
   };
   F.bewegung = name => (typeof FIGUR_BEWEGEN !== 'undefined' ? FIGUR_BEWEGEN.setze(name) : null);
   F.setzeStufe = s => { F.stufeFest = s; };
-  F.kopfWeg = an => { F.ichSicht = an; };
+  F.kopfWeg = an => { if (F.ichSicht === !!an) return Promise.resolve(F.objekt); F.ichSicht = !!an; return F.auswahl ? aufbauen() : Promise.resolve(null); };
   F.update = (dt, kamera) => {
     if (!F.objekt || !netze.length) return;
     F.zeit += dt;

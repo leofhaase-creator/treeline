@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>TEST – Spielfigur und Kleidung</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a140e;color:#f4efe6;font:500 15px system-ui,-apple-system,'Segoe UI',sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#game canvas{position:fixed;inset:0;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.panel,.k{background:rgba(12,14,12,.52);border:1px solid rgba(255,255,255,.26);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.k{min-height:46px;min-width:46px;padding:0 12px;border-radius:12px;white-space:nowrap}.k.an{background:rgba(214,140,52,.66);border-color:rgba(255,220,170,.65)}
+#modus,#oben{position:fixed;left:max(10px,env(safe-area-inset-left));display:flex;gap:6px;z-index:5}
+#modus{top:max(10px,env(safe-area-inset-top))}
+#oben{top:calc(max(10px,env(safe-area-inset-top)) + 54px)}
+#tafel{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));width:min(360px,42vw);z-index:5;border-radius:16px;padding:8px;flex-direction:column;gap:8px}
+#reiter{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#reiter .k{padding:0 2px}
+#inhalt{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#inhalt h4{margin:6px 0 4px;font-size:13px;font-weight:600;opacity:.75}
+.z{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#inhalt .k{flex:1 0 auto}#inhalt .k.breit{flex:1 1 45%;white-space:normal;line-height:1.15}
+#werte{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:4;width:min(330px,40vw);padding:8px 10px;border-radius:14px}
+#werte .z{flex-wrap:nowrap;gap:4px}#werte .k{flex:1;padding:0 2px;min-height:44px;font-size:13px}
+.bal{display:flex;align-items:center;gap:8px;margin-top:5px}.bal span{width:64px}.bal i{flex:1;position:relative;height:11px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}.bal b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7a9a4a,#c9b05a)}.bal u{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff}.bal em{width:26px;text-align:right;font-style:normal;font-weight:700}
+#werte small{display:block;margin-top:4px;opacity:.65;font-size:11px}
+#tun{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:5;gap:6px;grid-template-columns:repeat(3,112px)}
+#tun .k{padding:0 4px;white-space:normal;line-height:1.1;min-height:48px}
+#tun.draussen .ganz{grid-column:1/-1}
+#joy{position:fixed;left:max(24px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:136px;height:136px;border-radius:50%;z-index:4;display:none;touch-action:none}#joy i{position:absolute;left:41px;top:41px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.36)}
+#msg{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;padding:8px 14px;border-radius:12px;max-width:min(520px,60vw);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}#msg.show{opacity:1}
+#lade{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;padding:14px 22px;border-radius:14px;pointer-events:none}
+@media(max-height:480px){body{font-size:13px}
+ #modus .k,#oben .k{min-height:44px;padding:0 9px}#oben{top:calc(max(10px,env(safe-area-inset-top)) + 50px)}
+ #tafel{width:min(372px,46vw);gap:5px;padding:6px}#reiter{gap:4px}#reiter .k{min-height:44px}#inhalt .k{min-height:44px}
+ #werte{padding:5px 8px;width:min(300px,38vw)}#werte small{display:none}.bal{margin-top:3px}
+ #tun{grid-template-columns:repeat(3,92px);gap:4px}#tun.bewegen{grid-template-columns:repeat(4,88px)}#tun .k{min-height:44px;font-size:12px;border-radius:10px}
+ #joy{width:116px;height:116px}#joy i{left:31px;top:31px}
+ #msg{top:calc(60px + env(safe-area-inset-top));font-size:12px}}
+</style></head><body>
+<div id="game"></div>
+<div id="modus"></div><div id="oben"></div>
+<div id="tafel" class="panel"><div id="reiter"></div><div id="inhalt"></div></div>
+<div id="werte" class="panel"></div>
+<div id="tun"></div>
+<div id="joy" class="panel"><i></i></div>
+<div id="msg" class="panel"></div>
+<div id="lade" class="panel">Figur wird angezogen …</div>
+<script src="../../lib/three.min.js"></script><script src="../../lib/GLTFLoader.js"></script>
+<script src="werte.js"></script><script src="stoff.js"></script><script src="bewegen.js"></script><script src="figur.js"></script><script src="welt.js"></script><script src="seite.js"></script>
+</body></html>
