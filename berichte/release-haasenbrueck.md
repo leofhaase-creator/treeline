@@ -1,8 +1,14 @@
 # Release „Revier Haasenbrück“ ins echte Spiel
 
-**Rückweg:** `main` vor dem Release = `6855c7ec` (Branch `archiv/2026-12-27-main`; davor ohne die Testseite `test/laster/`: `0a8edc05`, Branch `archiv/2026-12-26-main`).
-Release-Merge auf `main` = `087b658013e6e0f70d41dca3b8fdc9983bbbf8c2`.
-Zurückdrehen (eigener Branch von `main`, dann Pull Request): `git revert -m 1 087b658`.
+**Rückweg:** `main` direkt vor dem Release = `6ff2037`. Release-Merge = `087b658`. (Älter, als Branch gesichert: `archiv/2026-12-27-main` = `6855c7ec`, ohne den neuen Testordner.)
+
+Zurückdrehen (am 27.12. ausprobiert, Ergebnis gleich `6ff2037` bis auf Doku), danach Pull Request nach `main`:
+```
+git checkout -b feature/zurueck origin/main
+git revert -m 1 --no-commit 087b658      # meldet einen Konflikt beim Bericht – normal
+git checkout HEAD -- CLAUDE.md berichte
+git commit -m "Release zurückgedreht"
+```
 
 ## Stand (zum Weitermachen)
 - [x] Schritt 0: Rückweg, Branch `feature/release-haasenbrueck`
@@ -10,7 +16,7 @@ Zurückdrehen (eigener Branch von `main`, dann Pull Request): `git revert -m 1 0
 - [x] Schritt 2: Konto (`js/modusstand.js`, `js/revier/start.js`)
 - [x] Schritt 3: Teile nach `js/` und `models/` verschoben
 - [x] Schritt 4: Moduswahl bei jedem Öffnen
-- [x] Schritt 5: Prüfungen a–i grün (i hatte Fehler gefunden; behoben und nachgeprüft)
+- [x] Schritt 5: Prüfungen grün (i hatte Fehler gefunden; behoben und nachgeprüft). Einschränkungen: Code + PIN nicht geprüft (abgeschaltet); `konto.js` und `zwei.js` liefen vor der letzten kleinen Änderung (stehender Hinweis, Tab-Sperre), danach nur `angriffe.js`, `revier_ablauf.js`, `groessen.js`; d) gegen alte offene Tabs setzt auf dem echten Server `treeline_release_v5.sql` voraus
 - [x] Schritt 6: Veröffentlicht am 27.12.2026 (PR #47, #48, #49)
 
 ## Prüfungen bisher
@@ -35,6 +41,11 @@ Zurückdrehen (eigener Branch von `main`, dann Pull Request): `git revert -m 1 0
 ## Online geprüft (GitHub Pages)
 - Testordner: Insel und Revier laden, keine fehlende Datei, keine Fehler.
 - Echtes Spiel: Anmeldung erscheint (Start und `?revier=1`), Laden lädt, keine fehlende Datei, keine Fehler; alle 477 Spiel-Dateien erreichbar. Dabei kam three.js aus dem Repo statt von den fremden Servern, und angemeldet wurde nicht (keine echten Konten).
+
+## Offen
+- **SQL prüfen** (Supabase SQL-Editor, liest nur): `select prosrc like '%altv%' from pg_proc where proname='treeline_konto_speichern';` – `false` heißt: `supabase/treeline_release_v5.sql` wurde noch nicht ausgeführt.
+- Alte, noch offene Fenster des Spiels auf allen Geräten neu laden oder schließen.
+- Sind zwei Geräte im selben Modus sichtbar offen, kann das unbenutzte das benutzte sperren, weil seine Uhr weiterläuft (aus dem Code vermutet, nicht nachgestellt). Vor dem Gerätewechsel das Spiel schließen.
 
 ## Hinweise
 - Gefunden und behoben: (1) ein Insel-Stand ohne Änderungszeit galt bei jedem Revier-Speichern als neu gespielt; (2) speicherte ein zweites Gerät zwischen Abgleich und Hochladen, wurde das erste dauerhaft gesperrt.
