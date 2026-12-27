@@ -39,7 +39,7 @@ Stand 26.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - zielfernrohr.js / shopobj.js / shop3d.js / optik.js / magazine.js – Optik- und Waffenmodelle, Laden-Fenster, Magazine – `ZF SHOPOBJ SHOP3D OPTIK MAGZ`
 
 **js/ – Spielstand, Konto, Modi**
-- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **12**), `SAVE_MIGR SAVE saveCollect saveNormalize`
+- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **13**), `SAVE_MIGR SAVE saveCollect saveNormalize`
 - konto.js – Anmeldung Mail + Passwort (Supabase Auth) – `KONTO kontoRpc kontoAuth`
 - login.js – Anmelde-Fenster, Spielercode + PIN, „Was ist neu“ – `TL_NEWS TL_VERSION tlShow`
 - modi.js – Freie Jagd / Story, XP, Forschungsbaum – `TLMODUS TLPROG`

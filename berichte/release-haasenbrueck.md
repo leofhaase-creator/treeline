@@ -1,7 +1,8 @@
 # Release „Revier Haasenbrück“ ins echte Spiel
 
 **Rückweg:** `main` vor dem Release = `6855c7ec` (Branch `archiv/2026-12-27-main`; davor ohne die Testseite `test/laster/`: `0a8edc05`, Branch `archiv/2026-12-26-main`).
-Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>` rückgängig machen.
+Release-Merge auf `main` = `087b658013e6e0f70d41dca3b8fdc9983bbbf8c2`.
+Zurückdrehen (eigener Branch von `main`, dann Pull Request): `git revert -m 1 087b658`.
 
 ## Stand (zum Weitermachen)
 - [x] Schritt 0: Rückweg, Branch `feature/release-haasenbrueck`
@@ -10,7 +11,7 @@ Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>`
 - [x] Schritt 3: Teile nach `js/` und `models/` verschoben
 - [x] Schritt 4: Moduswahl bei jedem Öffnen
 - [x] Schritt 5: Prüfungen a–i grün (i hatte Fehler gefunden; behoben und nachgeprüft)
-- [ ] Schritt 6: Veröffentlichen
+- [x] Schritt 6: Veröffentlicht am 27.12.2026 (PR #47, #48, #49)
 
 ## Prüfungen bisher
 - Wind, 1000 Spieltage: Insel 15,8–17,2 % schlechte Tage je Sitz, Revier 15,8–18,8 %, kein Tag ohne guten Sitz; mit nur dem Start-Sitz im Revier 0,5 %.
@@ -30,6 +31,10 @@ Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>`
 - `angriffe.js` (7 Angriffe), `revier_ablauf.js`, `groessen.js` (iPad, Handy, PC, Testordner): alles OK. Insel-Start 85,6 MB statt 91,0 MB, nichts von der Lodge.
 - Offen: Beim Schließen der Seite kommt der letzte Stand manchmal nicht mehr zum Server (er bleibt im Gerät und wird beim nächsten Start hochgeladen). Spielt vorher ein anderes Gerät denselben Modus, gilt dessen Stand.
 - Nicht geprüft: echtes iPad/Safari, echter Server, falsch gehende Geräte-Uhr.
+
+## Online geprüft (GitHub Pages)
+- Testordner: Insel und Revier laden, keine fehlende Datei, keine Fehler.
+- Echtes Spiel: Anmeldung erscheint (Start und `?revier=1`), Laden lädt, keine fehlende Datei, keine Fehler; alle 477 Spiel-Dateien erreichbar. Dabei kam three.js aus dem Repo statt von den fremden Servern, und angemeldet wurde nicht (keine echten Konten).
 
 ## Hinweise
 - Gefunden und behoben: (1) ein Insel-Stand ohne Änderungszeit galt bei jedem Revier-Speichern als neu gespielt; (2) speicherte ein zweites Gerät zwischen Abgleich und Hochladen, wurde das erste dauerhaft gesperrt.
