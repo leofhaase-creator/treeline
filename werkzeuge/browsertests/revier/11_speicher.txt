@@ -1,0 +1,7 @@
+const q=e=>S.pg.q(e),o=[];
+await q("if(!window.__rs){window.__rs=1;window.__n=0;window.__skip=12;const r=renderer.render;renderer.render=function(){if(window.__skip&&(__n++%__skip))return;return r.apply(renderer,arguments)}}");
+
+await q("PL.onFoot=true;REVIER.besitz.add('feld');REVIER.besitz.add('stadt')");
+for(let i=0;i<=10;i++){for(const [x,z] of [[-120,-100],[200,20],[480,-20],[410,-360],[300,-150]]){await q(`PL.x=${x};PL.z=${z}`);await W(950)}
+ if(i%2===0||i===1)o.push(await q("JSON.stringify([renderer.info.memory.geometries,renderer.info.memory.textures,Math.round(performance.memory.usedJSHeapSize/1e6),REVIER.WELTB.kach.size||Object.keys(REVIER.WELTB.kach).length,animals.length,scene.children.length,REVIER.WELTB.Q.length])"))}
+return o.concat(JSON.stringify(S.pg.errs))

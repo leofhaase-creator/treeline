@@ -287,7 +287,8 @@ function kontoConfirmDelete(){
     tlBusy(tl$('tlGo'),true,'Lösche…');
     let r;try{r=await kontoRpc('treeline_konto_loeschen')}catch(e){r={ok:false,fehler:kontoErr(e)}}
     if(!r||!r.ok){tlBusy(tl$('tlGo'),false,'Endgültig löschen');h.className='tlHint bad';h.textContent=(r&&r.fehler)||'Fehler';return}
-    ls.del(saveKey(SAVE.code));ls.del('treeline-konto');ss.del('treeline-konto');for(const k of SAVE_LEGACY)if(k!=='ansitz-tut1')ls.del(k);
+    ls.del(saveKey(SAVE.code));ls.del('treeline-revier:'+SAVE.code);ls.del('treeline-sync:'+SAVE.code);ls.del('treeline-gesendet:'+SAVE.code);ls.del('treeline-konto');ss.del('treeline-konto');
+    if(typeof DREI!=='undefined'&&DREI.geraetLeeren)DREI.geraetLeeren();else for(const k of SAVE_LEGACY)if(k!=='ansitz-tut1')ls.del(k);
     KONTO.sess=null;SAVE.konto=false;SAVE.code=SAVE.token=null;SAVE.gateDone=false;
     tlShow('<h2>Konto gelöscht</h2><p>Dein Konto und dein Spielstand sind gelöscht. Das Spiel startet neu…</p>');
     setTimeout(()=>{try{location.reload()}catch(e){}},2000);

@@ -1,0 +1,11 @@
+const q=e=>S.pg.q(e),A=[];const J=async e=>A.push(await q("JSON.stringify("+e+")"));
+const tu=async()=>{await q("updateInteract();doAct()");await W(1500)};
+await q("window.msgs=[];{const _m=msg;msg=function(t,d){msgs.push(t);return _m.apply(this,arguments)}}");
+await J("[LODGE.ready,LODGE.bereitMs,LODGE.stuecke,LODGE.loadMs,LODGE.failed]");
+// weit weg und zurueck
+await q("PL.onFoot=true;document.body.classList.add('walk');PL.x=400;PL.z=600");await W(4000);await S.pg.until("REVIER.WELTB.insel",20).catch(e=>0);await W(3000);
+await q("(()=>{const d=lodgeDoorWorld();PL.x=d.x;PL.z=d.z+.8;yaw=0;pitch=0})()");await W(2500);
+await J("(()=>{updateInteract();return actTarget})()");await tu();await S.pg.until("LODGE.in",20).catch(e=>0);await W(6000);
+await J("[LODGE.in,LODGE.int.visible,LODGE.int.userData.rvFern]");await S.bild('n_huette1');
+for(const [n,x,z,y] of [['schrank',-1,-.6,0],['schlafen',5.2,-.2,-.5],['tv',1.5,1.5,-1.57],['troph',2.3,-1.2,0],['sitz',1,-1,2.2],['stand',2.6,1.5,3.14]]){await q(`PL.x=LODGE.IX+${x};PL.z=LODGE.IZ+${z};yaw=${y};pitch=-.1`);await W(2200);await J("(()=>{updateInteract();return [actTarget&&actTarget.k,actTarget&&actTarget.label]})()");await S.bild('n_huette_'+n)}
+await J("msgs");return [A,S.pg.errs]

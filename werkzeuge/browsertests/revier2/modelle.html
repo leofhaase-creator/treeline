@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Revier: Feldfrüchte und Wildpflanzen ansehen</title><body style="margin:0;background:#9fb2bd">
+<!-- Schnelle Ansicht der eigenen Modelle ohne Spiel: modelle.html?s=mais:8,weizen:7&fein=1&d=1.5 -->
+<script src="/lib/three.min.js"></script><script>const windU={value:0};const REVIER={M:{},zufall(a){a=a>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296}}};</script>
+<script src="/werkzeuge/testordner/revier/revier_frucht.js"></script><script>
+const q=new URLSearchParams(location.search),S=(q.get('s')||'mais:8').split(','),fein=q.get('fein')!=='0',F=REVIER.FRUCHT,W=1180,H=820,re=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});re.setSize(W,H);document.body.appendChild(re.domElement);re.setClearColor(0xb4c4cc);re.autoClear=false;re.clear();
+const n=S.length,sp=Math.ceil(Math.sqrt(n*1.3)),ze=Math.ceil(n/sp);let info=[];S.forEach((e,i)=>{const [art,mo]=e.split(':'),sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xdfeaff,0x6b6248,.75));const l=new THREE.DirectionalLight(0xfff0d8,1);l.position.set(.6,1,.7);sc.add(l);const bo=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshLambertMaterial({color:0x6d5840}));bo.rotation.x=-Math.PI/2;sc.add(bo);let h=1,tr=0;
+ const put=(g,x,z,r,m)=>{const o=new THREE.Mesh(g,m||F.BILDMAT);o.position.set(x,0,z);o.rotation.y=r||0;sc.add(o);tr+=g.attributes.position.count/3};
+ if(art==='birke'){for(let v=0;v<2;v++){const b=F.birke(v);put(b.holz,v*4-2,0);put(b.laub,v*4-2,0)}h=7}
+ else if(mo){const M=F.MASS[art];for(let a=-3;a<=3;a++)for(let b=0;b<9;b++){const p=F.patch(art,+mo,((a*7+b*5)%3+3)%3,fein);if(!p)return;put(p.geo,a*M.L,-b*M.T,(a+b)&1?Math.PI:0);h=p.h}info.push(e+' '+Math.round(F.patch(art,+mo,0,fein).geo.attributes.position.count/3))}
+ else{const P=F.pflanzenBauen()[art];h=art==='schilf'?2:.8;P.forEach((g,k)=>{put(g,(k-.5)*h*.8,0);info.push(e+k+' '+g.attributes.position.count/3)})}
+ const c=new THREE.PerspectiveCamera(48,W/sp/(H/ze),.05,100),d=+(q.get('d')||0)||Math.max(.55,h*1.15);c.position.set(.25,h*.8+.25,d+.2);c.lookAt(0,h*.5,-.2);const x=i%sp*W/sp,y=H-(Math.floor(i/sp)+1)*H/ze;re.setViewport(x,y,W/sp,H/ze);re.setScissor(x,y,W/sp,H/ze);re.setScissorTest(true);re.render(sc,c)});window.INFO=info;document.title='fertig';
+</script>

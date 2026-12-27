@@ -1,0 +1,6 @@
+// Laptop: mit W/A/S/D und Maus über die Stufen in die Hütte, Taste E am Gegenstand (Start: 00_start_pc.txt, helfer.txt)
+const q=e=>S.pg.q(e),O=[],ort=()=>q("JSON.stringify([+(PL.x-ISLE.lodge.x+5.6).toFixed(1),+(PL.z-ISLE.lodge.z+4).toFixed(1),REVIER.HAUS.drin&&REVIER.HAUS.drin.typ,+(REVIER.HAUS.stand||0).toFixed(2),document.body.className])");
+await S.pg.evaluate(()=>{REVIER.HAUS.zu();WK.ql.length=0;const p=REVIER.HAUS.huette.welt(0,11);__setz(p.x,p.z,0)});await W(2500);O.push(await ort());
+await S.pg.keyboard.down('w');for(let i=0;i<40;i++){await W(250);if(await q("PL.z-ISLE.lodge.z+4<2.2"))break}await S.pg.keyboard.up('w');O.push(await ort());
+await S.pg.keyboard.down('d');await W(700);await S.pg.keyboard.up('d');O.push('D '+await ort());await S.pg.keyboard.down('a');await W(500);await S.pg.keyboard.up('a');O.push('A '+await ort());
+await S.pg.evaluate(()=>{const p=REVIER.HAUS.huette.welt(2.6,2.3);__setz(p.x,p.z,-1.57)});await W(900);O.push(await q("JSON.stringify([__knopf(),document.getElementById('act').textContent])"));await S.pg.keyboard.press('e');await W(1200);O.push(await q("getComputedStyle(document.getElementById('sleepOv')).display"));await S.bild('pc_bett');return [O,S.pg.errs]

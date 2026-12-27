@@ -1,0 +1,12 @@
+const q=e=>S.pg.q(e),o=[];
+await S.pg.until("LODGE.ready",70).catch(e=>o.push('Hütte lädt noch'));
+// Hütte betreten
+await q("(()=>{const d=lodgeDoorWorld();PL.x=d.x;PL.z=d.z;})()");await W(1500);
+o.push(await q("JSON.stringify([actTarget,document.getElementById('act').textContent,lodgeDoorWorld()])"));await S.bild('l0');
+await q("typeof lodgeEnter==='function'&&lodgeEnter()");await W(2500);await S.bild('l1');o.push(await q("JSON.stringify([LODGE.in,document.body.className])"));
+o.push('Stationen: '+await q("JSON.stringify((LODGE.spots||LODGE.stations||[]).map(s=>s.name||s.label||s.k))"));
+const v=await q("JSON.stringify([JL.abs(),WB.anzahl,REVIER.SPIEL.g.length])");
+await q("SH.money=50000;sleepGo('monat','morgen')");await W(5000);
+o.push('Schlafen: '+v+' → '+await q("JSON.stringify([JL.abs(),WB.anzahl,REVIER.SPIEL.g.length,TD.min,SH.money,LODGE.in,REVIER.WELTB.fertig])"));
+await q("LODGE.in&&typeof lodgeLeave==='function'&&lodgeLeave()");await W(2500);await S.bild('l2');
+return o.concat(JSON.stringify(S.pg.errs))

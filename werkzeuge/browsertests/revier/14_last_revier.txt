@@ -1,0 +1,7 @@
+const o=[],q=e=>S.pg.q(e);
+await S.pg.q("window.__v=null;if(!window.__mr){window.__mr=1;window.__mx=[];const r=renderer.render;renderer.render=function(s,c){const q=r.apply(renderer,arguments);if(s===scene&&c===cam)__mx.push([renderer.info.render.calls,renderer.info.render.triangles,animals.length]);return q}}");
+
+const rund=async(n,x,z)=>{await q(`PL.onFoot=true;PL.x=${x};PL.z=${z};pitch=0;document.body.classList.add('walk')`);await W(2500);await q("__mx.length=0");for(let i=0;i<6;i++){await q(`yaw=${i*1.047}`);await W(900)}o.push(n+': '+await q("JSON.stringify([Math.max(...__mx.map(a=>a[0])),Math.max(...__mx.map(a=>a[1])),Math.max(...__mx.map(a=>a[2]))])"))};
+const wild="(()=>{let n=0;const L=['ricke','rehbock','kitz','bache','frischling','damtier','damhirsch'];for(const a of animals)scene.remove(a.g);animals.length=0;for(let i=0;i<20;i++){const k=L[i%L.length],a=makeAnimal(k),an=i*.314;a.g.position.set(PL.x+Math.cos(an)*60,0,PL.z+Math.sin(an)*60);a.g.position.y=heightAt(a.g.position.x,a.g.position.z);a.home=a.g.position.clone();a.target=a.home.clone();a.g.userData.animal=a;scene.add(a.g);animals.push(a)}})()";
+for(const [n,x,z] of [["Wald",-60,124],["Feld",330,40],["Stadt",430,-400]]){await q(`PL.x=${x};PL.z=${z}`);await W(1200);await q(wild);await rund(n,x,z)}
+return o.concat(JSON.stringify(S.pg.errs))

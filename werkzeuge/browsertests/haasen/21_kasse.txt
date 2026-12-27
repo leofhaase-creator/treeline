@@ -1,0 +1,14 @@
+// Block 2: neuer Stand (Futter im Trog), Kasse im Büro, Kaufen, Hof, Futter laden
+const q=e=>S.pg.q(e),o=[];
+o.push(await q("JSON.stringify([KIRRUNG.trog.map(p=>[p.art,p.menge]),KIRRUNG.salz,BAU.LAD,Object.keys(BAU.TYP).map(t=>BAU.TYP[t].holz)])"));
+await q("(()=>{const h=REVIER.HANDEL.handel,p=h.welt(9.3,3);__setz(p.x,p.z,h.ry);SH.money=200000;shopSave()})()");await S.pg.until("REVIER.HANDEL.handel.A&&REVIER.HANDEL.paketeDa",25).catch(()=>o.push('Handel?'));await W(1200);
+o.push(await q("JSON.stringify(REVIER.HAUS.aktionen().map(a=>a.label))"));
+await q("(()=>{const h=REVIER.HANDEL.handel,p=h.welt(7.5,-1.5);__setz(p.x,p.z,h.ry);REVIER.HAUS.ankunft=.06})()");await W(1300);await S.bild('k1');
+await q("(()=>{const h=REVIER.HANDEL.handel,p=h.welt(9.2,-4.4);__setz(p.x,p.z,h.ry-.75);pitch=-.25;REVIER.HAUS.ankunft=.22})()");await W(1500);
+o.push(await q("JSON.stringify([REVIER.HAUS.drin&&REVIER.HAUS.drin.id,REVIER.HAUS.aktionen().map(a=>a.label),document.getElementById('act').textContent])"));await S.bild('k2');
+await q("REVIER.KASSE.fenster()");await W(500);await S.bild('k3');
+const kn=async(a,k)=>q("(()=>{const b=[...document.querySelectorAll('#rvFen button')].find(b=>b.dataset.a==='"+a+"'&&(b.dataset.k||'')==='"+(k||'')+"');if(!b||b.disabled)return 'zu';b.click();return 1})()");
+o.push(await kn('plan','hs_spitzdach'),await kn('plan','schlachthaus'),await kn('tab','futter'),await kn('futter','mais'),await kn('futter','salz'));await W(400);await S.bild('k4');
+o.push(await kn('tab','holz'),await kn('holz','9'),await kn('tab','mat'),await kn('mat','0_10'));await W(300);await S.bild('k5');
+o.push(await q("JSON.stringify([SH.money,REVIER.HANDEL.S.holz,REVIER.HANDEL.S.mat,REVIER.HANDEL.hofFutter().length])"));
+await q("REVIER.HAUS.zu()");return o.concat(S.pg.fehler())

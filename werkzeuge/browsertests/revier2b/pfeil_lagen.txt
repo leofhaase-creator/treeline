@@ -1,0 +1,14 @@
+// Pfeil auf kleiner und großer Karte nach Schlafen, im Fahrzeug, auf der Kanzel, in der Hütte, nach Neuladen, gedrehtem Gerät und anderer Auflösung (Abweichung in m)
+const q=e=>S.pg.q(e),O=[];
+const mess=async n=>O.push(n+' '+await q(`(()=>{const o=REVIER.KARTENBILD.ort?REVIER.KARTENBILD.ort():null,pr=CanvasRenderingContext2D.prototype,mv=pr.moveTo;let last=null;const T=[];pr.moveTo=function(a,b){if(a===0&&(b===-13||(b===0&&this.canvas.id==='mmCv')))last=[this,this.getTransform().transformPoint(new DOMPoint(0,b))];return mv.apply(this,arguments)};
+ try{if($('mapOv').style.display!=='flex')toggleMap(true);last=null;mapRender();const cv=$('mapCv'),k=cv.width/cv.clientWidth;const w=last?mapS2W(last[1].x/k,last[1].y/k):[9999,9999];
+ let x,z;if(FZ.driving){x=FZ.driving.x;z=FZ.driving.z}else if(PL.onFoot){x=PL.x;z=PL.z}else{x=cam.position.x;z=cam.position.z}if(LODGE.in){x=ISLE.lodge.x+LODGE_TUERX;z=0}
+ last=null;mmDraw();const mc=$('mmCv');T.push(LODGE.in?'Huette: Pfeil bei '+w.map(v=>Math.round(v))+' Lodge '+[ISLE.lodge.x|0,ISLE.lodge.z|0]:'gross '+Math.hypot(w[0]-x,w[1]-z).toFixed(2),'klein '+(last?Math.hypot(last[1].x-mc.width/2,last[1].y-mc.height/2).toFixed(2)+' px':'-'),'Karte '+cv.width+'x'+cv.height);toggleMap(false)}finally{pr.moveTo=mv}return T.join(' · ')})()`.replace('LODGE_TUERX','0')));
+await q("(PL.onFoot=true,PL.x=130,PL.z=60,1)");await W(400);await mess('Fuß');
+await q("(tSpringen(1),1)");await W(800);await mess('nach Monatssprung');
+await q("(PL.x=ISLE.lodge.x+6,PL.z=ISLE.lodge.z+9,1)");
+await q("(SH.vehicles=(SH.vehicles||[]).concat('quad'),shopSave(),vehSync(),1)");await S.pg.until("FZ.list.find(f=>f.id==='quad').ready",40).catch(e=>0);await q("(window.__f=FZ.list.find(f=>f.id==='quad'),FZ.driving=__f,__f.driving=true,__f.x=420,__f.z=-50,__f.h=1,__f.v=0,1)");await W(1200);await mess('Quad');await q("(__f.driving=false,FZ.driving=null,PL.onFoot=true,PL.x=420,PL.z=-45,1)");
+await q("(PL.x=92,PL.z=-70,1)");await W(1200);await q("(actTarget={k:'ladder'},doAct(),1)");await S.pg.until("!PL.onFoot",15).catch(e=>O.push('nicht oben'));await W(1200);await mess('Kanzel '+await q("PL.onFoot"));
+for(const [w,h] of [[820,1180],[844,390],[1366,1024],[1180,820]]){await S.pg.setViewportSize({width:w,height:h});await W(1500);await mess(w+'x'+h)}
+await q("(actTarget={k:'down'},isleClimbDown_,1)".replace('isleClimbDown_','1'));await q("(PL.onFoot=true,PL.x=-300,PL.z=100,saveNow(),1)");
+return [O,S.pg.errs]

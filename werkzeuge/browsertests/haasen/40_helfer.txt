@@ -1,0 +1,4 @@
+// Helfer für die Lodge: Gutsfelder und Flächen gehören dir, Pläne/Material frei setzbar, an Haus-Stellen (lokal) schauen
+await S.pg.q(`window.__guts=()=>{for(const f of REVIER.FL)REVIER.besitz.add(f.id);REVIER.LODGE.takt(.3)};window.__stufe=(n,p,m)=>{const L=REVIER.LODGE;L.laden({v:1,p:p==null?n:p,m:m||L.soll(n),f:n,auf:L.S.auf});};
+window.__sicht=(x,y,z,zx,zy,zz)=>{const L=REVIER.LODGE,p=L.e.G.localToWorld(new THREE.Vector3(x,y,z)),q=L.e.G.localToWorld(new THREE.Vector3(zx,zy,zz));PL.onFoot=true;PL.x=p.x;PL.z=p.z;yaw=Math.atan2(-(q.x-p.x),-(q.z-p.z));pitch=Math.atan2(q.y-p.y,Math.hypot(q.x-p.x,q.z-p.z));REVIER.HAUS.stand=y>1.8?y-1.68:null;REVIER.HAUS.ankunft=y>1.8?y-1.68:null;cam.position.copy(p)};
+renderer.setPixelRatio(.6);paused=false;STUT.on=false`);return await S.pg.evaluate("__guts();document.body.classList.remove('stOn');started+' '+STUT.on+' '+REVIER.LODGE.e.x")

@@ -1,0 +1,11 @@
+// Fahrt mit dem breitesten Wagen (Truck) auf der Mittellinie aller Wege WEGNR (Liste) – kein Feldschaden, nirgends hängen
+const q=e=>S.pg.q(e),o=[],T0=Date.now();
+await q("if(!window.__rs){window.__rs=1;window.__n=0;window.__skip=12;const r=renderer.render;renderer.render=function(){if(window.__skip&&(__n++%__skip))return;return r.apply(renderer,arguments)}}");
+await q("window.__m=[];const _mm=msg;msg=function(t){__m.push(t);return _mm.apply(this,arguments)};SH.vehicles=(SH.vehicles||[]).concat('truck');shopSave();vehSync();JL.setzen(7,1)");
+await S.pg.until("FZ.list.find(f=>f.id==='truck').ready",40).catch(e=>o.push('fz?'));
+await q(`window.__los=(i,rev)=>{const w=REVIER.WEGE[i],L=(rev?w.l.slice().reverse():w.l);window.__L=L;window.__k=0;window.__weg=0;window.__fest=0;const f=window.__f=FZ.list.find(f=>f.id==='truck');f.x=L[0][0];f.z=L[0][1];f.h=Math.atan2(-(L[2][0]-L[0][0]),-(L[2][1]-L[0][1]));f.v=0;f.steer=0;PL.x=f.x;PL.z=f.z;PL.onFoot=true;FZ.driving=f;f.driving=true};
+window.__fahr=n=>{const f=__f,L=__L;let d=0,t=0;QIN.wheelTouch=1;while(d<n&&__k<L.length-1&&t++<900){while(__k<L.length-1&&Math.hypot(L[__k][0]-f.x,L[__k][1]-f.z)<5.5)__k++;const a=Math.atan2(-(L[__k][0]-f.x),-(L[__k][1]-f.z)),e=Math.atan2(Math.sin(a-f.h),Math.cos(a-f.h));QIN.wheel=-Math.max(-1,Math.min(1,e*2.2))*2.4;QIN.gas=f.v<6?1:0;QIN.brake=0;const x=f.x,z=f.z;vehStep(.04);d+=Math.hypot(f.x-x,f.z-z)}QIN.gas=0;__weg+=d;if(d<n*.5&&__k<L.length-1)__fest++;return __k>=L.length-1?1:__fest>1?2:0}`);
+for(const i of WEGNR){if(Date.now()-T0>95000){o.push('Zeit um vor '+i);break}await q(`__los(${i})`);await W(1200);let r=0;for(let n=0;n<80&&!r;n++){r=await q("__fahr(45)");await S.pg.until("!REVIER.WELTB.Q.length",6).catch(e=>0)}
+ o.push(await q(`JSON.stringify([${i},${r}===1?'ANGEKOMMEN':'FEST',Math.round(__weg)+' m',Math.round(__f.x),Math.round(__f.z)])`))}
+await q("QIN.wheelTouch=null;QIN.wheel=0;__f.driving=false;FZ.driving=null");
+o.push('Schaden '+await q("JSON.stringify([Object.values(REVIER.FLUR.felder).map(e=>[REVIER.NR[e.nr].id,e.n]),[...new Set(__m)]])"));return JSON.stringify(o.concat(S.pg.errs),null,1)

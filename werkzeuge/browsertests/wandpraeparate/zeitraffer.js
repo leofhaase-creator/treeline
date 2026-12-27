@@ -1,0 +1,19 @@
+// B.3: 30 Spielminuten im Zeitraffer (Stand im Jahr 5, Revier), Anfang und Ende vergleichen. node zeitraffer.js <URL-Wurzel>
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--js-flags=--expose-gc']});
+ const pg=await (await b.newContext({viewport:{width:844,height:390},hasTouch:true})).newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ const q=e=>pg.evaluate(e),W=ms=>pg.waitForTimeout(ms),until=async(e,t=240)=>{const t0=Date.now();while(Date.now()-t0<t*1000){try{if(await q(`(()=>{try{return !!(${e})}catch(x){return false}})()`))return}catch(x){}await W(500)}console.log('Zeit abgelaufen',e)};
+ await pg.addInitScript(()=>{for(const P of[window.WebGL2RenderingContext,window.WebGLRenderingContext])if(P)for(const k of['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements'])if(P.prototype[k])P.prototype[k]=function(){}});
+ await pg.goto(process.argv[2]+'/test/index.html?revier=1');await until("document.querySelector('#tlmRevier')||started",90);await q("document.querySelector('#tlmRevier')&&document.querySelector('#tlmRevier').click()");
+ await until("started&&SAVE.gateDone&&GLBA.ready&&REVIER.WELTB.erst",200);await q("if(typeof STUT!=='undefined')STUT.on=false;if(typeof TUT!=='undefined')TUT.on=false;paused=false;document.body.classList.remove('stOn');tSpringen(48);1");await W(8000);
+ await q(`window.__lauf=(minuten,mitAktionen)=>{const r=window.requestAnimationFrame,gd=clock.getDelta;window.requestAnimationFrame=()=>0;clock.getDelta=()=>.05;paused=false;ended=false;const T=[];let n=0;
+   try{for(let i=0;i<minuten*1200;i++){const t=performance.now();loop();T.push(performance.now()-t);paused=false;
+     if(mitAktionen&&i%1200===300){const L=['ricke','rehbock','bache','damtier','hirsch','fuchs'];for(let k=animals.length;k<24;k++){const a=makeAnimal(L[(k+n)%6]),an=k*.77,d=30+(k%6)*30,x=cam.position.x+Math.cos(an)*d,z=cam.position.z+Math.sin(an)*d;a.g.position.set(x,heightAt(x,z),z);a.home=a.g.position.clone();a.target=a.home.clone();a.g.userData.animal=a;a.state='graze';a.wait=8;scene.add(a.g);animals.push(a)}
+       const a=animals[n%animals.length],p=a.g.position;yaw=Math.atan2(-(p.x-cam.position.x),-(p.z-cam.position.z));pitch=0}
+     if(mitAktionen&&i%1200===600){try{optWant='scope';mag=W().mag;cool=0;fire()}catch(e){}n++}if(mitAktionen&&i%1200===900){optWant=null;saveNow('zeitraffer')}
+     if(i%100===0&&ISL)for(const a of animals)if(a.state==='down')a.harvested=a.harvested}}finally{window.requestAnimationFrame=r;clock.getDelta=gd;requestAnimationFrame(loop)}
+   T.sort((a,b)=>a-b);return {median:+T[T.length>>1].toFixed(2),p95:+T[Math.floor(T.length*.95)].toFixed(2),schuesse:n}};1`);
+ const stand=()=>q(`(()=>{if(window.gc)gc();const L=(x)=>{try{return x()}catch(e){return '-'}};return {wild:animals.length,szene:scene.children.length,geometrien:renderer.info.memory.geometries,texturen:renderer.info.memory.textures,flecken:L(()=>decals.length),marken:L(()=>markers.length),bericht:L(()=>report.length),reviews:L(()=>reviews.length),anschuss:L(()=>ANSCHUSS.length),nachsuche:L(()=>NSU.liste.length),spielstandKB:L(()=>Math.round(JSON.stringify(saveCollect()).length/1024)),speicherMB:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):'-'}})()`);
+ console.log('Aufwärmen',JSON.stringify(await q("__lauf(1,false)")));console.log('Anfang',JSON.stringify(await q("__lauf(2,false)")),JSON.stringify(await stand()));
+ for(let k=0;k<3;k++)console.log('Spielen',JSON.stringify(await q("__lauf(10,true)")),JSON.stringify(await stand()));
+ console.log('Ende',JSON.stringify(await q("__lauf(2,false)")),JSON.stringify(await stand()));console.log('Fehler',JSON.stringify(errs.slice(0,5)));await b.close()})();

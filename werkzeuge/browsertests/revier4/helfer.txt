@@ -1,0 +1,10 @@
+// Helfer für die Prüfungen zu Revier 4 (nach 00_start.txt einmal ausführen)
+await S.pg.q(`window.__w=ms=>new Promise(r=>setTimeout(r,ms));
+window.__geh=(X,Z,nah,n)=>{optWant=null;joy.x=0;joy.y=-1;let i=0,y0=[9,-9];for(;i<(n||700);i++){const d=Math.hypot(X-PL.x,Z-PL.z);if(d<(nah||.3))break;yaw=Math.atan2(-(X-PL.x),-(Z-PL.z));updatePirsch(.033)}joy.y=0;for(let k=0;k<6;k++)updatePirsch(.033);return +Math.hypot(X-PL.x,Z-PL.z).toFixed(2)};
+window.__setz=(x,z,y)=>{PL.onFoot=true;PL.crouch=false;PL.x=x;PL.z=z;if(y!=null)yaw=y;cam.position.set(x,heightAt(x,z)+1.68,z);document.body.classList.add('walk');for(let k=0;k<4;k++)updatePirsch(.033);updateInteract()};
+window.__fz=(id,x,z,h)=>{const f=FZ.by[id];f.owned=true;f.x=x;f.z=z;f.h=h||0;f.v=0;if(f.g)f.g.visible=true;vehPose(1,f);return f};
+window.__knopf=()=>{updateInteract();const r=document.getElementById('aktReihe');if(document.body.classList.contains('aktReihe'))return [...r.querySelectorAll('button')].map(b=>b.textContent);return actTarget?[actTarget.label]:[]};
+window.__tipp=t=>{updateInteract();const r=document.getElementById('aktReihe');if(document.body.classList.contains('aktReihe')){const b=[...r.querySelectorAll('button')].find(b=>b.textContent.includes(t));if(b){b.click();return true}}if(actTarget&&actTarget.label.includes(t)){doAct();return true}return false};
+window.__ov=t=>{const b=[...document.querySelectorAll('#rvFen button,#knFrage button,#wkOv button')].filter(b=>b.offsetParent!==null&&!b.disabled).find(b=>b.textContent.includes(t));if(b){b.click();return true}return false};
+window.__stueck=(kk,o)=>{const a=makeAnimal(kk);scene.remove(a.g);return Object.assign({id:'t'+Math.random().toString(36).slice(2),kk,name:a.k.name,age:a.ageLabel||'',kg:a.kg||20,s:a.s,musLoss:{},balgLoss:0,erlegt:wkNow(),kuehl:null,abzug:0,skinned:false,cuts:{},ort:'feld',haken:-1,aufg:true,x:0,z:0,ry:0},o||{})};
+setProne&&setProne(false);if(!PL.onFoot&&typeof isleSetup==='function'){ISLE.cur=null;isleSetup()}`);return 'ok'

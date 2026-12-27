@@ -1,0 +1,5 @@
+// Mais-Ernte über die echten Monatswechsel: Sauen in der Feldflur, Gruppen in stehendem Mais, benannte Stücke bleiben, Summe bleibt nachvollziehbar
+const q=e=>S.pg.q(e);
+return await q(`(()=>{const SP=REVIER.SPIEL,o=[];JL.setzen(6,1);SP.laden(null);const g0=SP.g.find(g=>g.a==='s'&&SP.gebiet(g.hx,g.hz)==='moor'),id=g0.ids[0],alt=WB.S.schutz;WB.S.schutz=x=>x.id===id||!!(alt&&alt(x));
+ const lies=()=>{const z=SP.zaehlen('s');const imMais=SP.g.filter(g=>{const F=REVIER.ackerAn(g.zx,g.zz);return F&&F.art==='mais'}).length;let leer=0;for(const g of SP.g){const F=REVIER.ackerAn(g.x,g.z);if(F&&!REVIER.WELTB.fruchtStand(F,JL.monat).voll)leer++}const n=SP.g.find(g=>g.ids.includes(id));o.push([JL.monat,'Sauen Feld '+z.feld,'Moor '+z.moor,'Gruppen in Maisfeldern '+imMais,'auf leeren Feldern '+leer,'benannt: '+(WB.stueck(id)?(n?SP.gebiet(n.hx,n.hz):'ohne Gruppe'):'WEG'),'Bestand '+WB.S.l.length])};
+ lies();for(let i=0;i<6;i++){tSpringen(1);lies()}WB.S.schutz=alt;return JSON.stringify(o)})()`)

@@ -1,0 +1,6 @@
+// Schritt 5: Lichtungen und Schneisen, Blick aus der Kanzel und am Boden, September und Januar; window.__nur = Namen
+const o=[],P={kanzel:{x:92,z:-72,y:1.5708,p:-.05,h:5.2,fov:55},kanzelzf:{x:92,z:-72,y:1.6,p:-.03,h:5.2,fov:22},west:{x:-62,z:-72,y:-1.2,p:-.03,h:1.7},s1:{x:-128,z:-79,y:-1.5,p:-.02,h:2.2},ost:{x:130,z:14,y:-.6,p:-.03,h:1.7},s2:{x:145,z:56,y:.03,p:-.02,h:2.2,fov:45},rot:{x:-396,z:-172,y:1.25,p:-.03,h:1.7},s3:{x:-260,z:-176,y:1.5,p:-.02,h:2.2,fov:45},s4:{x:-339,z:60,y:.05,p:-.02,h:2.2,fov:45},wiese:{x:-470,z:60,y:1.6,p:-.03,h:1.7}};
+const nur=await S.pg.evaluate('window.__nur||null');
+for(const n of nur||Object.keys(P)){await S.pg.evaluate(`__hud(false);__leer();spawnT=1e9;paused=false;__zeit(window.__mon||9,window.__min||1080);__kam(${JSON.stringify(P[n])})`);for(let i=0;i<4;i++)await W(500);await S.pg.until("!REVIER.WELTB.Q.length",40).catch(()=>0);for(let i=0;i<8;i++)await W(500);await S.bild('wald_'+n);
+o.push(n+' '+await S.pg.evaluate("JSON.stringify([renderer.info.render.calls,(renderer.info.render.triangles/1e6).toFixed(2)])"))}
+return o.join('\n')+S.pg.fehler()

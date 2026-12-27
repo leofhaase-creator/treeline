@@ -1,0 +1,6 @@
+// Zehnmal quer durch alle Flächen: Speicher muss stabil bleiben
+const q=e=>S.pg.q(e),o=[];
+await q("const r=renderer.render;window.__n=0;renderer.render=function(){if(__n++%8)return;return r.apply(renderer,arguments)};JL.setzen(8,1)");await W(1500);
+for(let i=0;i<=10;i++){for(const [x,z] of [[-480,20],[60,40],[430,-20],[420,-360],[180,520]]){await q(`PL.onFoot=true;PL.x=${x};PL.z=${z}`);await W(500);await S.pg.until("!REVIER.WELTB.Q.length",5).catch(e=>0)}
+ if(i<3||i%3===1)o.push(await q("(typeof gc==='function'&&gc(),JSON.stringify([renderer.info.memory.geometries,renderer.info.memory.textures,Math.round(performance.memory.usedJSHeapSize/1e6),REVIER.WELTB.kach.size||Object.keys(REVIER.WELTB.kach).length,animals.length,scene.children.length]))"))}
+return JSON.stringify(o.concat(S.pg.errs),null,1)

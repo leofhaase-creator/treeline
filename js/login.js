@@ -4,6 +4,16 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  // Release 26.12.2026
+  {v:'2026-12-26',titel:'Revier Haasenbrück',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Neu: Revier Haasenbrück – ein eigenes Revier mit sieben Flächen, Feldern, Moor und Ort. Dort fangen alle neu an, mit Tutorial. Geld, Level und Fahrzeuge zählen je Modus getrennt.',
+    'Nach dem Öffnen wählst du: Revier Haasenbrück, Freie Jagd oder Story.',
+    'Im Revier: Werkstoffhof mit Kasse, eigenes Schlachthaus und eine große Jagdlodge für deine Trophäen aus allen Modi.',
+    'Auf der Insel: neue begehbare Jagdhütte und neues Schlachthaus, Aufbrechen in sieben Schritten.',
+    'Der Wind wechselt seltener und steht auf den Sitzen meistens gut. Ein kleiner Kompass an der Karte zeigt, woher er kommt.',
+    'Gib deinen Hochsitzen eigene Namen. Präparieren lassen sich jetzt alle Wildarten.',
+    'Alte Anschüsse verschwinden mit der Zeit, Schnee fällt nicht mehr durch Dächer, gezählt wird in Monaten.']},
   // Release 20.12.2026
   {v:'2026-12-20',titel:'Trophäen, Lodge-Alltag, Sterne und Marken',punkte:[
     'Dein Spielstand bleibt komplett erhalten.',
@@ -29,7 +39,7 @@ const TL_NEWS=[
   // Fahrzeuge 09.12.2026: Carry Pick-up und Truck
   {v:'2026-12-09',titel:'Neue Fahrzeuge: Carry Pick-up und Truck',punkte:[
     'Dein Spielstand bleibt komplett erhalten.',
-    'Im Laden unter „Fahrzeuge“: Carry Pick-up (30.000 $, bis 35 km/h, 5 Ladeplätze) und Truck (50.000 $, bis 55 km/h, 3 Ladeplätze). Im Story-Modus nach dem Quad im Forschungsbaum.',
+    'Im Laden unter „Fahrzeuge“: Carry Pick-up (30.000 $, bis 35 km/h, 5 Ladeplätze) und Truck (40.000 $, bis 55 km/h, 3 Ladeplätze). Im Story-Modus nach dem Quad im Forschungsbaum.',
     'Auf die Ladefläche passen Wild, Futtersäcke und die Bütt gemischt: je Platz 1 Stück, 1 Bütt oder 2 Säcke.',
     'Neuer Kamera-Knopf beim Fahren (PC: Taste V): Fahrersicht mit Lenkrad oder Blick von hinten – auch beim Quad. Aussteigen am PC mit E.',
     'Nach jedem Spielstart stehen alle deine Fahrzeuge ordentlich nebeneinander vor der Lodge.']},

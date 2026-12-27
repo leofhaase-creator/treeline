@@ -1,0 +1,6 @@
+// Block 2: alter Stand mit angefangenen Baustellen (alte Mengen), voller Ladung und Futter an der Hütte. Nach 00_start + helfer
+const q=e=>S.pg.q(e);await S.pg.evaluate(()=>{const t=wkNow(),L=ISLE.lodge,x=q=>+(L.x+q).toFixed(2),z=q=>+(L.z+q).toFixed(2);SH.vehicles=['quad','carry','truck'];SH.money=5000;shopSave();saveNow('t');const s=JSON.parse(localStorage.getItem('treeline-gast'));
+ s.bauen={v:1,plaene:['hs_spitzdach','turm'],holz:7,lad:{truck:16,quad:4},stapel:[],obj:[{id:'b1',typ:'hs_spitzdach',x:-20,z:-10,yaw:0,holz:11,fertig:false},{id:'b2',typ:'turm',x:-40,z:-20,yaw:0,holz:10,fertig:false},{id:'b3',typ:'hs_wellblech',x:-60,z:20,yaw:0,holz:12,fertig:true}],next:5};
+ s.revier.h={v:1,plan:1,holz:20,mat:[0,20,0],lad:{carry:[4,4,4]},reste:2,next:4,haus:[{id:1,x:-150,z:145,r:0,m:[20,5,0],f:0,items:[],lager:[]},{id:2,x:-150,z:175,r:0,m:[20,20,20],f:1,items:[],lager:[]}]};
+ s.kirrung={v:1,ware:[{art:'mais',menge:1,kauf:t,bis:t+9000,x:x(8.03),z:z(-4.65),h:.145,ry:1.57}],ql:[],trog:[],salz:false,last:t,stellen:[]};localStorage.setItem('treeline-gast',JSON.stringify(s));SAVE.gateDone=false});
+return 'gesetzt'

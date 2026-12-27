@@ -1,0 +1,10 @@
+const q=e=>S.pg.q(e),o=[];
+await q("REVIER.besitz.add('stadt');REVIER.besitz.add('feld');REVIER.WELTB.grenzen();PL.x=300;PL.z=-260;mag=5;WB.S.l.length");const n0=await q("WB.anzahl");await W(1500);await q("__spawn('h',300,-215)");await W(2500);
+for(let i=0;i<4;i++){o.push(JSON.stringify(await q("__ziel()")));await W(2200);if(await q("animals.some(a=>a.wounded||a.state==='down')"))break}
+await S.pg.until("animals.some(a=>a.state==='down'&&a.fall>=1)",25).catch(e=>o.push('nicht verendet'));
+o.push(await q("JSON.stringify([animals.map(a=>[a.kk,a.state,Math.round(a.g.position.x),Math.round(a.g.position.z)]),WB.anzahl])")+' vorher '+n0);
+await q("(()=>{const a=animals.find(a=>a.state==='down');if(a){PL.x=a.g.position.x;PL.z=a.g.position.z+1.8;yaw=0;pitch=-.6}})()");await W(2500);await S.bild('w1');
+o.push(await q("JSON.stringify([harvestA&&harvestA.kk,document.getElementById('harvest').textContent,document.getElementById('harvest').style.display])"));
+await q("document.getElementById('harvest').click()");await W(2500);await S.bild('w2');
+o.push(await q("JSON.stringify([WK.carry&&WK.carry.name,WK.ql.length,WK.in,document.body.className])"));
+return o.concat(JSON.stringify(S.pg.errs))

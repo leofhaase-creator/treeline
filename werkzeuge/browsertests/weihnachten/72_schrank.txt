@@ -1,0 +1,8 @@
+// Schritt 3: von der Zimmertür zum Schrank laufen, Knopf „Waffenschrank öffnen“, nichts mehr in der Halle, Schlafen geht weiter, Laden öffnet; fertige und halb gebaute Lodge laden
+const o=[],q=x=>S.pg.evaluate(x);await q("__guts();__stufe(4);PL.onFoot=true;__sicht(0,2.38,2,0,2,5);1");await S.pg.until("REVIER.LODGE.netze.length",50);
+o.push(await q(`(()=>{const L=REVIER.LODGE,e=L.e,H=REVIER.HAUS,out=[];const bei=(x,z)=>{const w=e.welt(x,z);PL.x=w.x;PL.z=w.z;H.ankunft=.7;H.stand=.7+(e.y||0)*0;H.drin=e;return H.ziele.flatMap(f=>{try{return f()||[]}catch(x){return []}}).map(t=>t.label).filter(t=>/Waffen|Schlafen|gehen/.test(t)).join()||'nichts'};
+out.push('Schrank: '+bei(-13.15,-2.9),'Halle alt: '+bei(-1.4,4.4),'Bett: '+bei(-9.1,-1.3));
+// Weg Tür → Schrank mit Hindernissen (Radius .3)
+const A={hindernisse:()=>e.A.hindernisse()},p={x:-6.4,z:2.45};for(const [zx,zz] of [[-7.9,2.45],[-8.2,1.1],[-9.8,.75],[-12.3,.9],[-12.5,-1.6],[-13.15,-2.9]]){for(let i=0;i<260;i++){const dx=zx-p.x,dz=zz-p.z,d=Math.hypot(dx,dz);if(d<.12)break;p.x+=dx/d*.03;p.z+=dz/d*.03;GEBAEUDE.schieben(A,p,.3,.7)}}out.push('Weg endet '+p.x.toFixed(2)+','+p.z.toFixed(2));
+out.push('Plätze '+L.meta.PLAETZE.length);return out.join(' | ')})()`));
+o.push(await q(`(()=>{const L=REVIER.LODGE,out=[];for(const f of [0,1,2,3,4]){L.laden({v:1,p:Math.min(4,f+1),m:L.soll(f),f,auf:{p0:{form:'einzel',items:[]}}});const s=saveCollect().revier.lodge;out.push('Stufe '+f+' → '+s.f+' '+s.m+' '+JSON.stringify(s.auf).slice(0,40));L.takt(.4)}L.laden({v:1,p:4,m:L.soll(4),f:4,auf:{}});L.takt(.4);return out.join(' | ')})()`));return o.join('\n')+S.pg.fehler()

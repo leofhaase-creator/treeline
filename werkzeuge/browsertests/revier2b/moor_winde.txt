@@ -1,0 +1,22 @@
+// Festfahren, Winde an Pfosten und Baum, Abbrechen (nach 00_start.txt)
+await S.pg.q(`(()=>{SH.vehicles=['quad','carry','truck'];SH.extras=['winde_truck','winde_quad'];SH.money=2000;shopSave();vehSync();tdSet(780,true);return 1})()`);
+await S.pg.until(`FZ.list.every(f=>f.ready)&&REVIER.MOOR.pfosten.length`,40);
+const R={},M='REVIER.MOOR';await S.pg.q('(REVIER.MOOR.abbrechen(),1)');
+const knoepfe=`[...document.querySelectorAll('#rvReihe button,#act')].filter(b=>getComputedStyle(b).display!=='none'&&getComputedStyle(b.parentNode).display!=='none').map(b=>b.textContent)`;
+const klick=async t=>{await S.pg.until(`[...document.querySelectorAll('#rvReihe button')].some(b=>b.textContent.includes('${t}')&&b.parentNode.style.display==='flex')`,12);return S.pg.q(`(()=>{[...document.querySelectorAll('#rvReihe button')].find(b=>b.textContent.includes('${t}')).click();return 1})()`)};
+const fest=id=>S.pg.q(`(()=>{const f=FZ.by.${id};f.x=-10;f.z=575;f.h=2.2;f.v=0;f.sink=.996;f.fest=false;vehPose(1,f);PL.x=f.x;PL.z=f.z;PL.onFoot=true;FZ.kamera='aussen';vehMount(f);return 1})()`);
+await fest('truck');await S.pg.q(`QIN.gas=1`);await S.pg.until(`FZ.by.truck.fest`,20);await W(1500);await S.bild('w1_fest');R.fest=await S.pg.q(`JSON.stringify([${knoepfe},document.getElementById('msg').textContent,document.getElementById('rvSink').textContent])`);
+await S.pg.q(`(QIN.gas=0,1)`);await S.pg.q(`(vehDismount(),1)`);await W(700);await klick('Seil nehmen');await S.pg.until(`${M}.W&&${M}.W.phase==='seil'`,8);
+R.ziele=await S.pg.q(`${M}.W.L.length+' davon Bäume '+${M}.W.L.filter(e=>!e[4]).length`);
+for(const [art,filt] of [['pfosten','e=>e[4]'],['baum','e=>!e[4]']]){   // zum Aufteilen auf zwei Browser: eine Zeile „const NUR='baum';“ davor
+ if(typeof NUR!=='undefined'&&NUR!==art)continue;
+ if(art==='baum'){await S.pg.q('(REVIER.MOOR.abbrechen(),1)');await S.pg.q(`(()=>{const b=[...REVIER.MOOR.punkte(FZ.by.truck)].find(e=>!e[4]);return 1})()`);await S.pg.q(`(()=>{const f=FZ.by.truck;let g=null;const s=[];for(const L of REVIER.WELTB.tg.values())for(const e of L)if(!e[4]&&e[2]>=.09&&REVIER.imMoor(e[0],e[1])&&REVIER.weich(e[0]+14,e[1])&&REVIER.belag(e[0]+14,e[1])!==120&&REVIER.MOOR.klar(e[0]+14,e[1],e[0],e[1])&&!vehTree(e[0]+14,e[1],3))s.push(e);g=s[0];if(!g)return 'kein Baum';f.x=g[0]+14;f.z=g[1];f.h=Math.PI/2+.5;f.sink=1;f.fest=true;vehPose(1,f);PL.x=f.x-3;PL.z=f.z+1.5;return 1})()`);await W(600);await klick('Seil nehmen')}
+ await S.pg.q(`(()=>{const w=${M}.W,L=w.L.filter(${filt}).filter(e=>Math.hypot(e[0]-w.f.x,e[1]-w.f.z)>6),e=L[0];window._z=e;const d=Math.atan2(w.f.x-e[0],w.f.z-e[1]);PL.x=(e[0]+w.f.x)/2+3;PL.z=(e[1]+w.f.z)/2+3;yaw=Math.atan2(PL.x-e[0],PL.z-e[1]);pitch=-.12;return 1})()`);await W(1500);await S.bild('w2_seil_'+art);
+ await S.pg.q(`(()=>{const e=_z,f=FZ.by.truck,d=Math.hypot(f.x-e[0],f.z-e[1]);PL.x=e[0]+(f.x-e[0])/d*1.2;PL.z=e[1]+(f.z-e[1])/d*1.2;return 1})()`);await klick('Festmachen');
+ await S.pg.q(`(()=>{const e=_z,f=FZ.by.truck,d=Math.hypot(f.x-e[0],f.z-e[1]),ux=(e[0]-f.x)/d,uz=(e[1]-f.z)/d;PL.x=f.x+Math.cos(f.h)*2.6-Math.sin(f.h)*1.2;PL.z=f.z-Math.sin(f.h)*2.6-Math.cos(f.h)*1.2;yaw=Math.atan2(PL.x-f.x-ux*3,PL.z-f.z-uz*3);pitch=-.15;return 1})()`);await klick('Winde an');await W(1500);
+ const p0=JSON.parse(await S.pg.q(`JSON.stringify([FZ.by.truck.x,FZ.by.truck.z])`));await S.bild('w3_zieht_'+art);
+ // Rest im Zeitraffer
+ R['frei_'+art]=await S.pg.q(`(()=>{let t=0;while(${M}.W&&t<200){${M}.takt(.05);t+=.05}const f=FZ.by.truck;return JSON.stringify([Math.round(t)+' s',f.fest,f.sink,Math.hypot(f.x-(${p0[0]}),f.z-(${p0[1]})).toFixed(1)+' m gezogen',document.getElementById('msg').textContent])})()`)}
+// Abbrechen
+await fest('truck');await S.pg.q(`(()=>{const f=FZ.by.truck;f.sink=1;f.fest=true;vehDismount();return 1})()`);await W(500);await klick('Seil nehmen');await klick('Seil zurück');R.abbruch=await S.pg.q(`!${M}.W&&FZ.by.truck.fest&&!${M}.gruppe.children.some(c=>c.visible&&c.geometry&&c.geometry.index&&c.geometry.index.count===22*5*6)`);
+R.err=S.pg.errs.slice(0,5);return R;

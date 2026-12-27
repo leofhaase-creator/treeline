@@ -1,0 +1,7 @@
+// Handy 844×390: Karte, Abrechnung, Kauf, Reviertafel passen auf den Schirm
+const q=e=>S.pg.q(e),o=[];
+const passt=async s=>o.push(s+' '+await q(`(()=>{const e=document.querySelector('${s}');if(!e)return 'fehlt';const b=e.getBoundingClientRect();return [b.left>=0,b.top>=0,b.right<=innerWidth,b.bottom<=innerHeight].join()+' '+Math.round(b.width)+'x'+Math.round(b.height)})()`));
+await q("toggleMap(true)");await W(1200);await S.bild('h_karte');await q("toggleMap(false)");
+await q("REVIER.SPIEL.tafelAuf()");await W(1000);await S.bild('h_tafel');await q("REVIER.SPIEL.tafelZu()");
+await q("SH.money=900;shopSave();REVIER.FLUR.offen.push([19,'weizen',1500,3,520],[19,'raps',2100,6.2,3000],[21,'mais',2500,7.1,2600]);REVIER.FLUR.schuld=5220;REVIER.FLUR.takt(1)");await W(800);await S.bild('h_abr');await passt('#fsBox');await passt('#fsOk');await q("document.getElementById('fsOk').click()");
+await q("PL.onFoot=true;PL.x=330;PL.z=0");await W(2500);await S.bild('h_fremd');return JSON.stringify(o.concat(S.pg.errs))

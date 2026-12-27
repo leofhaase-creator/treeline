@@ -1,0 +1,5 @@
+// Zug der Sauen über eine Nacht (August, Juni, Januar): Uhr und Gruppen laufen im Zeitraffer, Anzahl Sauen je Gebiet und Uhrzeit, Abstand zum Wechsel unterwegs
+return await S.pg.q(`(()=>{const SP=REVIER.SPIEL,o={};paused=true;PL.x=700;PL.z=-700;PL.onFoot=true;cam.position.set(700,30,-700);for(const mo of [8,6,1]){JL.setzen(mo,1);SP.laden(null);tdSet(1020,true);const r=[];let mn=1020,ab=0,n=0,weit=0;const alt=TD.tag;for(let m=0;m<960;m+=1){TD.min=(1020+m)%1440;if(m===420)TD.tag++;for(let k=0;k<2;k++)SP.takt(1.25);
+  if(m%60===0){const c={};for(const g of SP.g)if(g.a==='s'){const F=REVIER.ackerAn(g.x,g.z),k=(SP.gebiet(g.x,g.z)||'fremd')+(F?':'+F.id:'');c[k]=(c[k]||0)+g.ids.length}r.push([Math.floor(TD.min/60)+' Uhr',SP.g.filter(g=>g.zug).reduce((s,g)=>s+g.ids.length,0)+' ziehen',JSON.stringify(c)])}
+  for(const g of SP.g)if(g.zug&&!g.zug.frisst&&g.zug.los&&g.zug.i>2&&!g.da){const d=REVIER.abst(g.zug.w.l,g.x,g.z);n++;ab=Math.max(ab,d);if(d>6)weit++}}
+ o[mo]=r.concat([['auf dem Wechsel: größter Abstand '+ab.toFixed(1)+' m, >6 m: '+weit+' von '+n]])}paused=false;return JSON.stringify(o,null,0).replace(/\\],\\[/g,'],\\n[')})()`)

@@ -1,0 +1,23 @@
+// Spuren: speichern/laden, Beträge bei 1 %, 4 %, 12 %, ein Jahr schlafen = eine Abrechnung je Feld, Schulden
+const q=e=>S.pg.q(e),o=[];
+await q("window.__m=[];if(!window.__mm){window.__mm=1;const m=msg;msg=function(t){__m.push(t);return m.apply(this,arguments)}}PL.onFoot=true;PL.x=0;PL.z=60;JL.setzen(6,1);SH.money=500000;shopSave()");await W(500);
+// so viele Reihen eines Feldes platt machen, bis der Anteil erreicht ist
+await q("window.__platt=(id,pr)=>{const f=REVIER.FELDER.find(f=>f.id===id),F=REVIER.FLUR,n=Math.round(f.m2*pr/100/.0625);let k=0;for(let z=f.b.z0;z<f.b.z1&&k<n;z+=.25)for(let x=f.b.x0;x<f.b.x1&&k<n;x+=.25){const g=REVIER.ackerAn(x+.1,z+.1);if(g===f&&F.druecken(x+.1,z+.1,1))k++}F.flush();return [id,f.art,Math.round(f.m2),k,n]}");
+const W3=JSON.parse(await q("JSON.stringify(REVIER.FELDER.filter(f=>f.art==='weizen').slice(0,3).map(f=>f.id))")),MA=await q("REVIER.FELDER.find(f=>f.art==='mais').id");
+for(const [i,p] of [[0,1],[1,4],[2,12]])o.push(await q(`JSON.stringify(__platt('${W3[i]}',${p}))`));o.push(await q(`JSON.stringify(__platt('${MA}',3))`));
+// nochmal dieselbe Stelle zählt nicht
+o.push('doppelt '+await q(`(()=>{const F=REVIER.FLUR,f=REVIER.FELDER.find(f=>f.id==='${W3[1]}'),a=F.felder[f.nr].n;let k=0;for(let z=f.b.z0;z<f.b.z0+30;z+=.25)for(let x=f.b.x0;x<f.b.x1;x+=.25){const p=F.platt(x+.1,z+.1);if(p&&F.druecken(x+.1,z+.1,2))k++}return [a,F.felder[f.nr].n,k].join()})()`));
+const zahl="JSON.stringify(Object.values(REVIER.FLUR.felder).map(e=>[e.nr,e.n,+REVIER.FLUR.anteil(e.nr).prozent.toFixed(3)]))",v=await q(zahl);o.push('Bytes '+await q("JSON.stringify(REVIER.FLUR.packen()).length"));
+await q("saveNow('test')");await W(900);await q("location.reload()");await W(2500);await S.pg.until("typeof started!=='undefined'&&started&&SAVE.gateDone&&typeof REVIER!=='undefined'&&REVIER.WELTB.erst&&!REVIER.FLUR.warten",60).catch(e=>o.push('neu?'));
+o.push('nach Laden gleich: '+(v===await q(zahl)),v);
+await q("window.__m=[];const _m=msg;msg=function(t){__m.push(t);return _m.apply(this,arguments)};window.__g0=SH.money;1");
+await q("for(let i=0;i<12;i++)JL.weiter()");await W(2500);await S.bild('t_abr');
+o.push('Abrechnungen '+await q("JSON.stringify([REVIER.FLUR.abr.length,new Set(REVIER.FLUR.abr.map(a=>a[1])).size,REVIER.FELDER.length,REVIER.FLUR.abr.filter(a=>a[2]>0),__g0-SH.money,Object.keys(REVIER.FLUR.felder).length])"));
+o.push(await q("document.getElementById('fsBox').innerText"));await q("document.getElementById('fsOk').click()");
+// ohne Schaden: nur Meldung, dann Schulden
+await q("__m=[];JL.weiter();JL.weiter();JL.weiter()");await S.pg.until("!REVIER.FLUR.offen.length",15).catch(e=>o.push('offen'));
+o.push('Monat '+await q("JSON.stringify([JL.monat,__m,document.getElementById('fsOv').style.display])"));
+await q("JL.setzen(6,3);SH.money=1000;shopSave()");await q("(()=>{const f=REVIER.FELDER.find(f=>f.art==='weizen'),F=REVIER.FLUR;let k=0;for(let z=f.b.z0;z<f.b.z1&&k<f.m2*.1/.0625;z+=.25)for(let x=f.b.x0;x<f.b.x1;x+=.25)if(F.druecken(x+.1,z+.1,1))k++})()");
+await q("JL.weiter();JL.weiter()");await S.pg.until("!REVIER.FLUR.offen.length",15).catch(e=>o.push('offen'));o.push('Schuld '+await q("JSON.stringify([SH.money,REVIER.FLUR.schuld,document.getElementById('fsS').innerText])"));await S.bild('t_schuld');await q("document.getElementById('fsOk').click()");
+await q("earn(300)");o.push('nach 300 Einnahme '+await q("JSON.stringify([SH.money,REVIER.FLUR.schuld])"));await q("earn(100000)");o.push('nach 100000 '+await q("JSON.stringify([SH.money,REVIER.FLUR.schuld])"));
+return JSON.stringify(o.concat(S.pg.errs),null,1)

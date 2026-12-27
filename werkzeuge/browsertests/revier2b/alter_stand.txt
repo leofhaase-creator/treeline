@@ -1,0 +1,8 @@
+// Echter Stand v:2 der alten Fassung (Port 8001) wird in der neuen (Port 8000) geladen: Besitz, Geld, Spuren, benanntes Stück, Wildzahl
+const O=[],start=async p=>{await S.oeffne('http://localhost:'+p+'/test/index.html?revier=1',{w:1180,h:820,touch:true})},frei=async()=>{await S.pg.until("(started&&SAVE.gateDone)",60).catch(e=>'x');await S.pg.q("document.querySelector('#tlmFrei')&&document.querySelector('#tlmFrei').click()");await S.pg.until("started&&SAVE.gateDone&&HS.ready&&REVIER.WELTB.erst&&REVIER.SPIEL.g.length",60)};
+await start(8001);await frei();const q=e=>S.pg.q(e);
+O.push('alt '+await q(`(()=>{REVIER.besitz.add('feld');SH.money=43210;JL.setzen(6,3);const f=REVIER.FELDER.find(f=>f.art==='weizen'&&REVIER.drin(f.mx,f.mz));for(let i=-40;i<40;i+=2)REVIER.FLUR.spur({t:FZT.carry,id:'carry'},{x:f.mx+i,z:f.mz,h:-Math.PI/2},{x:f.mx+i+2,z:f.mz,h:-Math.PI/2});const x=WB.S.l.find(x=>x.a==='h');window.__id=x.id;saveNow();const s=JSON.parse(localStorage.getItem('treeline-gast'));window.__s=JSON.stringify(s);return JSON.stringify([s.v,s.revier.v,s.revier.m||null,WB.S.l.length,x.id,REVIER.FLUR.anteil(f.nr).m2])})()`));
+const s=await q("__s");await start(8000);await q("(localStorage.setItem('treeline-gast',"+JSON.stringify(s)+"),1)");
+await q("(SAVE.gateDone=false,1)");await S.pg.reload();await frei();
+O.push('neu '+await q(`(()=>{const f=REVIER.FELDER.find(f=>f.art==='weizen'&&REVIER.drin(f.mx,f.mz));return JSON.stringify([[...REVIER.besitz],SH.money,JL.name(),WB.S.l.length,REVIER.FLUR.anteil(f.nr).m2,REVIER.SPIEL.g.length,REVIER.SPIEL.zaehlen('r'),REVIER.SPIEL.zaehlen('h'),SAVE_V])})()`));
+return [O,S.pg.errs]

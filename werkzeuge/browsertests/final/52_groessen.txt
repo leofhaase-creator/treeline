@@ -1,0 +1,12 @@
+// Fenster in der aktuellen Größe: Bild und Liste der Knöpfe unter 44 Punkten oder außerhalb (nach Start, revier4/helfer, 40_helfer, 48_bereit). window.__vorn = Vorsilbe der Bilder
+const q=e=>S.pg.evaluate(e),v=await q("window.__vorn||'g'"),o=[];
+const klein=()=>q(`JSON.stringify([...document.querySelectorAll('button')].filter(b=>{const r=b.getBoundingClientRect(),c=getComputedStyle(b);return b.offsetParent!==null&&c.visibility!=='hidden'&&c.opacity>0&&r.width>0&&(r.height<43.5||r.width<43.5||r.right>innerWidth+1||r.left<-1)&&r.bottom>0&&r.top<innerHeight&&(()=>{const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return e&&(e===b||b.contains(e))})()}).map(b=>{const r=b.getBoundingClientRect();return (b.id||b.textContent.slice(0,20))+' '+Math.round(r.width)+'x'+Math.round(r.height)}))`);
+const schritt=async(n,auf,zu)=>{try{await q(auf)}catch(e){o.push(n+' FEHLER '+String(e).slice(0,200));return}await W(2200);await S.bild(v+n);o.push(n+' '+await klein());if(zu)await q(zu);await W(600)};
+await schritt('spiel','1');
+await schritt('einst',"document.getElementById('gearBtn').click()","document.getElementById('gearBtn').click();(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(✕|Schließen|Fertig|Zurück|Weiter jagen)/.test(b.textContent));b&&b.click()})()");
+await schritt('modus',"document.getElementById('mwKnopf').click()","(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(✕|Schließen|Abbrechen|Zurück|Hier bleiben|Weiter)/.test(b.textContent));b&&b.click()})()");
+await schritt('metzger',"(()=>{const e=REVIER.HANDEL.metzger,p=e.welt(1,6.5);__setz(p.x,p.z,Math.PI);if(WK.ql.length<1){const it=__stueck('rehbock',{});it.ort='trag';WK.carry=it;wkHud()}setTimeout(()=>REVIER.HANDEL.metzgerFenster(),600)})()","REVIER.HAUS.zu();WK.carry=null;wkHud()");
+await schritt('schlaf',"openSleep()","(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(✕|Schließen|Abbrechen|Zurück|Doch nicht)/.test(b.textContent));b&&b.click()})()");
+await schritt('einr',"__sicht(3.4,2.38,-1.4,5.6,2.6,-1.6)");
+await schritt('einr2',"(()=>{const a=REVIER.HAUS.aktionen().find(a=>/richten/.test(a.label));a.rv()})()","REVIER.LODGE.PR.schliesse()");
+return o.join('\n')+S.pg.fehler()

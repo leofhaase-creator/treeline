@@ -1,0 +1,17 @@
+const q=e=>S.pg.q(e),o=[];
+await q("REVIER.besitz.add('feld');REVIER.besitz.add('stadt');REVIER.WELTB.grenzen();1");
+await q("window.__ziel=()=>{const a=animals.find(a=>a.rvG===__g||a.wbI&&a.wbI.id===__g.ids[0]);if(!a)return 'kein Tier';a.state='stand';a.wait=1e9;a.startleIn=0;a.v=0;a.g.updateMatrixWorld(true);cam.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(a.g),c=a.g.position.clone();c.y=b.min.y+(b.max.y-b.min.y)*.56;const v=c.sub(cam.position);yaw=Math.atan2(-v.x,-v.z);pitch=Math.atan2(v.y,Math.hypot(v.x,v.z));cam.rotation.set(0,0,0);cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);cam.updateMatrixWorld(true);const m=mag;cool=0;boltT=1;relT=-1;fire();return [a.kk,m-mag,REVIER.SPIEL.letzter||null,document.getElementById('msg').textContent,Math.round(v.length())]}");
+const H=JSON.parse(await q("JSON.stringify(REVIER.WELTB.haeuser.filter(h=>!h.g).map(h=>[h.x,h.z,h.h]))"));o.push(H.length+' Häuser '+JSON.stringify(H[1]));
+const ph=H.find(h=>Math.abs(h[0]-399.6)<1&&h[1]>-470);   // flacher Boden vor dem Garten
+await q(`PL.onFoot=true;PL.x=${ph[0]};PL.z=${ph[1]}+130`);await W(2500);
+await q(`__spawn('h',${ph[0]},${ph[1]}+60)`);await S.pg.until("animals.length",20).catch(e=>o.push('kein'));await W(500);
+o.push('Richtung Haus: '+JSON.stringify(await q("__ziel()")));await S.bild('s1');
+// andere Richtung: Spieler zwischen Haus und Wild
+await q(`PL.z=${ph[1]}+70`);await W(1500);await q(`__spawn('h',${ph[0]},${ph[1]}+140)`);await W(2500);
+o.push('weg vom Ort: '+JSON.stringify(await q("__ziel()")));await W(2500);await S.bild('s2');
+o.push(await q("JSON.stringify(animals.map(a=>[a.kk,a.state,!!a.wounded,a.hp&&0,Math.round(a.g.position.x),Math.round(a.g.position.z)]))"));
+// Nachbarrevier
+await q("REVIER.besitz.delete('stadt');REVIER.WELTB.grenzen();PL.x=330;PL.z=-185");await W(1500);await q("__spawn('h',330,-260)");await W(2500);
+o.push('Nachbar: '+JSON.stringify(await q("__ziel()")));
+return o.concat(JSON.stringify(S.pg.errs))
+

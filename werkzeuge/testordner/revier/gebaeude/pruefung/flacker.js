@@ -1,0 +1,8 @@
+// kleine Kamerabewegung (2 mm): stark geänderte Bildpunkte in Klumpen = flackernde Flächen
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+await Promise.all(process.argv.slice(2).map(async name=>{const p=await b.newPage({viewport:{width:900,height:600}});await p.goto('http://localhost:8123/werkzeuge/testordner/revier/gebaeude/seite/?foto=1&g='+name);await p.waitForFunction(()=>document.getElementById('lade').style.display==='none',null,{timeout:90000,polling:300});await p.evaluate(()=>{ANSICHT.halt=true});
+const r=[];for(const [f,pos,z,fov,ab,tore,bau] of JSON.parse(fs.readFileSync(__dirname+'/sicht_'+name+'.json')))r.push([f,await p.evaluate(([pos,z,fov,tore,bau])=>{for(const n of ANSICHT.A.tore)ANSICHT.A.tor(n,(tore||{})[n]??(n==='haustuer'?1:0));if(ANSICHT.name==='eigenes')ANSICHT.A.fortschritt(...(bau||[1,1,1]));ANSICHT.abend=0;
+const lies=d=>{ANSICHT.foto(pos.map(x=>x+d),z.map(x=>x+d),fov);const g=ANSICHT.R.getContext(),a=new Uint8Array(900*600*4);g.readPixels(0,0,900,600,g.RGBA,g.UNSIGNED_BYTE,a);return a};const A=lies(0),B=lies(.002);
+// Klumpen: 5x5-Felder, in denen mehr als 40 % stark abweichen
+let k=0,wo=[];for(let y=0;y<600;y+=6)for(let x=0;x<900;x+=6){let n=0;for(let j=0;j<6;j++)for(let i=0;i<6;i++){const q=((y+j)*900+x+i)*4;if(Math.abs(A[q]-B[q])+Math.abs(A[q+1]-B[q+1])+Math.abs(A[q+2]-B[q+2])>70)n++}if(n>13){k++;if(wo.length<4)wo.push([x,600-y])}}return [k,...wo]},[pos,z,fov,tore,bau])]);
+console.log(name,JSON.stringify(r))}));await b.close()})()

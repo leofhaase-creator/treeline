@@ -1,0 +1,5 @@
+// Vier Stufen über Test-Knopf: Plan + Material, Wachsen, Paletten, Hindernisse; Bilder st0–st3, fern1/2
+const q=e=>S.pg.evaluate(e),o=[];await q("window.__min=600;tdSet(600,true);renderer.setPixelRatio(.6);__stufe(0,0,[0,0,0]);__sicht(24,2.2,22,2,3,0)");
+await q("REVIER.LODGE.S.p=1;REVIER.LODGE.S.m=[7,9,4]");await W(2500);await S.bild('st0');o.push(await q("JSON.stringify([REVIER.LODGE.restText(),REVIER.HAUS.aktionen().map(a=>a.label)])"));
+for(let i=1;i<=3;i++){o.push(await q("REVIER.LODGE.testMaterial()"));await W(1800);if(i==2)await S.bild('st_halb');await S.pg.until("REVIER.LODGE.S.f>="+i,25).catch(()=>o.push('hängt'));await W(900);await S.bild('st'+i);o.push(await q("JSON.stringify([REVIER.LODGE.S.p,REVIER.LODGE.S.m,REVIER.LODGE.S.f,REVIER.LODGE.e.leer])"))}
+return o.join('\n')+S.pg.fehler()

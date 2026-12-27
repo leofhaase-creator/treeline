@@ -1,0 +1,14 @@
+// Bauer: 30 s Wartezeit, frei bewegen, bezahlt erst bei Ankunft; Speichern/Laden in der Wartezeit; zu wenig Geld; Spieler weit weg; selbst befreit
+await S.pg.q("if(!window.__rs){window.__rs=1;let n=0;const r=renderer.render;renderer.render=function(){if(!window.__echt&&n++%15)return;return r.apply(renderer,arguments)}}");
+const q=e=>S.pg.q(e),R={};await q("(()=>{SH.vehicles=['quad','carry','truck'];SH.extras=[];SH.money=2000;shopSave();vehSync();tdSet(780,true);return 1})()");await S.pg.until("FZ.list.every(f=>f.ready)&&REVIER.MOOR.pfosten.length",40);
+await q(`window.__fest=(id,geld,weit)=>{const f=FZ.by[id];for(const g of FZ.list){g.sink=0;g.fest=false}if(FZ.driving)vehDismount();f.x=-10;f.z=575;f.h=2.2;f.v=0;f.sink=1;f.fest=true;vehPose(1,f);PL.onFoot=true;PL.x=weit?-200:f.x+3;PL.z=weit?480:f.z;cam.position.x=PL.x;cam.position.z=PL.z;SH.money=geld;shopSave();REVIER.FLUR.schuld=0;WK.ql.length=0};window.__z=id=>{const f=FZ.by[id];return JSON.stringify({geld:SH.money,schuld:REVIER.FLUR.schuld,fest:!!f.fest,wegAbst:+REVIER.wegAbst(f.x,f.z).toFixed(2),ich:[PL.x|0,PL.z|0],rest:REVIER.MOOR.packen()})};1`);
+const rufen=id=>q(`(async()=>{REVIER.MOOR.bauerFragen(FZ.by.${id});await new Promise(r=>setTimeout(r,200));const b=[...document.querySelectorAll('#knFrage button')].filter(b=>b.textContent==='Bauer rufen').pop();const t=document.querySelector('#knFrage').textContent;b.click();return t})()`);
+const vor=s=>q(`(()=>{for(let i=0;i<${s*10};i++)REVIER.MOOR.takt(.1);return document.getElementById('rvBauer').textContent+' '+document.getElementById('rvBauer').style.display})()`);
+await q("__fest('truck',2000)");R.frage=await rufen('truck');R.nach10=await vor(10)+' '+await q("__z('truck')");
+// Speichern und Laden mitten in der Wartezeit
+R.speicher=await q("(()=>{const s=JSON.parse(JSON.stringify(saveCollect().revier));const f=FZ.by.truck;REVIER.SPIEL.laden(s);REVIER.MOOR.takt(.5);REVIER.MOOR.takt(.5);return JSON.stringify(s.m)+' → '+__z('truck')})()");
+await vor(8);await q('__echt=1');await W(1500);await S.bild('bauer_wartet');R.kurzVorher=await q("__z('truck')");await vor(12.5);await S.pg.until("!FZ.by.truck.fest&&!REVIER.MOOR.blende",15);R.da=await q("__z('truck')");
+await q("__fest('carry',120)");R.frageArm=await rufen('carry');await vor(30.5);await S.pg.until("!FZ.by.carry.fest&&!REVIER.MOOR.blende",15);R.arm=await q("__z('carry')");
+await q("__fest('quad',900,1)");await rufen('quad');await vor(30.5);await W(300);R.weitWeg=await q("__z('quad')");
+await q("__fest('quad',900)");await rufen('quad');await vor(5);await q("FZ.by.quad.fest=false;FZ.by.quad.sink=.3");await vor(1);R.selbstFrei=await q("__z('quad')");
+R.err=S.pg.errs;return R

@@ -1,0 +1,8 @@
+// Lodge: Preis, Pläne der Reihe nach, Einkaufsliste, Fahrten genau 5/7/12, Rest-Anzeige, Überschuss auf Paletten, Neuladen
+const q=e=>S.pg.evaluate(e),o=[];await q("tTest(\"alles\")");
+o.push(await q(`(()=>{const D=REVIER.HANDEL,C=REVIER.KASSE,L=REVIER.LODGE,o=[];for(const id of ['carry','truck','quad']){L.laden({v:1,p:0,m:[0,0,0],f:0});D.S.mat=[0,0,0];D.S.lad={};D.S.haus=[];SH.money=100000;shopSave();const f=FZ.by[id];f.owned=true;f.ready=true;
+const h=C.extraPlaene[0];o.push(id+' vorher Liste '+C.baustellen.length+' '+JSON.stringify(D.offen()));h.klick('lodge','1');const p0=L.S.p;h.klick('lodge','0');o.push('Plan 2 zuerst: '+p0+', Plan 1: '+L.S.p+' '+C.liste().preis+' $ '+JSON.stringify(C.liste().fm));
+SH.money-=C.liste().preis;D.S.mat=C.liste().fm.slice();let n=0;const hof=D.handel.welt(0,5);const txt=[];while(L.rest().some(Boolean)&&n<20){f.x=hof.x;f.z=hof.z;D.vollLaden(f);const g=D.geladen(id);f.x=L.LP.x+4;f.z=L.LP.z;PL.x=L.LP.x+3;PL.z=L.LP.z+2;if(n===2)for(const i of ['1'])h.klick('lodge',i);L.abladen();n++;const _c=fzCur;txt.push(g)}
+for(const i of ['1','2','3'])h.klick('lodge',i);o.push(id+': '+n+' Fahrten '+txt.join('+')+' Pläne '+L.S.p+' Kosten '+(100000-SH.money)+' Material '+JSON.stringify(L.S.m)+' Rest Hof '+D.S.mat)}return o.join('\\n')})()`));
+await q("(()=>{const L=REVIER.LODGE;L.laden({v:1,p:1,m:[10,12,14],f:0});FZ.by.truck.owned=false;FZ.by.quad.owned=false;FZ.by.carry.x=L.LP.x+4;FZ.by.carry.z=L.LP.z;PL.x=L.LP.x+4;PL.z=L.LP.z+3.5;L.fenster()})()");o.push(await q("REVIER.LODGE.restText()"));await W(1500);await S.pg.evaluate("document.getElementById('ohneHud')&&document.getElementById('ohneHud').remove()");await S.bild('bau_fenster');await q("REVIER.HAUS.zu();saveNow('x')");
+return o.join('\n')+S.pg.fehler()

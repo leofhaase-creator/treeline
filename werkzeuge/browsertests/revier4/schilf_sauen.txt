@@ -1,0 +1,2 @@
+// Stehen die Sauen am Tag gern im Schilf? Moor gekauft, Uhr 11:00; und: knickt Schilf unter dem Fahrzeug um?
+return await S.pg.evaluate(async()=>{const o={},G=REVIER.SPIEL.g,F=REVIER.SCHILF;tdSet(660,true);let n=0,s=0;const L=[];for(const g of G){const a=WB.stueck(g.ids[0]);const kk=a&&WB.kk(a);if(!/bache|keiler|frisch|ueber/.test(kk||''))continue;if(REVIER.flaeche(g.x,g.z)!=='moor'&&!REVIER.imMoor(g.x,g.z))continue;n++;const im=F.an(g.x,g.z);if(im>.3||im===true)s++;L.push([g.x|0,g.z|0,im])}o.sauen=[s,n,L.slice(0,6)];o.stat=F.stat;return JSON.stringify(o)})

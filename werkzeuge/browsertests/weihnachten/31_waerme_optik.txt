@@ -1,0 +1,8 @@
+// Schritt 2: Wärmebild durch das echte Fernglas und Zielfernrohr (mit Rand, Anzeige, Absehen), Moor um 6 Uhr und 13 Uhr
+const q=e=>S.pg.evaluate(e),o=[];await q("__kam(null);__hud(true);__leer();paused=false;PL.onFoot=true;document.body.classList.add('walk');PL.x=374;PL.z=420;window.__v={x:374,z:420,y:1.05};1");
+o.push(await q("(()=>{SH.binos=(SH.binos||[]).concat('th');cfg.glass='th';return thermalGlass()})()"));
+for(const [n,m] of [['nebel',360],['klar',780]]){await q(`__zeit(9,${m});PL.x=374;PL.z=420;yaw=1.05;pitch=.0;__wild(__v,[['rehbock',100,.05],['hirsch',100,0],['damhirsch',100,-.05],['bache',100,.025],['fuchs',100,-.025]])`);
+for(const k of ['glass','scope']){if(k==='scope')await q('curGlass().thermal=true;1');
+await q(`wantOptic('${k}');1`);for(let i=0;i<16;i++){await W(500);await q("yaw=1.05;{const a=animals[0],y=animals.reduce((s,a)=>s+a.g.position.y+.6,0)/animals.length;pitch=Math.atan2(y-cam.position.y,100)};1")}o.push(k+' '+await q("optKind+' '+optP.toFixed(2)+' '+thermalNow()"));await S.bild('optik_'+n+'_'+k);await q("wantOptic(null);1");await W(2500);}
+await q("curGlass().thermal=false;1")}
+return o.join('\n')+S.pg.fehler()

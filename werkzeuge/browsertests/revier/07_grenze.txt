@@ -1,0 +1,16 @@
+const q=e=>S.pg.q(e),o=[];const key=async(k,t)=>q(`dispatchEvent(new KeyboardEvent('${t}',{key:'${k}',bubbles:true}))`);
+await q("if(!window.__rs){window.__rs=1;window.__n=0;window.__skip=12;const r=renderer.render;renderer.render=function(){if(window.__skip&&(__n++%__skip))return;return r.apply(renderer,arguments)}}");
+
+const lauf=async(x,z,y,n)=>{await q(`PL.x=${x};PL.z=${z};yaw=${y};msgT=0`);await key('w','keydown');const r=await q(`(()=>{let t='';const m=msg;msg=function(a){t=a;return m.apply(this,arguments)};for(let i=0;i<${n};i++){time+=.03;updatePirsch(.03)}msg=m;return [PL.x.toFixed(1),PL.z.toFixed(1),t].join(' | ')})()`);await key('w','keyup');return r};
+await q("REVIER.besitz.delete('feld');REVIER.besitz.delete('stadt')");
+o.push('Ost zu: '+await lauf(197,24,-1.57,300));o.push('schräg: '+await lauf(197,24,-1.0,300));
+await q("REVIER.besitz.add('feld')");o.push('Ost offen: '+await lauf(197,24,-1.57,300));o.push('West Rand: '+await lauf(-196,24,1.57,300));
+await q("REVIER.besitz.add('stadt')");o.push('Garten: '+await lauf(400,-405,0,600));
+o.push('Fahrzeug: '+await q("JSON.stringify([vehBlocked(700,0),vehBlocked(300,0),vehBlocked(-60,150),vehBlocked(REVIER.ORT.lots[1].hx,REVIER.ORT.lots[1].hz)])"));
+o.push('Park: '+await q("JSON.stringify(FZ.list.map(f=>[f.id,f.owned,f.x|0,f.z|0,fzParkSpot(f.id)]))"));
+// Kanzel
+await q("PL.x=92;PL.z=-72;ISLE.cur=0;hsSeat&&hsSeat()");await W(1500);o.push(await q("JSON.stringify([PL.onFoot,isleSeatZone(),animals.length])"));
+await q("window.__t0=TD.min;tdSet(19.8*60)");const r=[];
+for(let i=0;i<8;i++){await W(3000);r.push(await q("(()=>{const z=isleSeatZone();return animals.filter(a=>lebtT(a)&&z&&isleClEll(z.cl||z,a.g.position.x,a.g.position.z)<1.2).length+'/'+animals.length+'@'+Math.round(REVIER.SPIEL.leer)})()".replace('lebtT(a)',"a.state!=='down'")))}
+o.push('Lichtung/gesamt: '+r.join(' '));await q("window.__skip=0");await W(1200);await S.bild('z1');
+return o.concat(JSON.stringify(S.pg.errs))

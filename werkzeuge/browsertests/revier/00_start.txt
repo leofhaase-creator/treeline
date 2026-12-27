@@ -1,0 +1,4 @@
+await S.oeffne('http://localhost:8000/test/index.html?revier=1',{w:1180,h:820,touch:true});const t0=Date.now();
+const e=await S.pg.until("(started&&SAVE.gateDone)",60).catch(e=>'x');await S.pg.q("document.querySelector('#tlmFrei')&&document.querySelector('#tlmFrei').click()");
+await S.pg.until("started&&SAVE.gateDone&&HS.ready&&GLBA.ready&&REVIER.WELTB.erst",150).catch(e=>'x');
+return [Date.now()-t0,await S.pg.q("JSON.stringify([started,REVIER.WELTB.stat,REVIER.WELTB.fertig,REVIER.WELTB.fehler&&REVIER.WELTB.fehler.stack,GLBA.status,HS.ready])"),S.pg.errs||S.pg.fehler()]

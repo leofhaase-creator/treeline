@@ -1,0 +1,8 @@
+// Insel: in die Hütte und ins Schlachthaus laufen, alle Stellen, dann Wild an die Haken. Rest = Abstand zum Ziel (soll < .35)
+return await S.pg.evaluate(`(()=>{const H=INSELHAUS,o=[],g=(n,E,x,z,bx,bz)=>{const p=E.welt(x,z),r=__geh(p.x,p.z,.18,400);if(bx!=null){const q=E.welt(bx,bz);yaw=Math.atan2(-(q.x-PL.x),-(q.z-PL.z));pitch=0}o.push((r>.35?'!! ':'')+n+' '+r+' h'+(H.stand==null?'-':H.stand.toFixed(2))+' '+(H.drin?H.drin.typ:'draußen')+' '+JSON.stringify(__knopf()))},h=H.huette,s=H.e;
+__blick(-9.1,9,-5.6,0);g('Stufen',h,-3.5,7.4);g('Veranda',h,-3.5,4.8);g('Tür',h,0,4.4);g('Mitte',h,0,2);g('Schrank',h,2.6,.7,4.05,.72);g('Bett',h,2.2,1.6,3.44,2.35);g('Fernseher',h,-2.2,1.6,-4,2.55);g('Trophäen',h,-1.5,-1.2,-1.5,-3.3);g('Hintertür',h,3.3,-2.2,3.46,-3.4);g('zurück',h,0,2);g('Tür',h,0,4.4);g('Veranda',h,-3.5,4.8);g('raus',h,-3.5,8);
+g('vor SH',s,-.9,8);g('Tor',s,-.9,3.2);g('drin',s,-.9,1.6);g('Tisch',s,1.2,.8,2.35,-.2);g('Kühlhaus',s,-2,.6,-2.75,-1.8);g('Tor2',s,-.9,2);g('raus',s,-.9,8);
+WK.carry=__stueck('ricke',{ort:'trag'});wkHud();g('mit Reh',s,-.9,5);const t=__tipp('aufhängen');o.push('auf '+t+' '+WK.hooks.map(q=>q&&q.name)+' trägt '+(WK.carry&&WK.carry.name)+' Modelle '+WK.models.map(m=>m.it.kk+' '+m.bb.min.y.toFixed(2)+'…'+m.bb.max.y.toFixed(2)));
+for(const k of ['hirsch','keiler','rehbock'])wkToHook(__stueck(k,{kuehl:wkNow()}),wkHookFree());g('Haken',s,-.9,1.6,-2.3,-.55);o.push(s.y.toFixed(2)+' '+WK.models.map(m=>m.it.kk+' '+m.bb.min.y.toFixed(2)+'…'+m.bb.max.y.toFixed(2)));
+__blick(20.5,.6,20.5,-3);o.push('Futter '+JSON.stringify(__knopf()));__blick(24.2,7,24.2,4.6);o.push('Holz '+JSON.stringify(__knopf()));
+return o.join('\\n')})()`)

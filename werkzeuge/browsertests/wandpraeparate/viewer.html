@@ -1,0 +1,40 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#000">
+<script src="/lib/three.min.js"></script>
+<script>
+// Prüfbild für Präparate: lädt revier_praep.js aus ?basis=… und stellt ein Stück an eine Wand (ohne Haus).
+const Q=new URLSearchParams(location.search),BASIS=Q.get('basis')||'/werkzeuge/testordner/revier/';
+window.REVIER={};
+window.bereit=(async()=>{
+await new Promise((ok,no)=>{const s=document.createElement('script');s.src=BASIS+'revier_praep.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.outputEncoding=THREE.sRGBEncoding;document.body.append(ren.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.05,30);
+sc.add(new THREE.HemisphereLight(0xffffff,0x554433,.55));const dl=new THREE.DirectionalLight(0xfff2e0,.8);dl.position.set(1.5,1.5,2);sc.add(dl);
+const wand=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshStandardMaterial({color:0xb8a684,roughness:1}));wand.position.z=-.001;sc.add(wand);
+const U={uTag:{value:new THREE.Vector3(.85,.8,.72)},uLampe:{value:new THREE.Vector3(.25,.18,.1)},uL:{value:new THREE.Vector3(.4,.6,.7).normalize()},uZeit:{value:0},uHI:{value:new THREE.Matrix3()}};
+const plaetze=[{x:0,y:0,z:0,typ:'schild',n:[0,0,1],s:.82,art:'Wandschild'}];
+const licht=(()=>{const n=3000,p=new Float32Array(n*3),no=new Int8Array(n*3),b=new Uint8Array(n*4);for(let i=0;i<n;i++){const a=i*2.399,y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y);p.set([Math.cos(a)*r*1.5,y*1.5,.5+Math.sin(a)*r*1.5],i*3);const k=i%3;no[i*3+k]=(i%2?127:-127);const hell=k===1&&no[i*3+k]<0?190:k===2&&no[i*3+k]<0?180:120;b.set([hell,hell*.94,hell*.86,70],i*4)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(no,3,true));g.setAttribute('aB',new THREE.BufferAttribute(b,4,true));return new THREE.Mesh(g)})();
+const L={sc,cam,ren,meta:{PLAETZE:plaetze,PFOSTEN:[]},U,basis:BASIS+'lodge/daten/',netze:()=>[licht],ausgabe(){},echt:()=>null,geweih:()=>false,echtBau:async()=>null,stuecke:()=>[],lesen:()=>({}),sichern(){},flaeche:document.body,neu(){},hilfe(){},anfang(){},zurueck(){},lokal:v=>v,welt:v=>v,inv:()=>new THREE.Matrix4(),sofort:true};
+const P=REVIER.PRAEP(L);
+// PL[15] und PL[17] werden in start() angefasst
+for(let i=1;i<20;i++)plaetze.push({x:100+i*5,y:0,z:0,typ:'schild',n:[0,0,1],s:.82,art:'Wandschild'});
+await P.start();
+window.P=P;window.J=P.J;
+// Eingebautes Eichenschild des Hauses (lodge/bau/geo.js, schild())
+function hausschild(s){const n=19,pr=t=>{const K=[[0,.5],[.13,.47],[.24,.5],[.33,.46],[.345,.36],[.33,.22],[.345,.05],[.32,-.12],[.25,-.29],[.14,-.42],[0,-.53]],f=t*(K.length-1),i=Math.min(K.length-2,Math.floor(f)),u=f-i,a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(K.length-1,i+2)];return[0,1].map(k=>.5*((2*b[k])+(-a[k]+c[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(-a[k]+3*b[k]-3*c[k]+d[k])*u*u*u))};
+ const pts=[];for(let i=0;i<n;i++)pts.push(pr(i/n));for(let i=0;i<n;i++){const q=pr(1-i/n);pts.push([-q[0],q[1]])}
+ const G=new THREE.Group(),sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0]*s,p[1]*s)));const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.024,bevelEnabled:true,bevelSize:.01,bevelThickness:.01,bevelSegments:2,bevelOffset:-.01}),new THREE.MeshStandardMaterial({color:0x6a3e22,roughness:.6}));m.position.z=0;G.add(m);
+ const b=new THREE.Mesh(new THREE.BoxGeometry(.12*s+.03,.035,.008),new THREE.MeshStandardMaterial({color:0xc79a48,roughness:.35}));b.position.set(0,-.4*s,.045);G.add(b);return G}
+let gebaut=null;
+// zeig({m,pose,s,ans:'vorn'|'seite'|'unten'|'schraeg',brett,rack:[{m,pose,s}],w,h,nah})
+window.zeig=async o=>{const W=o.w||390,H=o.h||390;ren.setSize(W,H);cam.aspect=W/H;
+ const pl=P.PL[0];pl.s=o.brett||.82;pl.breite=o.breite||2.3;
+ const items=o.rack||[{m:o.m,pose:o.pose,s:o.s||1}];const key=JSON.stringify([items,pl.s]);
+ if(gebaut!==key){P.weg('p0');items.forEach((q,i)=>{P.ST['t'+i]={id:'t'+i,m:q.m,s:q.s||1,kg:80,name:q.m}});
+  P.AUF.p0={form:o.rack?'rack':'einzel',items:items.map((q,i)=>({id:'t'+i,art:'haupt',pose:q.pose,mir:0,x:0,z:0,r:0}))};await P.baue('p0');
+  const g=P.SZ.p0;if(!o.rack&&!BASIS.includes("testordner/revier")){g.add(hausschild(pl.s))}gebaut=key}
+ await new Promise(r=>{const t=()=>P.ruhe()?r():setTimeout(t,50);setTimeout(t,60)});await new Promise(r=>setTimeout(r,60));
+ const g=P.SZ.p0;g.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(g),c=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3());
+ const d={vorn:[0,0],seite:[1.5708,0],schraeg:[.75,.05],unten:[.55,-.75]}[o.ans||'vorn'],r=Math.max(sz.x,sz.y,sz.z*.8)*(o.eng||2.15);
+ cam.position.set(c.x+Math.sin(d[0])*Math.cos(d[1])*r,c.y+Math.sin(d[1])*r,c.z+Math.cos(d[0])*Math.cos(d[1])*r);cam.lookAt(c);cam.updateProjectionMatrix();ren.render(sc,cam);return ren.domElement.toDataURL('image/jpeg',.85)};
+return true})();
+</script>

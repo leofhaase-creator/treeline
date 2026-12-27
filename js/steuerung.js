@@ -7,7 +7,7 @@
 //   Gespeichert in cfg.lay (Einstellungen im Spielstand), getrennt für großen Bildschirm (iPad/Laptop) und Handy.
 // - Alle Anschüsse löschen (Einstellungen → Spiel, mit Rückfrage): Anschuss-Markierungen und offene Nachsuchen ohne Strafe weg.
 // - Doppeltipp: kein Zoom, keine Textauswahl, keine nachgemachten Maus-Klicks nach einem Fingertipp.
-// Neue Einstellungen (cfg, kommen über „einstellungen“ in den Spielstand; fehlen sie, gilt der Standard): autoSch, lay, gfx, vol.
+// Neue Einstellungen (cfg, kommen über „einstellungen“ in den Spielstand; fehlen sie, gilt der Standard): autoSch, lay, gfx2 (Grafik; das alte „gfx“ wird nicht mehr gelesen, so stehen alle einmal auf „Automatisch“), vol.
 // Einziger globaler Name: STEU.
 const STEU=(()=>{
 const $=id=>document.getElementById(id);
@@ -81,8 +81,8 @@ function abschnitte(sp){
 }
 function render(){
   const a=$('stAuto');if(a)a.classList.toggle('on',!!cfg.autoSch);
-  const g=$('stGfxO');if(g){g.textContent='';for(const [k,n,s] of [['schonend','Schonend','flüssiger'],['normal','Normal','Standard'],['scharf','Scharf','für das iPad']]){const b=document.createElement('button');b.className='opt'+((cfg.gfx||'normal')===k?' sel':'');
-    b.innerHTML='<b>'+n+'</b>'+s;b.addEventListener('click',e=>{e.stopPropagation();cfgSet('gfx',k);grafik();render()});g.appendChild(b)}}
+  const g=$('stGfxO');if(g){g.textContent='';for(const [k,n,s] of [['auto','Automatisch','passt sich an'],['sparsam','Sparsam','für schwache Geräte'],['schonend','Schonend','flüssiger'],['normal','Normal','schärfer'],['scharf','Scharf','am schönsten']]){const b=document.createElement('button');b.className='opt'+((typeof GAUTO!=='undefined'?GAUTO.wahl():'auto')===k?' sel':'');
+    b.innerHTML='<b>'+n+'</b>'+s;b.addEventListener('click',e=>{e.stopPropagation();cfgSet('gfx2',k);grafik();render()});g.appendChild(b)}}
   const v=$('stVol');if(v){const p=Math.round((cfg.vol==null?1:cfg.vol)*100);v.value=p;$('stVolV').textContent=p+' %'}
   const n=$('stLayN');if(n){const L=layAlle()[klasse()];n.textContent=L&&Object.keys(L).length?'Eigene Anordnung aktiv ('+(klasse()==='klein'?'Handy':'großer Bildschirm')+').':'Start-Layout.'}
 }
@@ -100,7 +100,7 @@ function tabs(){const sp=document.querySelector('#settings .sp');if(!sp)return;a
 if(typeof openSettings==='function'){const _o=openSettings;openSettings=function(){const r=_o.apply(this,arguments);try{tabs()}catch(e){console.warn('Reiter',e)}return r}}
 
 // ---------------------------------------------------------------- Grafik und Ton ----------------------------------------------------------------
-function grafik(){try{const pr={schonend:1,normal:Math.min(window.devicePixelRatio||1,1.5),scharf:Math.min(window.devicePixelRatio||1,2)}[cfg.gfx||'normal'];if(renderer.getPixelRatio()!==pr)renderer.setPixelRatio(pr)}catch(e){}}
+function grafik(){try{if(typeof GAUTO!=='undefined'){GAUTO.zurueck();GAUTO.anwenden()}}catch(e){console.warn('Grafik',e)}}
 function ton(){try{if(typeof master!=='undefined'&&master)master.gain.value=.9*(cfg.vol==null?1:clamp(+cfg.vol,0,1))}catch(e){}}
 setTimeout(grafik,0);
 if(typeof initAudio==='function'){const _i=initAudio;initAudio=function(){const r=_i.apply(this,arguments);ton();return r}}
@@ -252,11 +252,14 @@ const knOffen=()=>['shopOv','krgOv','bauOv','settings','layEd','wkOv','revOv','m
 // Kleine Rückfrage oben in der Mitte (Milchglas): frage(titel, text, [[knopf, fn], …]) – der letzte Knopf ist der hervorgehobene. Auch für „Ladung ablegen?“.
 function frage(titel,text,knoepfe){let b=$('knFrage');
   if(!b){b=document.createElement('div');b.id='knFrage';document.body.appendChild(b);
-    b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();b.style.display='none';const fn=(b._fn||[])[+t.dataset.i];b._fn=null;if(fn)try{fn()}catch(x){console.warn('Frage',x)}});
+    // Schneller Doppeltipp: der zweite Tipp gilt noch dem Knopf darunter und beantwortet die Frage nicht
+    b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();if(e.isTrusted&&e.timeStamp-b._ab<450)return;b.style.display='none';b._zu=e.timeStamp;const fn=(b._fn||[])[+t.dataset.i];b._fn=null;if(fn)try{fn()}catch(x){console.warn('Frage',x)}});
     for(const ev of ['pointerdown','touchstart'])b.addEventListener(ev,e=>e.stopPropagation(),{passive:true})}
-  b._fn=knoepfe.map(k=>k[1]);const pc=document.body.classList.contains('pc');
+  // und nach der Antwort trifft er nicht, was dahinter liegt (Karte)
+  b._fn=knoepfe.map(k=>k[1]);b._ab=performance.now();const pc=document.body.classList.contains('pc');
   b.innerHTML='<div class="t">'+titel+'</div>'+(text?'<div class="s">'+text+'</div>':'')+'<div class="r">'+knoepfe.map((k,i)=>'<button data-i="'+i+'"'+(i===knoepfe.length-1?' class="ok"':'')+'>'+(pc?(i===knoepfe.length-1?'Enter · ':'Esc · '):'')+k[0]+'</button>').join('')+'</div>';
   b.style.display='block';try{if(pc&&typeof pcUnlock==='function')pcUnlock(true)}catch(e){}}
+for(const ev of ['pointerdown','touchstart','mousedown','click'])addEventListener(ev,e=>{const b=$('knFrage');if(b&&b._zu&&e.isTrusted&&e.timeStamp-b._zu<400&&!b.contains(e.target)){e.stopPropagation();if(e.cancelable)e.preventDefault()}},{capture:true,passive:false});
 const frageOffen=()=>{const b=$('knFrage');return !!b&&b.style.display==='block'};
 addEventListener('keydown',e=>{if(!frageOffen())return;const b=$('knFrage'),bs=b.querySelectorAll('button');
   if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();bs[bs.length-1].click()}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();bs[0].click()}},true);

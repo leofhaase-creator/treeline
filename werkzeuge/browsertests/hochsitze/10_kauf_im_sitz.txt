@@ -1,0 +1,15 @@
+errs.length=0;await auf('http://127.0.0.1:8000/test/index.html?revier=1','#tlmRevier');await W(1500);
+await q(`(()=>{try{tTest('tutFertig')}catch(e){}STUT.on=false;document.body.classList.remove('stOn');toggleMap(false);window.zuFuss=(x,z,y,p)=>{BAU.sitz=null;PL.onFoot=true;ISLE.cur=null;document.body.classList.add('walk');PL.x=x;PL.z=z;yaw=y;pitch=p||0;cam.position.set(x,heightAt(x,z)+1.68,z);optWant=null}})()`);
+const tp=async id=>{const r=await q(`(()=>{const r=$('${id}').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`);await pg.touchscreen.tap(r[0],r[1])};
+const out=[];await q(`SH.money=90000;SH.weapons.push(Object.keys(WEAPONS).find(k=>!SH.weapons.includes(k)));SH.pair=[SH.active,SH.weapons[SH.weapons.length-1]];swpHud()`);
+await q(`BAU.aufbaumen(BAU.fest[4])`);await until('SITZNAME.offen()',30);
+await pg.keyboard.type('Wapq1 E');await W(200);out.push(['Tippen',await q(`[$('snN').value,paused,optWant,JSON.stringify(Object.entries(keys).filter(k=>k[1])),$('mapOv').style.display]`)]);
+await pg.keyboard.press('Enter');await W(400);out.push(['Enter',await q(`[SITZNAME.offen(),SITZNAME.von('f_feld').name,paused,$('msg').textContent]`)]);
+const z=()=>q(`[optWant,mag,rifle.visible,SH.active,SWP.t>=0,document.body.classList.contains('rvFremd'),$('msg').textContent]`);
+await q('msg(" ",.1);swpToggle()');await W(300);out.push(['Wechsel fremd',await z()]);await q('fire()');await tp('zoom');await W(500);out.push(['Schuss+ZF fremd',await z()]);
+await q(`REVIER.SPIEL.kaufen('feld')`);await W(300);await q(`[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&b.textContent==='Kaufen').pop().click()`);await W(1500);out.push(['nach Kauf',await z(),await q('BAU.sitz')]);
+await shot('i1');await tp('zoom');await W(1800);out.push(['ZF',await z()]);await q('cool=0;fire()');await W(500);out.push(['Schuss',await z()]);await shot('i2');
+await tp('zoom');await W(800);await q('swpToggle()');await W(2500);out.push(['Wechsel',await z()]);
+await q('toggleMap(true)');await W(1500);await shot('i3');await q('toggleMap(false);saveNow&&saveNow("test")');await W(800);
+out.push(await q(`(()=>{const s=saveCollect();return [s.sitznamen,s.revier.s,(s.bauen||{}).o,s.v]})()`));
+return [out,errs]

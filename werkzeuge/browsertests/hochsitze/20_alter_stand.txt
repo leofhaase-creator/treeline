@@ -1,0 +1,11 @@
+const out=[];
+await q(`(()=>{window.onbeforeunload=null;const s=JSON.parse(localStorage.getItem('treeline-gast'));delete s.sitznamen;delete s.revier.s;s.bauen={v:1,plaene:['hs_spitzdach','turm_hoch'],holz:0,lad:{},stapel:[{id:'h9',x:287,z:427,n:12,ry:0}],obj:[{id:'b1',typ:'turm_hoch',x:420,z:65,yaw:1,holz:99,fertig:true},{id:'b2',typ:'hs_spitzdach',x:-175,z:-316,yaw:1.5,holz:3,fertig:false},{id:'b3',typ:'hs_wellblech',x:60,z:-60,yaw:1.5,holz:99,fertig:true}],next:10};window.__alt=s;SAVE.gateDone=false;const g=JSON.stringify(s);localStorage.setItem('treeline-gast',g);const f=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='treeline-gast')return;return f.apply(this,arguments)}})()`);
+await auf('http://127.0.0.1:8000/test/index.html?revier=1');await W(1500);
+out.push(await q(`[BAU.fest.map(o=>[o.f,o.x,o.z]),BAU.obj,BAU.stapel,SITZNAME.liste().map(e=>e.id+':'+e.name+(e.fremd?' fremd':''))]`));
+await q(`try{tTest('tutFertig')}catch(e){}STUT.on=false;document.body.classList.remove('stOn')`);
+await q(`BAU.aufbaumen(BAU.obj[0])`);await until('SITZNAME.offen()',20);out.push(await q(`[$('snN').value,$('snI').textContent]`));await q(`$('snNo').click()`);await W(300);out.push(await q(`[$('msg').textContent,SITZNAME.von('b1').name]`));await W(800);await shot('j1');
+await q(`toggleMap(true)`);await until('REVIER.KARTENBILD.fertig()',40);await q('MAPV.z=.9;MAPV.x=400;MAPV.y=60;mapRender()');await W(300);await shot('j2');await q('toggleMap(false)');
+await q(`BAU.aufbaumen(BAU.obj[2])`);await until('SITZNAME.offen()',20);await q(`$('snN').value='Mein "Bau" \\' & <i>'`);await pg.focus('#snN');await pg.keyboard.press('Escape');await W(300);out.push(['Esc',await q(`[SITZNAME.von('b3').name,SITZNAME.offen(),paused,$('mapOv').style.display]`)]);
+await q(`SITZNAME.setzen('b3',SITZNAME.sauber('Mein "Bau" \\' & <i>'))`);out.push(await q(`[saveCollect().sitznamen,(BAU.sitz=null,PL.onFoot=true,BAU.obj.splice(2,1),saveCollect().sitznamen),SITZNAME.ort(60,-60),SITZNAME.ort(420,70)]`));
+await q(`saveNow()`);await W(500);await auf('http://127.0.0.1:8000/test/index.html?revier=1');out.push(['neu',await q(`[BAU.fest.map(o=>[o.f,o.x,o.z]),BAU.obj.length,[...SITZNAME.namen]]`)]);
+return [out,errs]

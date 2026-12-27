@@ -1,0 +1,5 @@
+// Schritt 4: 12 Blickpunkte messen. window.__was = {monat, name, bilder}. Ergebnis JSON [Name, Aufrufe, Dreiecke (Tsd.), Grafikzeit Mitte (ms), Rechenzeit Mitte]
+const q=e=>S.pg.evaluate(e),o=[];const w=await q("window.__was||{monat:7,name:'x'}");
+await q(`if(JL.monat!==${w.monat})JL.setzen(${w.monat},1);tdSet(720,true);renderer.setPixelRatio(1);1`);
+for(let i=0;i<12;i++){if(w.nur&&!w.nur.includes(i))continue;const r=await q(`(()=>{const p=__P[${i}];tdSet(720,true);__stell(p,${w.wild===false?0:1});const L=[];for(let k=0;k<7;k++)L.push(__bild());const m=k=>{const a=L.map(b=>b[k]).sort((a,b)=>a-b);return a[a.length>>1]};return [p[0],m('rufe'),Math.round(m('dreiecke')/1000),+m('gpu').toFixed(0),+m('rechen').toFixed(2)]})()`);o.push(r);if(w.bilder)await S.bild(w.name+'_'+i)}
+return JSON.stringify({name:w.name,monat:w.monat,o,speicher:await q('__speicher()')})+S.pg.fehler()

@@ -1,0 +1,4 @@
+// Bilder an festen Orten in den neuen Flächen: [Name, x, z, Blick (Bogenmaß), Neigung, Uhr, Monat]
+const q=e=>S.pg.q(e);await q("for(const f of REVIER.FL)REVIER.besitz.add(f.id);REVIER.WELTB.grenzen();ISLE.cur=null;1");
+for(const [n,x,z,g,p,u,m] of ORTE){await q(`(()=>{${m?'if(JL.monat!=='+m+')JL.setzen('+m+',1);':''}tdSet(${u},true);PL.onFoot=true;PL.x=${x};PL.z=${z};yaw=${g};pitch=${p};document.body.classList.add('walk');return 1})()`);await W(1500);await S.pg.until("!REVIER.WELTB.Q.length",14).catch(e=>0);await q(`PL.x=${x};PL.z=${z};yaw=${g};pitch=${p};1`);await W(1500);await S.bild(n)}
+return S.pg.errs

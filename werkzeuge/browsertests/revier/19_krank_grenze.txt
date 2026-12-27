@@ -1,0 +1,3 @@
+// tödlich krankes Stück, dessen Ziel draußen liegt
+const q=e=>S.pg.q(e);await q("REVIER.besitz.delete('feld');REVIER.besitz.delete('stadt');PL.onFoot=true;PL.x=150;PL.z=60;__spawn('h',190,62)");await W(3500);
+return await q("(()=>{const a=animals.find(a=>a.wbI),L=[];a.wounded=true;a.leader=null;a.rvIn=true;a.health=34;a.hpRate=.3;a.hpFloor=0;a.anschuss={x:190,z:62};a.state='flee';a.nsZiel=new THREE.Vector3(260,0,62);a.target=a.nsZiel.clone();for(let i=0;i<1200&&!a.nsLiegt&&a.state!=='down';i++){updateAnimals(.05);if(i%100===0)L.push([a.g.position.x|0,a.g.position.z|0,a.state])}return JSON.stringify([L,a.state,!!a.nsLiegt,REVIER.eigen(a.g.position.x,a.g.position.z)])})()")

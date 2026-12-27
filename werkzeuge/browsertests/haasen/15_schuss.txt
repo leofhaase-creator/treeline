@@ -1,0 +1,13 @@
+// Ganzer Ablauf: Schuss, Umfallen, Auswertung, Haupt ansehen, Aufbrechen, Aufnehmen. Insel und Revier (nach Start + helfer)
+const q=e=>S.pg.q(e),o=[];
+await q(`(()=>{TD.min=11*60;mag=5;let b=null;for(let i=0;i<900&&!b;i++){const w=i*2.4,r=8+i*.2,x=(ISLE.lodge.x)+Math.sin(w)*r,z=ISLE.lodge.z+Math.cos(w)*r;if(typeof REVIER!=='undefined'&&!REVIER.eigen(x,z))continue;let ok=1;for(let k=0;k<=16;k+=2)if(vehTree(x,z-k,1.4)||vehBlocked(x,z-k)||heightAt(x,z-k)<1.5)ok=0;if(ok)b=[x,z]}
+ window.__p=b;__setz(b[0],b[1],0);const a=makeAnimal('rehbock');if(!a.g.parent)scene.add(a.g);if(!animals.includes(a))animals.push(a);a.g.position.set(b[0],heightAt(b[0],b[1]-13),b[1]-13);a.g.rotation.y=1.57;a.g.userData.animal=a;a.state='stand';a.wait=1e9;a.after=null;window.__a=a})()`);await W(1500);
+const ziel=()=>q(`(()=>{const a=__a;if(a.state==='down')return 'liegt';a.state='stand';a.wait=1e9;a.startleIn=0;a.v=0;a.g.updateMatrixWorld(true);cam.updateMatrixWorld(true);const c=a.g.position.clone(),b=new THREE.Box3().setFromObject(a.g);c.y=b.min.y+(b.max.y-b.min.y)*.5;c.x+=.18*a.s;const v=c.sub(cam.position);yaw=Math.atan2(-v.x,-v.z);pitch=Math.atan2(v.y,Math.hypot(v.x,v.z));cam.rotation.order='YXZ';cam.rotation.set(pitch,yaw,0);cam.updateMatrixWorld(true);cool=0;boltT=1;relT=-1;swayBoost=0;const m=mag;fire();return m-mag})()`);
+for(let i=0;i<3;i++){o.push(await ziel());await W(1500);o.push(await q("__a.state+' '+__a.health+' '+document.getElementById('msg').textContent"));if(await q("__a.state==='down'||__a.state==='deathrun'"))break}
+await S.pg.until("__a.state==='down'&&__a.fall>=1",40).catch(()=>o.push('fällt nicht'));if(!(await q("!!__a.haltung")))return o;
+o.push(await q("JSON.stringify([__a.state,__a.haltung&&__a.haltung.art,__a.haltung&&__a.haltung.lage,document.getElementById('msg').textContent])"));
+await q("(()=>{const p=__a.haltung.ort;__setz(p.x,p.z+2,0);pitch=-.6})()");await W(1200);await S.bild('w1');
+o.push(await q("document.getElementById('harvest').textContent"));
+await q("document.getElementById('harvest').click()");await W(2500);await S.bild('w2');
+o.push(await q("[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled).map(b=>b.textContent.trim()).filter(Boolean).slice(0,40).join('|')"));
+return o.concat(S.pg.fehler())

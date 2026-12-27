@@ -1,0 +1,7 @@
+// Schritt 3: Was kostet die Lodge an der Messstelle (−34, −470), Dezember, Hoch? Teile an und aus, Aufrufe und Dreiecke. Vorher 00_helfer; wartet nur auf Zustände. Zeit = Zeichnen bei halber Auflösung ohne Grafikkarte, nur zum Vergleichen
+await S.pg.until("REVIER.LODGE.netze.length&&!REVIER.WELTB.Q.length",60).catch(()=>0);await W(2500);
+return await S.pg.evaluate(`(()=>{const L=REVIER.LODGE,o=[],gl=renderer.getContext(),px=new Uint8Array(4),nix=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+const bild=()=>{const i=renderer.info;i.autoReset=false;i.reset();const t=performance.now();renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const z=performance.now()-t,r=[z,i.render.calls,i.render.triangles];i.autoReset=true;return r};
+const m=(n,f,g)=>{f&&f();const a=[];let r;for(let i=0;i<4;i++){r=bild();a.push(r[0])}a.sort((x,y)=>x-y);g&&g();o.push(n+': '+a[1].toFixed(0)+' ms, Aufrufe '+r[1]+', Dreiecke '+(r[2]/1e6).toFixed(2)+' Mio')};const c=cam.position;
+o.push('Abstand '+Math.hypot(c.x-L.e.x,c.z-L.e.z).toFixed(1));bild();m('alles');m('Haus weg',()=>L.netze.forEach(q=>q.layers.set(5)),()=>L.netze.forEach(q=>q.layers.set(0)));m('Schatten aus',()=>{sun.castShadow=false},()=>{sun.castShadow=true});
+const M=L.netze.map(q=>q.material);m('Haus ohne Farbe',()=>L.netze.forEach(q=>q.material=nix),()=>L.netze.forEach((q,i)=>q.material=M[i]));m('alles noch einmal');return o.join('\\n')})()`)+S.pg.fehler()

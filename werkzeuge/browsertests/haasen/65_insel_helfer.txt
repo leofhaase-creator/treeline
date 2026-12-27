@@ -1,0 +1,2 @@
+// Helfer der Insel (nach ../revier4/helfer.txt): hinstellen mit Blick auf einen Punkt. Die Jagdhütte steht bei 0,0
+await S.pg.q(`window.__blick=(x,z,zx,zz,p)=>{__setz(x,z,Math.atan2(-(zx-x),-(zz-z)));pitch=p||0};1`);return S.pg.q("JSON.stringify([ISLE.lodge.x,ISLE.lodge.z,LODGE.ready])")

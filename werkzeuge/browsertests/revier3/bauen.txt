@@ -1,0 +1,7 @@
+// Hochsitz-Regeln in den neuen Flächen: Acker abgelehnt, Feldrand erlaubt, Lodge-Grundstück abgelehnt
+await S.pg.q("if(!window.__rs){window.__rs=1;let n=0;const r=renderer.render;renderer.render=function(){if(n++%15)return;return r.apply(renderer,arguments)}}");   // selten zeichnen: der Testbrowser ist langsam
+const q=e=>S.pg.q(e),o=[];await q("for(const f of REVIER.FL)REVIER.besitz.add(f.id);REVIER.WELTB.grenzen()");
+await q("for(const t in BAU.TYP)BAU.laden(t)");await S.pg.until("Object.keys(BAU.TYP).every(t=>BAU.M[t]&&BAU.M[t].ready)",30).catch(e=>o.push('laden x'));
+o.push('Hochsitz '+await q(`JSON.stringify(REVIER.FELDER.filter(f=>['west','west2','blick','mitte','suedwest','suedwest2'].includes(f.id)).map(f=>{const T='hs_spitzdach',Z=REVIER.zufall(f.nr);let n=0,ab=0,g='',rd=0;for(let i=0;i<900&&n<40;i++){const x=f.b.x0+Z()*(f.b.x1-f.b.x0),z=f.b.z0+Z()*(f.b.z1-f.b.z0);if(REVIER.ackerAn(x,z)!==f)continue;n++;const b=BAU.gueltig(T,x,z,Z()*6);if(b){ab++;g=b}}for(let i=0;i<4000&&!rd;i++){const x=f.b.x0-8+Z()*(f.b.x1-f.b.x0+16),z=f.b.z0-8+Z()*(f.b.z1-f.b.z0+16);if(REVIER.ackerAn(x,z)||![4,-4].some(d=>REVIER.ackerAn(x+d,z)||REVIER.ackerAn(x,z+d)))continue;if(!BAU.gueltig(T,x,z,Z()*6))rd=1}return [f.id,ab+'/'+n+' abgelehnt',rd?'Rand ja':'Rand NEIN',g]}))`));
+o.push('Lodge '+await q("(()=>{const p=REVIER.PLAETZE[0],a={};for(let i=0;i<40;i++)a[BAU.gueltig('hs_spitzdach',p.x+(Math.random()-.5)*p.w*.9,p.z+(Math.random()-.5)*p.d*.9,Math.random()*6)||'ERLAUBT']=1;return Object.keys(a)})()"));
+return o.concat([S.pg.errs]).join('\n')

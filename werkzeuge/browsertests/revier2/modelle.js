@@ -1,0 +1,3 @@
+// Bilder der Modelle: node modelle.js ziel.jpg "s=mais:8&fein=1" [ziel2.jpg "…"]  (Server auf Port 8000 im Hauptordner)
+const {start,neu}=require('../release/h.js');(async()=>{const b=await start(),p=await b.newPage({viewport:{width:1180,height:820}});p.on('pageerror',e=>console.log('FEHLER',e.message));const a=process.argv.slice(2);
+for(let i=0;i<a.length;i+=2){await p.goto('http://localhost:8000/werkzeuge/browsertests/revier2/modelle.html?'+a[i+1]);await p.waitForFunction(()=>document.title==='fertig',null,{timeout:60000});await p.screenshot({path:a[i],type:'jpeg',quality:82});console.log(await p.evaluate(()=>INFO.join(' · ')))}await b.close()})();

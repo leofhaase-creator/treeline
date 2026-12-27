@@ -1,0 +1,8 @@
+// Funde der Prüfung vom Pull Request
+const q=e=>S.pg.q(e),o=[],N=e=>q(`(()=>{let n=0;for(const c of ${e}.values())n+=c.length;return n})()`);
+await q("REVIER.besitz.add('feld');REVIER.WELTB.grenzen();PL.onFoot=true;1");
+const a1=await N('treeGrid'),k1=await q("REVIER.WELTB.tg===treeGrid");
+await q("travel('stand')");await W(4000);const a2=await N('treeGrid');await q("travel('insel')");await W(5000);
+o.push('Stämme vorher/Stand/zurück '+[a1,a2,await N('treeGrid'),k1,await q("REVIER.WELTB.tg===treeGrid")]);
+o.push('Gruppen größer als erlaubt '+await q("JSON.stringify([Math.max(...REVIER.SPIEL.g.map(g=>g.ids.length)),REVIER.SPIEL.g.length,WB.S.l.length,REVIER.SPIEL.g.reduce((s,g)=>s+g.ids.length,0)])"));
+return o.concat(JSON.stringify(S.pg.errs))

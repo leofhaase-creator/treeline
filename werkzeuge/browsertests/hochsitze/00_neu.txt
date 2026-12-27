@@ -1,0 +1,2 @@
+errs.length=0;await auf('http://127.0.0.1:8000/test/index.html?revier=1','#tlmRevier');await W(1500);
+await q(`(()=>{try{tTest('tutFertig')}catch(e){}STUT.on=false;document.body.classList.remove('stOn');toggleMap(false);window.zuFuss=(x,z,y,p)=>{BAU.sitz=null;PL.onFoot=true;ISLE.cur=null;document.body.classList.add('walk');PL.x=x;PL.z=z;yaw=y;pitch=p||0;cam.position.set(x,heightAt(x,z)+1.68,z);optWant=null}})()`);

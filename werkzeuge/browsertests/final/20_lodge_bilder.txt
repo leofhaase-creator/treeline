@@ -1,0 +1,4 @@
+await S.pg.evaluate("(()=>{let c=document.getElementById('ohneHud');if(!c){c=document.createElement('style');c.id='ohneHud';document.head.appendChild(c)}c.textContent='body>*:not(#lgPan):not(#lgFl),body>*:not(#lgPan):not(#lgFl) *{visibility:hidden}';renderer.domElement.style.visibility='visible';renderer.setPixelRatio(1);paused=false;TD.min=660})()");
+const V={strasse:null,vorn:[5,1.7,30,0,4,0],ein:[0,2.38,6.6,-1.5,1.9,2],schrank:[.6,2.38,3.6,-1.6,1.7,4.9],bett:[-7.9,2.38,.9,-9.6,1.3,-3.2],kamin:[-12.6,2.38,1.4,-8.8,1.4,-2.4],gal:[4,5.48,-3.35,-4.6,4.6,-4.8]};
+for(const k in V){if(V[k])await S.pg.evaluate("__sicht("+V[k]+")");else await S.pg.evaluate("(()=>{const z=REVIER.strZ(-34);PL.onFoot=true;PL.x=-34;PL.z=z;REVIER.HAUS.stand=null;yaw=Math.PI;pitch=.02;cam.position.set(-34,heightAt(-34,z)+1.9,z)})()");await W(3500);await S.bild('l_'+k)}
+return S.pg.fehler()

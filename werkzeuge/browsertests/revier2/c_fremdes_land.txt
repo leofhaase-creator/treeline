@@ -1,0 +1,10 @@
+const q=e=>S.pg.q(e),o=[];
+await q("window.__m=[];if(!window.__mm){window.__mm=1;const m=msg;msg=function(t){__m.push(t);return m.apply(this,arguments)}}");
+const an=async()=>JSON.parse(await q("JSON.stringify((()=>{const m=mag;cool=0;boltT=1;relT=-1;fire();const s=mag;wantOptic('scope');const zf=optWant;optWant=null;mag=2;reload();const rl=relT;relT=-1;mag=m;wantOptic('glass');const gl=optWant;const r={eigen:REVIER.eigen(PL.x,PL.z),waffe:rifle.visible,schuss:m-s,ziel:zf,laden:rl>=0,glas:gl};optWant=null;return r})())"));
+await q("REVIER.besitz.clear();REVIER.besitz.add('wald');PL.onFoot=true;PL.x=0;PL.z=60;mag=5;document.body.classList.add('walk')");await W(1500);o.push(['eigen',await an()]);await W(1200);
+await q("PL.x=330;PL.z=0;__m.length=0");await W(2500);o.push(['fremd',await an(),await q("__m")]);await W(1500);await S.bild('t_fremd');
+o.push(['glas',await q("(()=>{wantOptic('glass');return optWant})()")]);await W(1500);o.push(await q("[optKind,optP]"));await S.bild('t_glas');await q("optWant=null");await W(1000);
+await q("PL.x=0;PL.z=60");await W(2500);o.push(['zurück',await an()]);
+// Karte ist überall offen
+o.push(await q("[[-512,52],[200,600],[446,-480],[330,0],[1050,0],[86,424]].map(([x,z])=>[x,z,vehBlocked(x,z)])"));
+return JSON.stringify(o.concat([S.pg.errs]))

@@ -1,7 +1,7 @@
 # Release 20.12.2026: alles von `entwicklung` ins echte Spiel
 
 **Branch:** `feature/release-dez-2` (PR #16 → `entwicklung`).
-**Ergebnis:** siehe Abschnitt „Ergebnis“ ganz unten (wird nach der Live-Prüfung ergänzt).
+**Ergebnis: LIVE** (siehe ganz unten).
 
 ## Rückweg
 - Letzter `main`-Stand vor diesem Release: **`d24d873aafaa27b9308557316921f1f6d2d6604d`**
@@ -54,3 +54,10 @@ Bilder: `berichte/release-dez-2/01_knochen_fell.jpg` (Knochen innen, Fell an, 3 
 
 ## „Was ist neu“ (in `js/login.js`, 20.12.2026)
 Trophäen auf dem Eichenschild, Benennen (Tiere bleiben), Sterne und Hege, Lodge-Alltag, flüssiger Schuss, Auswertung mit sauberem Fell/Knochen-Bild.
+
+## Ergebnis (20.12.2026)
+- **Live:** `main` = `94d744a` (Merge PR #17 `entwicklung` → `main`). Vorher: PR #16 (Reparatur) nach `entwicklung`, PR #18 (Testordner-Dateien von `main` in `entwicklung`, nur wegen Konflikten in `test/`; `js/`, `index.html`, `shop.html` unverändert).
+- **Testordner:** `test/` aus `entwicklung` gebaut und als Commit `083303b` nach `main` (nur `test/`, 5 Dateien geändert). Link: https://leofhaase-creator.github.io/treeline/test/
+- **Rückweg:** `d24d873aafaa27b9308557316921f1f6d2d6604d` (Archiv `archiv/2026-12-20-main`). Zurückdrehen: `git revert -m 1 94d744a` auf `main` (dann den Testordner-Commit `083303b` bei Bedarf behalten – er ändert nur `test/`).
+- **Live-Prüfung** (`release_dez2/live.js`, echte GitHub-Pages-Seite, nur three.js lokal eingespielt): Anmeldefenster erscheint, `SAVE_V` 12, `BEN` an, kein `TL_TESTORDNER`, kein Hege-Knopf, keine Konsolenfehler. Beim ersten Aufruf gab `js/gangarten.js` kurz 503 (GitHub Pages direkt nach dem Ausrollen); beim zweiten Mal und per `curl` 200, keine Fehler.
+- Offene PRs: keine (PR #6 war schon vorher geschlossen).

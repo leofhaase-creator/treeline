@@ -1,0 +1,11 @@
+// Rechenzeit je Bild (Spielschleife ohne Zeichnen) bei Höchsttempo durch Mais und über Flächengrenzen
+const q=e=>S.pg.q(e),o=[];
+await q("SH.vehicles=(SH.vehicles||[]).concat('truck');shopSave();vehSync();JL.setzen(8,1)");await S.pg.until("FZ.list.find(f=>f.id==='truck').ready",40).catch(e=>o.push('fz?'));await W(2500);
+await q(`window.__T={ganz:[],wild:[],zeichnen:0,mk:[]};window.__aus=1;const r=renderer.render;renderer.render=function(s,c){const t=performance.now();if(!__aus||(window.__n=(window.__n||0)+1)%25===0)r.apply(renderer,arguments);__T.zeichnen+=performance.now()-t};
+const u=updateAnimals;updateAnimals=function(){const t=performance.now();const x=u.apply(this,arguments);__T.wild.push(performance.now()-t);return x};const m=makeAnimal;makeAnimal=function(k){const t=performance.now();const x=m.apply(this,arguments);__T.mk.push([k,+(performance.now()-t).toFixed(1)]);return x};
+const l=loop;loop=function(){__T.zeichnen=0;const t=performance.now();const x=l.apply(this,arguments);__T.ganz.push(performance.now()-t-__T.zeichnen);return x};1`);
+const erg=async n=>o.push(n+': '+await q(`JSON.stringify((()=>{const s=a=>{const b=a.slice().sort((x,y)=>x-y);return {n:b.length,mitte:+(b[b.length>>1]||0).toFixed(1),p95:+(b[Math.floor(b.length*.95)]||0).toFixed(1),p99:+(b[Math.floor(b.length*.99)]||0).toFixed(1),max:+(b[b.length-1]||0).toFixed(1)}};const r={ganz:s(__T.ganz),wild:s(__T.wild),tempo:+__f.v.toFixed(1),ort:[__f.x|0,__f.z|0],mk:__T.mk.sort((a,b)=>b[1]-a[1]).slice(0,3),tiere:animals.length};__T.ganz=[];__T.wild=[];__T.mk=[];return r})())`));
+await q("window.__fz=(x,z,h,v)=>{const f=window.__f=FZ.list.find(f=>f.id==='truck');if(FZ.driving!==f){FZ.driving=f;f.driving=true;PL.onFoot=true}f.x=x;f.z=z;f.h=h;f.v=v;PL.x=x;PL.z=z;QIN.gas=1;QIN.wheel=0;QIN.wheelTouch=1}");
+const los=async(n,x,z,h,ms)=>{await q(`__fz(${x},${z},${h},0)`);await W(4000);await q("__T.ganz=[];__T.wild=[];__T.mk=[];__f.v=15");await q(`__f.x=${x};__f.z=${z}`);await W(ms);await erg(n);await q("QIN.gas=0;__f.v=0")};
+await los('Mais',300,-118,Math.PI,14000);await los('Weizen',560,-225,Math.PI,14000);await los('Straße/Fläche',427,-150,0,12000);
+await q("QIN.wheelTouch=null;__f.driving=false;FZ.driving=null;__aus=0");return JSON.stringify(o.concat(S.pg.errs),null,1)

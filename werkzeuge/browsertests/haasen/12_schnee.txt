@@ -1,0 +1,10 @@
+// Schneefall unter Dächern: jeder Punkt im Haus muss unter dem Dach liegen, 3 m davor frei. Nach 00_start.txt + helfer
+await S.pg.q(`JL.setzen(1,1,true);for(let j=1;j<20&&!JL.schneitHeute();j++)JL.setzen(1,j,true)`);const o=[];
+for(const typ of (await S.pg.q(`JSON.stringify(REVIER.HAUS.liste.map((e,i)=>[i,e.typ]))`).then(JSON.parse))){
+ await S.pg.q(`(()=>{const e=REVIER.HAUS.liste[${typ[0]}],w=e.welt(0,3);__setz(w.x,w.z,e.ry)})()`);
+ await S.pg.until(`REVIER.HAUS.liste[${typ[0]}].nah&&SCHNEEFREI.nah>0&&SCHNEEFREI.karten.get('haus_${typ[1]}')`,40).catch(()=>o.push('kein Dach '+typ));await W(1200);
+ o.push(await S.pg.q(`(()=>{const e=REVIER.HAUS.liste[${typ[0]}],b=e.A.daten.boeden,f=e.innen;let n=0,nass=0,t=0;const r=GEBAEUDE[e.typ].grundflaeche;const I=f||[r.x0+1,r.x1-1,r.z0+1,r.z1-1];
+  for(let x=I[0]+.2;x<I[1]-.1;x+=.5)for(let z=I[2]+.2;z<I[3]-.1;z+=.5)for(const y of [.3,1.7]){const w=e.welt(x,z);n++;if(!SCHNEEFREI.unter(w.x,e.y+y,w.z))nass++}
+  let frei=0;for(const [x,z] of [[r.x0-2,0],[r.x1+2,0],[0,r.z0-2],[0,r.z1+2]]){const w=e.welt(x,z);if(!SCHNEEFREI.unter(w.x,e.y+1.5,w.z))frei++}return [e.typ,'Punkte',n,'mit Schnee',nass,'draußen frei',frei,SCHNEEFREI.fehler&&SCHNEEFREI.fehler.stack]})()`));
+ await S.bild('s_'+typ[1]);}
+return [o,await S.pg.q('JSON.stringify(ISLE.kanz.map((k,i)=>{return [k.typ]}))'),S.pg.fehler()]

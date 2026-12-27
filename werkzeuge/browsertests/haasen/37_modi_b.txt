@@ -1,0 +1,2 @@
+// nach 37_modi: neu starten, Jagdschein aus Story bekannt → nur neue Schritte
+const q=e=>S.pg.q(e),o=[];await S.pg.reload();await S.pg.until("typeof STUT!=='undefined'&&STUT.on",40).catch(()=>o.push('kein Start'));await W(1500);await S.bild('v3');o.push(await q("JSON.stringify([STUT_STEPS[STUT.i].id,REVIER.MODUS.nur,document.getElementById('stN').textContent,SH.money])"));return o.concat(S.pg.fehler())

@@ -1,0 +1,8 @@
+// Alle sieben Flächen über die Reviertafel kaufen (REIHE), Konto nachrechnen, neu laden; vorher/nachher Waffe in der Fläche
+await S.pg.q("if(!window.__rs){window.__rs=1;let n=0;const r=renderer.render;renderer.render=function(){if(n++%15)return;return r.apply(renderer,arguments)}}");   // selten zeichnen: der Testbrowser ist langsam
+const q=e=>S.pg.q(e),o=[],R=typeof REIHE==='undefined'?['stadt','guts','moorfeld','stadt','moor','rotwild','feld']:REIHE;
+await q("SH.money=300000;shopSave();REVIER.besitz.clear();REVIER.besitz.add('wald');REVIER.WELTB.grenzen()");
+o.push('fremd vor Kauf '+await q("(()=>{PL.onFoot=true;PL.x=-350;PL.z=-450;ISLE.cur=null;const a=REVIER.SPIEL.fremdJetzt();PL.x=-350;PL.z=400;return a+' '+REVIER.SPIEL.fremdJetzt()+' '+fire.length})()"));
+for(const id of R){o.push(await q(`(async()=>{const v=SH.money;REVIER.SPIEL.tafelAuf();const b=document.querySelector('#rvL button[data-f="${id}"]');if(!b)return '${id} schon da';const t=b.textContent;b.click();await new Promise(r=>setTimeout(r,250));const f=[...document.querySelectorAll('#knFrage button')].filter(b=>/^Kaufen|Verstanden/.test(b.textContent)).pop();const w=f.textContent;f.click();await new Promise(r=>setTimeout(r,500));REVIER.SPIEL.tafelZu();return ['${id}',t,w,'bezahlt '+(v-SH.money),[...REVIER.besitz].length].join(' · ')})()`))}
+o.push('fremd nach Kauf '+await q("(()=>{PL.x=-350;PL.z=-450;const a=REVIER.SPIEL.fremdJetzt();PL.x=-350;PL.z=400;return a+' '+REVIER.SPIEL.fremdJetzt()+' Schild '+!!(REVIER.WELTB.lodgeS&&REVIER.WELTB.lodgeS.visible)})()"));
+await q("saveNow('test')");await W(600);const les="JSON.stringify([WB.anzahl,SH.money,[...REVIER.besitz],REVIER.SPIEL.g.length])";o.push(await q(les),S.pg.errs);return o.join('\n')

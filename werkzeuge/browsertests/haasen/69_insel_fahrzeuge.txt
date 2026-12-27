@@ -1,0 +1,9 @@
+// Insel: Wild vom Carry abladen (Knopf und Frage beim Aussteigen), Fahrzeuge stoßen an die neuen Häuser
+const q=e=>S.pg.q(e),o=[],s="INSELHAUS.e";
+await q("SH.vehicles=['quad','carry','truck'];shopSave();vehSync();WK.hooks.fill(null);wkHooksBuild();1");await W(800);
+await q(`(()=>{const w=${s}.welt(-.9,9);__fz('carry',w.x,w.z,0);WK.ql.push(__stueck('hirsch',{ort:'quad',fz:'carry',qpos:'h'}),__stueck('bache',{ort:'quad',fz:'carry',qpos:'h'}));wkQuadLook();const p=${s}.welt(-1.8,6);__blick(p.x,p.z,w.x,w.z)})()`);await W(1200);
+o.push(await q("JSON.stringify(__knopf())"));await S.bild('n7');await q("__tipp('aufhängen')");o.push(await q("JSON.stringify([WK.hooks.map(h=>h&&h.name),WK.ql.length,WK.models.map(m=>m.m.haltung&&m.m.haltung.art)])"));
+await q("(()=>{const f=FZ.by.carry;WK.ql.push(__stueck('ricke',{ort:'quad',fz:'carry',qpos:'h'}));const p={x:f.x+1.8,z:f.z};__blick(p.x,p.z,f.x,f.z);vehMount&&vehMount('carry')})()").catch(e=>o.push(String(e).slice(0,80)));await W(500);o.push(await q("FZ.driving&&FZ.driving.id"));await q("vehDismount()");await W(900);o.push(await q("(document.getElementById('knFrage')||{innerText:''}).innerText.replace(/\\s+/g,' ')"));await q("__ov('Wild abladen')");await W(400);
+o.push(await q("JSON.stringify([WK.hooks.map(h=>h&&h.name),WK.ql.length])"));
+o.push(await q("JSON.stringify([[-5.6,-4],[13,-.5],[13.1,1.8],[-5.6,1.4],[20.5,-4.5],[24.6,-2],[5,0],[13,8]].map(p=>vehBlocked(p[0],p[1])||'frei'))"));o.push(await q("JSON.stringify(FZ.list.map(f=>[f.id,fzParkSpot(f.id),vehBlocked(fzParkSpot(f.id).x,fzParkSpot(f.id).z)||'frei']))"));
+return o.concat(S.pg.fehler())

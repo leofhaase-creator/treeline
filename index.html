@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8">
+<html lang="de"><head><script src="js/revier/start.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Treeline</title>
 <link rel="icon" type="image/png" href="img/icon.png">
@@ -218,7 +218,7 @@ body.stand #call,body.stand #stance,body.stand #stick,body.stand #mapBtn{display
 .turDial{width:min(28vh,190px);height:min(28vh,190px)}.turDial g{transition:transform .08s;transform-origin:100px 100px}
 .turBox .rgRow button{min-width:118px;font-size:15px;padding:11px 12px}
 .turHelp{max-width:560px;font-size:13px;opacity:.8;text-align:center;margin:0}#turVal{font-size:18px;font-weight:700;min-width:80px;text-align:center}
-body.menu>*:not(#game):not(.ov):not(#settings):not(#shopOv):not(#report):not(#start):not(#pcMenu):not(#spekOv):not(#turOv):not(#trophy):not(#mapOv):not(#rotate):not(#fade):not(script){visibility:hidden!important}
+body.menu>*:not(#game):not(.ov):not(#settings):not(#shopOv):not(#report):not(#start):not(#pcMenu):not(#spekOv):not(#turOv):not(#trophy):not(#mapOv):not(#knFrage):not(#rvOv):not(#rotate):not(#fade):not(script){visibility:hidden!important}
 #prone{display:none;right:max(220px,calc(env(safe-area-inset-right) + 200px));bottom:184px;width:68px;height:68px;font-size:15px}
 body.pirsch #prone,body.walk #prone,body.stand #prone{display:grid}body.pc #prone{display:none!important}#prone.on{background:#8a6a3a}
 #revBtn{display:none!important}
@@ -399,6 +399,7 @@ body.optic #harvest,body.optic #act{display:none!important}
 <script src="lib/GLTFLoader.js"></script>
 <script src="lib/SkeletonUtils.js"></script>
 <script src="js/world.js"></script>
+<script>if(window.TL_REVIER)document.write('<script src="js/revier/revier_preise.js"><\/script>'+'<script src="js/revier/revier_daten.js"><\/script>'+'<script src="js/revier/revier_sitze.js"><\/script>'+'<script src="js/revier/revier_modelle.js"><\/script>'+'<script src="js/revier/revier_frucht.js"><\/script>'+'<script src="js/revier/revier_schilf.js"><\/script>'+'<script src="js/revier/revier_ferne.js"><\/script>'+'<script src="js/revier/revier_welt.js"><\/script>')</script>
 <script src="js/shopgame.js"></script>
 <script src="js/animals.js"></script>
 <script src="js/boar3d.js"></script>
@@ -454,6 +455,7 @@ body.optic #harvest,body.optic #act{display:none!important}
 <script src="js/kirrung.js"></script>
 <script src="js/steuerung.js"></script>
 <script src="js/bauen.js"></script>
+<script src="js/wind.js"></script>
 <script src="js/aktionen.js"></script>
 <script src="js/schusswarm.js"></script>
 <script src="js/jahreszeit_werte.js"></script>
@@ -462,4 +464,28 @@ body.optic #harvest,body.optic #act{display:none!important}
 <script src="js/geweihfell.js"></script>
 <script src="js/jagdzeiten.js"></script>
 <script src="js/marken.js"></script>
+<script src="js/grafikauto.js"></script>
+<script src="js/haltung/haltung.js"></script>
+<script src="js/haltung/haltung_haken.js"></script>
+<script src="js/haltung/haltung_zustand.js"></script>
+<script src="js/haltung/haltung_spiel.js"></script>
+<script src="js/aufbrechen/aufbruch_teile.js"></script>
+<script src="js/aufbrechen/aufbruch_organe.js"></script>
+<script src="js/aufbrechen/aufbruch_knochen.js"></script>
+<script src="js/aufbrechen/aufbruch_haende.js"></script>
+<script src="js/aufbrechen/aufbruch_bauch.js"></script>
+<script src="js/aufbrechen/aufbruch.js"></script>
+<script src="js/aufbrechen/aufbruch_spiel.js"></script>
+<script src="js/aufbrechen/aufbruch_roentgen.js"></script>
+<script src="js/schneefrei.js"></script>
+<script src="js/monate.js"></script>
+<script src="js/spurenalter.js"></script>
+<script src="js/praeparieren.js"></script>
+<script src="js/revier/gebaeude.js"></script>
+<script src="js/haus_basis.js"></script>
+<script>if(!window.TL_REVIER)document.write('<script src="js/insel_haus.js"><\/script>')</script>
+<script>if(window.TL_REVIER)document.write('<script src="js/revier/revier_flur.js"><\/script>'+'<script src="js/revier/revier_spiel.js"><\/script>'+'<script src="js/revier/revier_moor.js"><\/script>'+'<script src="js/revier/revier_karte.js"><\/script>'+'<script src="js/revier/revier_haus.js"><\/script>'+'<script src="js/revier/revier_handel.js"><\/script>'+'<script src="js/revier/revier_kasse.js"><\/script>'+'<script src="js/revier/revier_bauholz.js"><\/script>'+'<script src="js/revier/revier_praep.js"><\/script>'+'<script src="js/revier/revier_parkplatz.js"><\/script>'+'<script src="js/revier/revier_lodge.js"><\/script>'+'<script src="js/revier/revier_modus.js"><\/script>'+'<script src="js/revier/revier_grafik.js"><\/script>')</script>
+<script src="js/sitznamen.js"></script>
+<script src="js/moduswahl.js"></script>
+<script src="js/modusstand.js"></script>
 </body></html>

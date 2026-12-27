@@ -1,0 +1,9 @@
+// Hütte: hineingehen, jeden Gegenstand benutzen, nirgends hängen bleiben, Waffe weg, Hintertür zum Schießstand und zurück
+return JSON.stringify(await S.pg.evaluate(async()=>{const o={},H=REVIER.HAUS,e=H.huette,W=(x,z)=>e.welt(x,z),g=(x,z,n)=>{const p=W(x,z);return __geh(p.x,p.z,n)},P=()=>{const p=e.lokal(PL.x,PL.z);return [+p.x.toFixed(2),+p.z.toFixed(2),+H.stand.toFixed(2)]};
+const s=W(-3.5,9);__setz(s.x,s.z,0);o.weg=[['Stufen',g(-3.5,5.4)],['Veranda',g(0,4.8)],['Tür',g(0,3)],['Mitte',g(-.4,.6)]];o.drin=[!!H.drin,P(),document.body.className.includes('rvDrin'),rifle.visible];
+o.stellen=[];for(const [n,x,z,ax,az,vx,vz] of [['Schrank',2.9,.4,4.05,.72,1.6,1.7],['Bett',2.0,2.6,3.44,2.35],['Fernseher',-2.9,1.6,-4,2.55],['Trophäen',-1,-1.6,-1.5,-3.3],['Hintertür',3.3,-2.6,3.46,-3.4]]){const a=g(0,1.6,.4);if(vx)g(vx,vz,.3);const d=g(x,z,.45),w=W(ax,az);yaw=Math.atan2(-(w.x-PL.x),-(w.z-PL.z));for(let k=0;k<3;k++)updatePirsch(.03);await __w(120);o.stellen.push([n,a,d,P(),__knopf()[0],rifle.visible])}
+// Waffe gesperrt
+const m0=mag;fire();wantOptic('scope');o.sperre=[m0===mag,optWant];
+// Kreuz und quer mit vielen Zielen: nie außerhalb, nie fest
+let r=7;const z=()=>(r=(r*16807)%2147483647)/2147483647;let raus=0,fest=0;for(let i=0;i<120;i++){const a={x:PL.x,z:PL.z},p=W(-4.3+z()*8.6,-3.4+z()*6.8);__geh(p.x,p.z,.3,45);const l=e.lokal(PL.x,PL.z);if(Math.abs(l.x)>4.6||l.z<-3.7||l.z>5.9)raus++;if(Math.hypot(PL.x-a.x,PL.z-a.z)<.03)fest++}o.quer={raus,fest,p:P()};
+return o}),null,1)

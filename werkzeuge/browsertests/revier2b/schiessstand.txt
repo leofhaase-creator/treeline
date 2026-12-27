@@ -1,0 +1,5 @@
+// Von der Hütte zum Schießstand und zurück; danach muss der Innenraum sichtbar und die Hütte begehbar sein
+const q=e=>S.pg.q(e),A=[];const J=async(n,e)=>A.push([n,await q("JSON.stringify("+e+")")]);
+await q("(()=>{const d=lodgeDoorWorld();PL.onFoot=true;PL.x=d.x;PL.z=d.z+.8;yaw=0;pitch=0;document.body.classList.add('walk');return 1})()");await W(1500);await q("(updateInteract(),doAct(),1)");await S.pg.until("LODGE.in",20).catch(e=>0);await W(1500);
+await q("(PL.x=LODGE.IX+2.6,PL.z=LODGE.IZ+1.5,yaw=3.14,1)");await W(1500);await J('Knopf',"(()=>{updateInteract();return actTarget&&[actTarget.k,actTarget.label]})()");await q("(doAct(),1)");await W(9000);await J('am Stand',"[MP.mode,cfg.map,isStand()]");await S.bild('st_stand');
+await q("(travel('insel'),1)");await S.pg.until("isIsle()&&REVIER.WELTB.insel",25).catch(e=>0);await W(7000);await J('zurück',"[LODGE.in,LODGE.int&&LODGE.int.visible,PL.onFoot]");await S.bild('st_zurueck');return [A,S.pg.errs]

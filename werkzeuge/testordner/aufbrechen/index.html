@@ -1,0 +1,41 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Treeline – Aufbrechen</title><base href="../../">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#23261f;color:#f2efe6;font:15px -apple-system,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game,#game canvas{position:fixed;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+.g,button,select{background:rgba(22,24,22,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.17);border-radius:12px;color:inherit}
+button,select{font:inherit;height:44px;min-width:44px;padding:0 13px;cursor:pointer;margin:0;white-space:nowrap}
+select{-webkit-appearance:none;appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,#ddd 50%),linear-gradient(-45deg,transparent 50%,#ddd 50%);background-size:6px 6px;background-position:calc(100% - 15px) 20px,calc(100% - 9px) 20px;background-repeat:no-repeat}
+option{color:#111}
+button.an{background:rgba(214,140,52,.88);border-color:rgba(255,220,160,.5);color:#1a1208}
+.r{position:fixed;display:flex;gap:6px}
+#oben{top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));align-items:center;pointer-events:none}#oben>*{pointer-events:auto}
+#ol{margin-left:auto;display:flex;gap:6px}
+#unten{bottom:calc(10px + env(safe-area-inset-bottom));left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));align-items:center;pointer-events:none}#unten>*{pointer-events:auto}
+#unten .weit{margin-left:auto}
+#hang{height:44px;align-items:center;padding:0 13px;display:flex;gap:9px}#hang input{width:min(120px,14vw);height:42px;margin:0;accent-color:#d68c34;touch-action:none}#hang output{width:30px;text-align:right;font-variant-numeric:tabular-nums}
+#schritt{z-index:5;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);padding:9px 20px;display:none;flex-direction:column;align-items:center;gap:2px;text-align:center;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#schritt b{font-size:19px;font-weight:600}#schritt span{font-size:13px;opacity:.8}
+#lade{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 22px;display:block;text-align:center}
+@media(max-height:430px){body{font-size:13px}button,select{padding:0 9px}select{padding-right:22px}#schritt{top:calc(57px + env(safe-area-inset-top));padding:5px 15px}#schritt b{font-size:16px}#schritt span{font-size:12px}}
+</style></head><body>
+<div id="game"></div>
+<div id="oben" class="r"><button data-t="ab">Aufbrechen</button><button data-t="teile">Organe und Knochen</button><select id="art" aria-label="Wildart"></select><div id="ol"></div></div>
+<div id="schritt" class="r g"><b></b><span></span></div>
+<div id="unten" class="r"></div>
+<div id="lade" class="r g">Wild wird geladen …</div>
+<script>
+// Platzhalter für Teile des Spiels, die es auf dieser Seite nicht gibt (die Modell-Dateien hängen sich beim Laden daran)
+window.TL_TESTORDNER=true;var BOUNTY={},KK_SEX={},WK_SMALL={};
+function hitAnimal(){}function bagIt(){}function revPanels(){}function showCard(){}function updateAnimals(){}function fire(){}
+function clockText(){return ''}function tdHud(){}function tdNewDay(){}function tdTick(){}function tdLoad(){}function saveCollect(){return {}}function saveApply(){}function saveBegin(){}
+</script>
+<script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/SkeletonUtils.js"></script>
+<script src="test/js/world.js"></script><script src="test/js/animals.js"></script><script src="test/js/boar3d.js"></script>
+<script src="test/js/hirschtrophaeen.js"></script><script src="test/js/glbassets.js"></script><script src="test/js/anatomie.js"></script><script src="test/js/tageslauf.js"></script><script src="test/js/jahreszeit_werte.js"></script><script src="test/js/jahreslauf.js"></script><script src="test/js/wildbestand.js"></script><script src="test/js/geweihfell.js"></script><script src="test/js/rehbockstufen.js"></script><script src="test/js/geweihwuchs.js"></script><script src="test/js/rotwildscan.js"></script><script src="test/js/rehbockscan.js"></script><script src="test/js/trophaeenbrett.js"></script><script src="test/js/damwild.js"></script><script src="test/js/damwild_scanschaufel.js"></script><script src="test/js/damwild_spiel.js"></script>
+<script src="test/haltung/haltung.js"></script><script src="test/haltung/haltung_haken.js"></script><script src="test/haltung/haltung_zustand.js"></script>
+<script src="test/aufbrechen/aufbruch_teile.js"></script><script src="test/aufbrechen/aufbruch_organe.js"></script><script src="test/aufbrechen/aufbruch_knochen.js"></script>
+<script src="test/aufbrechen/aufbruch_haende.js"></script><script src="test/aufbrechen/aufbruch_bauch.js"></script><script src="test/aufbrechen/aufbruch.js"></script>
+<script src="test/aufbrechen/vorher.js"></script><script src="test/aufbrechen/seite.js"></script>
+</body></html>

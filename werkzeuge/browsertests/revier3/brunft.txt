@@ -1,0 +1,6 @@
+// Echt hingehen: Oktober abends auf der stillen Wiese der Gutsfelder – kommt das Damwild? August nachts am Mais der Moorfelder – sind die Sauen da?
+const q=e=>S.pg.q(e),o=[];await q("if(!window.__rs){window.__rs=1;let n=0;const r=renderer.render;renderer.render=function(){if(!window.__echt&&n++%15)return;return r.apply(renderer,arguments)}};for(const f of REVIER.FL)REVIER.besitz.add(f.id);REVIER.WELTB.grenzen();ISLE.cur=null;1");
+for(const [n,m,u,x,z] of [['Brunft',10,1110,-268,-380],['Sauen',8,1380,-335,470]]){await q(`JL.setzen(${m},1);REVIER.SPIEL.laden(null);tdSet(${u},true);PL.onFoot=true;PL.x=${x};PL.z=${z};wind&&0;1`);await W(14000);
+ o.push(n+' '+await q("JSON.stringify([animals.length,animals.map(a=>[a.kk,Math.round(Math.hypot(a.g.position.x-PL.x,a.g.position.z-PL.z))]).sort((a,b)=>a[1]-b[1]).slice(0,14).map(a=>a.join(' ')+' m')])"));
+ await q("(()=>{const a=animals.filter(a=>/dam|hirsch|bache|keiler|überl|ueberl|frisch/.test(a.kk)).sort((a,b)=>Math.hypot(a.g.position.x-PL.x,a.g.position.z-PL.z)-Math.hypot(b.g.position.x-PL.x,b.g.position.z-PL.z))[0];if(a){yaw=Math.atan2(PL.x-a.g.position.x,PL.z-a.g.position.z);pitch=-.02}__echt=1})()");await W(1500);await S.bild('wild_'+n);await q("__echt=0")}
+return o.concat(S.pg.errs)
