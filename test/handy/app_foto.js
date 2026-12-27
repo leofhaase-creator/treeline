@@ -122,7 +122,7 @@ const AUFGABEN=[
   {id:'reh',titel:'Rehwild formatfüllend',info:'Reh mindestens ein Drittel der Bildhöhe.',lohn:150,pruef:f=>mangel(f,REH,'Reh',{h:.33})},
   {id:'sau',titel:'Sauen im Dämmerlicht',info:'Schwarzwild am Abend oder in der Nacht.',lohn:200,pruef:f=>mangel(f,SAU,'Schwarzwild',{h:.08})||(f.dunkel?'':'Es ist zu hell – warte bis zum Abend.')},
   {id:'fuchs',titel:'Fuchs erwischt',info:'Der Rote, frei im Bild.',lohn:120,pruef:f=>mangel(f,['fuchs'],'Fuchs',{h:.07})},
-  {id:'weit',titel:'Rotwild im Hochformat',info:'Hochformat: ganzes Stück, ab 40 m Abstand.',lohn:180,pruef:f=>(f.format!=='hoch'?'Nimm das Hochformat.':mangel(f,ROT,'Rotwild',{h:.12,fern:40,ganz:true}))}];
+  {id:'weit',titel:'Rotwild im Hochformat',info:'Hochformat: ganzes Stück, ab 40 m Abstand.',lohn:180,pruef:f=>(f.format!=='hoch'?'Nimm das Hochformat.':mangel(f,ROT,'Rotwild',{h:.09,fern:40,ganz:true}))}];
 let letztes={};
 H.apps.aufgaben={AUFGABEN,
   neu(f){letztes={};for(const a of AUFGABEN){if(S.geschafft[a.id])continue;const m=f.selbst?'Das war ein Selbstbild.':a.pruef(f);letztes[a.id]=m;

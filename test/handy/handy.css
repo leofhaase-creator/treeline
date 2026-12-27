@@ -97,7 +97,7 @@
 .hAnsicht.galerie .hKnopf{min-height:44px}.hAnsicht.galerie .hKnopf.breit{justify-content:flex-start;font-size:15px}.hAnsicht.galerie .hReihe .hKnopf{min-height:44px}
 .hVoll{margin:0 10px 6px!important;padding:6px 10px!important;border-radius:10px;background:#8a3224;color:#fff;font-size:14px}
 .hWand{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:repeating-linear-gradient(90deg,#5b3d24 0 2px,#7b5433 2px 56px,#74502f 56px 58px,#6d4a2c 58px 112px);box-shadow:inset 0 0 90px rgba(20,8,0,.75)}
-.nacht .hWand{filter:brightness(.45) sepia(.6) hue-rotate(-25deg)}
+.nacht .hWand{filter:brightness(.7) sepia(.5) hue-rotate(-25deg)}.hSchirm.nacht .hWand img{filter:none}
 .hRahmen{padding:11px!important;background:linear-gradient(135deg,#c99a4e,#6b4718 45%,#e0b868 60%,#5a3a12);border-radius:4px;box-shadow:0 16px 30px rgba(0,0,0,.65),0 3px 6px rgba(0,0,0,.5)}
 .hRahmen img{display:block;height:196px;max-width:520px;object-fit:cover;border:12px solid #efe8d8;box-shadow:inset 0 0 0 1px #000}
 .hSchild{background:linear-gradient(#d9b66a,#9c7832);color:#2a1a06;font-size:14px;font-weight:700;padding:4px 16px!important;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.5)}
@@ -136,7 +136,7 @@
 .hRand{position:absolute;inset:0;pointer-events:none}
 .hAussen{position:absolute;top:max(8px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;pointer-events:auto;background:rgba(12,14,12,.6)!important;border:1px solid rgba(255,255,255,.3)!important;color:#f4efe6;display:flex!important;align-items:center;justify-content:center}
 .hAussen svg{width:24px;height:24px}.hAussen span{display:none}.hAussen[data-h=senken]{left:max(4px,env(safe-area-inset-left))}.hAussen[data-h=zu]{right:max(4px,env(safe-area-inset-right))}
-#handyToast{position:fixed;left:50%;top:max(68px,env(safe-area-inset-top));transform:translate(-50%,-14px);z-index:30;display:flex;align-items:center;gap:10px;min-height:48px;max-width:min(560px,92vw);padding:6px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(12,14,12,.82);color:#f4efe6;font:500 15px system-ui,sans-serif;opacity:0;pointer-events:none;transition:.25s;text-align:left}
+#handyToast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:30;display:flex;align-items:center;gap:10px;min-height:48px;width:max-content;max-width:min(560px,calc(100vw - 290px));padding:6px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(12,14,12,.82);color:#f4efe6;font:500 15px system-ui,sans-serif;opacity:0;pointer-events:none;transition:.25s;text-align:left}
 #handyToast.an{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}#handyToast svg{width:26px;height:26px;flex:none;color:#e3a24a}#handyToast b{white-space:nowrap;color:#e3a24a;font-size:14px}
 
 .hJagd section:nth-of-type(3){grid-row:span 2}

@@ -20,7 +20,7 @@ function kalender(){const heute=Q.heute();if(standTag!==null&&standTag!==heute&&
   for(let t=1;t<=M.len;t++){const a=M.a+t-1,v=Q.windVorhersage(a),alt=a<heute;
     z+='<button class="hTagZelle'+(a===heute?' heute':'')+(a===wahl?' an':'')+(alt?' alt':'')+'" data-a="tag" data-t="'+a+'"><span>'+t+'<i>'+Math.round(v.staerke)+'m/s</i></span><span>'+bild(v,22)+(alt?'':'<small>'+v.sicher+'%</small>')+'</span></button>'}
   const v=Q.windVorhersage(wahl);
-  const sitze=Q.sitze().map(s=>{const u=Q.sitzUrteil(s,v.grad);return '<li><span>'+s.name+'</span><b class="'+klasse[u]+(v.sicher<55&&v.abstand>0?' vage':'')+'">'+u+(v.sicher<55&&v.abstand>0?' ?':'')+'</b></li>'}).join('');
+  const sitze=Q.sitze().map(s=>{const u=Q.sitzUrteil(s,v.grad);return '<li><span>'+s.name+'</span><b class="'+klasse[u]+(v.sicher<89&&v.abstand>0?' vage':'')+'">'+u+(v.sicher<89&&v.abstand>0?' ?':'')+'</b></li>'}).join('');
   return '<div class="hWind"><div class="hKal"><div class="hWt">'+['Mo','Di','Mi','Do','Fr','Sa','So'].map(t=>'<span>'+t+'</span>').join('')+'</div><div class="hMonat">'+z+'</div></div>'+
     '<div class="hDetail"><b class="hDTitel">'+(wahl===heute?'Heute':Q.datumText(wahl))+'</b><div class="hDKopf">'+bild(v,82,true)+
       '<div><b>aus '+Q.windName(v.grad)+'</b><span>'+komma(v.staerke)+' m/s · '+staerke(v.staerke)+'</span><span class="hProz">'+(v.abstand<0?'so war es':v.abstand===0?'heute genau':v.sicher+' % sicher')+'</span><span>'+(v.spanne?'Fächer ±'+Math.round(v.spanne)+'°':'kein Fächer')+'</span></div></div>'+

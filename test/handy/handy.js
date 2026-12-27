@@ -56,11 +56,11 @@ function appSeite(){const a=H.apps[O.app],r=a.zeige(O.unter)||{};
   return '<div class="hAppSeite '+(r.klasse||'')+'"><header><button class="hKnopf rund" data-h="zurueck" aria-label="Zurück">'+I('zurueck')+'</button><h2>'+H.esc(r.titel||appName(O.app))+'</h2><div class="hKopf">'+(r.kopf||'')+'</div><button class="hKnopf rund" data-h="start" aria-label="Startseite">'+I('start')+'</button></header><main>'+r.html+'</main></div>'}
 let anim='';
 function zeichne(){if(!schirm||!O.offen)return;
-  const alt=flaeche.querySelector('main'),sc=alt?[...flaeche.querySelectorAll('[data-scroll]')].map(e=>[e.dataset.scroll,e.scrollTop]):[];
+  const alt=flaeche.querySelector('main'),sc=alt?[...flaeche.querySelectorAll('[data-scroll]')].map(e=>[e.dataset.scroll,e.scrollTop,e.scrollLeft]):[];
   schirm.classList.toggle('nacht',nachtAn());schirm.classList.toggle('sucher',!O.klingelt&&O.ansicht==='app'&&O.app==='kamera');
   let h=O.klingelt?anrufSeite():O.ansicht==='sperre'?sperrbild():O.ansicht==='start'?startseite():appSeite();
   flaeche.innerHTML='<div class="hSeite '+anim+'">'+h+'</div>';anim='';
-  for(const [k,v] of sc){const e=flaeche.querySelector('[data-scroll="'+k+'"]');if(e)e.scrollTop=v}
+  for(const [k,v,l] of sc){const e=flaeche.querySelector('[data-scroll="'+k+'"]');if(e){e.scrollTop=v;e.scrollLeft=l}}
   status();
   if(O.ansicht==='app'&&!O.klingelt){const a=H.apps[O.app];a.danach&&a.danach(flaeche,O.unter)}
   H.geraet&&H.geraet.schirmNeu()}
@@ -114,13 +114,13 @@ const anrufSeite=()=>'<div class="hAnruf"><div class="hKreis">'+I('telefon')+'</
 H.auf=function(){bau();toastWeg();if(O.offen){if(!O.gross)H.gross();return}
   O.offen=true;O.gross=false;O.stapel=[];if(O.ansicht!=='sperre'){O.ansicht='sperre';O.app=null;O.unter=null}
   H.geraet.holen(()=>{if(O.offen)H.gross()});H.onWechsel&&H.onWechsel()};
-H.gross=function(){if(!O.offen)return;O.gross=true;H.geraet.nah(()=>{if(!O.offen||!O.gross)return;schirm.hidden=false;rahmen.hidden=false;setzeLage();anim='auf';zeichne()});H.onWechsel&&H.onWechsel()};
+H.gross=function(){if(!O.offen)return;O.gross=true;toastWeg();H.geraet.nah(()=>{if(!O.offen||!O.gross)return;schirm.hidden=false;rahmen.hidden=false;setzeLage();anim='auf';zeichne()});H.onWechsel&&H.onWechsel()};
 H.senken=function(){if(!O.offen)return;if(O.app&&H.apps[O.app].weg)H.apps[O.app].weg();if(O.ansicht==='app'&&O.app==='kamera'){O.ansicht='start';O.app=null}
   O.gross=false;schirm.hidden=true;rahmen.hidden=true;H.geraet.fern();if(O.klingelt)toast(O.klingelt.name+' ruft an …',true);H.onWechsel&&H.onWechsel()};
 H.zu=function(){if(!O.offen)return;if(O.app&&H.apps[O.app].weg)H.apps[O.app].weg();O.offen=false;O.gross=false;O.ansicht='sperre';O.app=null;O.stapel=[];
   if(O.klingelt){const a=O.klingelt;O.klingelt=null;klingelAus();H.apps.telefon.verpasst(a)}
   H.apps.telefon&&H.apps.telefon.auflegen();schirm.hidden=true;rahmen.hidden=true;H.geraet.weg();H.onWechsel&&H.onWechsel()};
-H.umschalten=()=>{if(O.offen)H.zu();else H.auf()};
+H.umschalten=()=>{if(O.offen&&!O.gross&&O.klingelt)H.gross();else if(O.offen)H.zu();else H.auf()};
 H.foto=opt=>H.apps.kamera.ausloesen(opt);
 // jedes Bild, nachdem die Welt gezeichnet ist (nur solange das Handy draußen ist)
 Object.defineProperty(H,'aktiv',{get:()=>!!(H.geraet&&H.geraet.aktiv)});
@@ -136,7 +136,7 @@ Q.onZeit(()=>{const jetzt=Q.absMin();
   S.akku=Math.max(8,87-Math.floor((jetzt%1440)/40));
   if(!O.offen)return;
   const st=Math.floor(jetzt/60),neueStunde=st!==stundeAlt;stundeAlt=st;
-  if(neuerModus||(neueStunde&&!O.klingelt))zeichne();else{status();const z=flaeche.querySelector('.hZeit');if(z)z.textContent=uhrText()}H.geraet&&H.geraet.schirmNeu()});
+  if(neuerModus||(neueStunde&&!O.klingelt&&(O.ansicht!=='app'||['wind','wetter','jagd'].includes(O.app))))zeichne();else{status();const z=flaeche.querySelector('.hZeit');if(z)z.textContent=uhrText()}H.geraet&&H.geraet.schirmNeu()});
 addEventListener('resize',()=>{if(O.offen&&O.gross)setzeLage();else H.geraet&&H.geraet.neuLage()});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/input|textarea|select/i.test(e.target.tagName||''))return;
   if(e.code==='KeyH'){e.preventDefault();H.umschalten()}else if(e.key==='Escape'&&O.offen){e.preventDefault();if(O.gross&&O.ansicht!=='sperre')zurueck();else H.zu()}});

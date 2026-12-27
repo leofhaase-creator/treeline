@@ -17,6 +17,7 @@ for(const [w,h] of [[844,390],[1180,820],[1440,900]]){const {b,p,fehler}=await s
   const pruef=async name=>{await W(350);const m=await E(messen);R.ansichten++;m.klein.forEach(x=>R.klein.add(name+': '+x));m.ueber.forEach(x=>R.ueber.add(name+': '+x));m.schrift.forEach(x=>R.schrift.add(name+': '+x));R.minK=Math.min(R.minK,m.minK);R.minS=Math.min(R.minS,m.minS)};
   const k=async s=>{await E(s=>{const e=document.querySelector(s);if(e)e.click()},s);await W(150)};
   await pruef('zu');
+  await E(()=>HANDY.meldung('Deine Lieferung ist da: 2× Mais, 5× Bauholz','bestellen'));await pruef('zu mit Meldung');await W(4600);
   await E(()=>HANDY.auf());await p.waitForFunction(()=>HANDY.geraet.lage==='nah',null,{timeout:90000});await pruef('sperre');await k('[data-h=entsperren]');await pruef('start');
   await E(()=>{HANDY.stand.korb={f_mais:2,holz:5};HANDY.apps.telefon.testNachricht();HANDY.apps.kameras.neuesBild()});
   const WEGE=[['wind',['[data-a=sitze]','[data-a=monat][data-n="1"]']],['wetter',['.hWTag[data-n="3"]']],['jagd',['[data-a=jahr]']],['kameras',['.hKam','.hFotoK']],['telefon',['[data-k=sms]','.hEintrag','[data-h=zurueck]','[data-k=verlauf]','[data-k=kontakte]','.hKontakt']],
@@ -27,6 +28,7 @@ for(const [w,h] of [[844,390],[1180,820],[1440,900]]){const {b,p,fehler}=await s
     for(let i=0;i<4&&await E(()=>HANDY.ui.ansicht!=='start');i++){if(await E(()=>!!document.querySelector('#handyUi [data-h=start]')))await k('#handyUi [data-h=start]');else await k('#handyUi [data-h=zurueck]')}
     if(await E(()=>HANDY.ui.ansicht!=='start'))R.ohneStart.push(app)}
   await E(()=>HANDY.apps.telefon.eingehend());await pruef('anruf');await k('[data-h=ablehnen]');
+  await E(()=>HANDY.senken());await W(1500);await E(()=>HANDY.meldung('Deine Lieferung ist da: 2× Mais, 5× Bauholz','bestellen'));await pruef('gesenkt mit Meldung');await E(()=>HANDY.gross());await p.waitForFunction(()=>HANDY.geraet.lage==='nah',null,{timeout:90000});await E(()=>HANDY.zeigeApp('wind'));await W(300);await pruef('groß');
   // Zeichenaufrufe und Dreiecke des Geräts (eigene Szene), Gerät ohne und mit Armen
   const info=await E(()=>{const d=HANDY.geraet.dbg(),R=WELT.renderer;R.info.autoReset=false;R.info.reset();HANDY.geraet.zeichnen();const a={aufrufe:R.info.render.calls,dreiecke:R.info.render.triangles};R.info.autoReset=true;return Object.assign(a,HANDY.geraet.dreiecke())});
   // Rechenzeit des Handys bei 4-fach gebremstem Prozessor (nur Skript: takt + zeichnen)

@@ -56,7 +56,7 @@ H.apps.kameras={neuesBild(){start();const k=KAMS[Math.floor(Q.r1('k'+S.kameras.n
   wisch(n){const u=H.ui.unter;if(!u||!u.bild)return false;const L=liste(u.kam),i=L.findIndex(b=>b.id===u.bild),j=i+n;if(j<0)return false;if(j<L.length){u.bild=L[j].id;H.neu()}return true}};
 // ====================== Telefon ======================
 const KONTAKTE={bauer:{name:'Bauer Petersen',info:'Hof am Feldweg',farbe:'#7a5a2c'},haendler:{name:'Wildhändler Jansen',info:'Haasenbrück',farbe:'#8a3f37'},
-  foerster:{name:'Försterin Brandt',info:'Forstamt',farbe:'#3f6b45'},werkstatt:{name:'Werkstatt Clausen',info:'Fahrzeuge',farbe:'#44607a'}};
+  foerster:{name:'Förster Brandt',info:'Forstamt',farbe:'#3f6b45'},werkstatt:{name:'Werkstatt Clausen',info:'Fahrzeuge',farbe:'#44607a'}};
 const PR=()=>REVIER_PREISE;
 if(S.wildlager==null)S.wildlager=[{art:'Rehbock',kg:18},{art:'Frischling',kg:22}];
 const termin=(typ,min,daten)=>{S.termine.push(Object.assign({typ,faellig:Q.absMin()+min},daten));H.sichern()};
@@ -66,7 +66,7 @@ const ende=['Danke, bis dann.',null];
 // Knoten: {text (Anrufer), antworten:[[meine Antwort, nächster Knoten|null, Wirkung]]}
 const DIALOG={
   bauer:{start:()=>({text:'Petersen. Moin! Was gibt’s?',antworten:[['Zieh mich aus dem Moor.','moor'],['Sind Sauen bei dir im Mais?','mais'],['Wollte nur Moin sagen.','tschuess']]}),
-    moor:()=>({text:'Schon wieder? Mit dem Trecker kostet das '+H.fmt(PR().bauer)+'.',antworten:S.geld>=PR().bauer?[['Abgemacht, komm.','moorJa'],['Das ist mir zu teuer.','tschuess']]:[['So viel habe ich nicht.','tschuess']]}),
+    moor:()=>({text:'Schon wieder? Mit dem Trecker kostet das '+H.fmt(PR().bauer)+'.',antworten:S.geld>=PR().bauer?[['Das ist mir zu teuer.','tschuess'],['Abgemacht, komm.','moorJa']]:[['So viel habe ich nicht.','tschuess']]}),
     moorJa:()=>{H.zahlen(PR().bauer);termin('bauer',45);return {text:'Bin in einer Dreiviertelstunde da. Rühr dich nicht.',antworten:[['Danke!',null]]}},
     mais:()=>({text:'Und ob. Die ganze Nordecke ist umgedreht. Setz dich abends an die Feldflur.',antworten:[['Ich kümmere mich.',null],['Mal sehen.',null]]}),
     tschuess:()=>({text:'Jo. Dann bis die Tage.',antworten:[['Tschüss.',null]]})},
@@ -79,7 +79,7 @@ const DIALOG={
     frei:()=>({text:'Im '+Q.MON[Q.zeit.monat-1]+' frei: '+Q.jagdzeiten().jetztFrei(Q.zeit.monat).join('; ')+'.',antworten:[['Und der Wind?','wind'],['Danke.',null]]}),
     wind:()=>({text:gute(),antworten:[['Danke.',null],['Und die Jagdzeiten?','frei']]})},
   werkstatt:{start:()=>({text:'Clausen, Werkstatt. Was ist kaputt?',antworten:[['Ein Reifen ist platt.','reifen'],['Meine Winde klemmt.','winde'],['Nichts, alles läuft.',null]]}),
-    reifen:()=>({text:'Neuer Reifen und Anfahrt: 260 $. In vier Stunden.',antworten:S.geld>=260?[['Machen Sie das.','reifenJa'],['Ich überlege noch.',null]]:[['Dafür reicht es nicht.',null]]}),
+    reifen:()=>({text:'Neuer Reifen und Anfahrt: 260 $. In vier Stunden.',antworten:S.geld>=260?[['Ich überlege noch.',null],['Machen Sie das.','reifenJa']]:[['Dafür reicht es nicht.',null]]}),
     reifenJa:()=>{H.zahlen(260);termin('werkstatt',240,{was:'Der Reifen ist gewechselt.'});return {text:'Alles klar, ich komme raus.',antworten:[ende]}},
     winde:()=>({text:'Winde schmieren und Seil prüfen: 90 $. In zwei Stunden.',antworten:S.geld>=90?[['Ja, bitte.','windeJa'],['Lieber später.',null]]:[['Später.',null]]}),
     windeJa:()=>{H.zahlen(90);termin('werkstatt',120,{was:'Die Winde läuft wieder.'});return {text:'Wird erledigt.',antworten:[ende]}}}};
@@ -93,8 +93,10 @@ function zeigeKnoten(k){gesperrtBis=performance.now()+600;G.blasen.push(['sie',k
   if(k.holen){if(S.wildlager.length){const n=S.wildlager.length,w=wert();S.wildlager=[];termin('abholen',600,{wert:w,anzahl:n})}else G.blasen.push(['sie','Ach, dein Kühlraum ist ja leer. Dann lasse ich es.'])}}
 function anrufen(von){H.apps.telefon.auflegen();G={von,blasen:[],antworten:[],baum:DIALOG[von],klingelt:true};H.unter({anruf:1});const g=G;uhrZeit=setTimeout(()=>{if(G!==g)return;g.klingelt=false;zeigeKnoten(g.baum.start());H.neu()},1100)}
 let gesperrtBis=0;
-function antworte(i){if(!G||G.klingelt||performance.now()<gesperrtBis)return;const [text,weiter]=G.antworten[i];G.blasen.push(['ich',text]);
-  if(!weiter){G.antworten=[];G.vorbei=true;H.neu();const g=G;uhrZeit=setTimeout(()=>{if(G===g){G=null;if(H.ui.app==='telefon'&&H.ui.unter&&H.ui.unter.anruf)H.zurueck()}},900);return}
+// jeder zu frühe Tipp verlängert die Sperre, damit Weitertippen nie etwas kauft
+const zuFrueh=()=>{const t=performance.now();if(t<gesperrtBis){gesperrtBis=t+600;return true}return false};
+function antworte(i){if(!G||G.klingelt||zuFrueh())return;const [text,weiter]=G.antworten[i];G.blasen.push(['ich',text]);
+  if(!weiter){G.antworten=[];G.vorbei=true;H.neu();const g=G;gesperrtBis=performance.now()+600;uhrZeit=setTimeout(()=>{if(G===g){G=null;gesperrtBis=performance.now()+900;if(H.ui.app==='telefon'&&H.ui.unter&&H.ui.unter.anruf)H.zurueck()}},900);return}
   const k=typeof G.baum[weiter]==='function'?G.baum[weiter]():G.baum[weiter];zeigeKnoten(k);H.sichern();H.neu()}
 let tab='kontakte';
 const wann=t=>{const a=Math.floor(t/1440);return (a===Q.heute()?'':Q.datum(a).tag+'. ')+Q.uhr(t)};
@@ -120,8 +122,8 @@ H.apps.telefon={imGespraech:()=>!!G&&!G.vorbei,auflegen(){clearTimeout(uhrZeit);
     else if(tab==='sms')h='<div class="hZeilen" data-scroll="sms">'+(S.nachrichten.length?S.nachrichten.slice().reverse().map(m=>'<button class="hEintrag'+(m.neu?' neu':'')+'" data-a="sms" data-id="'+m.id+'"><b>'+KONTAKTE[m.von].name+'</b><span>'+E(m.text)+'</span><small>'+wann(m.absMin)+'</small></button>').join(''):'<p class="hLeer">Noch keine Nachrichten.</p>')+'</div>';
     else h='<div class="hZeilen" data-scroll="anr">'+(S.anrufe.length?S.anrufe.slice(-20).reverse().map(a=>'<button class="hEintrag'+(a.verpasst?' verpasst':'')+'" data-a="ruf" data-k="'+a.von+'"><b>'+KONTAKTE[a.von].name+'</b><span>'+(a.verpasst?'verpasst – zum Zurückrufen tippen':a.ein?'angenommen':'angerufen')+'</span><small>'+wann(a.absMin)+'</small></button>').join(''):'<p class="hLeer">Noch keine Anrufe.</p>')+'</div>';
     return {titel:'Telefon',kopf,html:h}},
-  aktion(a,d){if(a==='tab'){tab=d.k;H.neu()}else if(a==='ruf'){S.anrufe.push({von:d.k,absMin:Q.absMin()});H.sichern();anrufen(d.k)}else if(a==='antwort')antworte(+d.i);
-    else if(a==='auflegen'){H.apps.telefon.auflegen();H.zurueck()}else if(a==='sms'){H.unter({sms:+d.id});H.sichern()}
+  aktion(a,d){if(a==='tab'){tab=d.k;H.neu()}else if(a==='ruf'){if(zuFrueh())return;S.anrufe.push({von:d.k,absMin:Q.absMin()});H.sichern();anrufen(d.k)}else if(a==='antwort')antworte(+d.i);
+    else if(a==='auflegen'){gesperrtBis=performance.now()+900;H.apps.telefon.auflegen();H.zurueck()}else if(a==='sms'){H.unter({sms:+d.id});H.sichern()}
     else if(a==='smsAntwort'){const m=S.nachrichten.find(x=>x.id===H.ui.unter.sms);m.antwort=m.antworten[+d.i];H.sichern();H.neu()}},
   zurueck(){const u=H.ui.unter;if(u&&u.anruf){H.apps.telefon.auflegen()}return false},weg(){H.apps.telefon.auflegen()}};
 // ====================== Bestellen ======================
