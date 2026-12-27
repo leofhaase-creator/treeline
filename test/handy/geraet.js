@@ -34,13 +34,15 @@ function gehaeuse(){const P=[],N=[],C=[];const col=new THREE.Color();
   return new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.05}))}
 // ---------- Bildschirm in der Hand (gezeichnet nur bei Änderung) ----------
 function zeichneSchirm(){M.dreck=false;const x=schirmC.getContext('2d'),D=H.sperrDaten(),n=D.nacht;
-  const g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,n?'#1c0806':'#27404a');g.addColorStop(1,n?'#0a0302':'#141d14');x.fillStyle=g;x.fillRect(0,0,720,360);
-  x.fillStyle=n?'rgba(150,50,35,.28)':'rgba(8,20,12,.55)';for(let i=0;i<19;i++){const px=i*40,h=60+((i*47)%70);x.beginPath();x.moveTo(px-34,360);x.lineTo(px,360-h);x.lineTo(px+34,360);x.fill()}
-  const f=n?'#d9705c':'#f4efe6';x.fillStyle=f;x.textAlign='left';x.textBaseline='alphabetic';
-  x.font='200 112px system-ui,sans-serif';x.fillText(D.uhr,40,150);x.font='500 25px system-ui,sans-serif';x.fillText(D.datum,46,192);
-  x.font='500 18px system-ui,sans-serif';x.textAlign='right';x.fillText('▂▄▆█'.slice(0,Math.max(1,D.empfang))+'   '+D.akku+' %',694,34);x.textAlign='left';
-  D.meld.forEach((t,i)=>{x.fillStyle=n?'rgba(120,40,30,.35)':'rgba(255,255,255,.13)';x.fillRect(380,60+i*74,310,60);x.fillStyle=f;x.font='500 19px system-ui,sans-serif';x.fillText(t.length>30?t.slice(0,29)+'…':t,394,97+i*74)});
-  x.fillRect(285,338,150,5);schirmT.needsUpdate=true}
+  const g=x.createLinearGradient(0,0,60,360);g.addColorStop(0,n?'#1c0806':'#1f2a20');g.addColorStop(1,n?'#0b0302':'#141a14');x.fillStyle=g;x.fillRect(0,0,720,360);
+  x.fillStyle=n?'rgba(150,50,35,.16)':'rgba(120,160,110,.10)';for(let i=0;i<19;i++){const px=i*40,h=46+((i*47)%58);x.beginPath();x.moveTo(px-30,360);x.lineTo(px,360-h);x.lineTo(px+30,360);x.fill()}
+  const f=n?'#e08070':'#f4efe6';x.fillStyle=f;x.textAlign='left';x.textBaseline='alphabetic';
+  x.font='600 15px system-ui,sans-serif';x.fillText(D.uhr,20,19);x.textAlign='right';x.fillText('▂▄▆█'.slice(0,Math.max(1,D.empfang))+'   '+D.akku+' %',700,19);x.textAlign='left';
+  x.font='200 104px system-ui,sans-serif';x.fillText(D.uhr,22,186);x.font='500 19px system-ui,sans-serif';x.fillText(D.datum,24,224);
+  x.fillStyle=n?'rgba(200,60,40,.13)':'rgba(255,244,226,.085)';x.fillRect(24,244,240,46);x.fillStyle=f;x.textAlign='center';x.font='500 16px system-ui,sans-serif';x.fillText('Entsperren',144,273);x.textAlign='left';
+  if(!D.meld.length){x.fillStyle=n?'#b0685a':'#c4beb0';x.textAlign='center';x.fillText('Keine Meldungen',536,196);x.textAlign='left'}
+  D.meld.forEach((t,i)=>{const y=196-D.meld.length*32+i*64;x.fillStyle=n?'rgba(200,60,40,.13)':'rgba(255,244,226,.085)';x.fillRect(372,y,326,58);x.fillStyle=f;x.font='500 15px system-ui,sans-serif';x.fillText(t.length>40?t.slice(0,39)+'…':t,386,y+35)});
+  schirmT.needsUpdate=true}
 function glasBild(){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,256,128);
   const g=x.createLinearGradient(0,0,256,128);g.addColorStop(0,'#000');g.addColorStop(.28,'#000');g.addColorStop(.40,'#6f7f8c');g.addColorStop(.47,'#111');g.addColorStop(.52,'#39434c');g.addColorStop(.58,'#000');g.addColorStop(1,'#1a2228');x.fillStyle=g;x.fillRect(0,0,256,128);
   return new THREE.CanvasTexture(c)}
@@ -64,7 +66,7 @@ function zerlege(m){const p=V(0,0,0),q=QU(),s=V(0,0,0);m.decompose(p,q,s);return
 // im Gehäuse? (mit Zuschlag r für die Fingerdicke)
 const drin=(p,r)=>Math.abs(p.x)<HALB[0]+r&&Math.abs(p.y)<HALB[1]+r&&Math.abs(p.z)<HALB[2]+r;
 // Finger außer dem Daumen bleiben hinter dem Gerät: nichts davon darf vor die Bildschirm-Ebene
-const vorne=p=>p.z>.2||drin(p,.85);
+const vorne=p=>(p.y>-5.4&&p.z>.2)||p.z>2.2||drin(p,.85);
 function rahmenQ(f,n){const z=n.clone().normalize(),y=f.clone().addScaledVector(z,-f.dot(z)).normalize(),x=y.clone().cross(z);return QU().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
 // Pose einer Seite: W = Welt-Matrizen der Knochen (Raum des Geräts in cm)
 function handPose(s,ziel){const A=arme,i=n=>A.idx(s+'_'+n),bp=n=>pos(A.bind[i(n)]);
@@ -96,21 +98,24 @@ function handPose(s,ziel){const A=arme,i=n=>A.idx(s+'_'+n),bp=n=>pos(A.bind[i(n)
     const q=QU().setFromUnitVectors(a,b);q.slerp(QU(),1-.45);const vorher=ks.map(k=>A.welt[k].clone());dreh(ks,j,q);
     let stoss=false;for(let k=j+1;k<4;k++){const u=pos(A.welt[ks[k-1]]),v=pos(A.welt[ks[k]]);if(drin(v,.6)||drin(u.lerp(v,.5),.7))stoss=true}if(stoss)ks.forEach((k,x)=>A.welt[k].copy(vorher[x]))}}
 const ZIEL={
-  R:{hand:V(11.2,-7.6,-4.3),f:V(-.82,.55,.02),n:V(-.05,0,1),ellbogen:V(30,-26,2),daumen:V(9.1,-1.6,1.9),max:20},
-  L:{hand:V(-11.2,-7.6,-4.3),f:V(.82,.55,.02),n:V(.05,0,1),ellbogen:V(-30,-26,2),daumen:V(-9.1,-1.6,1.9),max:20}};
+  R:{hand:V(11.2,-6.5,-4.2),f:V(-.82,.55,.02),n:V(-.05,0,1),ellbogen:V(30,-26,2),daumen:V(9.1,-1.6,1.9),max:20},
+  L:{hand:V(-11.2,-6.5,-4.2),f:V(.82,.55,.02),n:V(.05,0,1),ellbogen:V(-30,-26,2),daumen:V(-9.1,-1.6,1.9),max:20}};
 const LOKAL={};
 function haltung(){handPose('R',ZIEL.R);handPose('L',ZIEL.L);const A=arme;
   // Welt-Matrizen in lokale Knochenwerte umrechnen (Eltern zuerst)
   A.welt.length=A.bones.length;
   A.parent.forEach((p,k)=>{const m=p<0?A.welt[k].clone():A.welt[p].clone().invert().multiply(A.welt[k]);m.decompose(A.bones[k].position,A.bones[k].quaternion,A.bones[k].scale)});
-  for(const s of ['L','R']){const k=A.idx(s+'_arm');LOKAL[s]={k,p:A.bones[k].position.clone()}}}
+  for(const s of ['L','R']){const k=A.idx(s+'_arm');LOKAL[s]={k,p:A.bones[k].position.clone(),s:A.bones[k].scale.clone()}}}
 // linke Hand kommt erst dazu, wenn das Gerät näher kommt
-function linke(f){if(!arme||!LOKAL.L)return;M.lh=f;const b=arme.bones[LOKAL.L.k],par=arme.parent[LOKAL.L.k],v=V(-14,-24,4).multiplyScalar(1-f);
+function linke(f){if(!arme||!LOKAL.L)return;M.lh=f;const b=arme.bones[LOKAL.L.k],par=arme.parent[LOKAL.L.k];
+  b.scale.copy(LOKAL.L.s).multiplyScalar(f<.02?1e-4:1);
+  // Versatz im Raum der Kamera (nach unten links), damit die Hand nie von oben ins Bild dreht
+  const v=V(-16,-30,6).multiplyScalar(1-f).applyQuaternion(dev.quaternion.clone().invert());
   if(par>=0){const m=new THREE.Matrix4().extractRotation(arme.welt[par]).invert();v.applyMatrix4(m).divideScalar(zerlege(arme.welt[par]).s.x)}
   b.position.copy(LOKAL.L.p).add(v)}
 // ---------- Lagen (Raum der Geräte-Kamera, Meter) ----------
 const pose=(x,y,z,rx,ry,rz)=>({p:V(x,y,z),q:QU().setFromEuler(new THREE.Euler(rx,ry,rz))});
-const TASCHE=()=>pose(.19,-.33,-.30,.9,-.9,-1.35);
+const TASCHE=()=>pose(.24,-.34,-.34,.55,-.45,.55);
 const HALTEN=()=>pose(.035*Math.min(1.6,cam.aspect)/1.4,-.036,-.345,-.20,-.16,.035);
 function NAH(){const L=H.lage(),t=Math.tan(cam.fov/2*G),d=.150*innerHeight/(2*t*L.w),dy=-((L.t+L.h/2)-innerHeight/2)/innerHeight*2*d*t,dx=((L.l+L.w/2)-innerWidth/2)/innerHeight*2*d*t;
   return pose(dx,dy,-d-.0078,0,0,0)}

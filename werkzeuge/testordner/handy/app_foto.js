@@ -31,9 +31,9 @@ function fotoCam(aspekt){const h=H.host,w=h.camera;if(!cam)cam=new THREE.Perspec
   if(K.selbst){const d=V(0,0,0);w.getWorldDirection(d);d.y=0;d.normalize();cam.position.copy(w.position).addScaledVector(d,1.45);cam.position.y+=.05;cam.lookAt(w.position.x,w.position.y-.22,w.position.z)}
   cam.updateProjectionMatrix();cam.updateMatrixWorld(true);return cam}
 function szeneBild(aspekt){const h=H.host;figur=figur||Q.welt.ich();if(figur){figur.visible=K.selbst;if(K.selbst){const w=h.camera,d=V(0,0,0);w.getWorldDirection(d);figur.position.set(w.position.x,w.position.y,w.position.z);figur.rotation.y=Math.atan2(d.x,d.z)}}
-  const c=fotoCam(aspekt);h.renderer.render(h.scene,c);if(figur)figur.visible=false;return c}
+  const c=fotoCam(aspekt);const zurueck=Q.welt.belichten();h.renderer.render(h.scene,c);zurueck();if(figur)figur.visible=false;return c}
 function sucher(){const u=H.ui;if(!u.offen||!u.gross||u.ansicht!=='app'||u.app!=='kamera'||u.klingelt)return;
-  const L=H.lage(),f=feld(),r=H.host.renderer,x=L.l+f.x*L.s,y=L.t+f.y*L.s,w=f.w*L.s,h=f.h*L.s,yu=innerHeight-y-h;
+  const L=H.lage(),f=feld(),r=H.host.renderer,x=Math.floor(L.l+f.x*L.s)-1,y=Math.floor(L.t+f.y*L.s)-1,w=Math.ceil(f.w*L.s)+2,h=Math.ceil(f.h*L.s)+2,yu=innerHeight-y-h;
   r.setScissorTest(true);r.setScissor(x,yu,w,h);r.setViewport(x,yu,w,h);r.clear();szeneBild(f.w/f.h);r.setScissorTest(false);r.setViewport(0,0,innerWidth,innerHeight)}
 // ---------- Was ist wirklich drauf? ----------
 function pruefe(c){const out=[],ort=c.position;

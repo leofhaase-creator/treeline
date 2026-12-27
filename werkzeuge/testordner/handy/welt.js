@@ -37,6 +37,15 @@ function sitzBauen(){const m=new THREE.MeshLambertMaterial({color:0x7a5c3c}),d=n
   for(const x of [-.8,.8])for(const zz of [-.8,.8])k(.09,1.4,.09,x,4.6,zz,d);for(let i=0;i<9;i++)k(.6,.05,.08,0,.35+i*.32,1.05+(8-i)*.04);
   hochsitz.position.set(SITZ.x,0,SITZ.z);scene.add(hochsitz)}
 wald();buesche();gras();sitzBauen();
+// Erkennungszeichen an den vier Kamera-Standorten: Eiche, Suhle, Salzlecke, Feldzaun mit Korn
+function orte(){const m=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+  const t=(g,mt,x,y,zz,ry)=>{const q=new THREE.Mesh(g,mt);q.position.set(x,y,zz);if(ry)q.rotation.y=ry;scene.add(q);return q};
+  const eiche=m(0x6a5038);t(new THREE.CylinderGeometry(.42,.6,4,10),eiche,-25.5,2,-23.5);for(const [x,y,zz,r] of [[-25.5,4.8,-23.5,2],[-24.4,4.2,-22.4,1.3],[-26.6,4.4,-24.8,1.4]])t(new THREE.IcosahedronGeometry(r,1),m(0x5a6a24),x,y,zz);
+  t(new THREE.CircleGeometry(2.6,22),m(0x3a2b1c),23.4,.012,-38.4).rotation.x=-Math.PI/2;t(new THREE.CircleGeometry(1.4,18),m(0x55606a),23.8,.02,-38.6).rotation.x=-Math.PI/2;
+  t(new THREE.CylinderGeometry(.09,.11,1.1,8),m(0x8a6a48),-22.6,.55,15.4);t(new THREE.BoxGeometry(.22,.2,.22),m(0x9a8578),-22.6,1.2,15.4,.4);
+  for(let i=0;i<9;i++){const x=25.5+i*.05,zz=15+i*1.3;t(new THREE.CylinderGeometry(.06,.07,1.1,6),eiche,x,.55,zz);if(i<8){t(new THREE.BoxGeometry(.05,.07,1.3),eiche,x,.9,zz+.65);t(new THREE.BoxGeometry(.05,.07,1.3),eiche,x,.55,zz+.65)}}
+  const halm=new THREE.ConeGeometry(.05,.75,4),korn=new THREE.InstancedMesh(halm,m(0xc9a94e),600),o=new THREE.Object3D();for(let i=0;i<600;i++){o.position.set(26.2+z()*4,.35,14+z()*12);o.updateMatrix();korn.setMatrixAt(i,o.matrix)}scene.add(korn)}
+orte();
 // ---------- Wild ----------
 const wild=[];
 const PLAETZE=[['hirsch',-5,-16,1.9],['rehbock',5,12,-1.3],['ricke',-7,1,.9],['kitz',-5.6,.2,1.4],['alttier',9,-34,-1.9],['fuchs',9,-3,2.6],['bache',-17,-18,1.2],['frischling',-15.4,-16.6,2.2],['frischling',-16,-20,.6]];
@@ -98,6 +107,8 @@ function kamerabild(b,nacht){if(!wild.length)return null;const r=Q.zufall('kb'+b
     if(nacht){const v=(xx/KW-.5)**2+(y/KH-.5)**2,g=kl((R*.35+Gr*.5+B*.15)*1.35*(1.1-v*1.7)+(r()-.5)*22+8,0,255);R=Gr=B=g}
     o[j]=R;o[j+1]=Gr;o[j+2]=B;o[j+3]=255}
   x.putImageData(img,0,0);return c.toDataURL('image/jpeg',.82)}
-Object.assign(Q.welt,{wild:()=>wild,sicht,empfang,ort:()=>({x:PL.x,z:PL.z,aufSitz:PL.sitz}),umsehen,licht:()=>(licht(),L),ich,kamerabild});
+// Die Handykamera hellt dunkle Szenen auf (Sucher und Foto gleich)
+function belichten(){if(L.hell>.6)return ()=>{};const h=himmel.intensity,s=sonne.intensity,f=scene.fog.far;himmel.intensity=h+(1-L.hell)*.75;sonne.intensity=s+(1-L.hell)*.25;return ()=>{himmel.intensity=h;sonne.intensity=s;scene.fog.far=f}}
+Object.assign(Q.welt,{belichten,wild:()=>wild,sicht,empfang,ort:()=>({x:PL.x,z:PL.z,aufSitz:PL.sitz}),umsehen,licht:()=>(licht(),L),ich,kamerabild});
 return {renderer,scene,camera,PL,SITZ,G,taste,takt,umsehen,aufbaumen,nahSitz,wildHolen,wild,licht};
 })();

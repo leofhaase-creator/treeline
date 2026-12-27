@@ -17,7 +17,7 @@ function kalender(){const heute=Q.heute(),M=monatAb(wm);if(wahl==null||wahl<M.a|
   const leer=['Mo','Di','Mi','Do','Fr','Sa','So'].indexOf(Q.wochentag(M.a));
   let z='';for(let i=0;i<leer;i++)z+='<span></span>';
   for(let t=1;t<=M.len;t++){const a=M.a+t-1,v=Q.windVorhersage(a),alt=a<heute;
-    z+='<button class="hTagZelle'+(a===heute?' heute':'')+(a===wahl?' an':'')+(alt?' alt':'')+'" data-a="tag" data-t="'+a+'"><span>'+t+'<i>'+Math.round(v.staerke)+'</i></span><span>'+bild(v,22)+(alt?'':'<small>'+v.sicher+'%</small>')+'</span></button>'}
+    z+='<button class="hTagZelle'+(a===heute?' heute':'')+(a===wahl?' an':'')+(alt?' alt':'')+'" data-a="tag" data-t="'+a+'"><span>'+t+'<i>'+Math.round(v.staerke)+'m/s</i></span><span>'+bild(v,22)+(alt?'':'<small>'+v.sicher+'%</small>')+'</span></button>'}
   const v=Q.windVorhersage(wahl);
   const sitze=Q.sitze().map(s=>{const u=Q.sitzUrteil(s,v.grad);return '<li><span>'+s.name+'</span><b class="'+klasse[u]+(v.sicher<55&&v.abstand>0?' vage':'')+'">'+u+(v.sicher<55&&v.abstand>0?' ?':'')+'</b></li>'}).join('');
   return '<div class="hWind"><div class="hKal"><div class="hWt">'+['Mo','Di','Mi','Do','Fr','Sa','So'].map(t=>'<span>'+t+'</span>').join('')+'</div><div class="hMonat">'+z+'</div></div>'+
@@ -37,7 +37,9 @@ H.apps.wind={zeige(){const a=monatAb(0),b=monatAb(1);
 let wt=0;const ARTNAME={sonne:'Sonnig',wolken:'Bewölkt',regen:'Regen',schnee:'Schneefall',nebel:'Nebel'};
 const symbol=(art,dunkel)=>I(art==='sonne'&&dunkel?'mond':art);
 H.apps.wetter={zeige(){const heute=Q.heute(),a=heute+wt,w=Q.wetter(a),jetzt=Math.floor(Q.zeit.min/60),v=Q.windVorhersage(a),std=wt===0?w.stunden[jetzt]:w.stunden[12];
-  const stunden=w.stunden.slice(wt===0?jetzt:0).map((s,i)=>'<div class="hStd"><span>'+(wt===0&&i===0?'jetzt':String(s.h).padStart(2,'0')+' Uhr')+'</span>'+symbol(s.art,s.dunkel)+'<b>'+s.t+'°</b><small>'+s.regen+' %</small></div>').join('');
+  // heute: die nächsten 24 Stunden, auch über Mitternacht
+  const reihe=wt===0?w.stunden.slice(jetzt).concat(Q.wetter(a+1).stunden.slice(0,jetzt)):w.stunden;
+  const stunden=reihe.map((s,i)=>'<div class="hStd"><span>'+(wt===0&&i===0?'jetzt':String(s.h).padStart(2,'0')+' Uhr')+'</span>'+symbol(s.art,s.dunkel)+'<b>'+s.t+'°</b><small>'+s.regen+' %</small></div>').join('');
   const tage=[0,1,2,3,4,5,6,7].map(n=>{const d=Q.wetter(heute+n);return '<button class="hWTag'+(n===wt?' an':'')+'" data-a="tag" data-n="'+n+'"><span>'+(n===0?'Heute':Q.wochentag(heute+n)+' '+Q.datum(heute+n).tag+'.')+'</span>'+symbol(d.art)+'<b>'+d.tmax+'° <i>'+d.tmin+'°</i></b><small>'+d.regen+' %</small></button>'}).join('');
   return {titel:'Wetter',kopf:'<span class="hInfo">'+(wt===0?'Heute':Q.datumText(a,true))+'</span>',html:'<div class="hWetter"><div class="hJetzt">'+symbol(std.art,std.dunkel)+'<strong>'+std.t+'°</strong><div><b>'+ARTNAME[w.art]+', '+w.tmin+' bis '+w.tmax+'°</b><span>Regenrisiko '+w.regen+' % · Nebel: '+w.nebel+' · Schnee: '+w.schnee+'</span></div>'+
     '<div class="hSonne"><span>Sonne '+Q.uhr(w.auf)+' – '+Q.uhr(w.unter)+'</span><span>Mond: '+w.mond.name+', '+w.mond.hell+' % hell</span><span>Wind aus '+Q.windName(v.grad)+', '+komma(v.staerke)+' m/s</span></div></div>'+

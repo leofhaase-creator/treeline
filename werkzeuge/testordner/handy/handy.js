@@ -76,7 +76,7 @@ function klick(e){const t=e.target.closest('[data-h],[data-a]');if(!t||t.disable
   if(t.dataset.a!=null&&O.ansicht==='app'){const a=H.apps[O.app];a.aktion&&a.aktion(t.dataset.a,t.dataset,t);return}
   if(h==='entsperren')geh('start');else if(h==='sperren')geh('sperre',null,null,'rueck');else if(h==='zurueck')zurueck();else if(h==='start'){O.stapel=[];geh('start',null,null,'rueck')}
   else if(h==='app')H.zeigeApp(t.dataset.k);
-  else if(h==='meld'){const m=S.meldungen.find(m=>m.id==t.dataset.id);if(m){m.neu=false;sichern();if(APPS.some(a=>a[0]===m.app))H.zeigeApp(m.app);else geh('start')}}
+  else if(h==='meld'){const m=S.meldungen.find(m=>m.id==t.dataset.id);if(m){m.neu=false;sichern();if(APPS.some(a=>a[0]===m.app)){H.zeigeApp(m.app);if(m.ziel)H.unter(typeof m.ziel==='object'?Object.assign({},m.ziel):m.ziel)}else geh('start')}}
   else if(h==='nacht'){S.nacht={auto:'an',an:'aus',aus:'auto'}[S.nacht];sichern();zeichne()}
   else if(h==='zu')H.zu();else if(h==='senken')H.senken();
   else if(h==='annehmen'){const a=O.klingelt;O.klingelt=null;klingelAus();H.apps.telefon.annehmen(a)}
@@ -93,7 +93,7 @@ function wischen(el){let p=null;
 function toast(text,wichtig){if(!toastEl){toastEl=document.createElement('button');toastEl.id='handyToast';toastEl.onclick=()=>H.auf();document.body.appendChild(toastEl)}
   toastEl.innerHTML=I('telefon')+'<span>'+H.esc(text)+'</span><b>Handy öffnen (H)</b>';toastEl.classList.add('an');clearTimeout(toastEl.t);if(!wichtig)toastEl.t=setTimeout(()=>toastEl.classList.remove('an'),4200)}
 const toastWeg=()=>toastEl&&toastEl.classList.remove('an');
-H.meldung=function(text,app){const m={id:S.nr++,text:String(text),app:app||'',absMin:Q.absMin(),neu:true};S.meldungen.push(m);if(S.meldungen.length>30)S.meldungen.shift();sichern();
+H.meldung=function(text,app,ziel){const m={id:S.nr++,ziel:ziel||null,text:String(text),app:app||'',absMin:Q.absMin(),neu:true};S.meldungen.push(m);if(S.meldungen.length>30)S.meldungen.shift();sichern();
   if(!O.offen||!O.gross)toast(appName(m.app)+': '+m.text);
   if(O.offen){if(O.ansicht==='app'&&O.app===m.app){m.neu=false;zeichne()}else if(O.ansicht!=='app')zeichne();else banner(m)}
   H.geraet&&H.geraet.schirmNeu();return m.id};
@@ -140,6 +140,6 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/inp
   if(e.code==='KeyH'){e.preventDefault();H.umschalten()}else if(e.key==='Escape'&&O.offen){e.preventDefault();if(O.gross&&O.ansicht!=='sperre')zurueck();else H.zu()}});
 addEventListener('pagehide',sichern);
 // Daten fürs gezeichnete Sperrbild in der Hand
-H.sperrDaten=()=>({uhr:uhrText(),datum:Q.datumText(Q.heute(),true)+' · Jahr '+Q.zeit.jahr,meld:S.meldungen.slice(-3).reverse().map(m=>appName(m.app)+': '+m.text),nacht:nachtAn(),akku:S.akku,empfang:Q.welt.empfang()});
+H.sperrDaten=()=>({uhr:uhrText(),datum:Q.datumText(Q.heute(),true)+' · Jahr '+Q.zeit.jahr,meld:S.meldungen.slice(-4).reverse().map(m=>appName(m.app)+': '+m.text),nacht:nachtAn(),akku:S.akku,empfang:Q.welt.empfang()});
 H.zuruecksetzen=()=>{Object.assign(S,neuerStand());sichern()};
 })();

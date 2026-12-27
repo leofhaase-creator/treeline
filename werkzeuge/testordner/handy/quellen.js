@@ -85,7 +85,7 @@ function speichern(o){try{o.zeit=Z;localStorage.setItem(SPEICHER,JSON.stringify(
 // ---------- Umgebung: trägt die Testseite (später das Spiel) ein ----------
 // wild(): [{art,name,punkte:[THREE.Vector3],kern:THREE.Vector3,r}], sicht(von,nach,ausser): true = freie Sicht,
 // empfang(): 0…4 Balken, ort(): {x,z,aufSitz}, umsehen(dx,dy), licht(): {hell 0…1, farbe}, ich(): Object3D (Platzhalter fürs Selbstbild)
-const welt={wild:()=>[],sicht:()=>true,empfang:()=>4,ort:()=>({x:0,z:0,aufSitz:false}),umsehen:()=>{},licht:()=>({hell:1,farbe:0xffffff}),ich:()=>null};
+const welt={wild:()=>[],sicht:()=>true,empfang:()=>4,ort:()=>({x:0,z:0,aufSitz:false}),umsehen:()=>{},licht:()=>({hell:1,farbe:0xffffff}),ich:()=>null,belichten:()=>()=>{}};
 return {G,MON,TAGE,get zeit(){return Z},setzeZeit,weiter,onZeit:f=>horcher.push(f),abs,datum,heute,absMin,wochentag,datumText,uhr,zufall,r1,
   sonne,mond,sitze,windName,windWahr,windVorhersage,sitzUrteil,wetter,temperatur,artikel,laden,speichern,welt,jagdzeiten:()=>JZ};
 })();

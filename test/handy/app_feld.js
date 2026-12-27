@@ -16,16 +16,17 @@ function neuesBild(kam,absMin,leise){const K=S.kameras,k=KAMS.find(c=>c.id===kam
   if(anz>1)arten.push(art==='hirsch'?'alttier':art==='bache'?'frischling':art==='ricke'?'kitz':art);
   const a=Math.floor(absMin/1440),min=Math.floor(absMin-a*1440);
   const b={id:nr,kam,arten,abs:a,min,temp:Q.temperatur(a,min),seed:nr*977+13,neu:!leise};K.bilder.push(b);if(K.bilder.length>48)K.bilder.shift();
-  if(!leise){H.meldung('Neues Bild: '+k.name+' – '+ARTNAME[art],'kameras')}H.sichern();return b}
+  if(!leise){H.meldung('Neues Bild: '+k.name+' – '+ARTNAME[art],'kameras',{kam,bild:b.id})}H.sichern();return b}
 function start(){if(S.kameras&&S.kameras.bilder)return;S.kameras={nr:1,bilder:[],naechst:Q.absMin()+180};
   const jetzt=Q.absMin(),zeiten=[5*60+12,13*60+40,20*60+55,23*60+31,6*60+48,17*60+5];const L=[];
-  for(let n=0;n<20;n++){const tag=Math.floor(jetzt/1440)-Math.floor((19-n)/5)-1;L.push([KAMS[n%4].id,tag*1440+zeiten[(n*5+n%3)%6]+(n*7)%23])}
+  for(let n=0;n<20;n++){const tag=Math.floor(jetzt/1440)-Math.floor((19-n)/5)-1;L.push([KAMS[(n+Math.floor(n/4))%4].id,tag*1440+zeiten[n%6]+(n*7)%23])}
   L.sort((a,b)=>a[1]-b[1]);for(const [k,t] of L)neuesBild(k,t,true);H.sichern()}
 const nacht=b=>{const s=Q.sonne(Q.datum(b.abs).monat);return b.min<s.auf-20||b.min>s.unter+20};
 const CACHE=new Map();
 function bildUrl(b){const k=b.id+':'+b.seed;if(CACHE.has(k))return CACHE.get(k);const u=Q.welt.kamerabild?Q.welt.kamerabild(b,nacht(b),Q.datum(b.abs).monat):null;if(u)CACHE.set(k,u);return u}
 H.kameraBild=bildUrl;
-const titel=b=>b.arten.map(a=>ARTNAME[a]).join(' und ');
+const MEHR={hirsch:'Rothirsche',alttier:'Alttiere',kalb:'Kälber',rehbock:'Rehböcke',ricke:'Ricken',kitz:'Kitze',keiler:'Keiler',bache:'Bachen',ueberl:'Überläufer',frischling:'Frischlinge',fuchs:'Füchse'};
+const titel=b=>b.arten.length>1&&b.arten[0]===b.arten[1]?b.arten.length+' '+MEHR[b.arten[0]]:b.arten.map(a=>ARTNAME[a]).join(' und ');
 const zeit=b=>Q.datumText(b.abs)+' · '+Q.uhr(b.min)+' · '+b.temp+' °C';
 const akku=k=>Math.max(5,k.akku-Math.floor((S.kameras.bilder.filter(b=>b.kam===k.id).length-5)*1));
 const akkuBild=n=>'<span class="hBat'+(n<25?' leer':'')+'"><i style="width:'+n+'%"></i></span> '+n+' %';
@@ -59,7 +60,7 @@ const KONTAKTE={bauer:{name:'Bauer Petersen',info:'Hof am Feldweg',farbe:'#7a5a2
 const PR=()=>REVIER_PREISE;
 if(S.wildlager==null)S.wildlager=[{art:'Rehbock',kg:18},{art:'Frischling',kg:22}];
 const termin=(typ,min,daten)=>{S.termine.push(Object.assign({typ,faellig:Q.absMin()+min},daten));H.sichern()};
-const nachricht=(von,text,antworten,anruf)=>{S.nachrichten.push({id:S.nr++,von,text,antworten:antworten||null,absMin:Q.absMin(),neu:true});if(S.nachrichten.length>30)S.nachrichten.shift();H.sichern();H.meldung(KONTAKTE[von].name+': '+text,'telefon')};
+const nachricht=(von,text,antworten,anruf)=>{S.nachrichten.push({id:S.nr++,von,text,antworten:antworten||null,absMin:Q.absMin(),neu:true});if(S.nachrichten.length>30)S.nachrichten.shift();H.sichern();H.meldung(KONTAKTE[von].name+': '+text,'telefon',{sms:S.nachrichten[S.nachrichten.length-1].id})};
 const gute=()=>{const v=Q.windVorhersage(Q.heute());const L=Q.sitze().filter(s=>Q.sitzUrteil(s,v.grad)==='gut').map(s=>s.name);return 'Wind aus '+Q.windName(v.grad)+'. Gut sitzt du heute: '+(L.slice(0,3).join(', ')||'nirgends richtig')+'.'};
 const ende=['Danke, bis dann.',null];
 // Knoten: {text (Anrufer), antworten:[[meine Antwort, nächster Knoten|null, Wirkung]]}
@@ -97,7 +98,7 @@ function antworte(i){if(!G||G.klingelt)return;const [text,weiter]=G.antworten[i]
 let tab='kontakte';
 const wann=t=>{const a=Math.floor(t/1440);return (a===Q.heute()?'':Q.datum(a).tag+'. ')+Q.uhr(t)};
 H.apps.telefon={imGespraech:()=>!!G&&!G.vorbei,auflegen(){clearTimeout(uhrZeit);G=null},
-  annehmen(a){H.apps.telefon.auflegen();G={von:a.von,blasen:[],antworten:[],baum:a,klingelt:false};zeigeKnoten(a.start);H.ui.stapel=[null];H.ui.ansicht='app';H.ui.app='telefon';H.ui.unter={anruf:1};H.neu()},
+  annehmen(a){H.apps.telefon.auflegen();S.anrufe.push({von:a.von,absMin:Q.absMin(),ein:true});H.sichern();G={von:a.von,blasen:[],antworten:[],baum:a,klingelt:false};zeigeKnoten(a.start);H.ui.stapel=[null];H.ui.ansicht='app';H.ui.app='telefon';H.ui.unter={anruf:1};H.neu()},
   verpasst(a){S.anrufe.push({von:a.von,absMin:Q.absMin(),verpasst:true});H.sichern();H.meldung('Verpasster Anruf: '+a.name,'telefon')},
   eingehend(){const n=S.eingehNr||0;S.eingehNr=n+1;const e=EINGEHEND[n%EINGEHEND.length];H.klingeln(Object.assign({name:KONTAKTE[e.von].name},e))},
   zeit(t){const rest=[],faellig=[];for(const x of S.termine)(x.faellig<=t?faellig:rest).push(x);if(!faellig.length)return;S.termine=rest;
@@ -128,7 +129,7 @@ function forts(b,t){const p=b.da?1:Math.max(0,Math.min(1,(t-b.bestellt)/(b.faell
   return {p:Math.round(p*100),text:b.da?'Angekommen · liegt am Hof':(p<.25?'Wird gepackt':'Unterwegs')+' · noch '+Math.floor(rest/60)+' Std. '+Math.round(rest%60)+' Min. (Spielzeit)'}}
 const korbListe=()=>ART.filter(a=>S.korb[a.id]).map(a=>({a,n:S.korb[a.id]}));
 const summe=()=>korbListe().reduce((s,p)=>s+p.a.preis*p.n,0),dauer=()=>korbListe().reduce((s,p)=>Math.max(s,p.a.std),0);
-function ankommen(b){b.da=true;H.meldung('Lieferung Nr. '+b.id+' ist angekommen: '+b.text,'bestellen')}
+function ankommen(b){b.da=true;H.meldung('Lieferung Nr. '+b.id+' ist angekommen: '+b.text,'bestellen','weg')}
 H.apps.bestellen={
   zeit(t){let neu=false;for(const b of S.bestellungen)if(!b.da&&b.faellig<=t){ankommen(b);neu=true}if(neu)H.sichern();else if(H.ui.app==='bestellen'&&H.ui.unter==='weg')for(const b of S.bestellungen){const e=!b.da&&document.querySelector('.hLief[data-n="'+b.id+'"]');if(!e)continue;const f=forts(b,t);e.querySelector('.hFort i').style.width=f.p+'%';e.querySelector('small').textContent=f.text}},
   kommtAn(){const b=S.bestellungen.filter(b=>!b.da).sort((a,b)=>a.faellig-b.faellig)[0];if(!b)return false;b.faellig=Q.absMin();ankommen(b);H.sichern();if(H.ui.app==='bestellen')H.neu();return true},
