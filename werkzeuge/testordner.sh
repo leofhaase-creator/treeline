@@ -20,6 +20,8 @@ for ziel,marke,quelle in [('test/js/revier/revier_grafik.js','// (Test-Einschub 
     s=open(ziel,encoding='utf-8').read();assert marke in s,ziel
     open(ziel,'w',encoding='utf-8').write(s.replace(marke,open('werkzeuge/testordner/'+quelle,encoding='utf-8').read(),1))
 PY
+# Alter Ort für Testseiten anderer Aufträge (test/laster/ lädt test/js/haltung.js)
+cp js/haltung/haltung.js test/js/haltung.js
 rm -rf test/app && cp -r $W/app test/app
 SHIM='<base href="../"><script>window.TL_TESTORDNER=true;window.TL_BASIS="test/";window.TL_REVIER=/[?&]revier=1(&|$)/.test(location.search);try{if(!window.TL_REVIER&&window.parent!==window&&window.parent.TL_REVIER)window.TL_REVIER=true}catch(e){}window.TL_ZIEL=window.TL_REVIER?null:(/[?&]modus=(frei|story)(&|$)/.exec(location.search)||[])[1]||null;window.TL_PRAEFIX=window.TL_REVIER?"tlrevier:":"tltest:";(function(){var P=window.TL_PRAEFIX,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.TL_REVIER)try{window.TL_BOOT=JSON.parse(localStorage.getItem("treeline-gast")||"null")}catch(e){}if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent=window.TL_REVIER?"TEST · REVIER":"TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script>'
 for f in index.html shop.html; do
