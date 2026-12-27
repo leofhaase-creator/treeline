@@ -33,7 +33,9 @@ In Runde 3 hat nach jeder Verbesserung ein neuer, getrennter Prüfer den Laster 
 
 *Prüfer 1 meldete 127 000 Dreiecke im Cockpit. Das war ein Zählfehler: Er hatte auch ausgeblendete Teile mitgezählt. Wirklich gezeichnet werden dort rund 87 500.
 
-**Welcher Stand ist online?** Der letzte. Bei „Details“ stand er eine Note tiefer als der Stand davor, wegen der Zurrösen. Die waren vorher genauso, wurden aber strenger bewertet. Nach Prüfung 4 sind die Ösen und weitere Punkte behoben (nächster Abschnitt). **Diese letzten Änderungen hat kein Prüfer mehr benotet**, ich habe sie nur selbst gemessen und angesehen.
+**Welcher Stand ist online?** Der letzte. Bei „Details“ stand er eine Note tiefer als der Stand davor, wegen der Zurrösen. Die waren dazwischen nur leicht geändert, wurden aber strenger bewertet. Nach Prüfung 4 sind die Ösen und weitere Punkte behoben (nächster Abschnitt). **Diese letzten Änderungen hat kein Prüfer mehr benotet**, ich habe sie nur selbst gemessen und angesehen.
+
+Nicht übernommen: Prüfung 2 wollte auf der Wiese 30 statt 25 km/h. 25 ist der Richtwert aus dem Auftrag. In der Abschrift für die Prüfer stand versehentlich „ca. 30“, das habe ich vor Prüfung 3 berichtigt.
 
 ### Was nach jeder Prüfung verbessert wurde
 - **Nach 1:** Bäume ragen nicht mehr durch die Scheibe, Hände greifen das Lenkrad richtig, Aluminium ohne grelle Rillen, Sicken an der Kabinenrückwand, Schnee, stärkeres Einfedern.
@@ -52,13 +54,13 @@ In Runde 3 hat nach jeder Verbesserung ein neuer, getrennter Prüfer den Laster 
 ### Messwerte
 | | Runde 1 | jetzt | Grenze |
 |---|---|---|---|
-| Dreiecke nah / mittel / fern | 50 800 / – / 468 | 89 688 / 20 537 / 1 198 | 90 000 / 25 000 / 3 000 |
-| Zeichenaufrufe Laster | 39 | 2 außen, 5 bis 6 innen | 12 |
+| Dreiecke nah / mittel / fern | 50 800 / – / 468 | 89 760 (nachts mit Licht, Tag 89 688) / 20 537 / 1 198 | 90 000 / 25 000 / 3 000 |
+| Zeichenaufrufe Laster | 39 | 2 bis 3 außen, 5 bis 6 innen | 12 |
 | Dateien | 0,13 MB | 2,3 MB | 7 MB |
 | Rechenzeit Fahrersicht, neu gegen alt | 100 % | 104 % (nachts 108 %) | 110 % |
 | Start der Seite, Prozessor 4-fach gebremst | 5,0 s | 7,1 s | – |
 
-Die Rechenzeit ist die Mitte aus vier Messrunden im Wechsel. Einzelne Messungen schwanken und lagen auch bei 113 bis 114 %.
+Die Rechenzeit ist die Mitte aus vier Messrunden im Wechsel. Einzelne Messungen schwanken und lagen auch bei 113 bis 114 %. Das schnellste Viertel der Bilder liegt bei 116 % (nachts 111 %), also über 110 %.
 
 | Rechenzeit je Bild, 4-fach gebremst (erlaubt 33 ms) | Mitte | längstes Bild |
 |---|---|---|
@@ -69,14 +71,14 @@ Die Rechenzeit ist die Mitte aus vier Messrunden im Wechsel. Einzelne Messungen 
 
 Fahrwerte sind gleich geblieben (60/40/25/15 km/h leer, 52/35/22/13 voll). Eine Last mit dem Kran dauert jetzt 7 bis 12 s statt 5,5 bis 7,4 s, weil er ruhiger fährt.
 
-Am letzten Stand geprüft: Holz, Sau und Reh rechts, Quad, Rotwild und Gemischt links auf und ab, Zufallsfahrt mit 8 669 Schritten: 0 Zusammenstöße. Moor je 5 Minuten leer und voll ohne Einsinken. Knöpfe auf iPad, Handy und Laptop ohne Überlappung, Ablauf mit Tastatur, 0 Konsolenfehler.
+Am letzten Stand geprüft: Holz, Sau und Reh rechts, Quad, Rotwild und Gemischt links auf und ab, Zufallsfahrt mit 8 669 Schritten: 0 Zusammenstöße. Moor je 5 Minuten leer und voll ohne Einsinken. Knöpfe auf iPad, Handy und Laptop ohne Überlappung, Ablauf mit Tastatur, 0 Konsolenfehler. Flackern: am Laster keines. Online (`main` `a57004a`): alle Dateien gleich, ganzer Ablauf mit Finger-Bedienung ohne Fehler.
 
 ### Offene Mängel
 - **Cockpit:** Bremse, Gas und „Aussteigen“ verdecken weiter Teile der Mittelkonsole. Finger brauchen große Knöpfe.
 - **Tacho am Handy** ist klein. Ein Tempo als Zahl fehlt in der Fahrersicht.
 - **Bäume vor dem Laster** lösen sich in feine Punkte auf, das ist als Rauschen zu sehen.
 - **Boden der Pritsche:** Das Wabenmuster wirkt aus mittlerer Nähe gleichförmig. Kranarm und Unterboden bleiben nachts dunkel.
-- **Kotflügel** sind aus der Nähe leicht eckig. Für mehr Rundung fehlen Dreiecke (nur rund 300 frei).
+- **Kotflügel** sind aus der Nähe leicht eckig. Für mehr Rundung fehlen Dreiecke (nur 240 frei).
 - **Spiegel** zeigen Himmel und Landschaft, nicht die echte Umgebung.
 - **Ungeprüft:** echtes iPad (Bildrate, Wärme) und Ton.
 
