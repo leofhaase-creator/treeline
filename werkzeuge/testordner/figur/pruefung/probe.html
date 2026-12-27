@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><base href="../../../../test/figur/"><style>body{margin:0;background:#777}canvas{display:block}</style>
+<body><script src="../../lib/three.min.js"></script><script src="werte.js"></script><script src="stoff.js"></script><script src="figur.js"></script>
+<script>
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(innerWidth,innerHeight);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x808890);const C=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.02,100);
+S.add(new THREE.HemisphereLight(0xdfe8ff,0x554a3a,.75));const L=new THREE.DirectionalLight(0xfff0dd,1.7);L.position.set(1.2,2.6,2);L.castShadow=true;L.shadow.mapSize.set(1024,1024);Object.assign(L.shadow.camera,{left:-1.3,right:1.3,top:1.4,bottom:-1.4,near:.5,far:8});L.shadow.bias=-.0004;L.shadow.normalBias=.01;L.target.position.set(0,.9,0);S.add(L,L.target);
+const L2=new THREE.DirectionalLight(0xbdd0ff,.55);L2.position.set(-2,1.5,-1.5);S.add(L2);
+window.bild=(pos,ziel,fov)=>{C.fov=fov||30;C.updateProjectionMatrix();C.position.set(...pos);C.lookAt(...ziel);FIGUR.augenZu=window.zu||0;FIGUR.update(.001,C);R.render(S,C);return R.info.render};
+window.los=async a=>{await FIGUR.bauen(a);S.add(FIGUR.objekt);return FIGUR.dreiecke};
+</script>
