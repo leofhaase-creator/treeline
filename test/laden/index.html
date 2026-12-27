@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>TEST – Laden-Designs</title>
+<link rel="stylesheet" href="schrift/schrift.css">
+<link rel="stylesheet" href="laden.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Barlow Condensed',system-ui,sans-serif;color:#eee}
+body{display:flex;flex-direction:column;position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+#leiste{display:flex;flex-wrap:wrap;gap:6px 18px;padding:6px 10px;background:#000;border-bottom:2px solid #d2582b;flex:0 0 auto}
+.g{display:flex;gap:4px;flex-wrap:wrap}
+#leiste button,#menue button,#alt button,.zu-hinweis button{min-height:44px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid #444;background:#161616;color:#eee;font:600 16px 'Barlow Condensed',sans-serif;cursor:pointer}
+#leiste button.an,#menue button.an{background:#d2582b;border-color:#d2582b;color:#fff}
+#buehne{position:relative;flex:1;min-height:0}
+.ld .testknopf{display:none}
+@media (max-height:600px),(max-width:999px){#leiste{display:none}.ld .testknopf{display:block}}
+#menue,#alt{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.82);display:grid;place-items:center;padding:8px}
+#menue .kasten{display:flex;flex-direction:column;gap:8px;max-width:760px;max-height:100%;background:#0e0e0e;border:1px solid #333;border-radius:14px;padding:10px}
+#alt .kasten{display:flex;flex-direction:column;gap:6px;max-width:1100px;width:100%;height:100%;min-height:0}
+#alt .kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px}
+#alt img{flex:1 1 0;height:0;min-height:0;width:100%;object-fit:contain}#alt p{margin:0;font-size:16px;line-height:1.25;color:#ccc}
+.zu-hinweis{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:20px}
+</style></head><body>
+<div id="leiste"></div>
+<div id="buehne"></div>
+<script src="waren.js"></script>
+<script src="laden.js"></script>
+<script src="theke.js"></script>
+<script src="katalog.js"></script>
+<script src="kacheln.js"></script>
+<script src="werkbank.js"></script>
+<script src="seite.js"></script>
+</body></html>

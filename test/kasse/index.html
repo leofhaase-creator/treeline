@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Kasse ansehen – Werkstoffhof</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:linear-gradient(#3b4a35,#1b1410);font-family:'Barlow Condensed',system-ui,sans-serif}
+#rvFen{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(600px,94vw);max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;border-radius:16px;background:rgba(16,20,18,.74);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff6ea;font:16px/1.25 'Barlow Condensed',sans-serif;box-sizing:border-box}
+#rvFen h2{margin:0;font-size:22px}#rvFen .sub{opacity:.78;font-size:14px}#rvFen .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#rvFen .x{margin-left:auto}
+#rvFen button{font:600 16px 'Barlow Condensed',sans-serif;color:#fff6ea;background:rgba(255,246,234,.1);border:1px solid rgba(255,236,210,.25);border-radius:10px;padding:6px 12px;min-height:42px}
+#rvFen button.buy{background:rgba(70,110,40,.6);border-color:#a8d070;min-width:96px}#rvFen button.big{width:100%;font-size:19px;font-weight:700;background:rgba(70,110,40,.65);border-color:#a8d070;margin-top:8px;min-height:48px}#rvFen button.rot{background:rgba(150,50,30,.6);border-color:#e09070}#rvFen button:disabled{opacity:.35}
+#rvFen .tabs{margin:6px 0 2px}#rvFen .tabs button.on{background:rgba(216,166,64,.4);border-color:#e8c070}#rvFen .it{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.1)}#rvFen .it .t{flex:1;min-width:0}
+#rvFen .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden;flex:1;min-width:80px}#rvFen .bar b{display:block;height:100%;background:#d8a640}#rvFen .geld{text-align:right;white-space:nowrap}#rvFen .frage{margin-top:8px;padding:8px;border-radius:10px;border:1px solid rgba(255,160,120,.4);background:rgba(120,40,20,.25)}
+@media (max-height:520px){#rvFen{font-size:15px;padding:8px 12px}#rvFen h2{font-size:19px}#rvFen .it{padding:4px 0}#rvFen button{min-height:38px;padding:4px 10px}#rvFen button.big{min-height:42px;font-size:17px;margin-top:5px}}
+#leiste{position:fixed;left:8px;bottom:6px;display:flex;gap:6px;z-index:70}#leiste button,#auf{font:600 15px 'Barlow Condensed',sans-serif;min-height:44px;padding:4px 12px;border-radius:10px;border:1px solid rgba(255,236,210,.35);background:rgba(16,20,18,.85);color:#fff6ea}
+#auf{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none}
+#msg{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:80;max-width:90vw;background:rgba(16,20,18,.92);color:#fff6ea;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 14px;font-size:16px;display:none}
+#rvFen .x[data-geld]{margin-left:auto}#rvFen .x[data-geld]~.x{margin-left:0}
+</style></head><body>
+<button id="auf">Kasse öffnen</button><div id="msg"></div>
+<script>
+'use strict';
+// Ansichtsseite: nur das Kassenfenster, mit Spielgeld. Speichert nichts.
+// ===================== Revier: ALLE PREISE AN EINER STELLE – nur im Testordner =====================
+// Hier ändern, danach werkzeuge/testordner.sh laufen lassen. Karte, Reviertafel, Laden und Meldungen lesen die Werte von hier.
+// Schon gekaufte Dinge bleiben gekauft. Nicht hier, weil auch für die Insel: Fahrzeuge (shop.html, VEHICLES), Wildhändler-Anteil (js/wildkammer.js, WK_F.revier).
+const REVIER_PREISE={
+  // Flächen
+  wald:0,                 // Waldstück (gehört von Anfang an dir)
+  feld:25000,             // Feldflur
+  stadt:28000,            // Stadtrand
+  moorfeld:28000,         // Moorfelder
+  moor:32000,             // Moor
+  guts:35000,             // Gutsfelder
+  rotwild:42000,          // Rotwild-Wald
+  // Moor
+  winde:2500,             // Seilwinde je Fahrzeug
+  bauer:500,              // Bauer zieht ein Fahrzeug heraus
+  // Metzger in Haasenbrück und Wildhändler (Anteil vom höchsten Ertrag = vollständig zerwirkt verkauft; Wildhändler: js/wildkammer.js, WK_F.revier = 0,5)
+  metzger:.75,
+  // Werkstoffhof Haasenbrück: Holz je Stück, Bauplan und Material fürs eigene Schlachthaus ($ je Paket; je Haus 10 Steine, 10 Balken, 10 Dachziegel = 4.000 $)
+  holz:25,
+  bauplanHaus:1000,
+  steine:200,balken:100,ziegel:100,
+  lodgePlan:4250,         // Jagdlodge: Bauplan je Stufe (4 Stufen = 17.000 $, dazu 60 Pakete Material = 8.000 $, zusammen 25.000 $)
+  // Flurschaden: bis „frei“ Prozent platter Fläche kostenlos, danach je Stufe [bis Prozent, $ je m²]
+  flurFrei:2,
+  flurStaffel:[[5,1],[10,2],[100,4]]
+};
+
+const $=id=>document.getElementById(id),fmtD=n=>(n<0?'−':'')+Math.abs(n).toLocaleString('de-DE')+' $';
+const SH={money:30000},shopLoad=()=>{},saveSoon=()=>{},wkNow=()=>0,SAVE={gateDone:false,base:null};let started=false;const isIsle=()=>false;var updateAnimals=()=>{};
+let msgT;function msg(t,s){$('msg').textContent=t;$('msg').style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>$('msg').style.display='none',(s||3)*1000)}
+const ISLE={lodge:{x:0,z:0},kanz:[]},PL={x:0,z:0},WK={carry:null};
+const PR=REVIER_PREISE;
+const KIRRUNG=(()=>{const WILD={reh:'Reh',rot:'Rotwild',dam:'Damwild',sau:'Sauen',fuchs:'Fuchs'};const ARTEN={
+  reste:{name:'Schlachtreste',kurz:'SCHLACHTRESTE',preis:0,tage:2,butt:true,farbe:'#7c2219',w:{fuchs:1,sau:1,reh:.05,rot:.05,dam:.05}},
+  mais:{name:'Mais',kurz:'MAIS',preis:40,tage:10,farbe:'#e3b11f',w:{sau:1,rot:.6,dam:.6,reh:.3}},
+  rueben:{name:'Futterrüben',kurz:'FUTTERRÜBEN',preis:30,tage:7,farbe:'#d7b27a',w:{rot:1,dam:1,reh:.6,sau:.6}},
+  trester:{name:'Apfeltrester / Obst',kurz:'APFELTRESTER',preis:25,tage:3,farbe:'#b9532c',w:{reh:1,dam:1,sau:.6}},
+  heu:{name:'Heu',kurz:'HEU',preis:20,tage:14,farbe:'#b9b46a',w:{rot:.6,dam:.6,reh:.3}},
+  salz:{name:'Salzleckstein',kurz:'SALZLECKSTEIN',preis:35,tage:0,farbe:'#e9e4df',w:{reh:.6,rot:.6,dam:.6}}};const REIHE=['reste','mais','rueben','trester','heu','salz'];
+  const K={ARTEN,REIHE,WILD,salzTage:30,plaetze:[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1]],lager:{x:0,z:0},ware:[],trog:[],carry:null,salz:false};
+  K.bestellen=a=>{if(K.ware.length>=K.plaetze.length){msg('Die Palette ist voll');return false}if(SH.money<ARTEN[a].preis)return false;SH.money-=ARTEN[a].preis;K.ware.push({art:a});msg(ARTEN[a].name+' gekauft – steht auf der Palette im Hof');return true};return K})();
+const BAU=(()=>{const TYP={
+  salzlecke:{name:'Salzlecke',kurz:'Pfahl für einen Salzleckstein – lockt Reh, Rot- und Damwild',art:'salz',holz:2,plan:150,node:'bau_hs'},
+  schale:{name:'Futterschale',kurz:'Kirrung zum Befüllen mit Futter',art:'schale',holz:4,plan:250,node:'bau_hs'},
+  hs_wellblech:{name:'Ansitz Wellblech',kurz:'offener Ansitz, Sitz 3,4 m hoch',art:'hochsitz',holz:12,plan:600,node:'bau_hs',eye:[0,4.75,-.45],ladder:[0,0,2.4],zone:[45,30,12],waende:true},
+  hs_spitzdach:{name:'Hochsitz Spitzdach',kurz:'mit Dach und Brüstung, Sitz 3,4 m hoch',art:'hochsitz',holz:16,plan:900,node:'bau_hs',eye:[0,4.75,-.45],ladder:[0,0,2.4],zone:[50,33,12],waende:true},
+  turm:{name:'Ansitzturm',kurz:'Sitz 5,7 m hoch, weiter Blick',art:'hochsitz',holz:24,plan:1400,node:'bau_turm',eye:[0,7.15,.1],ladder:[0,0,2.0],zone:[70,44,20]},
+  turm_hoch:{name:'Hoher Ansitzturm',kurz:'Sitz 6 m hoch, sehr weiter Blick',art:'hochsitz',holz:30,plan:2000,node:'bau_turm',eye:[0,6.7,.1],ladder:[0,0,2.0],zone:[90,54,25]}};const REIHE=['salzlecke','schale','hs_wellblech','hs_spitzdach','turm','turm_hoch'];const PR=REVIER_PREISE;TYP.schlachthaus={name:'Schlachthaus',kurz:'eigene Wildkammer mit 4 Haken und Kühlung – 100 % Erlös',art:'haus',holz:30,plan:PR.bauplanHaus,mat:'30 Pakete Baumaterial',steil:1.25};REIHE.push('schlachthaus');
+  const B={TYP,REIHE,lad:{},holz:0,stapel:[],plaene:[],obj:[]};B.kaufPlan=t=>{if(B.plaene.includes(t)||SH.money<TYP[t].plan)return;SH.money-=TYP[t].plan;B.plaene.push(t);msg('Bauplan „'+TYP[t].name+'“ gekauft')};return B})();
+const handel={y:0,ry:0,welt:(x,z)=>({x,z}),lokal:()=>({x:10.2,z:-5.3})};
+const ART=[['Steine','Paket Steine',PR.steine],['Balken','Paket Balken',PR.balken],['Dachziegel','Paket Dachziegel',PR.ziegel]];
+const D={S:null,ART,CAP:{carry:12,truck:9,quad:5},BEDARF:10,handel,summe:m=>m[0]+m[1]+m[2],dirty(){},imHof:()=>false,
+  zahlen:p=>{if(SH.money<p){msg('Dafür reicht dein Geld nicht');return false}SH.money-=p;return true},nenn:n=>n===1?'1 Fahrt':n+' Fahrten',dem:f=>f.t.auf.replace(/^auf den /,'mit dem '),
+  bestesFz:()=>({id:'carry',t:{auf:'auf den Carry'}}),platzHolz:()=>Math.max(0,120-D.S.holz),platzMat:k=>Math.max(0,60-D.S.mat[k]),hofFutter:()=>KIRRUNG.ware};
+D.rest=h=>h.m.map(n=>10-n);D.S={holz:0,mat:[0,0,0],lad:{},haus:[]};
+const FEN={};const H={drin:handel,ziele:[],HANDEL:null,stelle:()=>null,auf(z,k){FEN.z=z;FEN.k=k;let o=$('rvFen');if(!o){o=document.createElement('div');o.id='rvFen';document.body.appendChild(o);
+  o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.a==='zu'){o.style.display='none';$('auf').style.display='block';return}if(b.dataset.geld){FEN.neu(+b.dataset.geld);return}FEN.k(b.dataset.a,b.dataset.k);FEN.mal(o)})}o.style.display='block';$('auf').style.display='none';FEN.mal(o)}};
+FEN.mal=o=>{o.innerHTML=FEN.z();o.querySelector('[data-a=zu]').insertAdjacentHTML('beforebegin','<button class="x" data-geld="30000">Neu anfangen</button><button data-geld="300">Wenig Geld</button>')};
+const REVIER={HAUS:H,HANDEL:D};
+</script>
+<script>
+'use strict';
+// ===================== Revier (Test): Kasse im Werkstoffhof – NUR im Testordner bei test/?revier=1 =====================
+// Im Büro des Werkstoffhofs steht die Kasse. Nur dort öffnet sich das Kauffenster: Einkaufsliste, Holz, Baumaterial, Futter und Salz, Baupläne.
+// Gekauftes steht auf dem Hof bereit und wird dort verladen (hofFenster in revier_handel.js). Dazu: Futter-Palette auf dem Hof, Futter und Salz an der ersten Kirrung im neuen Spielstand.
+// Weitere Baustellen (Lodge) tragen sich in REVIER.KASSE.baustellen ein: Funktion → Liste von {name, m:[Steine,Balken,Ziegel], von}. Kein eigener globaler Name: REVIER.KASSE.
+REVIER.KASSE=(()=>{
+const R0=REVIER,H=R0.HAUS,D=R0.HANDEL,PR=REVIER_PREISE,K=KIRRUNG,S=D.S,{ART,CAP,handel,summe,rest,dirty,zahlen,nenn,dem}=D,fmt=n=>fmtD(Math.round(n)),C={baustellen:[]};
+// ---------- Was allen Baustellen noch fehlt ----------
+C.baustellen.push(()=>BAU.obj.filter(o=>!o.fertig&&BAU.TYP[o.typ].holz>o.holz).map(o=>({name:BAU.TYP[o.typ].name,holz:BAU.TYP[o.typ].holz-o.holz,von:BAU.TYP[o.typ].holz})),
+  ()=>S.haus.filter(h=>!h.f&&summe(rest(h))>0).map(h=>({name:'Schlachthaus',m:rest(h),von:D.BEDARF*3})));
+const alle=C.alle=()=>[].concat(...C.baustellen.map(f=>f()));
+const werte=o=>Object.values(o).reduce((s,n)=>s+n,0);
+// Liste: gebraucht − auf Fahrzeugen − auf dem Hof (Holz auch Stapel im Revier und die alte Palette an der Hütte)
+C.liste=function(){const B=alle(),m=[0,0,0];let holz=0;for(const b of B){holz+=b.holz||0;if(b.m)b.m.forEach((n,k)=>m[k]+=n)}const f=D.bestesFz();
+  const da=S.holz+werte(BAU.lad)+BAU.holz+BAU.stapel.reduce((s,q)=>s+q.n,0),fm=m.map((n,k)=>Math.max(0,n-S.mat[k]-Object.values(S.lad).reduce((s,l)=>s+l[k],0))),fh=Math.max(0,holz-da);
+  return {B,f,holz,m,fh,fm,preis:fh*PR.holz+fm.reduce((s,n,k)=>s+n*ART[k][2],0),fahrten:f?B.reduce((s,b)=>s+Math.ceil(((b.holz||0)+(b.m?summe(b.m):0))/CAP[f.id]),0):0}};
+// ---------- Kaufen ----------
+function kaufHolz(n){if(!(n>0))return false;if(n>D.platzHolz()){msg('Auf dem Hof ist nur noch Platz für '+D.platzHolz()+' Holz – erst abholen',3);return false}if(!zahlen(n*PR.holz))return false;S.holz+=n;dirty();msg(n+' Holz gekauft · −'+fmt(n*PR.holz)+' – es liegt auf dem Hof bereit',2.8);saveSoon('holz kaufen');return true}
+function kaufMat(m){const n=summe(m);if(!n)return false;for(let k=0;k<3;k++)if(m[k]>D.platzMat(k)){msg('Auf dem Hof ist nur noch Platz für '+D.platzMat(k)+' '+ART[k][1].replace('Paket','Pakete')+' – erst abholen',3);return false}const p=m.reduce((s,q,k)=>s+q*ART[k][2],0);if(!zahlen(p))return false;m.forEach((q,k)=>S.mat[k]+=q);dirty();msg(n+(n>1?' Pakete':' Paket')+' gekauft · −'+fmt(p)+' – auf dem Hof bereit',2.8);saveSoon('baumaterial');return true}
+function kaufAlles(){const L=C.liste();if(L.fh>D.platzHolz()||L.fm.some((n,k)=>n>D.platzMat(k))){msg('So viel passt nicht auf den Hof – erst etwas abholen',3);return false}if(!L.preis||!zahlen(L.preis))return false;S.holz+=L.fh;L.fm.forEach((n,k)=>S.mat[k]+=n);dirty();msg('Alles Fehlende gekauft · −'+fmt(L.preis)+' – es steht auf dem Hof bereit',3);saveSoon('baumaterial');return true}
+Object.assign(C,{kaufHolz,kaufMat,kaufAlles});
+// ---------- Fenster: alles auf einer Seite in drei Spalten (Baustellen · Material und Futter · Baupläne) ----------
+const titel=(t,n)=>'<h3>'+t+(n?'<span class="sub">'+n+'</span>':'')+'</h3>';
+const zeile=C.zeile=(name,unter,rechts)=>'<div class="it"><div class="t"><b>'+name+'</b>'+(unter?'<div class="sub">'+unter+'</div>':'')+'</div>'+(rechts||'')+'</div>';
+const kn=(a,k,t,aus)=>'<button class="buy" data-a="'+a+'" data-k="'+k+'"'+(aus?' disabled':'')+'>'+t+'</button>';
+const text={
+  liste(){const L=C.liste();let h=titel('Deine Baustellen');if(!L.B.length)return h+'<div class="sub">Du hast keine offene Baustelle. Kauf rechts einen Bauplan und such mit „Planen“ einen Platz.</div>';
+    for(const b of L.B)h+=zeile(b.name,'braucht noch '+(b.holz?b.holz+' Holz':ART.map(([n],k)=>b.m[k]?b.m[k]+' '+n:'').filter(Boolean).join(' · ')));
+    const f=[L.fh?L.fh+' Holz':''].concat(L.fm.map((n,k)=>n?n+' '+ART[k][0]:'')).filter(Boolean);h+=zeile('Noch zu kaufen',f.length?f.join(' · '):'nichts – alles liegt auf dem Hof oder auf deinen Fahrzeugen');
+    h+=zeile('Fahrten',L.f?'etwa '+nenn(L.fahrten)+' '+dem(L.f):'Zum Fahren brauchst du ein Fahrzeug (Waffenschrank)');
+    return h+(f.length?'<button class="big" data-a="alles"'+(L.preis>SH.money?' disabled':'')+'>Alles Fehlende kaufen<small>'+fmt(L.preis)+'</small></button>':'')},
+  holz(){return titel('Holz',fmt(PR.holz)+' je Stück · auf dem Hof '+S.holz)+'<div class="vier">'+[2,4,9,18].map(n=>kn('holz',n,n+' Holz<small>'+fmt(n*PR.holz)+'</small>',n*PR.holz>SH.money||n>D.platzHolz())).join('')+'</div>'},
+  mat(){return titel('Baumaterial','Pakete')+ART.map(([n,,p],k)=>zeile(n,fmt(p)+' · Hof '+S.mat[k],'<div class="drei">'+[1,5,10].map(q=>kn('mat',k+'_'+q,'+'+q+'<small>'+fmt(q*p)+'</small>',q*p>SH.money||q>D.platzMat(k))).join('')+'</div>')).join('')},
+  futter(){const n=D.hofFutter().length,W=K.WILD,wirkt=a=>['sau','rot','dam','reh'].filter(q=>(K.ARTEN[a].w[q]||0)>=.25).map(q=>W[q]+(K.ARTEN[a].w[q]>=.95?' ++':K.ARTEN[a].w[q]>=.55?' +':'')).join(' · ');
+    return titel('Futter und Salz','Palette '+n+' von '+K.plaetze.length)+K.REIHE.filter(a=>a!=='reste').map(a=>{const A=K.ARTEN[a];return zeile(A.name,wirkt(a)+' · hält '+(A.tage||K.salzTage)+' Monate',kn('futter',a,fmt(A.preis),A.preis>SH.money))}).join('')},
+  plan(){let h=titel('Baupläne','einmal kaufen, oft bauen');for(const t of BAU.REIHE){const T=BAU.TYP[t],hat=BAU.plaene.includes(t),sp=!hat&&C.sperre(t);
+      h+=zeile(T.name,T.mat||'braucht '+T.holz+' Holz',hat?'<button disabled>gekauft ✓</button>':sp?'<button disabled>🔒 '+(sp.lv?'ab Level '+sp.lv:sp.name||'Forschung')+'</button>':kn('plan',t,fmt(T.plan),T.plan>SH.money))}
+    return h+C.extraPlaene.map(f=>f.zeile()).join('')}};
+C.sperre=t=>typeof TLPROG!=='undefined'?TLPROG.sperre('bauplan',t):null;C.extraPlaene=[];   // Lodge: {zeile() → HTML, klick(k)}
+const kasse={x:10.2,z:-5.3,r:2.1},an=()=>H.drin===handel&&Math.hypot(handel.lokal(PL.x,PL.z).x-kasse.x,handel.lokal(PL.x,PL.z).z-kasse.z)<3.4;
+C.fenster=function(){H.auf(()=>{if(!an())return null;shopLoad();return '<div class="ka"><div class="row"><h2>Kasse · Werkstoffhof Haasenbrück</h2><span class="sub">Konto '+fmt(SH.money)+'</span><button class="x" data-a="zu">✕ Schließen</button></div><div class="spalten"><section>'+text.liste()+'</section><section>'+text.holz()+text.mat()+text.futter()+'</section><section>'+text.plan()+'</section></div></div>'},
+  (a,k)=>{if(a==='alles')kaufAlles();else if(a==='holz')kaufHolz(+k);else if(a==='mat'){const [i,n]=k.split('_').map(Number),m=[0,0,0];m[i]=n;kaufMat(m)}else if(a==='futter')K.bestellen(k);else if(a==='plan')BAU.kaufPlan(k);else for(const f of C.extraPlaene)f.klick(a,k)})};
+H.ziele.push(()=>{if(H.drin!==handel)return [];const s=H.stelle(handel,[kasse]);return s||an()?[{label:'Kasse: einkaufen',tun:()=>C.fenster()}]:[]});
+// Sack von der Palette im Hof von Hand nehmen (die Aktion „Ware verladen“ verdeckt sonst die Taste der Kirrung)
+H.ziele.push(()=>{if(K.carry||WK.carry||!D.imHof())return [];let b=null,bd=3.1;for(const w of D.hofFutter()){const d=Math.hypot(w.x-PL.x,w.z-PL.z);if(d<bd){bd=d;b=w}}return b?[{label:K.itName(b)+' aufnehmen',tun:()=>K.aufnehmen(b)}]:[]});
+// ---------- Kasse auf dem Schreibtisch und Schild ----------
+handel.beiNah=e=>{if(C.g){e.G.add(C.g);return}const b=R0.M.kasten(),y=.98;b.box('matt',.4,.11,.38,10.78,y+.055,-5.28,0x2f3438);b.box('matt',.34,.09,.2,10.78,y+.15,-5.36,0x3c4348);b.box('matt',.3,.17,.03,10.78,y+.27,-5.4,0x22272a,0,.35);
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)b.box('matt',.045,.02,.035,10.66+i*.08,y+.12,-5.24+j*.05,i===3?0xc8452f:0xe8e4d8);b.box('matt',.36,.015,.02,10.78,y+.05,-5.085,0x9aa0a4);const G=C.g=b.gruppe(true);
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(.62,.2),new THREE.MeshLambertMaterial({map:signTex(['KASSE'],384,124,'#f3ead6','#8a2f1c')}));s.position.set(10.2,.72,-4.89);G.add(s);
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.34),new THREE.MeshLambertMaterial({map:signTex(['KASSE','im Büro'],480,148,'#f3ead6','#8a2f1c')}));w.position.set(9.0,1.75,-3.7);G.add(w);G.name='rv_kasse';e.G.add(G);G.updateMatrixWorld(true)};
+// ---------- Futter-Palette auf dem Hof ----------
+const FP={x:6.1,z:1.75};{const c=handel.welt(FP.x,FP.z),L=ISLE.lodge,alt=K.plaetze.map(p=>p.slice()),m={x:K.lager.x,z:K.lager.z};K.plaetze=alt.map(([x,z])=>{const p=handel.welt(FP.x+x-m.x,FP.z+z-m.z);return [p.x-L.x,p.z-L.z]});K.lager.x=c.x-L.x;K.lager.z=c.z-L.z;K.lager.h=.205;
+  (handel.extra0=handel.extra0||[]).push({x0:FP.x-1.4,x1:FP.x+1.4,z0:FP.z-1.1,z1:FP.z+1.1,y0:0,y1:.35})}
+let gerade=false;function palette(){if(gerade||typeof isleG==='undefined')return;const x=ISLE.lodge.x+K.lager.x,z=ISLE.lodge.z+K.lager.z,g=isleG.children.find(o=>o.isGroup&&Math.abs(o.position.x-x)<.01&&Math.abs(o.position.z-z)<.01&&o.children.length>5);if(!g)return;g.position.y=handel.y+.06;g.rotation.y=handel.ry;g.updateMatrixWorld(true);gerade=true}
+{const _b=K.bestellen;K.bestellen=function(a){const n=K.ware.length,r=_b.apply(this,arguments);if(r&&K.ware.length>n)K.ware[K.ware.length-1].ry=handel.ry+Math.PI/2;return r}}
+// ---------- Neuer Spielstand: zwei Säcke Mais im Trog der ersten Kirrung, Salzleckstein auf dem Pfahl daneben ----------
+let start=false;function neuerStand(){if(start||!SAVE.gateDone)return;start=true;const b=SAVE.base;if(b&&(b.kirrung||b.revier)||K.trog.length||K.salz||K.ware.length)return;const t=wkNow();K.trog.push({art:'mais',menge:2,bis:t+K.ARTEN.mais.tage*1440,ein:null});K.salz=true;K.dirty=true;saveSoon('kirrung')}
+C.neuerStand=()=>{start=false;neuerStand()};
+let t=0;{const _u=updateAnimals;updateAnimals=function(dt){const r=_u.apply(this,arguments);if((t-=dt)<0&&started&&isIsle()){t=.6;palette();neuerStand()}return r}}
+{const c=document.createElement('style');c.textContent='#rvFen button,#bauOv button,#bauBar button,#krgOv button,#krgCarry button,#mapPop .sec,#sleepOv button{min-height:44px!important}#rvFen:has(.ka){width:min(1160px,96vw);max-height:calc(100vh - 12px)}.ka .spalten{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1fr);gap:10px;margin-top:8px;align-items:start}.ka section{background:rgba(255,246,234,.05);border:1px solid rgba(255,236,210,.16);border-radius:12px;padding:6px 10px 8px}.ka h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 0 4px;font-size:18px;color:#e8c070}.ka h3 .sub{color:#fff6ea;font-weight:500}.ka section .it+h3{margin-top:10px}.ka .vier+h3,.ka .drei+h3{margin-top:10px}#rvFen .ka .it{padding:2px 0;gap:8px;min-height:48px}#rvFen .ka .it button{flex:0 0 auto;min-width:96px}.ka .vier{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ka .drei{display:flex;gap:5px}#rvFen .ka .drei button{min-width:56px;padding:2px 4px}#rvFen .ka .vier button{min-width:0;padding:2px 4px}.ka small{display:block;font-size:13px;font-weight:500;opacity:.8;line-height:1.1}@media (max-width:999px),(max-height:520px){.ka .spalten{gap:6px}.ka section{padding:4px 6px 6px}#rvFen .ka .it button{min-width:72px;padding:2px 6px}#rvFen .ka .drei button{min-width:46px}.ka .drei{gap:3px}.ka h3{font-size:16px}.ka h3 .sub{font-size:13px}}@media (max-width:700px){.ka .spalten{grid-template-columns:1fr}}#mapPop.rvFl{max-width:330px;width:310px}#mapPop.rvFl{z-index:6}';document.head.appendChild(c)}
+return C})();
+
+</script>
+<script>
+'use strict';
+// Jagdlodge-Zeilen wie im Spiel
+(()=>{const C=REVIER.KASSE,fmt=n=>fmtD(Math.round(n)),R0={besitz:new Set(['guts'])},S={p:0},STUFE=['Sockel','Wände','Dach','Innenausbau'],BRAUCHT=[[15,0,0],[0,15,0],[0,0,15],[5,5,5]],D2={ART:[['Steine'],['Balken'],['Dachziegel']]};
+C.extraPlaene.push({zeile(){const guts=R0.besitz.has('guts'),sp=C.sperre('lodge');let h='<h3>Jagdlodge<span class="sub">auf den Gutsfeldern</span></h3>';
+    STUFE.forEach((n,i)=>{const b=BRAUCHT[i],t=b.map((q,k)=>q?q+' '+D2.ART[k][0]:'').filter(Boolean).join(', ');h+=C.zeile((i+1)+'. '+n,t,S.p>i?'<button disabled>gekauft ✓</button>':sp?'<button disabled>🔒 '+(sp.lv?'ab Level '+sp.lv:sp.name||'Forschung')+'</button>':!guts?'<button disabled>erst Gutsfelder</button>':S.p<i?'<button disabled>der Reihe nach</button>':'<button class="buy" data-a="lodge" data-k="'+i+'"'+(SH.money<PR.lodgePlan?' disabled':'')+'>'+fmt(PR.lodgePlan)+'</button>')});return h},klick(a,k){if(a==='lodge'&&+k===S.p&&SH.money>=PR.lodgePlan){SH.money-=PR.lodgePlan;S.p++;msg('Bauplan gekauft')}}});
+function neu(geld){SH.money=geld;D.S.holz=0;D.S.mat=[0,0,0];D.S.haus=[{f:false,m:[4,4,4]}];BAU.plaene=['salzlecke','schlachthaus','hs_spitzdach'];BAU.obj=[{typ:'hs_spitzdach',fertig:false,holz:0}];KIRRUNG.ware.length=0;S.p=0;C.fenster()}
+FEN.neu=neu;$('auf').addEventListener('click',()=>C.fenster());neu(30000)})();
+</script></body></html>

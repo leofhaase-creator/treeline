@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8">
+<html lang="de"><head><script src="js/revier/start.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Waffenladen – Abendansitz</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -122,6 +122,7 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
 <script src="js/shopobj.js"></script>
+<script src="js/revier/revier_preise.js"></script>
 <script src="js/zielfernrohr.js"></script>
 <script src="js/shop3d.js"></script>
 <script src="js/optik.js"></script>
@@ -530,6 +531,12 @@ function viewEntdecken(m){
 }
 let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTop;m.textContent='';({weapons:viewWeapons,glasses:viewGlasses,binos:viewBinos,supps:viewSupps,ammo:viewAmmo,vehicles:viewVehicles,extras:viewExtras,magazine:viewMagazine,bench:viewBench,entdecken:viewEntdecken})[tab](m);m.scrollTop=lastTab===tab?y:0;lastTab=tab}
 render();
+  // Revier: Seilwinde als Zubehör bei den Fahrzeugen (Moor, siehe revier/revier_moor.js). Steht in extras als „winde_<fahrzeug>“.
+if(window.TL_REVIER){const WINDE=[['quad','Quad'],['carry','Carry'],['truck','Truck']],PREIS=REVIER_PREISE.winde,_vv=viewVehicles;
+    const BILD='<svg viewBox="0 0 320 170" width="82%"><g stroke="#16181a" stroke-width="2"><rect x="40" y="118" width="240" height="14" rx="3" fill="#33373a"/><rect x="52" y="48" width="44" height="72" rx="6" fill="#a4301f"/><rect x="96" y="40" width="12" height="84" rx="5" fill="#80868a"/><rect x="108" y="56" width="92" height="52" fill="#cfc7b2"/><path d="M119 56v52M130 56v52M141 56v52M152 56v52M163 56v52M174 56v52M185 56v52" stroke="#978f7b" stroke-width="3"/><rect x="200" y="40" width="12" height="84" rx="5" fill="#80868a"/><rect x="212" y="54" width="58" height="56" rx="10" fill="#33373a"/></g><path d="M154 108v26" stroke="#cfc7b2" stroke-width="5"/><path d="M154 132v8a9 9 0 1 1-11 9" fill="none" stroke="#b5321f" stroke-width="6" stroke-linecap="round"/></svg>';
+    viewVehicles=function(m){_vv(m);const g=el('div','grid');g.style.marginTop='16px';for(const [id,name] of WINDE){const x='winde_'+id,own=S.extras.includes(x),da=S.vehicles.includes(id),c=el('div','card'+(own?' own':''));const p=el('div','pic');p.style.background='#d9d3c8';p.style.display='grid';p.style.placeItems='center';p.innerHTML=BILD;c.appendChild(p);
+        c.appendChild(el('h3',null,'Seilwinde für '+name));c.appendChild(el('div','cal','Zubehör · 40 m Seil · vorne am Fahrzeug'));c.appendChild(el('p','desc','Zieht dein Fahrzeug aus dem Moor: Seil nehmen, an einem Baum oder Pfosten festmachen, Winde an. '+(da||own?'':'Dafür brauchst du zuerst das Fahrzeug ('+name+').')));
+        if(da||own)c.appendChild(buyBtnL(null,PREIS,own,()=>{S.money-=PREIS;S.extras.push(x);save();toast('Seilwinde gekauft – sitzt vorne am Fahrzeug');render()}));g.appendChild(c)}m.appendChild(g)}}
 }
 </script>
 </body></html>

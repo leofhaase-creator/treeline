@@ -5,7 +5,7 @@
 // Hier: ein eigener Raum, in dem ALLE präparierten Trophäen (SH.trophaeen, nach Wertung sortiert) ordentlich an den vier Wänden hängen.
 // Wischen = umsehen, zwei Finger / Mausrad = zoomen, Tippen auf eine Trophäe = große Ansicht wie an der Lodge-Wand (HT.open).
 // „Beispiele einfügen“ legt 12 Beispiel-Trophäen an (nur im Testspeicher tltest:, mit Kennung demo…), „Beispiele entfernen“ nimmt sie wieder weg.
-// Benutzt nur HT (hirschtrophaeen.js): HT.sorted, HT.full, HT.trophyGroup, HT.haengen, HT.open. Einziger neuer globaler Name: TRR.
+// Benutzt nur HT (hirschtrophaeen.js): HT.sorted, HT.full, HT.trophyGroup, HT.haengen, HT.open. Einziger neuer globaler Name: TRR. Kein Knopf mehr in der Oberfläche (22.12.2026): Aufruf nur noch mit TRR.open().
 if(!window.TL_TESTORDNER)throw new Error('trophaeenraum.js gehört nur in den Testordner');
 
 const TRR=(()=>{
@@ -15,7 +15,6 @@ const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 // ---------- Oberfläche (Milchglas) ----------
 (()=>{const css=document.createElement('style');css.textContent=`
-#trrBtn{position:fixed;left:calc(max(12px,env(safe-area-inset-left)) + 196px);bottom:12px;z-index:8;display:block;padding:6px 12px;border-radius:10px;background:rgba(120,80,30,.6);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff6ea;font:600 15px 'Barlow Condensed',sans-serif;cursor:pointer}
 body.trRaum>*:not(#game):not(#trrOv):not(#htOv):not(#rotate):not(#fade):not(script){visibility:hidden!important}
 #trrOv{position:fixed;inset:0;z-index:58;display:none;touch-action:none}
 #trrDrag{position:absolute;inset:0}
@@ -27,8 +26,6 @@ body.trRaum>*:not(#game):not(#trrOv):not(#htOv):not(#rotate):not(#fade):not(scri
 #trrBar button.main{background:rgba(200,70,31,.55)}
 #trrLeer{left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;display:none;pointer-events:none;max-width:70vw}
 `;document.head.appendChild(css);
-const b=document.createElement('button');b.id='trrBtn';b.textContent='Trophäenraum';document.body.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();oeffnen()});
-['pointerdown','touchstart'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));
 const ov=document.createElement('div');ov.id='trrOv';
 ov.innerHTML='<div id="trrDrag"></div><div id="trrTitel" class="trrP"></div><div id="trrLeer" class="trrP">Noch keine präparierten Trophäen.<br>Mit „Beispiele einfügen“ bekommst du 12 zum Ansehen.</div>'+
   '<div id="trrBar" class="trrP"><button id="trrBsp">Beispiele einfügen</button><button id="trrOhne">Beispiele entfernen</button><button id="trrX" class="main">Zurück ins Spiel</button></div>';

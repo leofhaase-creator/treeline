@@ -3,6 +3,8 @@
 // Gemessen: Im ersten Bild nach dem Abdrücken baute die Grafik erst die Schweiß-Shader (Lache, Tropfen, Wolke) und lud die
 // Schweiß-Texturen (blood_*.png/jpg) – ein Bild mit Zehntelsekunde-Stau. Hier wird das einmal vorher erledigt, in kleinen Schritten
 // (je Schritt eine Sache, ein Bild lang unter dem Boden mitgezeichnet) kurz nach dem Start der Jagd und wieder, wenn sich Licht/Nebel der Szene ändern.
+// Dazu (12/2026) je Wildart einmal ein Stück samt Geweih bauen und kurz unter dem Boden mitzeichnen, möglichst schon hinter dem Startbild:
+// sonst lädt das erste Wild im Revier Texturen und Shader mitten im Spiel.
 // Einziger neuer globaler Name: SCHWARM.
 const SCHWARM={sig:'',schritt:0,fertig:0,log:[],halt:[]};
 (function(){
@@ -17,7 +19,7 @@ function warm(){
   const T=bloodTex(),tint=BLOOD_TINT.vital,teile=[
     ()=>new THREE.Mesh(new THREE.PlaneGeometry(.05,.05),mkBloodMat(true,tint,false)),                                       // Tropfen (Fährte, Kranz)
     ()=>new THREE.Mesh(new THREE.PlaneGeometry(.05,.05),mkBloodMat(false,tint,true)),                                       // Lache am Anschuss (wächst)
-    ()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTexture(),transparent:true,depthWrite:false,opacity:.85}));sp.scale.setScalar(.05);return sp},   // Schweißwolke
+    ()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({color:0x7c0a0a,alphaMap:mistTexture(),transparent:true,depthWrite:false,opacity:.85}));sp.scale.setScalar(.05);return sp},   // Schweißwolke
     ()=>new THREE.Mesh(new THREE.SphereGeometry(.05,6,4),new THREE.MeshBasicMaterial({color:0x8a6a45,transparent:true,opacity:.8}))];   // Staubwolke bei Fehlschuss (player.js resolveShot)
   const hin=SCHWARM.schritt;
   if(hin===0){for(const t of [T.splat,T.splatN,T.drops,T.dropsN])renderer.initTexture(t);renderer.initTexture(mistTexture())}   // Schweiß-Texturen in die Grafikkarte
@@ -40,4 +42,18 @@ function tick(){
     const t0=performance.now(),ende=warm();SCHWARM.log.push(+(performance.now()-t0).toFixed(1));if(ende)SCHWARM.fertig=1;
   }catch(e){SCHWARM.fertig=1;console.warn('Schuss-Aufwärmen',e)}}
 setInterval(tick,700);
+const ARTEN=['ricke','rehbock','bache','keiler','damtier','damhirsch','alttier','hirsch','fuchs'];
+let warten=0;
+function wild(){
+  const wieder=()=>setTimeout(wild,typeof started!=='undefined'&&started?900:120);
+  try{
+    if(!NEU()||typeof GLBA==='undefined'||!GLBA.ready||typeof makeAnimal!=='function'){setTimeout(wild,300);return}
+    if(++warten<150&&(typeof RSC!=='undefined'&&!RSC.ready&&!RSC.failed||typeof HT!=='undefined'&&!HT.ready)){setTimeout(wild,300);return}   // erst wenn die Geweihe geladen sind
+    const kk=ARTEN.shift();if(!kk)return;
+    const so=typeof HT!=='undefined'&&HT.sofort;if(typeof HT!=='undefined')HT.sofort=true;let a;try{a=makeAnimal(kk)}finally{if(typeof HT!=='undefined')HT.sofort=so}
+    const f=new THREE.Vector3();cam.getWorldDirection(f);f.y=0;f.normalize();const x=cam.position.x+f.x*14,z=cam.position.z+f.z*14;a.g.position.set(x,(typeof heightAt==='function'?heightAt(x,z):0)-4,z);
+    a.g.traverse(o=>{o.frustumCulled=false});scene.add(a.g);SCHWARM.halt.push(a.g);   // Material nicht freigeben, sonst wirft die Grafik den Shader wieder weg
+    requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{a.removed=true;scene.remove(a.g)})));wieder();
+  }catch(e){console.warn('Wild-Aufwärmen',e)}}
+setTimeout(wild,300);
 })();

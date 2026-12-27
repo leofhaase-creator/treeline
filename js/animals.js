@@ -385,7 +385,7 @@ function updateAnimals(dt){
     if(MP.mode==='pirsch'&&!a.wounded&&a.state!=='down'&&Math.hypot(g.position.x-PL.x,g.position.z-PL.z)>440){a.removed=true;scene.remove(g);animals.splice(i,1);continue}
     animateDetails(a,dt);
     if(a.state==='down'){
-      if(a.haltung)continue;   // natürliche Haltung (HALTUNG, nur Testordner): Umfallen und Liegen rechnet haltung.js
+      if(a.haltung)continue;   // natürliche Haltung (HALTUNG): Umfallen und Liegen rechnet haltung.js
       a.v*=Math.pow(.02,dt);g.position.x+=Math.sin(g.rotation.y)*a.v*dt;g.position.z+=Math.cos(g.rotation.y)*a.v*dt;
       const fy=heightAt(g.position.x,g.position.z);
       if(a.fall<1){

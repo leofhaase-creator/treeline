@@ -1,7 +1,7 @@
 """Alle Texturen selbst rechnen (kachelbar). python3 texturen.py <Ordner mit Schriften>"""
 import numpy as np, os, sys, math, glob
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-Z=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','texturen'); os.makedirs(Z,exist_ok=True); N=1024; R=np.random.RandomState(7)
+Z=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../../models/gebaeude/texturen'); os.makedirs(Z,exist_ok=True); N=1024; R=np.random.RandomState(7)
 SCH=sys.argv[1]; F=lambda n:glob.glob(SCH+'/**/'+n,recursive=True)[0]; FRAK=F('unifrakturmaguntia-latin-400-normal.woff'); SERI=F('alegreya-latin-700-normal.woff')
 def rausch(fx,fy,p=1.6,n=N,k=0):
     """kachelbares Rauschen: Grenzfrequenzen fx (Spalten), fy (Zeilen)"""

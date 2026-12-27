@@ -232,9 +232,10 @@ async function TLMODUS_wechsel(m){
   const alt=TLMODUS.modus||'frei';
   const cur=saveCollect();cur.t=Date.now();
   const park=JSON.parse(JSON.stringify(cur));delete park.modusAblage;
+  if(park.mt)park.t=park.mk=park.mt;   // Zeit, zu der dieser Modus zuletzt gespielt wurde (modusstand.js)
   const ablage=Object.assign({},TLMODUS.ablage||{});ablage[alt]=park;
   const ziel=ablage[m]?JSON.parse(JSON.stringify(ablage[m])):TLMODUS_neuerStand(m);delete ablage[m];
-  ziel.spielmodus=m;ziel.modusAblage=ablage;ziel.t=Math.max(Date.now(),(cur.t||0)+1);
+  ziel.spielmodus=m;ziel.modusAblage=ablage;ziel.t=Math.max(Date.now(),(cur.t||0)+1);ziel.mk=ziel.t;
   TLMODUS.wechselt=true;SAVE.gateDone=false;   // ab jetzt nichts mehr aus dem laufenden Spiel speichern
   saveApply(ziel);   // Ausrüstung, Geld, Einstellungen, Wegpunkte … in den Browser
   if(SAVE.code){

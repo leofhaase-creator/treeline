@@ -1,0 +1,2 @@
+// ---------- Test-Knopf: Plan und Material für die nächste Stufe ----------
+X.testMaterial=function(){if(!R0.besitz.has('guts'))return 'Erst die Gutsfelder kaufen';if(fertig())return 'Die Jagdlodge ist schon fertig';if(kann(S.f))return 'Es wird gerade gebaut';if(S.p<=S.f)S.p=S.f+1;const u=soll(S.f+1);for(let k=0;k<3;k++)S.m[k]=Math.max(S.m[k],u[k]);langT=0;D.dirty();saveSoon('lodge');return 'Plan und Material für „'+STUFE[S.f]+'“ sind da'};

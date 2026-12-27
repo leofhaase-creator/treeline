@@ -11,7 +11,7 @@ const frage=(...a)=>{if(typeof STEU!=='undefined'&&STEU.frage)STEU.frage(...a)};
 const pcModus=()=>document.body.classList.contains('pc');
 
 // ---------------------------------------------------------------- 1) Knöpfe nebeneinander ----------------------------------------------------------------
-const REIHE_K=['veh_quad','wk_unload','wk_in'];
+const REIHE_K=['veh_quad','wk_unload','wk_in','rv'];
 function kandidaten(){const L=[];
   if(typeof isIsle!=='function'||!isIsle()||!started||ended||paused||!PL.onFoot||LODGE.in||optKind==='scope'||optKind==='glass'||typeof FZ==='undefined'||FZ.driving||!ISLE.lodge)return L;
   if(typeof KIRRUNG!=='undefined'&&KIRRUNG.carry)return L;
@@ -19,6 +19,7 @@ function kandidaten(){const L=[];
   if(typeof wkDoorW==='function'&&typeof WK!=='undefined'&&!WK.in){const d=wkDoorW();if(Math.hypot(d.x-PL.x,d.z-PL.z)<=3.4){
     const uf=wkUnloadFz(d.x,d.z,14),aq=uf?wkAufQ(uf.id):[];if(uf&&aq.length)L.push({k:'wk_unload',fz:uf.id,label:'Wild abladen ('+aq.length+(aq.length>1?' Stücke)':' Stück)')});
     L.push({k:'wk_in',label:WK.carry?WK.carry.name+' ins Schlachthaus bringen':'Schlachthaus betreten'})}}
+  if(window.REVIER_AKT)L.unshift(...window.REVIER_AKT());   // Anschluss Testordner-Revier (Metzger, Baustoffhandel, eigenes Schlachthaus)
   return L}
 let REIHE=[];
 function reiheZeigen(L){let r=$('aktReihe');
@@ -40,7 +41,7 @@ function reiheZeigen(L){let r=$('aktReihe');
       if(dx)r.style.left=(m.x+m.w/2+dx)+'px'}}}
 function waehle(i){const t=REIHE[i];if(!t)return;actTarget=t;doAct()}
 {const _ui=updateInteract;updateInteract=function(){const r=_ui.apply(this,arguments);
-  try{const L=kandidaten();if(L.length>=2&&(!actTarget||REIHE_K.includes(actTarget.k))){actTarget=L[0];reiheZeigen(L)}else reiheZeigen([])}catch(e){reiheZeigen([])}
+  try{const L=kandidaten();if(L.length>=2&&(!actTarget||REIHE_K.includes(actTarget.k)||L[0].k==='rv')){actTarget=L[0];reiheZeigen(L)}else reiheZeigen([])}catch(e){reiheZeigen([])}
   return r}}
 // PC: E = erster Knopf der Reihe, 1/2/3 = Knopf wählen
 addEventListener('keydown',e=>{if(!REIHE.length||e.repeat||/input|textarea|select/i.test((e.target&&e.target.tagName)||''))return;if(typeof STEU!=='undefined'&&STEU.frageOffen&&STEU.frageOffen())return;

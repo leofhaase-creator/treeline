@@ -358,7 +358,7 @@ function mapRender(){
   MAPV.pins=[];const sc=clamp(.8+MAPV.z*.5,1,1.6);
   {const [px,py]=mapW2S(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,px,py,sc*1.2);MAPV.pins.push({t:'lodge',px,py,name:'Lodge',x:ISLE.lodge.x,z:ISLE.lodge.z});
    if(MAPV.z>.45){x.font='600 14px "Barlow Condensed",sans-serif';x.fillStyle='#fff6ea';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.textAlign='center';x.strokeText('Lodge',px,py+24);x.fillText('Lodge',px,py+24)}}
-  // Testordner: Zeichen und Namen aller Hochsitze (werkzeuge/testordner/sitznamen.js); im echten Spiel gibt es SITZNAME nicht
+  // Zeichen und Namen aller Hochsitze (js/sitznamen.js)
   if(typeof SITZNAME!=='undefined')SITZNAME.karte(x,sc);else ISLE.kanz.forEach((k,i)=>{const [px,py]=mapW2S(k.x,k.z);drawKanzIcon(x,px,py,sc*1.2,i+1);MAPV.pins.push({t:'kanz',px,py,name:k.name,sub:k.kurz,x:k.x,z:k.z});
     if(MAPV.z>.45){x.font='600 14px "Barlow Condensed",sans-serif';x.fillStyle='#ffe6b0';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.textAlign='center';x.strokeText(k.name,px,py+24);x.fillText(k.name,px,py+24)}});
   for(const wp of WP){const [px,py]=mapW2S(wp.x,wp.z);drawWpIcon(x,px,py,sc*1.15,wp.n);MAPV.pins.push({t:'wp',px,py,name:'Wegpunkt '+wp.n,id:wp.id,x:wp.x,z:wp.z})}

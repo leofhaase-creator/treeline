@@ -23,6 +23,10 @@ const LAD={quad:4,carry:10,truck:16};               // Holz je Fuhre
 const KG_HOLZ=20;
 const PAL={x:24.2,z:4.6};                            // Lodge-Koordinaten, vor dem Anbau des Schuppens
 const B={plaene:[],holz:0,lad:{},stapel:[],obj:[],next:1,sitz:null,prevCur:null,ov:null,ovObj:null,frage:false,plan:null,dirty:true,TYP,LAD,PAL_MAX,PAKETE};
+// Feste Hochsitze (B.fest): gehören zur Karte, stehen nicht im Spielstand und zählen nicht als eigene Bauten. Im echten Spiel leer; im Testordner füllt sie das Revier.
+// Eintrag wie in B.obj, dazu fest:true und nah (volles Modell zeigen). nameVon/gruss: Name und Begrüßung eines Hochsitzes (ersetzbar, siehe werkzeuge/testordner/sitznamen.js).
+B.fest=[];const alle=()=>B.fest.length?B.obj.concat(B.fest):B.obj,sichtbar=()=>B.fest.length?B.obj.concat(B.fest.filter(o=>o.nah)):B.obj;
+B.nameVon=o=>o.name||TYP[o.typ].name;B.gruss=o=>B.nameVon(o)+' – Waidmannsheil! Zum Abbaumen nach unten schauen.';
 const lw=(lx,lz)=>({x:ISLE.lodge.x+lx,z:ISLE.lodge.z+lz});
 const palW=()=>lw(PAL.x,PAL.z);
 const insel=()=>typeof isIsle==='function'&&isIsle()&&!!ISLE.lodge;
@@ -84,9 +88,9 @@ function gueltig(typ,x,z,yaw,ohne){const e=M[typ],T=TYP[typ];if(!e||!e.ready)ret
   for(const k of ISLE.kanz)if(Math.hypot(k.x-x,k.z-z)<e.r+5)return 'Kanzel im Weg';
   try{const st=KIRRUNG.stelle();if(Math.hypot(st.x-x,st.z-z)<e.r+3.5)return 'Kirrung im Weg'}catch(x){}
   {const p=palW();if(Math.hypot(p.x-x,p.z-z)<e.r+2.2)return 'Holz-Palette im Weg'}
-  for(const o of B.obj){if(o===ohne)continue;const f=M[o.typ];if(Math.hypot(o.x-x,o.z-z)<e.r+(f&&f.ready?f.r:1.5)+.4)return 'Überlappt '+TYP[o.typ].name}
+  for(const o of alle()){if(o===ohne)continue;const f=M[o.typ];if(Math.hypot(o.x-x,o.z-z)<e.r+(f&&f.ready?f.r:1.5)+.4)return 'Überlappt '+TYP[o.typ].name}
   for(const s of B.stapel)if(Math.hypot(s.x-x,s.z-z)<e.r+1.2)return 'Holzstapel im Weg';
-  if(hmax-hmin>(T.art==='hochsitz'?1.3:.6))return 'Zu steil';
+  if(hmax-hmin>(T.steil||(T.art==='hochsitz'?1.3:.6)))return 'Zu steil';
   if(typeof vehTree==='function')for(const p of P.slice(0,5))if(vehTree(p.x,p.z,.25))return 'Bäume im Weg';
   if(typeof vehTree==='function'&&vehTree(x,z,Math.min(e.hx,e.hz)*.9))return 'Bäume im Weg';
   return ''}
@@ -114,8 +118,8 @@ function sync(){if(!insel()||typeof isleG==='undefined')return;
   for(const s of B.stapel){let g=S.stapel.get(s.id);const key=s.n+'|'+HZ.ok;if(g&&g.userData.k!==key){isleG.remove(g);g=null}
     if(!g){g=holzStapel(s.n,false,4,1.04);g.userData.k=key;g.position.set(s.x,heightAt(s.x,s.z)+.02,s.z);g.rotation.y=s.ry||0;isleG.add(g);S.stapel.set(s.id,g)}}
   // Objekte und Baustellen
-  const oid=new Set(B.obj.map(o=>o.id));for(const [id,v] of S.obj)if(!oid.has(id)){isleG.remove(v.G);S.obj.delete(id)}
-  for(const o of B.obj)zeigeObj(o);
+  const zb=sichtbar(),oid=new Set(zb.map(o=>o.id));for(const [id,v] of S.obj)if(!oid.has(id)){isleG.remove(v.G);S.obj.delete(id)}
+  for(const o of zb)zeigeObj(o);
   fzSync()}
 // Holz auf den Fahrzeugen
 function fzSync(){if(typeof FZ==='undefined')return;for(const f of FZ.list){if(!f.g)continue;const n=B.lad[f.id]||0,key=n+'|'+HZ.ok;const g=fzLadeGruppe(f,'holz');if(g.userData.key===key)continue;g.userData.key=key;
@@ -142,7 +146,7 @@ if(typeof fzPlatz==='function'){const _p=fzPlatz;fzPlatz=function(f){if(f&&holzA
 if(typeof wkQuadFit==='function'){const _q=wkQuadFit;wkQuadFit=function(){try{if(holzAuf(wkFz().id))return null}catch(e){}return _q.apply(this,arguments)}}
 if(typeof fzLoadKg==='function'){const _k=fzLoadKg;fzLoadKg=function(f){return _k.apply(this,arguments)+(f?(B.lad[f.id]||0)*KG_HOLZ:0)}}
 if(typeof vehBlocked==='function'){const _b=vehBlocked;vehBlocked=function(x,z){const r=_b.apply(this,arguments);if(r||!insel())return r;
-  for(const o of B.obj){const e=M[o.typ];if(e&&e.ready&&Math.hypot(o.x-x,o.z-z)<Math.min(e.hx,e.hz)+.6)return TYP[o.typ].art==='hochsitz'?'Hochsitz':TYP[o.typ].name}
+  for(const o of alle()){const e=M[o.typ];if(e&&e.ready&&Math.hypot(o.x-x,o.z-z)<Math.min(e.hx,e.hz)+.6)return TYP[o.typ].art==='hochsitz'?'Hochsitz':TYP[o.typ].name}
   const p=palW();if(Math.abs(x-p.x)<1.6&&Math.abs(z-p.z)<1)return 'Palette';return null}}
 function aufladen(quelle,f){const cap=LAD[f.id]||0,frei=cap-(B.lad[f.id]||0);
   if(fremdLadung(f)){const L=fzLadung(f);
@@ -205,17 +209,17 @@ function planBauen(){const P=B.plan;if(!P)return;const L=planLage();const w=guel
 function bar(){let b=$('bauBar');if(!b)return;const P=B.plan;if(!P){b.style.display='none';return}const T=TYP[P.typ],pc=typeof PC!=='undefined'&&PC.on;
   const st=P.why?'<span class="bad">Ungültig: '+P.why+'</span>':'<span class="ok">Platz frei</span>';
   const key=P.typ+'|'+P.why+'|'+pc;if(b.dataset.k!==key){b.dataset.k=key;
-    b.innerHTML='<div class="t"><b>'+T.name+'</b> · '+T.holz+' Holz · '+st+'</div>'+(pc?'<div class="sub">Gehen/umsehen verschiebt · Q/E drehen · Mausrad näher/weiter · Enter bauen · Esc abbrechen</div>':'')+
+    b.innerHTML='<div class="t"><b>'+T.name+'</b> · '+(T.mat||T.holz+' Holz')+' · '+st+'</div>'+(pc?'<div class="sub">Gehen/umsehen verschiebt · Q/E drehen · Mausrad näher/weiter · Enter bauen · Esc abbrechen</div>':'')+
       '<div class="r"><button data-a="l">⟲ Drehen</button><button data-a="r">Drehen ⟳</button><button data-a="n">Näher</button><button data-a="w">Weiter</button><button data-a="x">Abbrechen</button><button data-a="ok" class="ok"'+(P.why?' disabled':'')+'>Bauen</button></div>'}
   b.style.display='block'}
 function planDreh(d){if(B.plan)B.plan.rot+=d*Math.PI/12}
 function planDist(d){const P=B.plan;if(!P)return;const T=TYP[P.typ],mn=T.art==='hochsitz'?4:2.5;P.dist=Math.max(mn,Math.min(16,P.dist+d))}
 // ---------- Sitzen auf einem gebauten Hochsitz ----------
 const objW=(o,v)=>{const S2=S.obj.get(o.id);return S2?S2.G.localToWorld(new THREE.Vector3(v[0],v[1],v[2])):new THREE.Vector3(o.x,heightAt(o.x,o.z)+v[1],o.z)};
-const sitzObj=()=>B.sitz?B.obj.find(o=>o.id===B.sitz):null;
+const sitzObj=()=>B.sitz?alle().find(o=>o.id===B.sitz):null;
 function aufbaumen(o){fadeDo(()=>{const T=TYP[o.typ];B.prevCur=ISLE.cur;ISLE.cur=null;B.sitz=o.id;PL.onFoot=false;PL.moving=false;PL.noise=0;PL.crouch=false;
   if(typeof setProne==='function'&&PL.prone)setProne(false);document.body.classList.remove('walk');
-  cam.position.copy(objW(o,T.eye));yaw=o.yaw;pitch=-.08;PL.x=o.x;PL.z=o.z;placeSun(o.x,o.z);scatterGrass(o.x,o.z,52,grassFilter);msg(T.name+' – Waidmannsheil! Zum Abbaumen nach unten schauen.',3.4)})}
+  cam.position.copy(objW(o,T.eye));yaw=o.yaw;pitch=-.08;PL.x=o.x;PL.z=o.z;placeSun(o.x,o.z);scatterGrass(o.x,o.z,52,grassFilter);msg(B.gruss(o),3.4)})}
 function abbaumen(o){fadeDo(()=>{const T=TYP[o.typ],L=objW(o,[T.ladder[0],0,T.ladder[2]+.6]);B.sitz=null;PL.onFoot=true;PL.x=L.x;PL.z=L.z;yaw=o.yaw+Math.PI;pitch=-.1;optWant=null;document.body.classList.add('walk');
   ISLE.cur=B.prevCur!=null?B.prevCur:ISLE.cur;
   for(const a of animals)if(a.state!=='down'&&a.g.position.distanceTo(cam.position)<90)startle(a,R(.2,1));
@@ -243,10 +247,10 @@ function interact(){if(!started||ended||paused||!insel()||LODGE.in||B.plan||B.ov
     if(n>0){if(f)return setA({k:'bau_auf',q,f,label:'Holz aufladen → '+f.t.name+' ('+(B.lad[f.id]||0)+'/'+LAD[f.id]+')'});return setA({k:'bau_info',label:'Holz ('+n+') – nur mit Fahrzeug'})}
     if(f&&holzAuf(f.id))return setA({k:'bau_abl',f,label:'Holz auf die Palette ('+B.lad[f.id]+')'})}
   // Baustellen und fertige Hochsitze
-  let o=null,od=1e9;for(const b of B.obj){const e=M[b.typ];if(!e||!e.ready)continue;const d=Math.hypot(PL.x-b.x,PL.z-b.z);if(d<e.r+3.2&&d<od){o=b;od=d}}
+  let o=null,od=1e9;for(const b of alle()){const e=M[b.typ];if(!e||!e.ready)continue;const d=Math.hypot(PL.x-b.x,PL.z-b.z);if(d<e.r+3.2&&d<od){o=b;od=d}}
   if(o&&!o.fertig){const f=fzNah(o.x,o.z,(M[o.typ].r||2)+9);if(f&&holzAuf(f.id))return setA({k:'bau_verb',o,f,label:'Holz abladen: verbauen ('+Math.min(B.lad[f.id],TYP[o.typ].holz-o.holz)+')'});
     return setA({k:'bau_site',o,label:'Baustelle ansehen ('+o.holz+'/'+TYP[o.typ].holz+')'})}
-  if(o&&o.fertig&&TYP[o.typ].art==='hochsitz'){const T=TYP[o.typ],L=objW(o,T.ladder);if(Math.hypot(PL.x-L.x,PL.z-L.z)<2.6)return setA({k:'bau_hoch',o,label:'Aufbaumen ('+T.name+')'})}
+  if(o&&o.fertig&&TYP[o.typ].art==='hochsitz'){const T=TYP[o.typ],L=objW(o,T.ladder);if(Math.hypot(PL.x-L.x,PL.z-L.z)<2.6)return setA({k:'bau_hoch',o,label:'Aufbaumen ('+B.nameVon(o)+')'})}
   // Holz vom Fahrzeug irgendwo abladen
   const f=fzNah(PL.x,PL.z,4.2);if(f&&holzAuf(f.id)&&!actTarget)return setA({k:'bau_abl',f,label:'Holz hier abladen ('+B.lad[f.id]+')'})}
 {const _da=doAct;doAct=function(){const t=actTarget;if(!t||!/^bau_/.test(t.k))return _da.apply(this,arguments);
@@ -258,7 +262,7 @@ function panel(w){B.ov=w;document.body.classList.add('wkov');try{if(typeof pcUnl
 function zu(){B.ov=null;const o=$('bauOv');if(o)o.style.display='none';if(!(typeof WK!=='undefined'&&WK.ov)&&!(typeof KIRRUNG!=='undefined'&&KIRRUNG.ov))document.body.classList.remove('wkov')}
 function render(){const o=$('bauOv');if(!o||!B.ov)return;let h='';
   if(B.ov==='wahl'){h+='<div class="row"><h2>Planen</h2><button class="x" data-a="zu">✕ Schließen</button></div><div class="sub">Bauplan wählen – das Objekt erscheint blau vor dir. Verschieben, drehen, dann „Bauen“.</div>';
-    for(const t of REIHE){if(!B.plaene.includes(t))continue;const T=TYP[t];h+='<div class="it"><div class="t"><b>'+T.name+'</b><div class="sub">'+T.kurz+' · '+T.holz+' Holz</div></div><button class="buy" data-a="plan" data-k="'+t+'">Planen</button></div>'}
+    for(const t of REIHE){if(!B.plaene.includes(t))continue;const T=TYP[t];h+='<div class="it"><div class="t"><b>'+T.name+'</b><div class="sub">'+T.kurz+' · '+(T.mat||T.holz+' Holz')+'</div></div><button class="buy" data-a="plan" data-k="'+t+'">Planen</button></div>'}
     const bs=B.obj.filter(x=>!x.fertig);if(bs.length){h+='<div class="sub" style="margin-top:8px"><b>Baustellen</b></div>';for(const x of bs){const T=TYP[x.typ],pl=Math.round(Math.hypot(x.x-PL.x,x.z-PL.z));h+='<div class="it"><div class="t">'+T.name+' · Holz '+x.holz+'/'+T.holz+'</div><span class="sub">'+pl+' m</span></div>'}}
     h+='<div class="sub" style="margin-top:6px">Holz und weitere Pläne gibt es am Schuppen („Bestellen“). Holz auf der Palette: '+B.holz+'.</div>'}
   else if(B.ov==='site'){const x=B.ovObj;if(!x||!B.obj.includes(x)){zu();return}const T=TYP[x.typ],pr=Math.round(x.holz/T.holz*100);
@@ -311,7 +315,7 @@ body.bauPlan #act,body.bauPlan #harvest,body.bauPlan #krgCarry{display:none!impo
 function oeffnen(){if(!B.plaene.length){msg('Erst einen Bauplan am Schuppen kaufen',2.4);return}if(!insel()||!PL.onFoot||LODGE.in){msg('Planen geht nur zu Fuß draußen',2);return}if(B.plan)planEnde();panel('wahl')}
 // ---------- laufend ----------
 function tick(dt){if(!started||!insel())return;
-  if(!HZ.loading)holzLaden();for(const o of B.obj)laden(o.typ);
+  if(!HZ.loading)holzLaden();for(const o of alle())laden(o.typ);
   // gebaute Hochsitze: Sitz verlassen, wenn das Spiel woanders hingesetzt hat (Reisen, Lodge …)
   const so=sitzObj();if(B.sitz&&(!so||PL.onFoot||LODGE.in||ISLE.cur!=null)){B.sitz=null}else if(so&&cam.position.distanceTo(objW(so,TYP[so.typ].eye))>2.5){B.sitz=null}
   // Baufortschritt sichtbar wachsen lassen, fertig melden
@@ -323,7 +327,7 @@ function tick(dt){if(!started||!insel())return;
   if(B.dirty){B.dirty=false;sync()}else fzSync();fzInfo()}
 if(typeof updateAnimals==='function'){const _ua=updateAnimals;updateAnimals=function(dt){const r=_ua.apply(this,arguments);try{tick(dt)}catch(e){console.warn('Bauen',e)}return r}}
 if(typeof grassFilter==='function'){const _gf=grassFilter;grassFilter=function(x,z){try{if(insel()){const p=palW();if(Math.abs(x-p.x)<2.4&&Math.abs(z-p.z)<1.8)return 0;
-  for(const o of B.obj){const e=M[o.typ];if(Math.hypot(x-o.x,z-o.z)<(e&&e.ready?e.r:2)+1)return 0}for(const s of B.stapel)if(Math.hypot(x-s.x,z-s.z)<1.6)return 0}}catch(e){}return _gf.apply(this,arguments)}}
+  for(const o of alle()){const e=M[o.typ];if(Math.hypot(x-o.x,z-o.z)<(e&&e.ready?e.r:2)+1)return 0}for(const s of B.stapel)if(Math.hypot(x-s.x,z-s.z)<1.6)return 0}}catch(e){}return _gf.apply(this,arguments)}}
 // ---------- Spielstand ----------
 function collect(){return {v:1,plaene:B.plaene.slice(),holz:B.holz,lad:Object.assign({},B.lad),stapel:B.stapel.map(s=>({id:s.id,x:s.x,z:s.z,n:s.n,ry:+(+s.ry||0).toFixed(3)})),
   obj:B.obj.map(o=>({id:o.id,typ:o.typ,x:o.x,z:o.z,yaw:o.yaw,holz:o.holz,fertig:!!o.fertig})),next:B.next}}
@@ -344,6 +348,6 @@ function apply(d){B.plaene=[];B.holz=0;B.lad={};B.stapel=[];B.obj=[];B.sitz=null
 // Liste 3: unfertige Baustelle neben einem Fahrzeug (für „Ladung ablegen?“ beim Aussteigen)
 function baustelleBei(f){let best=null,bd=1e9;for(const o of B.obj){if(o.fertig)continue;const e=M[o.typ],d=fzDist(f,o.x,o.z);if(d<=(e&&e.ready?e.r:2)+9&&d<bd){bd=d;best=o}}return best}
 const ladung=id=>B.lad[id]||0;
-Object.assign(B,{baustelleBei,ladung,verbauenAlles,TYP,LAD,holzAuf,gueltig,planStart,planEnde,planBauen,planDreh,planDist,planLage,kaufHolz,kaufPlan,aufladen,verbauen,abladen,aufbaumen,abbaumen,oeffnen,panel,zu,collect,apply,sync,M,S,laden,palW,sitzObj,objW});
+Object.assign(B,{REIHE,PAL,render,baustelleBei,ladung,verbauenAlles,TYP,LAD,holzAuf,gueltig,planStart,planEnde,planBauen,planDreh,planDist,planLage,kaufHolz,kaufPlan,aufladen,verbauen,abladen,aufbaumen,abbaumen,oeffnen,panel,zu,collect,apply,sync,M,S,laden,palW,sitzObj,objW});
 return B;
 })();
