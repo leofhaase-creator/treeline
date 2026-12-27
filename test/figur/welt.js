@@ -154,7 +154,12 @@ const FIGUR_WELT = (() => {
   function quad() {
     return quadP || (quadP = fetch('../../models/quad.b64.txt').then(r => { if (!r.ok) throw new Error('quad fehlt'); return r.text(); }).then(t => new Promise((ja, nein) => {
       const b = atob(t.trim()), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-      new THREE.GLTFLoader().parse(u.buffer, '', g => { g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; o.material.roughness = .9; o.material.metalness = 0; o.material.color.setScalar(.82); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; ohneSchrift(o.material); } }); const h = new THREE.Group(); g.scene.rotation.y = Math.PI; h.add(g.scene); ja(h); }, nein);
+      new THREE.GLTFLoader().parse(u.buffer, '', g => { g.scene.traverse(o => { if (o.isMesh) { o.material.side = THREE.DoubleSide; o.material.roughness = .9; o.material.metalness = 0; o.material.color.setScalar(.82); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; ohneSchrift(o.material); } }); const h = new THREE.Group(); g.scene.rotation.y = Math.PI; h.add(g.scene);
+        // Firmenzeichen im Kühlergitter mit einer dunklen Kappe verdecken
+        h.updateMatrixWorld(true);
+        const t = new THREE.Raycaster(V(-.04, .661, 3), V(0, 0, -1)).intersectObject(g.scene, true)[0];
+        if (t) { const k = new THREE.Mesh(new THREE.CircleGeometry(.05, 20), new THREE.MeshStandardMaterial({ color: 0x050607, roughness: .9 })); k.scale.y = .72; k.position.set(-.04, .661, t.point.z + .007); h.add(k); }
+        ja(h); }, nein);
     })));
   }
   function gewehr(id) {
