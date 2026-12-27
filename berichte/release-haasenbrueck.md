@@ -1,6 +1,6 @@
 # Release „Revier Haasenbrück“ ins echte Spiel
 
-**Rückweg:** `main` vor dem Release = `0a8edc05db626495f9f3cc8034ae532f18e12088` (Branch `archiv/2026-12-26-main`).
+**Rückweg:** `main` vor dem Release = `6855c7ec` (Branch `archiv/2026-12-27-main`; davor ohne die Testseite `test/laster/`: `0a8edc05`, Branch `archiv/2026-12-26-main`).
 Zurückdrehen: den Release-Merge auf `main` mit `git revert -m 1 <merge-commit>` rückgängig machen.
 
 ## Stand (zum Weitermachen)
