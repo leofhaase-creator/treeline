@@ -13,7 +13,8 @@ const klasse={gut:'gut',geht:'geht',schlecht:'schlecht'};
 // ---------- Wind ----------
 let wm=0,wahl=null,ansicht='kal';   // wm: 0 = dieser Monat, 1 = nächster
 const monatAb=n=>{let {jahr,monat}=Q.zeit;monat+=n;if(monat>12){monat-=12;jahr++}return {jahr,monat,a:Q.abs(jahr,monat,1),len:Q.TAGE[monat-1]}};
-function kalender(){const heute=Q.heute(),M=monatAb(wm);if(wahl==null||wahl<M.a||wahl>=M.a+M.len)wahl=wm?M.a:heute;
+let standTag=null;
+function kalender(){const heute=Q.heute();if(standTag!==null&&standTag!==heute&&wahl===standTag)wahl=null;standTag=heute;const M=monatAb(wm);if(wahl==null||wahl<M.a||wahl>=M.a+M.len)wahl=wm?M.a:heute;
   const leer=['Mo','Di','Mi','Do','Fr','Sa','So'].indexOf(Q.wochentag(M.a));
   let z='';for(let i=0;i<leer;i++)z+='<span></span>';
   for(let t=1;t<=M.len;t++){const a=M.a+t-1,v=Q.windVorhersage(a),alt=a<heute;
@@ -32,7 +33,8 @@ H.apps.wind={zeige(){const a=monatAb(0),b=monatAb(1);
   return {kopf:[[0,Q.MON[a.monat-1]],[1,Q.MON[b.monat-1]]].map(([n,t])=>'<button class="hKnopf'+(ansicht==='kal'&&wm===n?' an':'')+'" data-a="monat" data-n="'+n+'">'+t+'</button>').join('')+'<button class="hKnopf'+(ansicht==='sitze'?' an':'')+'" data-a="sitze">Hochsitze</button>',
     html:ansicht==='kal'?kalender():sitzTafel()}},
   aktion(a,d){if(a==='tag')wahl=+d.t;else if(a==='monat'){wm=+d.n;ansicht='kal';wahl=null}else if(a==='sitze')ansicht='sitze';H.neu()},
-  zurueck(){if(ansicht==='sitze'){ansicht='kal';return true}return false}};
+  zurueck(){if(ansicht==='sitze'){ansicht='kal';return true}return false},
+  wisch(r){if(ansicht!=='kal'||wm+r<0||wm+r>1)return false;wm+=r;wahl=null;H.neu();return true},weg(){wm=0;wahl=null;ansicht='kal'}};
 // ---------- Wetter ----------
 let wt=0;const ARTNAME={sonne:'Sonnig',wolken:'Bewölkt',regen:'Regen',schnee:'Schneefall',nebel:'Nebel'};
 const symbol=(art,dunkel)=>I(art==='sonne'&&dunkel?'mond':art);

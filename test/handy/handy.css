@@ -53,8 +53,8 @@
 [data-scroll]{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
 /* Wind */
 .hWind{display:flex;gap:10px;padding:0 8px!important;height:100%}
-.hKal{width:454px;flex:none}.hWt{display:grid;grid-template-columns:repeat(7,64px);gap:1px;font-size:14px;color:var(--t2);text-align:center;height:17px}
-.hMonat{display:grid;grid-template-columns:repeat(7,64px);grid-auto-rows:44px;gap:1px}
+.hKal{width:468px;flex:none}.hWt{display:grid;grid-template-columns:repeat(7,66px);gap:1px;font-size:14px;color:var(--t2);text-align:center;height:17px}
+.hMonat{display:grid;grid-template-columns:repeat(7,66px);grid-auto-rows:44px;gap:1px}
 .hTagZelle{padding:0!important;min-width:0!important;white-space:nowrap;display:flex!important;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:var(--karte)!important;font-size:14px;line-height:1;gap:1px}
 .hTagZelle>span{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}.hTagZelle>span:first-child{justify-content:space-between;padding:0 2px!important;font-weight:700}.hTagZelle i{letter-spacing:-.8px}
 .hTagZelle i{font-style:normal;font-weight:500;color:var(--t2)}.hTagZelle small{font-size:14px;letter-spacing:-.6px;color:var(--t2)}
@@ -143,3 +143,7 @@
 .hKam b em{position:static;display:inline-block;height:auto;min-width:0;border-radius:8px;padding:0 6px!important;line-height:20px;color:#fff}
 #handyUi .hStatus{padding:3px 20px 0}
 .hJagd{gap:6px!important}.hJagd section{padding:3px 10px!important}.hJagd h3{font-size:15px;line-height:19px}.hJagd .hZeile{padding:0!important;line-height:19px;min-height:0;font-size:14px}.hJagd .hZeile>*{line-height:19px}
+
+#handyUi .hBanner{position:absolute;left:170px;right:170px;top:1px;bottom:auto;height:23px;min-height:0;width:auto;transform:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;border-radius:8px;font-size:14px;line-height:23px;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:6;padding:0 8px!important}
+.hBanner span{overflow:hidden;text-overflow:ellipsis;min-width:0}#handyUi .hBanner svg{width:18px;height:18px;flex:none}
+.hSchirm.nacht .hKreis{background:#5a241c!important;color:#f0b4a6}

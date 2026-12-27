@@ -43,8 +43,9 @@ function pruefe(c){const out=[],ort=c.position;
     if(!drin)continue;const h=Math.max(0,Math.min(1,y1)-Math.max(-1,y0))/2;
     out.push({art:t.art,name:t.name,dist:Math.round(ort.distanceTo(t.kern)),hoehe:+h.toFixed(3),drin:+(drin/n).toFixed(2),frei:+(frei/drin).toFixed(2),kern})}
   return out}
+const daemmer=()=>{const so=Q.sonne(Q.zeit.monat);return Q.zeit.min>so.unter-30||Q.zeit.min<so.auf+30};
 const erkannt=i=>i.drin>=.75&&i.frei>=.6&&i.kern&&i.hoehe>=.035;
-async function ausloesen(){if(K.nimmt||!H.host)return false;const L=await fotos();if(L.length>=MAX){voll();return false}if(K.nimmt)return false;K.nimmt=true;
+async function ausloesen(){if(K.nimmt||!H.host||H.ui.klingelt)return false;const L=await fotos();if(L.length>=MAX){voll();return false}if(K.nimmt)return false;K.nimmt=true;
   try{const r=H.host.renderer,asp=K.hoch?2/3:3/2;let h=innerHeight,w=h*asp;if(w>innerWidth){w=innerWidth;h=w/asp}w=Math.floor(w);h=Math.floor(h);
     r.setViewport(0,0,w,h);r.setScissor(0,0,w,h);r.setScissorTest(true);r.clear();const c=szeneBild(asp);const info=K.selbst?[]:pruefe(c);
     const pr=r.getPixelRatio(),quelle=r.domElement,pw=Math.floor(w*pr),ph=Math.floor(h*pr),f=Math.min(1,1280/Math.max(pw,ph)),b=document.createElement('canvas');b.width=Math.round(pw*f);b.height=Math.round(ph*f);
@@ -52,7 +53,7 @@ async function ausloesen(){if(K.nimmt||!H.host)return false;const L=await fotos(
     r.setScissorTest(false);r.setViewport(0,0,innerWidth,innerHeight);H.host.neuZeichnen&&H.host.neuZeichnen();
     K.blitz=true;
     const names=info.filter(erkannt).map(i=>i.name),titel=K.selbst?'Selbstbild':names.length?[...new Set(names)].join(' und '):'Aufnahme';
-    const foto=await dazu(b,{quelle:'kamera',titel,format:K.hoch?'hoch':'quer',zoom:K.zoom,selbst:K.selbst,info,dunkel:Q.welt.licht().hell<.6});
+    const foto=await dazu(b,{quelle:'kamera',titel,format:K.hoch?'hoch':'quer',zoom:K.zoom,selbst:K.selbst,info,dunkel:daemmer()});
     if(!foto)return false;K.letztes=url(foto);H.apps.aufgaben.neu(foto);return foto}
   finally{K.nimmt=false;if(H.ui.app==='kamera'){H.neu();K.blitz=false}}}
 const ZOOMS=[1,2,4,6];

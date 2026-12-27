@@ -71,7 +71,7 @@ const DIALOG={
     mais:()=>({text:'Und ob. Die ganze Nordecke ist umgedreht. Setz dich abends an die Feldflur.',antworten:[['Ich kümmere mich.',null],['Mal sehen.',null]]}),
     tschuess:()=>({text:'Jo. Dann bis die Tage.',antworten:[['Tschüss.',null]]})},
   haendler:{start:()=>({text:'Jansen, Wildhandel. Hast du was für mich?',antworten:[['Hol das Wild ab.','holen'],['Was zahlst du gerade?','preis'],['Noch nicht.','tschuess']]}),
-    holen:()=>S.wildlager.length?{text:'Im Kühlraum: '+S.wildlager.map(w=>w.art+' '+w.kg+' kg').join(', ')+'. Ich biete '+H.fmt(wert())+', Abholung in zwei Stunden.',antworten:[['Einverstanden.','holenJa'],['Dann lieber nicht.','tschuess']]}:{text:'Dein Kühlraum ist doch leer. Erst jagen, dann anrufen.',antworten:[['Stimmt.',null]]},
+    holen:()=>S.wildlager.length?{text:'Im Kühlraum: '+S.wildlager.map(w=>w.art+' '+w.kg+' kg').join(', ')+'. Ich biete '+H.fmt(wert())+', Abholung in zwei Stunden.',antworten:[['Dann lieber nicht.','tschuess'],['Einverstanden.','holenJa']]}:{text:'Dein Kühlraum ist doch leer. Erst jagen, dann anrufen.',antworten:[['Stimmt.',null]]},
     holenJa:()=>{const n=S.wildlager.length,w=wert();S.wildlager=[];termin('abholen',120,{wert:w,anzahl:n});return {text:'Gut. Geld gibt’s bei der Abholung.',antworten:[['Bis gleich.',null]]}},
     preis:()=>({text:'Reh 6 $ das Kilo, Sau 4 $, Rot 5 $.',antworten:[['Dann hol das Wild ab.','holen'],['Danke.',null]]}),
     tschuess:()=>({text:'Meld dich, wenn was am Haken hängt.',antworten:[['Mach ich.',null]]})},
@@ -89,10 +89,11 @@ const EINGEHEND=[
   {von:'foerster',start:{text:'Brandt. Im Rotwild-Wald wurde ein starker Hirsch gesehen. Interesse an einem Foto für die Kartei?',antworten:[['Klar, ich schaue nach.','ja'],['Keine Zeit.','nein']]},ja:{text:'Schön. Die Kamera an der Salzlecke hilft dir dabei.',antworten:[['Alles klar.',null]],sms:'Zuletzt stand er in der Dämmerung an der Salzlecke.'},nein:{text:'In Ordnung, dann ein andermal.',antworten:[['Tschüss.',null]]}},
   {von:'haendler',start:{text:'Jansen. Ich fahre morgen an deiner Lodge vorbei. Soll ich Wild mitnehmen?',antworten:[['Ja, nimm alles mit.','ja'],['Diesmal nicht.','nein']]},ja:{text:'Notiert. Ich rechne es gleich ab.',antworten:[['Danke.',null]],holen:true},nein:{text:'Gut, dann nächste Woche.',antworten:[['Bis dann.',null]]}}];
 let G=null,uhrZeit=0;   // laufendes Gespräch
-function zeigeKnoten(k){G.blasen.push(['sie',k.text]);G.antworten=k.antworten;if(k.sms){const von=G.von;termin('sms',20,{von,text:k.sms})}
+function zeigeKnoten(k){gesperrtBis=performance.now()+600;G.blasen.push(['sie',k.text]);G.antworten=k.antworten;if(k.sms){const von=G.von;termin('sms',20,{von,text:k.sms})}
   if(k.holen){if(S.wildlager.length){const n=S.wildlager.length,w=wert();S.wildlager=[];termin('abholen',600,{wert:w,anzahl:n})}else G.blasen.push(['sie','Ach, dein Kühlraum ist ja leer. Dann lasse ich es.'])}}
 function anrufen(von){H.apps.telefon.auflegen();G={von,blasen:[],antworten:[],baum:DIALOG[von],klingelt:true};H.unter({anruf:1});const g=G;uhrZeit=setTimeout(()=>{if(G!==g)return;g.klingelt=false;zeigeKnoten(g.baum.start());H.neu()},1100)}
-function antworte(i){if(!G||G.klingelt)return;const [text,weiter]=G.antworten[i];G.blasen.push(['ich',text]);
+let gesperrtBis=0;
+function antworte(i){if(!G||G.klingelt||performance.now()<gesperrtBis)return;const [text,weiter]=G.antworten[i];G.blasen.push(['ich',text]);
   if(!weiter){G.antworten=[];G.vorbei=true;H.neu();const g=G;uhrZeit=setTimeout(()=>{if(G===g){G=null;if(H.ui.app==='telefon'&&H.ui.unter&&H.ui.unter.anruf)H.zurueck()}},900);return}
   const k=typeof G.baum[weiter]==='function'?G.baum[weiter]():G.baum[weiter];zeigeKnoten(k);H.sichern();H.neu()}
 let tab='kontakte';

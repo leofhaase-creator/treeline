@@ -98,15 +98,15 @@ H.meldung=function(text,app,ziel){const m={id:S.nr++,ziel:ziel||null,text:String
   if(!O.offen||!O.gross)toast(appName(m.app)+': '+m.text);
   if(O.offen){if(O.ansicht==='app'&&O.app===m.app){m.neu=false;zeichne()}else if(O.ansicht!=='app')zeichne();else banner(m)}
   H.geraet&&H.geraet.schirmNeu();return m.id};
-function banner(m){const b=document.createElement('button');b.className='hBanner';b.dataset.h='meld';b.dataset.id=m.id;b.innerHTML=I(appZeichen(m.app))+'<span><b>'+H.esc(appName(m.app))+'</b> '+H.esc(m.text)+'</span>';
+function banner(m){const b=document.createElement('div');b.className='hBanner';b.innerHTML=I(appZeichen(m.app))+'<span><b>'+H.esc(appName(m.app))+'</b> '+H.esc(m.text)+'</span>';
   schirm.querySelector('.hBanner')?.remove();schirm.appendChild(b);setTimeout(()=>b.remove(),3500)}
 // ---------- Anruf ----------
 let ton=null;
 function klingelAn(){klingelAus();const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!navigator.userActivation||!navigator.userActivation.hasBeenActive)return;
   try{const c=new AC(),piep=()=>{for(const [v,f] of [[0,660],[.22,880]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g).connect(c.destination);o.start(c.currentTime+v);o.stop(c.currentTime+v+.16)}};piep();ton={c,i:setInterval(piep,1400)}}catch(e){}}
-function klingelAus(){if(ton){clearInterval(ton.i);ton.c.close().catch(()=>{});ton=null}clearTimeout(klingelZeit)}
+function klingelAus(){if(S.klingelt&&!O.klingelt){S.klingelt=null;sichern()}if(ton){clearInterval(ton.i);ton.c.close().catch(()=>{});ton=null}clearTimeout(klingelZeit)}
 let klingelZeit=0;
-H.klingeln=function(a){if(O.klingelt)return;if(H.apps.telefon.imGespraech())return H.apps.telefon.verpasst(a);O.klingelt=a;klingelAn();
+H.klingeln=function(a){if(O.klingelt)return;if(H.apps.telefon.imGespraech())return H.apps.telefon.verpasst(a);O.klingelt=a;S.klingelt={von:a.von,name:a.name};sichern();klingelAn();
   klingelZeit=setTimeout(()=>{if(O.klingelt===a){O.klingelt=null;klingelAus();toastWeg();H.apps.telefon.verpasst(a);zeichne()}},20000);
   if(O.offen){if(!O.gross)H.gross();zeichne()}else toast(a.name+' ruft an …',true)};
 const anrufSeite=()=>'<div class="hAnruf"><div class="hKreis">'+I('telefon')+'</div><h2>'+H.esc(O.klingelt.name)+'</h2><p>ruft an …</p><div class="hReihe"><button class="hKnopf rot" data-h="ablehnen">Ablehnen</button><button class="hKnopf gruen" data-h="annehmen">Annehmen</button></div></div>';
@@ -116,7 +116,7 @@ H.auf=function(){bau();toastWeg();if(O.offen){if(!O.gross)H.gross();return}
   H.geraet.holen(()=>{if(O.offen)H.gross()});H.onWechsel&&H.onWechsel()};
 H.gross=function(){if(!O.offen)return;O.gross=true;H.geraet.nah(()=>{if(!O.offen||!O.gross)return;schirm.hidden=false;rahmen.hidden=false;setzeLage();anim='auf';zeichne()});H.onWechsel&&H.onWechsel()};
 H.senken=function(){if(!O.offen)return;if(O.app&&H.apps[O.app].weg)H.apps[O.app].weg();if(O.ansicht==='app'&&O.app==='kamera'){O.ansicht='start';O.app=null}
-  O.gross=false;schirm.hidden=true;rahmen.hidden=true;H.geraet.fern();H.onWechsel&&H.onWechsel()};
+  O.gross=false;schirm.hidden=true;rahmen.hidden=true;H.geraet.fern();if(O.klingelt)toast(O.klingelt.name+' ruft an …',true);H.onWechsel&&H.onWechsel()};
 H.zu=function(){if(!O.offen)return;if(O.app&&H.apps[O.app].weg)H.apps[O.app].weg();O.offen=false;O.gross=false;O.ansicht='sperre';O.app=null;O.stapel=[];
   if(O.klingelt){const a=O.klingelt;O.klingelt=null;klingelAus();H.apps.telefon.verpasst(a)}
   H.apps.telefon&&H.apps.telefon.auflegen();schirm.hidden=true;rahmen.hidden=true;H.geraet.weg();H.onWechsel&&H.onWechsel()};
@@ -126,21 +126,22 @@ H.foto=opt=>H.apps.kamera.ausloesen(opt);
 Object.defineProperty(H,'aktiv',{get:()=>!!(H.geraet&&H.geraet.aktiv)});
 H.takt=dt=>{if(H.aktiv)H.geraet.takt(dt)};
 H.zeichnen=()=>{if(!H.aktiv)return;H.geraet.zeichnen();H.apps.kamera&&H.apps.kamera.sucher()};
-H.init=o=>{bau();H.host=o;return H.geraet.init(o)};
+H.init=o=>{bau();H.host=o;if(S.klingelt){const a=S.klingelt;S.klingelt=null;H.apps.telefon.verpasst(a)}return H.geraet.init(o)};
 H.tippe=(x,y)=>{if(O.offen&&!O.gross&&H.geraet.trifft(x,y)){H.gross();return true}return false};
 // ---------- Zeit: Termine, Lieferungen, Anzeige (nur bei Änderung neu) ----------
-let zuletzt='';
+let zuletzt='',stundeAlt=-1;
 Q.onZeit(()=>{const jetzt=Q.absMin();
   for(const n in H.apps)H.apps[n].zeit&&H.apps[n].zeit(jetzt);
   const k=Math.floor(jetzt)+'|'+Q.welt.empfang()+'|'+nachtAn();if(k===zuletzt)return;const neuerModus=zuletzt.split('|')[2]!==String(nachtAn());zuletzt=k;
   S.akku=Math.max(8,87-Math.floor((jetzt%1440)/40));
   if(!O.offen)return;
-  if(neuerModus)zeichne();else{status();const z=flaeche.querySelector('.hZeit');if(z)z.textContent=uhrText()}H.geraet&&H.geraet.schirmNeu()});
+  const st=Math.floor(jetzt/60),neueStunde=st!==stundeAlt;stundeAlt=st;
+  if(neuerModus||(neueStunde&&!O.klingelt))zeichne();else{status();const z=flaeche.querySelector('.hZeit');if(z)z.textContent=uhrText()}H.geraet&&H.geraet.schirmNeu()});
 addEventListener('resize',()=>{if(O.offen&&O.gross)setzeLage();else H.geraet&&H.geraet.neuLage()});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||/input|textarea|select/i.test(e.target.tagName||''))return;
   if(e.code==='KeyH'){e.preventDefault();H.umschalten()}else if(e.key==='Escape'&&O.offen){e.preventDefault();if(O.gross&&O.ansicht!=='sperre')zurueck();else H.zu()}});
 addEventListener('pagehide',sichern);
 // Daten fürs gezeichnete Sperrbild in der Hand
-H.sperrDaten=()=>({uhr:uhrText(),datum:Q.datumText(Q.heute(),true)+' · Jahr '+Q.zeit.jahr,meld:S.meldungen.slice(-4).reverse().map(m=>appName(m.app)+': '+m.text),nacht:nachtAn(),akku:S.akku,empfang:Q.welt.empfang()});
+H.sperrDaten=()=>({anruf:O.klingelt?O.klingelt.name:null,uhr:uhrText(),datum:Q.datumText(Q.heute(),true)+' · Jahr '+Q.zeit.jahr,meld:S.meldungen.slice(-4).reverse().map(m=>appName(m.app)+': '+m.text),nacht:nachtAn(),akku:S.akku,empfang:Q.welt.empfang()});
 H.zuruecksetzen=()=>{Object.assign(S,neuerStand());sichern()};
 })();

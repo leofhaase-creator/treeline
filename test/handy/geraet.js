@@ -37,11 +37,12 @@ function zeichneSchirm(){M.dreck=false;const x=schirmC.getContext('2d'),D=H.sper
   const g=x.createLinearGradient(0,0,60,360);g.addColorStop(0,n?'#1c0806':'#1f2a20');g.addColorStop(1,n?'#0b0302':'#141a14');x.fillStyle=g;x.fillRect(0,0,720,360);
   x.fillStyle=n?'rgba(150,50,35,.16)':'rgba(120,160,110,.10)';for(let i=0;i<19;i++){const px=i*40,h=46+((i*47)%58);x.beginPath();x.moveTo(px-30,360);x.lineTo(px,360-h);x.lineTo(px+30,360);x.fill()}
   const f=n?'#e08070':'#f4efe6';x.fillStyle=f;x.textAlign='left';x.textBaseline='alphabetic';
-  x.font='600 15px system-ui,sans-serif';x.fillText(D.uhr,20,19);x.textAlign='right';x.fillText('▂▄▆█'.slice(0,Math.max(1,D.empfang))+'        '+D.akku+' %',700,19);const bx=700-x.measureText(D.akku+' %').width-34;x.strokeStyle=f;x.lineWidth=1.5;x.strokeRect(bx,8,22,12);x.fillStyle=f;x.fillRect(bx+23,11,2.5,6);x.fillRect(bx+2,10,18*D.akku/100,8);x.textAlign='left';
+  x.font='600 15px system-ui,sans-serif';x.fillText(D.uhr,20,19);x.textAlign='right';x.fillText(D.akku+' %',700,19);const bx=700-x.measureText(D.akku+' %').width-34;x.strokeStyle=f;x.lineWidth=1.5;x.strokeRect(bx,8,22,12);x.fillStyle=f;x.fillRect(bx+23,11,2.5,6);x.fillRect(bx+2,10,18*D.akku/100,8);for(let i=0;i<4;i++){x.globalAlpha=i<D.empfang?1:.3;x.fillRect(bx-44+i*8,20-(4+i*3),5,4+i*3)}x.globalAlpha=1;x.textAlign='left';
   x.font='200 104px system-ui,sans-serif';x.fillText(D.uhr,22,186);x.font='500 19px system-ui,sans-serif';x.fillText(D.datum,24,224);
   x.fillStyle=n?'rgba(200,60,40,.13)':'rgba(255,244,226,.085)';x.fillRect(24,244,240,46);x.fillStyle=f;x.textAlign='center';x.font='500 16px system-ui,sans-serif';x.fillText('Entsperren',144,273);x.textAlign='left';
-  if(!D.meld.length){x.fillStyle=n?'#b0685a':'#c4beb0';x.textAlign='center';x.fillText('Keine Meldungen',536,196);x.textAlign='left'}
-  D.meld.forEach((t,i)=>{const y=196-D.meld.length*32+i*64;x.fillStyle=n?'rgba(200,60,40,.13)':'rgba(255,244,226,.085)';x.fillRect(372,y,326,58);x.fillStyle=f;x.font='500 15px system-ui,sans-serif';x.fillText(t.length>40?t.slice(0,39)+'…':t,386,y+35)});
+  if(D.anruf){x.fillStyle=n?'#3a120e':'#2f5a46';x.fillRect(372,120,326,150);x.fillStyle=f;x.textAlign='center';x.font='600 26px system-ui,sans-serif';x.fillText(D.anruf,535,180);x.font='500 19px system-ui,sans-serif';x.fillText('ruft an – antippen',535,222);x.textAlign='left'}
+  else if(!D.meld.length){x.fillStyle=n?'#b0685a':'#c4beb0';x.textAlign='center';x.fillText('Keine Meldungen',536,196);x.textAlign='left'}
+  if(!D.anruf)D.meld.forEach((t,i)=>{const y=196-D.meld.length*32+i*64;x.fillStyle=n?'rgba(200,60,40,.13)':'rgba(255,244,226,.085)';x.fillRect(372,y,326,58);x.fillStyle=f;x.font='500 15px system-ui,sans-serif';x.fillText(t.length>40?t.slice(0,39)+'…':t,386,y+35)});
   schirmT.needsUpdate=true}
 function glasBild(){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,256,128);
   const g=x.createLinearGradient(0,0,256,128);g.addColorStop(0,'#000');g.addColorStop(.28,'#000');g.addColorStop(.40,'#6f7f8c');g.addColorStop(.47,'#111');g.addColorStop(.52,'#39434c');g.addColorStop(.58,'#000');g.addColorStop(1,'#1a2228');x.fillStyle=g;x.fillRect(0,0,256,128);
@@ -135,9 +136,9 @@ const api={
     const a=await fetch('models/arms.json').then(r=>{if(!r.ok)throw new Error('arms.json');return r.json()});arme=armeBauen(a);haltung();dev.add(arme.gruppe);linke(0);bereit=true;
     // beide Licht-Varianten vorab übersetzen, damit das erste Öffnen nicht hängt
     weltSchein.visible=true;renderer.compile(welt,kamera);weltSchein.visible=false;renderer.compile(szene,cam);zeichneSchirm()},
-  holen(cb){M.lage='holt';M.dreck=true;if(!M.aktiv)setze(TASCHE());fahr(HALTEN(),.8,0,()=>{M.lage='haelt';M.warte={t:.45,cb}},true)},
+  holen(cb){M.lage='holt';M.dreck=true;if(!M.aktiv)setze(TASCHE());fahr(HALTEN(),.8,1,()=>{M.lage='haelt';M.warte={t:.45,cb}},true)},
   nah(cb){M.warte=null;M.lage='kommt';fahr(NAH(),.42,1,()=>{M.lage='nah';cb&&cb()})},
-  fern(){M.dreck=true;M.lage='geht';fahr(HALTEN(),.36,0,()=>{M.lage='haelt'})},
+  fern(){M.dreck=true;M.lage='geht';fahr(HALTEN(),.36,1,()=>{M.lage='haelt'})},
   weg(){M.warte=null;M.dreck=true;M.lage='steckt';fahr(TASCHE(),.6,0,()=>{M.lage='weg';M.aktiv=false;if(weltSchein)weltSchein.visible=false},true)},
   neuLage(){if(!cam)return;cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(M.lage==='nah')setze(NAH());else if(M.lage==='kommt'&&M.tw)M.tw.nach=NAH()},
   schirmNeu(){M.dreck=true},

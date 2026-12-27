@@ -46,7 +46,7 @@ function orte(){const m=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({colo
   t(new THREE.CircleGeometry(2.6,22),m(0x3a2b1c,{polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),23.4,.03,-38.4).rotation.x=-Math.PI/2;t(new THREE.CircleGeometry(1.4,18),m(0x55606a,{polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}),23.8,.045,-38.6).rotation.x=-Math.PI/2;
   t(new THREE.CylinderGeometry(.09,.11,1.1,8),m(0x8a6a48),-23.7,.55,13.8);t(new THREE.BoxGeometry(.22,.2,.22),m(0x9a8578),-23.7,1.2,13.8,.4);
   for(let i=0;i<9;i++){const x=25.5+i*.05,zz=15+i*1.3;t(new THREE.CylinderGeometry(.06,.07,1.1,6),eiche,x,.55,zz);if(i<8){t(new THREE.BoxGeometry(.05,.07,1.3),eiche,x,.9,zz+.65);t(new THREE.BoxGeometry(.05,.07,1.3),eiche,x,.55,zz+.65)}}
-  const halm=new THREE.ConeGeometry(.05,.75,4),korn=new THREE.InstancedMesh(halm,m(0xc9a94e),600),o=new THREE.Object3D();for(let i=0;i<600;i++){o.position.set(26.2+z()*4,.35,14+z()*12);o.updateMatrix();korn.setMatrixAt(i,o.matrix)}scene.add(korn)}
+  const halm=new THREE.ConeGeometry(.05,.75,4),korn=new THREE.InstancedMesh(halm,m(0xc9a94e),600),o=new THREE.Object3D();for(let i=0;i<600;i++){o.position.set(26.2+z()*4,.35,14+z()*12);o.updateMatrix();korn.setMatrixAt(i,o.matrix)}scene.add(korn);kisten.push(new THREE.Box3(V(26.2,0,14),V(30.2,.66,26)))}
 orte();
 // ---------- Wild ----------
 const wild=[];
@@ -97,6 +97,8 @@ function kamerabild(b,nacht){if(!wild.length)return null;const r=Q.zufall('kb'+b
   kcam.position.set(px,1.35+r()*.25,pz);const d=3.2+r()*1.6,mitte=kcam.position.clone().addScaledVector(ri,d);kcam.lookAt(mitte.x,.55,mitte.z);
   const benutzt={},L2=[];b.arten.forEach((a,i)=>{const n=benutzt[a]=(benutzt[a]||0)+1,k=a+n;const t=pool[k]||(pool[k]=TIERE.mach(a,77+n));
     const q=(i-(b.arten.length-1)/2)*1.7+(r()-.5)*1.3;t.g.position.set(mitte.x+quer.x*q+ri.x*(r()-.3)*1.6,0,mitte.z+quer.z*q+ri.z*(r()-.3)*1.6);
+    const verdeckt=()=>staemme.some(s=>{const dx=t.g.position.x-kcam.position.x,dz=t.g.position.z-kcam.position.z,u=((s.x-kcam.position.x)*dx+(s.z-kcam.position.z)*dz)/(dx*dx+dz*dz);return u>0&&u<1&&Math.hypot(kcam.position.x+dx*u-s.x,kcam.position.z+dz*u-s.z)<s.r+.45});
+    for(let v=1;v<9&&verdeckt();v++){const w=(v%2?1:-1)*Math.ceil(v/2)*.35;t.g.position.x+=quer.x*w*v;t.g.position.z+=quer.z*w*v}
     t.g.rotation.y=Math.atan2(quer.x,quer.z)+(r()<.5?0:Math.PI)+(r()-.5)*1.3;t.mixer&&t.mixer.update(r()*4);scene.add(t.g);L2.push(t)});
   const alt={h:himmel.intensity,hc:himmel.color.getHex(),s:sonne.intensity,bg:scene.background.getHex(),fc:scene.fog.color.getHex(),n:scene.fog.near,f:scene.fog.far};
   const zeigen=wild.map(w=>w.g.visible);wild.forEach(w=>w.g.visible=false);const figV=fig&&fig.visible;if(fig)fig.visible=false;
