@@ -20,7 +20,7 @@ Harte Grenzen laut Prüfer: Runde 1 bestanden. Runde 2 durchgefallen (das „N�
 
 **Wichtig:** Die Noten der Runde 4 gelten für den Stand `41376e9`. Danach habe ich die Mängel aus Runde 4 behoben. Das ist nur selbst geprüft, **nicht neu benotet**.
 
-Nach Runde 4 behoben: Weitertippen im Gespräch kauft nichts mehr; Taste H und Handyknopf nehmen beim Klingeln das Handy hoch; Stundenwechsel bricht den Schwenk im Sucher nicht mehr ab und behält den Rollstand; die Aufgabe „Rotwild im Hochformat“ geht auch mit Alttier; gleiche Unsicherheits-Schwelle in Wind; Lodge-Foto nachts heller; Meldung außerhalb des Handys unten in der Mitte.
+Nach Runde 4 behoben: Weitertippen im Gespräch kauft nichts mehr; Taste H und Handyknopf nehmen das gesenkte Handy hoch, statt es wegzustecken (ein Anruf bleibt so erhalten); Stundenwechsel bricht den Schwenk im Sucher nicht mehr ab und behält den Rollstand; die Aufgabe „Rotwild im Hochformat“ geht auch mit Alttier; gleiche Unsicherheits-Schwelle in Wind; Lodge-Foto nachts heller; Meldung außerhalb des Handys unten in der Mitte.
 
 ## Bilder
 
@@ -39,6 +39,7 @@ Gemessen mit `pruefung/grenzen.js` in 844×390, 1180×820 und 1440×900, Softwar
 - Gerät: 6 340 Dreiecke. Mit den vorhandenen Armen aus `models/arms.json` sind es 20 040. Zusammen 4 Zeichenaufrufe. Die Grenze von 12 000 habe ich auf das Gerät ohne Arme bezogen.
 - Eigene Dateien: 142 KB, mit Armen und Armtexturen rund 1,3 MB.
 - Rechenzeit des Handys je Bild: offen 0,4–0,5 ms, in der Hand 0,75–0,9 ms. Der Kamera-Sucher kostet mehr (Prüfer: 3,7 ms), weil er die Szene ein zweites Mal zeichnet.
+- Erstes Öffnen der Wildkameras: rund 1,2 s (Prüfer, Prozessor 4-fach gebremst), weil die Bilder erst dann aufgenommen werden. Im Stromsparmodus spürbar.
 - Geschlossen: 0 Aufrufe des Handys, Bildschirm wird nicht neu gezeichnet.
 - Kleinster Knopf 44 Punkte, kleinste Schrift 14 Punkte, keine Überlappung, jede App führt zur Startseite, keine Konsolenfehler.
 - Jagdzeiten: alle 12 Monate gleich mit `js/jagdzeiten.js` (nur gelesen, keine Kopie).
