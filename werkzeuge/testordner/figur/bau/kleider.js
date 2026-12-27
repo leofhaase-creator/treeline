@@ -240,9 +240,11 @@ function alle(k) {
   // ======================= Handschuhe =======================
   for (const [name, g] of Object.entries({ leder: { stoff: S.leder, off: .0022 }, winter: { stoff: S.polster, off: .0048 } })) {
     const feld = i => unterarm(G.W[i]) > .5 ? handweg(G.P[i], G.W[i]) + .04 : -1;
-    const basis = { feld, abstand: p => g.off, stoff: g.stoff, glatt: name === 'winter' ? 2 : 1, halt: .9, kante: true, ton: () => name === 'leder' ? 128 : 96, naht: (p, W) => { const x = achse(seite(p)); return Math.min(.0255, Math.abs(M.dot(M.sub(p, x.w), x.d) - .012)); } };
+    // unter dem Ärmel liegt der Handschuh eng an, damit er nicht durch das Bündchen ragt
+    const eng = (p, W, weit) => { const t = M.stufe(-handweg(p, W) - .002, 0, .012); return weit + (.0028 - weit) * t; };
+    const basis = { feld, abstand: (p, W) => eng(p, W, g.off), stoff: g.stoff, glatt: name === 'winter' ? 2 : 1, halt: .9, kante: true, ton: () => name === 'leder' ? 128 : 96, naht: (p, W) => { const x = achse(seite(p)); return Math.min(.0255, Math.abs(M.dot(M.sub(p, x.w), x.d) - .012)); } };
     const net = schale(G, basis);
-    net.dazu(schale(G, Object.assign({}, basis, { feld: i => Math.min(feld(i), (name === 'winter' ? .065 : .035) - (handweg(G.P[i], G.W[i]) + .04)), abstand: () => g.off + (name === 'winter' ? .006 : .0022), kante: name === 'winter' ? .009 : .004, glatt: 3, naht: null, ton: () => 80 })));
+    net.dazu(schale(G, Object.assign({}, basis, { feld: i => Math.min(feld(i), (name === 'winter' ? .065 : .035) - (handweg(G.P[i], G.W[i]) + .04)), abstand: (p, W) => eng(p, W, g.off + (name === 'winter' ? .006 : .0022)), kante: name === 'winter' ? .009 : .004, glatt: 3, naht: null, ton: () => 80 })));
     if (name === 'leder') for (const s of ['L', 'R']) { const x = achse(s), p = M.add(x.w, M.mul(x.d, -.015)); net.dazu(scheibe(M.add(p, [(s === 'L' ? .034 : -.034), 0, 0]), [s === 'L' ? 1 : -1, 0, 0], .007, .004, S.metall, fest([K.HAND[s].wrist, 1]), 7)); }
     teile['hand_' + name] = { netz: net, ziel: [5600, 1100, 180] };
   }

@@ -331,7 +331,7 @@ const FIGUR_BEWEGEN = (() => {
     gurt.visible = true;
   }
 
-  let senk = 0;
+  let senk = 0, leihglas = null;
   // ---------- ein Bild ----------
   let letzte = null;
   function update(dt) {
@@ -393,6 +393,12 @@ const FIGUR_BEWEGEN = (() => {
       const zp = ruhePos.clone().lerp(p, k), zq = e.q.clone().slerp(q, k);
       g.bone.position.copy(zp.sub(e.p).applyQuaternion(e.q.clone().invert())); g.bone.quaternion.copy(e.q.clone().invert().multiply(zq));
     }
+    // ohne Fernglas am Gurt wird für diese Haltung eines aus der Tasche geholt
+    if (B.name === 'fernglas' && !F.auswahl.fernglas && H.glas && H.glas.p) {
+      if (!leihglas) { leihglas = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: 0x1c2a1c, roughness: .6 }); for (const x of [-.033, .033]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.022, .028, .13, 14), m); r.position.x = x; leihglas.add(r); } leihglas.add(new THREE.Mesh(new THREE.BoxGeometry(.05, .035, .02), m)); }
+      if (leihglas.parent !== F.objekt) F.objekt.add(leihglas);
+      leihglas.position.copy(H.glas.p); leihglas.quaternion.copy(H.glas.q); leihglas.visible = blend > .4;
+    } else if (leihglas) leihglas.visible = false;
     const mit = geht ? huefte.y - H.huefte.y - (F.sohle || 0) - (fz.L.p.y + fz.R.p.y) * 0 : 0;
     for (const s of ['L', 'R']) { const h = H['hand' + s]; arm(s, mit ? Object.assign({}, h, { p: h.p.clone().add(V(0, Math.max(-.14, Math.min(.05, mit)), 0)) }) : h); }
     for (const s of ['L', 'R']) {

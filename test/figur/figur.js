@@ -112,11 +112,11 @@ const FIGUR = (() => {
         // Haar unter dem Hut an den Kopf drücken statt abschneiden: kein Spalt, nichts ragt durch
         const s = hut.d.kopf.schnitt, d = t.d, pos = d.pos.slice(), c = [0, s.kopf, s.mitte];
         for (let i = 0; i < d.kopf.nv; i++) {
-          const ue = (d.pos[i * 3] * s.n[0] + d.pos[i * 3 + 1] * s.n[1] + d.pos[i * 3 + 2] * s.n[2]) / Q - s.d, k = Math.max(0, Math.min(1, (ue + .012) / .024)) * .1;
+          const ue = (d.pos[i * 3] * s.n[0] + d.pos[i * 3 + 1] * s.n[1] + d.pos[i * 3 + 2] * s.n[2]) / Q - s.d, k = Math.max(0, Math.min(1, (ue + .008) / .014)) * .24;
           if (k > 0) for (let j = 0; j < 3; j++) pos[i * 3 + j] = Math.round(c[j] * Q + (d.pos[i * 3 + j] - c[j] * Q) * (1 - k));
         }
         t.d = Object.assign({}, d, { pos });
-        t.weg = (d, a0, b, c2) => Math.min((d.pos[a0 * 3] * s.n[0] + d.pos[a0 * 3 + 1] * s.n[1] + d.pos[a0 * 3 + 2] * s.n[2]) / Q, (d.pos[b * 3] * s.n[0] + d.pos[b * 3 + 1] * s.n[1] + d.pos[b * 3 + 2] * s.n[2]) / Q, (d.pos[c2 * 3] * s.n[0] + d.pos[c2 * 3 + 1] * s.n[1] + d.pos[c2 * 3 + 2] * s.n[2]) / Q) - s.d > .045;
+        t.weg = (d, a0, b, c2) => Math.min((d.pos[a0 * 3] * s.n[0] + d.pos[a0 * 3 + 1] * s.n[1] + d.pos[a0 * 3 + 2] * s.n[2]) / Q, (d.pos[b * 3] * s.n[0] + d.pos[b * 3 + 1] * s.n[1] + d.pos[b * 3 + 2] * s.n[2]) / Q, (d.pos[c2 * 3] * s.n[0] + d.pos[c2 * 3 + 1] * s.n[1] + d.pos[c2 * 3 + 2] * s.n[2]) / Q) - s.d > .06;
       }
     }
   }
