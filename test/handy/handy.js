@@ -120,7 +120,7 @@ H.senken=function(){if(!O.offen)return;if(O.app&&H.apps[O.app].weg)H.apps[O.app]
 H.zu=function(){if(!O.offen)return;if(O.app&&H.apps[O.app].weg)H.apps[O.app].weg();O.offen=false;O.gross=false;O.ansicht='sperre';O.app=null;O.stapel=[];
   if(O.klingelt){const a=O.klingelt;O.klingelt=null;klingelAus();H.apps.telefon.verpasst(a)}
   H.apps.telefon&&H.apps.telefon.auflegen();schirm.hidden=true;rahmen.hidden=true;H.geraet.weg();H.onWechsel&&H.onWechsel()};
-H.umschalten=()=>{if(O.offen&&!O.gross&&O.klingelt)H.gross();else if(O.offen)H.zu();else H.auf()};
+H.umschalten=()=>{if(O.offen&&!O.gross&&(O.klingelt||H.geraet.lage==='haelt'))H.gross();else if(O.offen)H.zu();else H.auf()};
 H.foto=opt=>H.apps.kamera.ausloesen(opt);
 // jedes Bild, nachdem die Welt gezeichnet ist (nur solange das Handy draußen ist)
 Object.defineProperty(H,'aktiv',{get:()=>!!(H.geraet&&H.geraet.aktiv)});
