@@ -27,7 +27,7 @@ H.laden=function(){return ladend||(ladend=(async()=>{
   await H.init({renderer,scene,camera:cam});H.geladen=true;return H})().catch(e=>{ladend=null;console.warn('Handy',e);msg('Das Handy ließ sich nicht laden – bitte noch einmal',3);throw e}))};
 H.offen=()=>!!(H.ui&&H.ui.offen);
 H.gross_=()=>!!(H.ui&&H.ui.offen&&H.ui.gross);
-H.umschalten=function(){if(!started||ended||revOpen)return;if(!H.geladen){msg('Handy …',1.5);H.laden().then(()=>H.umschalten(),()=>{});return}H.wechsel()};
+H.umschalten=function(){if(!started||ended||revOpen||(paused&&!(H.geladen&&H.gross_())))return;if(!H.geladen){msg('Handy …',1.5);H.laden().then(()=>H.umschalten(),()=>{});return}H.wechsel()};
 // ---------- Ins Spiel eingehängt ----------
 // Zeichnen nach der Welt (die Schleife ruft sich über den Namen auf, so greift die Hülle)
 let vorher=performance.now();

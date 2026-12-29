@@ -17,7 +17,7 @@ H.apps.kameras={
     const k=K.find(c=>c.id===u.kam);if(!k)return {titel:'Wildkameras',html:'<p class="hLeer">Kamera wurde abgenommen.</p>'};const L=liste(u.kam);
     if(u.bild){let i=L.findIndex(b=>b.id===u.bild);if(i<0)i=0;const b=L[i];if(!b)return {titel:k.name,html:'<p class="hLeer">Kein Bild</p>'};
       if(b.neu)WKAM.gesehen(b.id);
-      return {titel:k.name,kopf:'<span class="hInfo">'+(i+1)+' von '+L.length+'</span>',html:'<div class="hAnsicht"><div class="hBildRahmen">'+bildHtml(b)+'</div><div class="hSeitlich"><b>'+E(b.titel)+'</b><span>'+zeitText(b)+'</span><span>'+(b.nacht?'Nachtaufnahme (Infrarot)':'Aufnahme bei Tageslicht')+'</span>'+
+      return {titel:k.name,kopf:'<span class="hInfo">'+(i+1)+' von '+L.length+'</span>',html:'<div class="hAnsicht"><div class="hBildRahmen">'+bildHtml(b)+'</div><div class="hSeitlich"><b>'+E(b.titel)+'</b><span>'+zeitText(b)+'</span><span>'+(b.nacht?'Nachtaufnahme (Infrarot)':'Aufnahme bei Helligkeit')+'</span>'+
         '<button class="hKnopf breit" data-a="sichern" data-id="'+b.id+'"'+(b.inGalerie?' disabled':'')+'>'+(b.inGalerie?'In der Galerie ✓':'In Galerie sichern')+'</button>'+
         '<div class="hReihe"><button class="hKnopf rund" data-a="blatt" data-n="-1" aria-label="Voriges Bild"'+(i<=0?' disabled':'')+'>'+I('zurueck')+'</button><button class="hKnopf rund" data-a="blatt" data-n="1" aria-label="Nächstes Bild"'+(i>=L.length-1?' disabled':'')+'>'+I('weiter')+'</button></div></div></div>'}}
     return {titel:k.name,kopf:'<span class="hInfo">'+L.length+(L.length===1?' Bild':' Bilder')+'</span>',html:'<div class="hRasterF" data-scroll="kam-'+u.kam+'">'+(L.length?L.map(b=>'<button class="hFotoK'+(b.neu?' neu':'')+'" data-a="bild" data-id="'+b.id+'">'+bildHtml(b)+'<span>'+Q.MON[Q.monatVon(b.zeit.mon)-1]+' '+Q.uhr(b.zeit.min)+(b.neu?' · neu':'')+'</span></button>').join(''):'<p class="hLeer">Noch kein Wild vorbeigekommen.</p>')+'</div>'}},
@@ -43,7 +43,7 @@ const DIALOG={
   foerster:{start:()=>({text:'Brandt, Forstamt. Womit kann ich helfen?',antworten:[['Was darf ich jetzt schießen?','frei'],['Wo passt der Wind gerade?','wind'],['Wie wird das Wetter?','wetter']]}),
     frei:()=>({text:'Im '+Q.MON[Q.zeit.monat-1]+' frei: '+(Q.jagdzeiten().jetztFrei(Q.zeit.monat).join('; ')||'keine Arten')+'.',antworten:[['Und der Wind?','wind'],['Danke.',null]]}),
     wind:()=>({text:gute(),antworten:[['Danke.',null],['Und die Jagdzeiten?','frei']]}),
-    wetter:()=>{const w=Q.wetter(0),n=Q.wetter(1);return {text:'Diesen Monat bei Tag '+w.tag+' °C, bei Nacht '+w.nacht+' °C. Nächsten Monat '+n.tag+' und '+n.nacht+' °C.',antworten:[['Danke.',null]]}}}};
+    wetter:()=>{const w=Q.wetter(0),n=Q.wetter(1);return {text:'Diesen Monat mittags '+w.tag+' °C, nachts '+w.nacht+' °C. Nächsten Monat '+n.tag+' und '+n.nacht+' °C.',antworten:[['Danke.',null]]}}}};
 let G=null,uhrZeit=0,gesperrtBis=0;
 function zeigeKnoten(k){gesperrtBis=performance.now()+600;G.blasen.push(['sie',k.text]);G.antworten=k.antworten}
 function anrufen(von){H.apps.telefon.auflegen();G={von,blasen:[],antworten:[],klingelt:true};H.unter({anruf:1});const g=G;uhrZeit=setTimeout(()=>{if(G!==g)return;g.klingelt=false;zeigeKnoten(DIALOG[von].start());H.neu()},1100)}

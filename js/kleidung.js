@@ -10,9 +10,9 @@ const PERSON={geschlecht:'m',gesicht:0,haut:0,haar:1,haarfarbe:0,bart:1};
 const satz=m=>m>=12||m<=2?{kopf:'wollm',jacke:'loden',hose:'loden',hand:'winter',schuh:'winter',rucksack:false,fernglas:true}
   :m>=5&&m<=9?{kopf:'schirm',jacke:'tarn',hose:'tarn',hand:'ohne',schuh:'leder',rucksack:false,fernglas:true}
   :{kopf:'filzhut',jacke:'loden',hose:'loden',hand:'ohne',schuh:'leder',rucksack:false,fernglas:true};
-let A=null;
+let A=null,selbstGewaehlt=false;   // erst eine eigene Wahl wird gespeichert, bis dahin „passend zum Monat“
 function pruefe(a){const o=Object.assign({},PERSON,satz(JL.monat),a&&typeof a==='object'?a:{});for(const p of PLATZ)if(!W.teile[p][o[p]])o[p]=satz(JL.monat)[p];o.rucksack=!!o.rucksack;o.fernglas=!!o.fernglas;return o}
-const auswahl=()=>A||(A=pruefe(null));
+const auswahl=()=>selbstGewaehlt?A:(A&&A.mon===JL.monat?A:(A=Object.assign(pruefe(null),{mon:JL.monat})));
 const jahreszeit=()=>{const m=JL.monat;return m>=3&&m<=5?0:m>=6&&m<=8?1:m>=9&&m<=11?2:WETTER.schneit()?3:2};
 function werte(a){a=a||auswahl();const j=jahreszeit(),sum=(art,hole)=>Math.round(Object.entries(W.anteil[art]).reduce((s,[p,g])=>s+g*hole(W.teile[p][a[p]]||{}),0));
   return {tarn:sum('tarn',t=>t.tarn?t.tarn[j]:50),leise:sum('leise',t=>t.leise!=null?t.leise:50),warm:sum('warm',t=>t.warm||0)}}
@@ -46,7 +46,7 @@ function faerben(mesh){const g=mesh.geometry,m=mesh.material;if(m.userData.kl||!
   m.onBeforeCompile=(sh,r)=>{alt&&alt.call(m,sh,r);Object.assign(sh.uniforms,U);
     sh.vertexShader='attribute float aHand;varying float vHand;varying vec3 vKl;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHand=aHand;vKl=position;');
     sh.fragmentShader='uniform vec3 uAermel,uAermel2,uHand;uniform float uStoff;varying float vHand;varying vec3 vKl;\nfloat klr(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55);}\nfloat kln(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(klr(i),klr(i+vec3(1,0,0)),f.x),mix(klr(i+vec3(0,1,0)),klr(i+vec3(1,1,0)),f.x),f.y),mix(mix(klr(i+vec3(0,0,1)),klr(i+vec3(1,0,1)),f.x),mix(klr(i+vec3(0,1,1)),klr(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+
-      sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));float t=clamp(l*5.5+.35,.55,1.45);vec3 st=uAermel;\n'+
+      sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.3,.6,.1));float t=clamp(l*5.5+.35,.45,1.);vec3 st=uAermel;\n'+
       ' if(uStoff==1.)st=mix(uAermel,uAermel2,step(.52,kln(vKl*(1./maxD)))) ;\n if(uStoff==2.)st*=.82+.34*kln(vKl*(6./maxD));\n'+
       ' diffuseColor.rgb=mix(st,uHand,smoothstep(.35,.65,vHand))*t;}').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n if(uStoff==3.&&vHand<.5)roughnessFactor=.38;')};
   // Mustergröße an die Modellmaße anpassen (die Arme liegen nicht in Metern vor)
@@ -62,17 +62,22 @@ function laden(){return ladend||(ladend=(async()=>{for(const n of ['stoff','bewe
 // In der Spielwelt rechnet das Spiel ohne sRGB-Ausgabe: Farben dort aufhellen (im Kleiderschrank nicht)
 function helligkeit(){for(const g of FIGUR.netze())for(const m of g.children){const mt=m.material;if(mt.userData.klGamma)continue;mt.userData.klGamma=1;const alt=mt.onBeforeCompile;
   mt.onBeforeCompile=(sh,r)=>{alt&&alt.call(mt,sh,r);if(r&&r.outputEncoding!==THREE.sRGBEncoding){const i=sh.fragmentShader.lastIndexOf('}');sh.fragmentShader=sh.fragmentShader.slice(0,i)+' gl_FragColor.rgb=pow(max(gl_FragColor.rgb,vec3(0.)),vec3(.55));\n}'}};mt.needsUpdate=true}}
-async function figur(){await laden();const a=auswahl(),k=JSON.stringify(a);if(gebaut!==k){gebaut=k;await FIGUR.bauen(a)}else if(!FIGUR.objekt)await FIGUR.bauen(a);helligkeit();return FIGUR.objekt}
-async function selbstFigur(){const o=await figur();FIGUR.bewegung('stehen');FIGUR.update(.5,cam);return o}
-function selbstTakt(){const o=FIGUR.objekt;if(o.parent!==scene)scene.add(o);if(FAHR.da)fahrEnde();FIGUR.bewegung('stehen');FIGUR.update(.5,cam)}
+async function figur(){await laden();const a=auswahl(),k=JSON.stringify(a);if(gebaut!==k){gebaut=k;await FIGUR.bauen(a)}else if(!FIGUR.objekt)await FIGUR.bauen(a);helligkeit();FIGUR_BEWEGEN.boden=()=>0;FIGUR.objekt.visible=true;return FIGUR.objekt}
+async function selbstFigur(){const o=await figur();FIGUR_BEWEGEN.boden=heightAt;FIGUR.bewegung('stehen');FIGUR.update(.5,cam);return o}
+function selbstTakt(){const o=FIGUR.objekt;if(o.parent!==scene)scene.add(o);if(FAHR.da)fahrEnde();FIGUR_BEWEGEN.boden=heightAt;FIGUR.bewegung('stehen');FIGUR.update(.5,cam)}
 // ---------- Außenansicht der Fahrzeuge (Quad und Carry sind offen) ----------
 const FAHR={da:false,laedt:false};
 function fahrEnde(){if(!FAHR.da)return;FAHR.da=false;const o=FIGUR.objekt;o.parent&&o.parent.remove(o)}
 function fahren(dt){const f=typeof FZ!=='undefined'&&FZ.driving,zeig=!!f&&FZ.kamera==='aussen'&&(f.id==='quad'||f.id==='carry')&&f.g&&!offen&&!(typeof HANDY!=='undefined'&&HANDY.ui&&HANDY.ui.app==='kamera'&&HANDY.gross_());
   if(!zeig){if(FAHR.da)fahrEnde();return}
   if(!FAHR.da){if(FAHR.laedt)return;FAHR.laedt=true;figur().then(()=>{FAHR.laedt=false;FAHR.da=true;FIGUR.bewegung('fahren')},()=>{setTimeout(()=>FAHR.laedt=false,5000)});return}
-  const o=FIGUR.objekt;if(o.parent!==f.g){f.g.add(o);FIGUR.bewegung('fahren')}
-  const e=f.t.eye;o.rotation.set(0,Math.PI,0);o.position.set(f.id==='quad'?0:e[0],f.id==='quad'?0:e[1]-1.45,f.id==='quad'?0:e[2]-.2);FIGUR.update(dt,cam)}
+  const o=FIGUR.objekt;o.visible=true;FIGUR_BEWEGEN.boden=()=>0;if(o.parent!==f.g){f.g.add(o);FIGUR.bewegung('fahren')}
+  const e=f.t.eye;o.rotation.set(0,Math.PI,0);o.position.set(f.id==='quad'?0:e[0],f.id==='quad'?0:e[1]-1.45,f.id==='quad'?0:e[2]-.2);haende(f,o);FIGUR.update(dt,cam)}
+// Hände an den echten Lenker (Quad) bzw. ans Lenkrad (Carry)
+function haende(f,o){f.g.updateMatrixWorld(true);
+  const an=side=>{if(f.id==='quad')return o.worldToLocal(vehGrip(-side));const p=f.lenk.g.getWorldPosition(new THREE.Vector3());o.worldToLocal(p);p.x+=side*.16;return p};
+  if(f.id!=='quad'&&!f.lenk){FIGUR_BEWEGEN.lenker=null;return}
+  FIGUR_BEWEGEN.lenker={sitz:.82,L:an(1),R:an(-1),fussL:new THREE.Vector3(.39,.4,.06),fussR:new THREE.Vector3(-.39,.4,.06)}}
 // ---------- Kleiderschrank: drehen und kostenlos anziehen ----------
 let offen=false,O=null;
 const REITER=[['saetze','Sätze'],['kopf','Kopf'],['jacke','Jacke'],['hose','Hose'],['hand','Hände'],['schuh','Schuhe'],['mehr','Gepäck'],['person','Person']];
@@ -93,7 +98,7 @@ function zeichne(){if(!O)return;const v=werte(),t=WETTER.temp(),u=urteil(t,v.war
 function setze(p,w){const a=Object.assign({},auswahl());
   if(p==='satz'){const s=W.saetze[w];for(const k of PLATZ.concat(['rucksack','fernglas']))a[k]=s[k]}
   else a[p]=w==='true'?true:w==='false'?false:isNaN(+w)?w:+w;
-  A=pruefe(a);merk=null;prueft=0;farben();saveSoon('kleidung');zeichne();if(O)figur().then(()=>{if(O)O.neu=true})}
+  delete a.mon;A=pruefe(a);selbstGewaehlt=true;merk=null;prueft=0;farben();saveSoon('kleidung');zeichne();if(O)figur().then(()=>{if(O)O.neu=true})}
 function zu(){if(!O)return;offen=false;cancelAnimationFrame(O.raf);const o=typeof FIGUR!=='undefined'&&FIGUR.objekt;if(o&&o.parent===O.szene)O.szene.remove(o);O.R.dispose();O.R.forceContextLoss&&O.R.forceContextLoss();O.el.remove();O=null;paused=vorPause}
 function auf(){if(O)return;offen=true;vorPause=paused;paused=true;if(typeof pcUnlock==='function'&&typeof PC!=='undefined'&&PC.on)pcUnlock(true);
   const el=document.createElement('div');el.id='klOv';el.innerHTML='<div class="klF"><canvas></canvas><span class="klL">Figur wird geladen …</span></div><div class="klP"><div class="klK"><h2>Kleiderschrank</h2><button data-zu="1">✕ Schließen</button></div><div class="klR"></div><div class="klT"></div><div class="klW"></div></div>';document.body.appendChild(el);
@@ -133,8 +138,8 @@ let t=0,vorher=performance.now(),monatAlt=0;
 {const _l=loop;loop=function(){const r=_l.apply(this,arguments),jetzt=performance.now(),dt=Math.min(.05,(jetzt-vorher)/1000);vorher=jetzt;
   if(started&&!ended&&!offen)try{waerme(dt);fahren(dt);if((t-=dt)<0){t=.5;farben();armePruefen();haken();schraenke()}}catch(e){if(!KLEIDUNG.fehler)console.error('Kleidung',KLEIDUNG.fehler=e)}return r}}
 // ---------- Speichern und Laden ----------
-{const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);s.kleidung=A?Object.assign({},A):null;return s}}
-{const _a=saveApply;saveApply=function(){const r=_a.apply(this,arguments);try{const k=SAVE.base&&SAVE.base.kleidung;A=k?pruefe(k):null;merk=null;gebaut='';prueft=0;farben()}catch(e){console.warn('Kleidung laden',e)}return r}}
-{const _b=saveBegin;saveBegin=function(save){const r=_b.apply(this,arguments);if(!save){A=null;merk=null;gebaut=''}return r}}
+{const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);s.kleidung=selbstGewaehlt?Object.assign({},A):null;return s}}
+{const _a=saveApply;saveApply=function(){const r=_a.apply(this,arguments);try{const k=SAVE.base&&SAVE.base.kleidung;A=k?pruefe(k):null;selbstGewaehlt=!!k;merk=null;gebaut='';prueft=0;farben()}catch(e){console.warn('Kleidung laden',e)}return r}}
+{const _b=saveBegin;saveBegin=function(save){const r=_b.apply(this,arguments);if(!save){A=null;selbstGewaehlt=false;merk=null;gebaut=''}return r}}
 return {auswahl,setze,werte,tarnF,leiseF,tempo,urteil,wohl,auf,zu,selbstFigur,selbstTakt,get offen(){return offen},get k(){return K}};
 })();

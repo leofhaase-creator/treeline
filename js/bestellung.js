@@ -35,9 +35,11 @@ function ortFehler(x,z){if(!isFinite(x)||!isFinite(z))return 'Erst einen Ort auf
   if(typeof vehTree==='function'&&vehTree(x,z,1))return 'Dort steht ein Baum';
   return ''}
 // ---------- Bestellen ----------
+const SAECKE=48;
 let bis=0;
 function bestellen(w,x,z){if(performance.now()<bis)return false;const P=summe(w);if(!P.ware)return false;const f=ortFehler(x,z);if(f){msg(f,3);return false}
   if(S.l.length>=MAX){msg('Es liegen schon zu viele Lieferungen draußen – erst etwas abholen',3);return false}
+  if(FUTTER.reduce((s,a)=>s+anzahl(w[a]),0)>SAECKE){msg('Höchstens '+SAECKE+' Säcke Futter je Lieferung',3);return false}
   shopLoad();if(SH.money<P.gesamt){msg('Nicht genug Geld ('+fmtD(P.gesamt)+')',2.6);return false}
   bis=performance.now()+1000;earn(-P.gesamt);const rein={};for(const a of artikel()){const n=anzahl(w[a.id]);if(n)rein[a.id]=n}
   S.l.push({id:S.n++,due:jetzt()+1,x:+x.toFixed(2),z:+z.toFixed(2),w:rein});saveNow('bestellung');return true}
@@ -46,8 +48,8 @@ const meldung=t=>{if(typeof HANDY!=='undefined'&&HANDY.meldung)HANDY.meldung(t,'
 function liefern(b){
   if(b.w.holz){const s={id:'h'+(BAU.next++),x:b.x,z:b.z,n:b.w.holz,ry:0};BAU.stapel.push(s);b.s=s.id;BAU.dirty=true;delete b.w.holz}
   let i=0;for(const art of FUTTER){const n=b.w[art]||0,A=KIRRUNG.ARTEN[art],t=wkNow();
-    for(let k=0;k<n;k++,i++){const x=b.x+1.35+(i%4)*.5,z=b.z-.75+Math.floor(i/4)*.75;
-      KIRRUNG.ware.push({id:'fb'+b.id+'_'+i,art,menge:1,kauf:t,bis:A.tage?t+A.tage*1440:null,x,z,h:0,ry:Math.PI/2,ort:'ware'})}
+    for(let k=0;k<n;k++,i++){const x=b.x+1.35+(i%4)*.5,z=b.z-.75+(Math.floor(i/4)%3)*.75;
+      KIRRUNG.ware.push({id:'fb'+b.id+'_'+i,art,menge:1,kauf:t,bis:A.tage?t+A.tage*1440:null,x,z,h:Math.floor(i/12)*.24,ry:Math.PI/2,ort:'ware'})}
     delete b.w[art]}
   if(i)KIRRUNG.dirty=true;
   b.d=1;meldung('Lieferung Nr. '+b.id+' ist da – sie liegt an deinem markierten Ort (Zeichen auf der Karte).')}

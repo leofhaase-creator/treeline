@@ -52,16 +52,20 @@ function modell(rs){const M=mats(),lod=new THREE.LOD(),nah=new THREE.Group(),fer
   const f=new THREE.Mesh(new THREE.BoxGeometry(.1,.14,.06),M.tarn);f.position.z=-(rs+.03);fern.add(f,gurt(8));
   lod.addLevel(nah,0);lod.addLevel(fern,14);lod.name='wildkamera';return lod}
 // Halbmesser des Stamms in Brusthöhe: von außen auf das echte Baum-Modell „zielen“, dort wo die Kamera hängt
-function stamm(x,z,r,sonst){const y=heightAt(x,z)+HOCH,m=new THREE.Matrix4(),probe=new THREE.Mesh(),ray=new THREE.Raycaster(),treffer=[];probe.matrixAutoUpdate=false;
+// gemessen wird rundum, denn der Stamm sitzt nicht immer genau auf seinem Platz und ist nicht kreisrund
+function stamm(x,z,sonst){const y=heightAt(x,z)+HOCH,m=new THREE.Matrix4(),probe=new THREE.Mesh(),ray=new THREE.Raycaster(),P=[];probe.matrixAutoUpdate=false;
   scene.traverse(o=>{if(!o.isInstancedMesh||!o.geometry.attributes.position)return;const a=o.instanceMatrix.array,ox=o.matrixWorld.elements[12],oz=o.matrixWorld.elements[14];
     for(let i=0;i<o.count;i++){if(Math.abs(a[i*16+12]+ox-x)>.12||Math.abs(a[i*16+14]+oz-z)>.12)continue;o.getMatrixAt(i,m);probe.matrixWorld.multiplyMatrices(o.matrixWorld,m);probe.geometry=o.geometry;probe.material=o.material;
-      for(const [dw,dy] of [[0,0],[-.35,0],[.35,0],[0,-.07],[0,.07]]){const dx=-Math.sin(r+dw),dz=-Math.cos(r+dw);ray.set(new THREE.Vector3(x+dx*2,y+dy,z+dz*2),new THREE.Vector3(-dx,0,-dz));const h=[];probe.raycast(ray,h);h.sort((p,q)=>p.distance-q.distance);if(h.length&&h[0].distance<1.99)treffer.push(2-h[0].distance)}}});
-  if(!treffer.length)return clamp(sonst*.55,.07,.5);treffer.sort((p,q)=>p-q);return clamp(treffer[Math.min(treffer.length-1,Math.floor(treffer.length*.8))],.06,.7)}
+      for(let w=0;w<12;w++){const dx=Math.sin(w*Math.PI/6),dz=Math.cos(w*Math.PI/6);ray.set(new THREE.Vector3(x+dx*2,y,z+dz*2),new THREE.Vector3(-dx,0,-dz));const h=[];probe.raycast(ray,h);h.sort((p,q)=>p.distance-q.distance);
+        if(h.length&&h[0].distance<1.99){const d=2-h[0].distance;if(!P[w]||d>P[w].d)P[w]={d,x:dx*d,z:dz*d}}}}});
+  const L=P.filter(Boolean);if(L.length<8)return {rs:clamp(sonst*.55,.07,.5),ox:0,oz:0};
+  const mitte=k=>(Math.max(...L.map(p=>p[k]))+Math.min(...L.map(p=>p[k])))/2,ox=clamp(mitte('x'),-.3,.3),oz=clamp(mitte('z'),-.3,.3),D=L.map(p=>Math.hypot(p.x-ox,p.z-oz)).sort((p,q)=>p-q);
+  return {rs:clamp(D[D.length>>1],.06,.7),ox,oz}}
 // ---------- In der Welt ----------
 const G={};                                  // id → LOD
 function weg(id){const o=G[id];if(!o)return;o.parent&&o.parent.remove(o);delete G[id]}
-function stellen(k){weg(k.id);const rs=k.pf?.11:k.rs||(k.rs=stamm(k.x,k.z,k.r,k.tr||.3)),o=modell(rs);o.position.set(k.x,heightAt(k.x,k.z)+HOCH,k.z);o.rotation.y=k.r;scene.add(o);G[k.id]=o;return o}
-const auge=k=>{const rs=k.pf?.11:k.rs||.2;return new THREE.Vector3(k.x-Math.sin(k.r)*(rs+.09),heightAt(k.x,k.z)+HOCH,k.z-Math.cos(k.r)*(rs+.09))};
+function stellen(k){weg(k.id);if(!k.pf&&k.ox===undefined)Object.assign(k,stamm(k.x,k.z,k.tr||.3));const rs=k.pf?.11:k.rs,o=modell(rs);o.position.set(k.x+(k.ox||0),heightAt(k.x,k.z)+HOCH,k.z+(k.oz||0));o.rotation.y=k.r;scene.add(o);G[k.id]=o;return o}
+const auge=k=>{const rs=k.pf?.11:k.rs||.2;return new THREE.Vector3(k.x+(k.ox||0)-Math.sin(k.r)*(rs+.09),heightAt(k.x,k.z)+HOCH,k.z+(k.oz||0)-Math.cos(k.r)*(rs+.09))};
 // ---------- Aufnehmen ----------
 let kam=null,rt=null,puf=null,lw=null;
 function geraet(k){if(!kam){kam=new THREE.PerspectiveCamera(FOV,BW/BH,.12,500);rt=new THREE.WebGLRenderTarget(BW,BH);puf=new Uint8Array(BW*BH*4);lw=document.createElement('canvas');lw.width=BW;lw.height=BH}
@@ -108,7 +112,7 @@ async function aufnahme(k,a,zeit){const h=H[k.id],w=besitzer;if(!passt(h,k))retu
   const alle=B.filter(x=>x.kam===k.id);while(alle.length>JE)loeschen(alle.shift());
   melden(k);return true}
 const gemeldet={};
-function melden(k){const t=performance.now();if(gemeldet[k.id]&&t-gemeldet[k.id]<180000)return;gemeldet[k.id]=t;if(typeof HANDY!=='undefined')HANDY.meldung('Neues Bild von „'+k.name+'“','kameras');msg('Wildkamera „'+k.name+'“: neues Bild',2.5);fertigMeld()}
+function melden(k){const t=performance.now();if(gemeldet[k.id]&&t-gemeldet[k.id]<180000)return;gemeldet[k.id]=t;if(typeof HANDY!=='undefined')HANDY.meldung('Neues Bild von „'+k.name+'“','kameras');else msg('Wildkamera „'+k.name+'“: neues Bild',2.5);fertigMeld()}
 // ---------- Wann kommt ein Stück vorbei? ----------
 function davor(a,k){if(!a.g||a.removed||a.state==='down'||a.state==='deathrun')return false;const e=auge(k),dx=a.g.position.x-e.x,dz=a.g.position.z-e.z,d=Math.hypot(dx,dz);if(d<1.5||d>WEIT)return false;
   if((-Math.sin(k.r)*dx-Math.cos(k.r)*dz)/d<Math.cos(WINKEL))return false;if(Math.abs(a.g.position.y-e.y+HOCH)>4)return false;
@@ -142,6 +146,7 @@ function baum(){const v=lookDir(),hl=Math.hypot(v.x,v.z)||1;let best=null,bd=1e9
   return best}
 function darf(t){if(typeof REVIER!=='undefined'&&window.TL_REVIER&&!REVIER.eigen(t.x,t.z))return 'Nur auf deiner eigenen Fläche';if(L.some(k=>Math.hypot(k.x-t.x,k.z-t.z)<.5))return 'Hier hängt schon eine Kamera';return null}
 function planEnde(){if(!plan)return;const id=plan.k.id;if(!L.includes(plan.k))weg(id);plan.keil.parent&&plan.keil.parent.remove(plan.keil);plan.el.remove();plan=null;document.body.classList.remove('wkPlanen')}
+addEventListener('keydown',e=>{if(plan&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();planEnde()}},true);
 function keil(k){const n=14,v=[0,0,0],idx=[];for(let i=0;i<=n;i++){const w=-WINKEL+2*WINKEL*i/n;v.push(-Math.sin(w)*9,0,-Math.cos(w)*9)}for(let i=0;i<n;i++)idx.push(0,i+1,i+2);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffc760,transparent:true,opacity:.22,depthTest:false,side:THREE.DoubleSide,fog:false}));m.renderOrder=20;return m}
@@ -151,11 +156,11 @@ function aufhaengen(){if(plan)return;laden();if(frei()<1){msg(gekauft()?'Alle de
   if(!PL.onFoot||(typeof LODGE!=='undefined'&&LODGE.in)){msg('Nur draußen zu Fuß',2);return}
   const t=baum();if(!t){msg('Stell dich direkt vor einen Baum oder Pfosten',2.8);return}const nein=darf(t);if(nein){msg(nein,2.5);return}
   const id=L.reduce((m,k)=>Math.max(m,k.id),0)+1,k={id,x:+t.x.toFixed(2),z:+t.z.toFixed(2),r:+(Math.atan2(t.x-PL.x,t.z-PL.z)).toFixed(3),name:'Kamera '+id,tr:t.pf?.14:t.r};if(t.pf)k.pf=1;
-  const el=document.createElement('div');el.id='wkPlan';el.innerHTML='<canvas width="240" height="180"></canvas><div><b>So weit sieht die Kamera</b><div class="wkR"><button data-a="l">◀ drehen</button><button data-a="r">drehen ▶</button></div><div class="wkR"><button data-a="nein">Abbrechen</button><button class="an" data-a="ja">Aufhängen</button></div></div>';document.body.appendChild(el);document.body.classList.add('wkPlanen');
+  const el=document.createElement('div');el.id='wkPlan';el.innerHTML='<canvas width="240" height="180"></canvas><div><b>So weit sieht die Kamera</b><div class="wkR"><button data-a="l">◀ Blick</button><button data-a="r">Blick ▶</button></div><div class="wkR"><button data-a="nein">Abbrechen</button><button class="an" data-a="ja">Aufhängen</button></div></div>';document.body.appendChild(el);document.body.classList.add('wkPlanen');
   plan={k,el,keil:keil(k)};scene.add(plan.keil);planZeigen();setTimeout(()=>{if(plan&&plan.k===k)planZeigen()},450);
   for(const e of ['pointerdown','touchstart'])el.addEventListener(e,x=>x.stopPropagation(),{passive:true});
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const a=b.dataset.a;
-    if(a==='l'||a==='r'){k.r=+(k.r+(a==='l'?.3:-.3)).toFixed(3);delete k.rs;planZeigen()}else if(a==='nein')planEnde();else{L.push(k);planEnde();stellen(k);saveSoon('wildkamera');hintergrund(k).catch(x=>console.warn('Wildkamera',x));msg('„'+k.name+'“ hängt',2);fertigMeld()}})}
+    if(a==='l'||a==='r'){k.r=+(k.r+(a==='l'?.3:-.3)).toFixed(3);planZeigen()}else if(a==='nein')planEnde();else{L.push(k);planEnde();stellen(k);saveSoon('wildkamera');hintergrund(k).catch(x=>console.warn('Wildkamera',x));msg('„'+k.name+'“ hängt',2);fertigMeld()}})}
 // ---------- Abnehmen und umbenennen ----------
 function abnehmen(k){const i=L.indexOf(k);if(i<0)return;L.splice(i,1);weg(k.id);for(const b of B.filter(x=>x.kam===k.id))loeschen(b);delete H[k.id];tx('h','readwrite',s=>s.delete(besitzer+'|'+k.id));saveSoon('wildkamera');msg('Kamera abgenommen – sie ist wieder im Rucksack',2.5);fertigMeld()}
 function umbenennen(k){const el=document.createElement('div');el.id='wkName';el.innerHTML='<form><b>Name der Kamera</b><input maxlength="24"><div class="wkR"><button type="button">Abbrechen</button><button class="an" type="submit">Speichern</button></div></form>';document.body.appendChild(el);

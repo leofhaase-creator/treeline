@@ -18,7 +18,7 @@ function sitze(){const L=typeof SITZNAME!=='undefined'?SITZNAME.liste():ISLE.kan
   return L.map(e=>{const yaw=e.k?e.k.yaw:e.o&&(e.o.yaw!=null)?e.o.yaw:0;return {name:e.name,x:e.x,z:e.z,fremd:!!e.fremd,fx:-Math.sin(yaw),fz:-Math.cos(yaw)}})}
 // ---------- Wind: Richtung = wohin er weht (wie im Spiel) ----------
 const NAMEN=['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'];
-const windAus=d=>{const g=((180-d/G)%360+360)%360;return NAMEN[Math.round(g/45)%8]};
+const windAus=d=>{const g=((-d/G)%360+360)%360;return NAMEN[Math.round(g/45)%8]};
 function wind(wahl){if(wahl==='jetzt')return {d:windDir,v:windSpd};const p=WETTER.plan(wahl==='naechster'?1:0);return {d:p.h,v:p.v}}
 const sitzGut=(s,d)=>!WIND.schlechtFuer(s,d);
 // ---------- Wetter (aus js/wetter.js) ----------

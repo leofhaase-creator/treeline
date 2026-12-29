@@ -28,7 +28,7 @@ const K={zoom:1,hoch:false,selbst:false,nimmt:false,letztes:'',blitz:false};H.ka
 // Sucher-Feld in Bildschirm-Punkten (720×360, 24 Punkte Statuszeile)
 const feld=()=>K.hoch?{x:248,y:24,w:224,h:336}:{x:108,y:24,w:504,h:336};
 let cam=null;
-function fotoCam(aspekt){const h=H.host,w=h.camera;if(!cam)cam=new THREE.PerspectiveCamera(50,1.5,.05,900);
+function fotoCam(aspekt){const h=H.host,w=h.camera;if(!cam)cam=new THREE.PerspectiveCamera(50,1.5,.05,2500);
   cam.position.copy(w.position);cam.quaternion.copy(w.quaternion);cam.aspect=aspekt;const v=(K.hoch?64:46)*G;cam.fov=2*Math.atan(Math.tan(v/2)/K.zoom)/G;
   if(K.selbst){const d=V(0,0,0);w.getWorldDirection(d);d.y=0;d.normalize();cam.position.copy(w.position).addScaledVector(d,1.45);cam.position.y+=.05;cam.lookAt(w.position.x,w.position.y-.22,w.position.z)}
   cam.updateProjectionMatrix();cam.updateMatrixWorld(true);return cam}
