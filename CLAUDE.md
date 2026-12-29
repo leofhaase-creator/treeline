@@ -155,7 +155,7 @@ Stand 26.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
   - `js/wetter.js` – Wind und Wetter für diesen und nächsten Monat, eine Quelle für Welt, Handy, Kleidung (Feld `wetter`) – `WETTER`.
   - `js/handy_start.js` (klein, immer geladen: Meldungen, Nachrichten, Feld `handy`) lädt bei Bedarf `js/handy/` (Handy, Karte, Apps) – `HANDY`.
   - `js/bestellung.js` – Bestellen mit 20 % Aufschlag, Palette im nächsten Monat (Feld `bestell`; Baumaterial nur im Revier) – `BESTELL`.
-  - `js/kleidung.js` – Kleiderschrank (Hütte, Lodge), Tarnung/Leise/Wärme, Ärmel und Handschuhe, Fahrer auf Quad/Carry (Feld `kleidung`) – `KLEIDUNG`. Figur in `js/figur/` + `models/figur/`, wird erst bei Bedarf geladen (`FIGUR*`; `testordner.sh` kopiert die Modelle mit).
+  - `js/kleidung.js` – Kleiderschrank (Hütte, Lodge; Höhe aus dem Boden des Hauses, `H.boedenHoehe`; Material, Farbton und Licht von den Möbeln im Haus), Tarnung/Leise/Wärme, Ärmel und Handschuhe, Fahrer auf Quad/Carry (Feld `kleidung`) – `KLEIDUNG`. Figur in `js/figur/` + `models/figur/`, wird erst bei Bedarf geladen (`FIGUR*`; `testordner.sh` kopiert die Modelle mit).
   - `js/wildkamera.js` – Wildkameras (Feld `wkam` = Ort, Richtung, Name; Anzahl gekauft in `SH.wkam`; Bilder nur im Gerät, IndexedDB `treeline-wildkamera`): Hintergrund wird beim Aufhängen und je Monat aus der Nähe aufgenommen, eine Aufnahme zeichnet nur das Stück dazu – `WKAM`.
   - Prüfungen: `werkzeuge/browsertests/einbau/` (`richtung_1…3.txt` Steuerung, `revier.txt`, `leistung.txt`, `migration_v14.js`).
 
