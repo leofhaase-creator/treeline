@@ -47,6 +47,10 @@ Ein getrennter Prüfer fand unter anderem: Windrichtung im Handy verkehrt herum,
 - Höchstens 48 Säcke Futter je Bestellung.
 - Die Figur wirkt etwas puppenhaft (siehe `berichte/figur.md`).
 
+## Testordner
+
+Gebaut und nach `main` gebracht (`d36e599`, nur `test/`), online geprüft: https://leofhaase-creator.github.io/treeline/test/ – 92 geänderte Dateien gleich, Seite startet ohne Fehler. Pull Request #56 ist offen und nicht gemergt. Wird der Testordner vorher neu aus `entwicklung` gebaut, verschwinden die neuen Sachen dort wieder.
+
 ## Vorschlag „Was ist neu“
 
 „Neu: Dein Handy mit Windkarte, Wetter und Bestellungen. Dein Jäger hat einen Kleiderschrank. Und du kannst Wildkameras aufhängen.“
