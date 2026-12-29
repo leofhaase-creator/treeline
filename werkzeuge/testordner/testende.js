@@ -16,3 +16,6 @@ PRAEPARATE.S.sichern=L=>{try{localStorage.setItem(KEY,JSON.stringify(L));return 
 {const _w=TLMODUS_wechsel;TLMODUS_wechsel=function(m){if(m===TLMODUS.modus||TLMODUS.wechselt)return _w.apply(this,arguments);
   const _a=saveApply;saveApply=function(z){saveApply=_a;const r=_a.apply(this,arguments);localStorage.setItem('treeline-gast',JSON.stringify(z));return r};return _w.apply(this,arguments)}}
 })();
+
+// Baupläne gratis: erst jetzt, wenn alle Spielstand-Erweiterungen eingehängt sind (testhilfen.js)
+try{tFreiEinbau()}catch(e){console.warn('Baupläne gratis',e)}

@@ -20,15 +20,17 @@ function sicher(){const a=JL.abs();
   if(W&&W.m===a-1)W={m:a,p:[W.p[1],neu(a+1)]};
   else{const erst=neu(a);if(!W&&typeof WIND!=='undefined'&&WIND.stand)erst.h=WIND.stand.h;W={m:a,p:[erst,neu(a+1)]}}
   return W}
-const plan=i=>sicher().p[i?1:0];
+// „test“ setzt nur das Testmenü im Testordner: andere Anzeige für diesen Monat, der Spielstand bleibt wie er ist
+let test=null;
+const plan=i=>{const p=sicher().p[i?1:0];return test&&!i?Object.assign({},p,test):p};
 // Tagesgang: am kältesten bei Sonnenaufgang, am wärmsten um 14 Uhr
-function temp(min,i){const p=plan(i),m=monatVon(sicher().m+(i?1:0)),sr=JL.SONNE[m][0];if(min==null)min=uhr();
+function temp(min,i){if(!i&&test&&test.t!=null)return test.t;const p=plan(i),m=monatVon(sicher().m+(i?1:0)),sr=JL.SONNE[m][0];if(min==null)min=uhr();
   min=((min%1440)+1440)%1440;const hoch=840;
   const k=min>=sr&&min<hoch?(min-sr)/(hoch-sr):1-((min-hoch+1440)%1440)/(sr+1440-hoch);
   return Math.round(p.n+(p.t-p.n)*(.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,k)))))}
 const uhr=()=>typeof TD!=='undefined'?TD.min:1170;
 // Nebel 0…1 gerade jetzt: morgens am dichtesten, abends etwas, mittags fast weg
-function nebel(min){const p=plan(0),sr=JL.SONNE[JL.monat][0],ss=JL.SONNE[JL.monat][1];if(min==null)min=uhr();
+function nebel(min){if(test&&test.nebel!=null)return test.nebel;const p=plan(0),sr=JL.SONNE[JL.monat][0],ss=JL.SONNE[JL.monat][1];if(min==null)min=uhr();
   const g=(x,br)=>Math.max(0,1-Math.abs(min-x)/br),zeit=Math.max(g(sr+20,200),g(ss+90,210)*.6,min<sr||min>ss+150?.35:0);
   return Math.max(0,p.nebel-.25)*zeit/.75}
 const schneit=()=>!!plan(0).schnee;
@@ -43,4 +45,4 @@ function welt(){if(typeof MAPS==='undefined'||!MAPS.insel||!isIsle())return;if(!
 // ---------- Spielstand ----------
 {const _c=saveCollect;saveCollect=function(){const s=_c.apply(this,arguments);if(W)s.wetter=JSON.parse(JSON.stringify(W));return s}}
 {const _a=saveApply;saveApply=function(){const r=_a.apply(this,arguments),w=SAVE.base&&SAVE.base.wetter;W=w?JSON.parse(JSON.stringify(w)):null;zuletzt=-1;return r}}
-return {plan,temp,nebel,schneit,moorFaktor,sicher,monatVon,get stand(){return W},set stand(w){W=w;zuletzt=-1}}})();
+return {plan,temp,nebel,schneit,moorFaktor,sicher,monatVon,get stand(){return W},get test(){return test},set test(t){test=t;zuletzt=-1;takt=0},set stand(w){W=w;zuletzt=-1}}})();
