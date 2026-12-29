@@ -310,6 +310,24 @@ body.menu #mmBox,body.menu #wpn,body.menu #gearBtn{visibility:hidden}
 /* 06.12.: nichts darf sich überlappen (iPad quer mit Safari-Leisten ≈ 1180×664) */
 body.therm #joyHint{display:none!important}
 body.optic #harvest,body.optic #act{display:none!important}
+/* Kleidung: Bildrand bei falscher Wärme, Hinweis, Kleiderschrank */
+#klRand{position:fixed;inset:0;pointer-events:none;z-index:3;display:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(8,10,14,.62) 100%);-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);-webkit-mask-image:radial-gradient(ellipse at center,transparent 52%,#000 88%);mask-image:radial-gradient(ellipse at center,transparent 52%,#000 88%)}
+#klHinweis{position:fixed;right:calc(env(safe-area-inset-right,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 62px);z-index:12;display:none;pointer-events:none;background:rgba(20,22,18,.62);border:1px solid rgba(255,244,226,.22);border-radius:12px;padding:3px 12px;color:#f4efe6;font:600 14px 'Barlow Condensed',sans-serif}
+#klOv{position:fixed;inset:0;z-index:60;display:flex;background:linear-gradient(160deg,#2a2218,#14100b);color:#f4efe6;font:500 15px system-ui,-apple-system,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+#klOv .klF{flex:1;position:relative;min-width:0}
+#klOv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#klOv .klL{position:absolute;left:0;right:0;top:46%;text-align:center;opacity:.8}
+#klOv .klP{width:min(430px,52%);display:flex;flex-direction:column;gap:8px;padding:10px 12px;box-sizing:border-box;background:rgba(14,16,12,.62);border-left:1px solid rgba(255,244,226,.18)}
+#klOv .klK{display:flex;justify-content:space-between;align-items:center}
+#klOv h2{margin:0;font-size:18px}
+#klOv button{min-height:44px;min-width:44px;padding:0 12px;border-radius:11px;border:1px solid rgba(255,244,226,.2);background:rgba(255,244,226,.09);color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+#klOv button.an{background:#e0a24a;color:#1a1208;border-color:#e0a24a}
+#klOv .klR{display:flex;flex-wrap:wrap;gap:5px}
+#klOv .klT{flex:1;min-height:60px;overflow:auto;touch-action:pan-y;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;-webkit-overflow-scrolling:touch}
+#klOv .klW p{margin:4px 0 0;font-size:13px;opacity:.85}
+#klOv .klB{display:flex;align-items:center;gap:8px;font-size:13px}
+#klOv .klB span{width:64px}#klOv .klB i{flex:1;height:7px;border-radius:4px;background:rgba(255,244,226,.14);overflow:hidden}#klOv .klB b{display:block;height:100%;background:#8fb26a}#klOv .klB em{width:28px;text-align:right;font-style:normal}
+@media (max-height:500px){#klOv .klP{gap:4px;padding:6px 8px}#klOv .klR button,#klOv .klT button{font-size:13px;padding:0 8px}#klOv .klW p{display:none}}
 </style></head><body>
 <div id="game"></div>
 <div id="scope" class="mask"></div>
@@ -460,6 +478,8 @@ body.optic #harvest,body.optic #act{display:none!important}
 <script src="js/aktionen.js"></script>
 <script src="js/locken.js"></script>
 <script src="js/kreise.js"></script>
+<script src="js/figur/werte.js"></script>
+<script src="js/kleidung.js"></script>
 <script src="js/bestellung.js"></script>
 <script src="js/handy_start.js"></script>
 <script src="js/schusswarm.js"></script>
