@@ -54,7 +54,7 @@ Ein getrennter Prüfer fand unter anderem: Windrichtung im Handy verkehrt herum,
 
 ## Testordner
 
-Gebaut und nach `main` gebracht (`d36e599`, nur `test/`), online geprüft: https://leofhaase-creator.github.io/treeline/test/ – 92 geänderte Dateien gleich, Seite startet ohne Fehler. Pull Request #56 ist offen und nicht gemergt. Wird der Testordner vorher neu aus `entwicklung` gebaut, verschwinden die neuen Sachen dort wieder.
+Gebaut und nach `main` gebracht (zuletzt `20ed32e`, nur `test/`), online geprüft: https://leofhaase-creator.github.io/treeline/test/ – geänderte Dateien online gleich, Seite startete ohne Fehler. Pull Request #56 ist offen und nicht gemergt. Wird der Testordner vorher neu aus `entwicklung` gebaut, verschwinden die neuen Sachen dort wieder.
 
 ## Vorschlag „Was ist neu“
 
