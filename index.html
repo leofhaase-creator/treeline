@@ -327,6 +327,16 @@ body.optic #harvest,body.optic #act{display:none!important}
 #klOv .klW p{margin:4px 0 0;font-size:13px;opacity:.85}
 #klOv .klB{display:flex;align-items:center;gap:8px;font-size:13px}
 #klOv .klB span{width:64px}#klOv .klB i{flex:1;height:7px;border-radius:4px;background:rgba(255,244,226,.14);overflow:hidden}#klOv .klB b{display:block;height:100%;background:#8fb26a}#klOv .klB em{width:28px;text-align:right;font-style:normal}
+#wkPlan{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translateX(-50%);z-index:20;display:flex;gap:10px;align-items:center;background:rgba(20,22,18,.72);border:1px solid rgba(255,244,226,.22);border-radius:16px;padding:10px;color:#f4efe6;font:600 14px 'Barlow Condensed',sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+body.wkPlanen #hud .btn,body.wkPlanen .btn,body.wkPlanen #act,body.wkPlanen #wpn,body.wkPlanen #joyHint{display:none!important}
+#wkPlan canvas{width:200px;height:150px;border-radius:9px;background:#000}
+.wkR{display:flex;gap:8px;margin-top:8px}
+#wkPlan button,#wkName button{min-height:46px;min-width:108px;border-radius:11px;border:1px solid rgba(255,244,226,.22);background:rgba(255,244,226,.1);color:#f4efe6;font:inherit;cursor:pointer}
+#wkPlan button.an,#wkName button.an{background:#e0a24a;color:#1a1208;border-color:#e0a24a}
+#wkName{position:fixed;inset:0;z-index:61;display:flex;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.45);color:#f4efe6;font:600 16px 'Barlow Condensed',sans-serif}
+#wkName form{margin-top:14vh;background:rgba(20,22,18,.92);border:1px solid rgba(255,244,226,.22);border-radius:16px;padding:16px;min-width:260px}
+#wkName input{display:block;width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:18px;padding:9px;border-radius:10px;border:1px solid rgba(255,244,226,.3);background:rgba(0,0,0,.35);color:#f4efe6}
+@media (max-height:500px){#wkPlan canvas{width:160px;height:120px}}
 @media (max-height:500px){#klOv .klP{gap:4px;padding:6px 8px}#klOv .klR button,#klOv .klT button{font-size:13px;padding:0 8px}#klOv .klW p{display:none}}
 </style></head><body>
 <div id="game"></div>
@@ -480,6 +490,7 @@ body.optic #harvest,body.optic #act{display:none!important}
 <script src="js/kreise.js"></script>
 <script src="js/figur/werte.js"></script>
 <script src="js/kleidung.js"></script>
+<script src="js/wildkamera.js"></script>
 <script src="js/bestellung.js"></script>
 <script src="js/handy_start.js"></script>
 <script src="js/schusswarm.js"></script>

@@ -12,7 +12,7 @@ H.apps.kameras={
   zeige(u){const K=da()?WKAM.liste():[];
     if(!K.length)return {titel:'Wildkameras',html:'<p class="hLeer">Noch keine Kamera aufgehängt. Kaufen kannst du sie im Waffenladen unter Extras, aufhängen über den Rucksack-Knopf.</p>'};
     if(!u){const karten=K.map(k=>{const L=WKAM.bilder(k.id),b=L[L.length-1],n=L.filter(x=>x.neu).length;
-        return '<button class="hKam" data-a="kam" data-k="'+k.id+'">'+(b?bildHtml(b):'<span class="hLaedt">noch kein Bild</span>')+'<div><b>'+E(k.name)+(n?' <em>'+n+' neu</em>':'')+'</b><span>'+E(k.ort)+'</span><span>'+L.length+' Bilder</span></div></button>'}).join('');
+        return '<button class="hKam" data-a="kam" data-k="'+k.id+'">'+(b?bildHtml(b):'<span class="hLaedt">noch kein Bild</span>')+'<div><b>'+E(k.name)+(n?' <em>'+n+' neu</em>':'')+'</b><span>'+E(k.ort)+'</span><span>'+L.length+(L.length===1?' Bild':' Bilder')+'</span></div></button>'}).join('');
       return {titel:'Wildkameras',html:'<div class="hKams" data-scroll="kams">'+karten+'</div>'}}
     const k=K.find(c=>c.id===u.kam);if(!k)return {titel:'Wildkameras',html:'<p class="hLeer">Kamera wurde abgenommen.</p>'};const L=liste(u.kam);
     if(u.bild){let i=L.findIndex(b=>b.id===u.bild);if(i<0)i=0;const b=L[i];if(!b)return {titel:k.name,html:'<p class="hLeer">Kein Bild</p>'};
@@ -20,7 +20,7 @@ H.apps.kameras={
       return {titel:k.name,kopf:'<span class="hInfo">'+(i+1)+' von '+L.length+'</span>',html:'<div class="hAnsicht"><div class="hBildRahmen">'+bildHtml(b)+'</div><div class="hSeitlich"><b>'+E(b.titel)+'</b><span>'+zeitText(b)+'</span><span>'+(b.nacht?'Nachtaufnahme (Infrarot)':'Aufnahme bei Tageslicht')+'</span>'+
         '<button class="hKnopf breit" data-a="sichern" data-id="'+b.id+'"'+(b.inGalerie?' disabled':'')+'>'+(b.inGalerie?'In der Galerie ✓':'In Galerie sichern')+'</button>'+
         '<div class="hReihe"><button class="hKnopf rund" data-a="blatt" data-n="-1" aria-label="Voriges Bild"'+(i<=0?' disabled':'')+'>'+I('zurueck')+'</button><button class="hKnopf rund" data-a="blatt" data-n="1" aria-label="Nächstes Bild"'+(i>=L.length-1?' disabled':'')+'>'+I('weiter')+'</button></div></div></div>'}}
-    return {titel:k.name,kopf:'<span class="hInfo">'+L.length+' Bilder</span>',html:'<div class="hRasterF" data-scroll="kam-'+u.kam+'">'+(L.length?L.map(b=>'<button class="hFotoK'+(b.neu?' neu':'')+'" data-a="bild" data-id="'+b.id+'">'+bildHtml(b)+'<span>'+Q.MON[Q.monatVon(b.zeit.mon)-1]+' '+Q.uhr(b.zeit.min)+(b.neu?' · neu':'')+'</span></button>').join(''):'<p class="hLeer">Noch kein Wild vorbeigekommen.</p>')+'</div>'}},
+    return {titel:k.name,kopf:'<span class="hInfo">'+L.length+(L.length===1?' Bild':' Bilder')+'</span>',html:'<div class="hRasterF" data-scroll="kam-'+u.kam+'">'+(L.length?L.map(b=>'<button class="hFotoK'+(b.neu?' neu':'')+'" data-a="bild" data-id="'+b.id+'">'+bildHtml(b)+'<span>'+Q.MON[Q.monatVon(b.zeit.mon)-1]+' '+Q.uhr(b.zeit.min)+(b.neu?' · neu':'')+'</span></button>').join(''):'<p class="hLeer">Noch kein Wild vorbeigekommen.</p>')+'</div>'}},
   aktion(a,d){const u=H.ui.unter;
     if(a==='kam')H.unter({kam:+d.k});else if(a==='bild')H.unter({kam:u.kam,bild:d.id});else if(a==='blatt')this.wisch(+d.n);
     else if(a==='sichern'){const b=liste(u.kam).find(x=>x.id==d.id);if(!b||b.inGalerie)return;

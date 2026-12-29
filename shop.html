@@ -368,6 +368,11 @@ function viewExtras(m){
     const st=el('div','stats');st.appendChild(bar('Reichweite',40,60,'ca. 40 m'));st.appendChild(bar('Auffällig',8,10,'sehr'));c.appendChild(st);
     c.appendChild(el('p','desc',x.desc));
     c.appendChild(buyBtnL(LOCK('extras',x.id),x.price,own,()=>{S.money-=x.price;S.extras.push(x.id);save();toast(x.name+' gekauft – zu Fuß mit dem Lampen-Knopf einschalten');render()}));g.appendChild(c)}
+  {const n=Math.min(6,S.wkam|0),c=el('div','card'+(n>=6?' own':''));const p=el('div','pic');p.style.background='radial-gradient(ellipse at 50% 40%,#6b7248 0,#3c3a2a 45%,#23201a 80%)';p.style.display='grid';p.style.placeItems='center';
+    p.innerHTML='<svg viewBox="0 0 48 48" width="34%" fill="none" stroke="#e9e1d2" stroke-width="2" stroke-linejoin="round"><path d="M14 6h20l4 6v30H10V12z"/><circle cx="24" cy="25" r="8"/><circle cx="24" cy="14" r="1.6"/><path d="M18 37h12"/></svg>';c.appendChild(p);
+    c.appendChild(el('h3',null,'Wildkamera'));c.appendChild(el('div','cal','Fotofalle · '+n+' von 6 gekauft'));
+    c.appendChild(el('p','desc','Hängt an Bäumen und Pfosten und fotografiert Wild, das vorbeikommt – nachts in Grau. Die Bilder findest du im Handy. Aufhängen: Rucksack-Knopf.'));
+    c.appendChild(buyBtnL(LOCK('extras','wildkamera'),150,n>=6,()=>{S.money-=150;S.wkam=(S.wkam|0)+1;save();toast('Wildkamera gekauft – aufhängen über den Rucksack-Knopf');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
 function viewVehicles(m){
