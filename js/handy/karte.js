@@ -22,7 +22,7 @@ function linien(x,P){x.save();x.lineCap='round';x.lineJoin='round';
 return function(cv,o){const G=bauen(),x=cv.getContext('2d'),W=cv.width,H=cv.height;
   const fit=Math.min(W/(G.x1-G.x0),H/(G.z1-G.z0));
   const A=o.ansicht||{cx:o.mitte?o.mitte[0]:(G.x0+G.x1)/2,cz:o.mitte?o.mitte[1]:(G.z0+G.z1)/2,z:o.zoom||fit};
-  const klemmen=()=>{A.z=Math.max(fit*.8,Math.min(6,A.z));A.cx=Math.max(G.x0,Math.min(G.x1,A.cx));A.cz=Math.max(G.z0,Math.min(G.z1,A.cz))};klemmen();
+  const klemmen=()=>{A.z=Math.max(fit*.8,Math.min(6,A.z));A.cx=Math.max(G.x0,Math.min(G.x1,A.cx));A.cz=Math.max(G.z0,Math.min(G.z1,A.cz))};klemmen();cv._A=A;
   const P=(wx,wz)=>[W/2+(wx-A.cx)*A.z,H/2+(wz-A.cz)*A.z],welt=(px,py)=>[A.cx+(px-W/2)/A.z,A.cz+(py-H/2)/A.z];
   const hinten=document.createElement('canvas');hinten.width=W;hinten.height=H;const y=hinten.getContext('2d');let alt='';
   function grundbild(){const k=A.cx.toFixed(1)+'|'+A.cz.toFixed(1)+'|'+A.z.toFixed(4);if(k===alt)return;alt=k;y.fillStyle='#0c1114';y.fillRect(0,0,W,H);

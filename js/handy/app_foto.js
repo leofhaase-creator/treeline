@@ -69,7 +69,10 @@ H.apps.kamera={ausloesen,sucher,pruefe,
       '<div class="hSpalte rechts"><button class="hKnopf rund" data-h="start" aria-label="Startseite">'+I('start')+'</button><button class="hAusloeser" data-a="foto" aria-label="Auslösen"'+(n>=MAX?' disabled':'')+'></button><div class="hZooms">'+ZOOMS.map(z=>'<button class="hKnopf'+(Math.abs(K.zoom-z)<.05?' an':'')+'" data-a="zoom" data-z="'+z+'">'+z+'×</button>').join('')+'</div></div>'+
       (n>=MAX?'<div class="hHinweis">Galerie voll ('+MAX+')</div>':Math.abs(K.zoom-Math.round(K.zoom))>.05?'<div class="hHinweis">'+K.zoom.toFixed(1).replace('.',',')+'×</div>':'')}},
   danach(el){const f=el.querySelector('.hFeld');if(!f)return;finger.clear();
-    f.onpointerdown=e=>{e.stopPropagation();f.setPointerCapture(e.pointerId);finger.set(e.pointerId,[e.clientX,e.clientY]);abstand=0};
+    f.onpointerdown=e=>{e.stopPropagation();
+      // links unten: derselbe Laufknopf wie im Spiel (das Spiel übernimmt den Finger)
+      if(PL.onFoot&&joy.id===null&&e.clientX<innerWidth*.42&&e.clientY>innerHeight*.3){e.preventDefault();$('game').dispatchEvent(new PointerEvent('pointerdown',{pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType}));return}
+      try{f.setPointerCapture(e.pointerId)}catch(x){}finger.set(e.pointerId,[e.clientX,e.clientY]);abstand=0};
     f.onpointermove=e=>{const p=finger.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
       if(finger.size===1)Q.welt.umsehen(dx/K.zoom,dy/K.zoom);else{const [a,b]=[...finger.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(abstand)setzeZoom(K.zoom*d/abstand,false);abstand=d}};
     f.onpointerup=f.onpointercancel=e=>{const viele=finger.size>1;finger.delete(e.pointerId);abstand=0;if(viele&&!finger.size)H.neu()};

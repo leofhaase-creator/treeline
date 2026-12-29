@@ -149,7 +149,7 @@
 .hSchirm.nacht .hKreis{background:#5a241c!important;color:#f0b4a6}
 
 /* ---------- Einbau ins Spiel: Karte, Wetter in zwei Monaten, Bestellen ---------- */
-body.hyGross #mmBox,body.hyGross #hud,body.hyGross #gearBtn,body.hyGross #mwKnopf,body.hyGross .btn,body.hyGross #wpn,body.hyGross #mapBtn,body.hyGross #joyHint,body.hyGross #joy,body.hyGross #act{display:none!important}
+body.hyGross #mmBox,body.hyGross #hud,body.hyGross #gearBtn,body.hyGross #mwKnopf,body.hyGross .btn,body.hyGross #wpn,body.hyGross #mapBtn,body.hyGross #joyHint,body.hyGross #act{display:none!important}
 #handyUi .hKarteBox{height:228px;margin:0 -2px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,244,226,.14)}
 #handyUi .hKarte{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #handyUi .hUnten{display:flex;gap:8px;justify-content:center;margin-top:6px}
@@ -169,3 +169,7 @@ body.hyGross #mmBox,body.hyGross #hud,body.hyGross #gearBtn,body.hyGross #mwKnop
 #handyUi .hSumme.klein{font-size:14px;opacity:.8}
 #handyUi .hKorb .hSumme{display:flex;justify-content:space-between}
 #handyUi .hOrtSeite .hSumme{display:flex;justify-content:space-between;gap:6px}
+
+/* Kamera offen: Laufknopf und Fahren bleiben bedienbar */
+body.hyGross #joy{z-index:22}
+body.hyGross:has(.hCam) .drv{z-index:22!important}

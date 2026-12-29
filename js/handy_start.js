@@ -39,6 +39,7 @@ let vorher=performance.now();
 addEventListener('pointerdown',e=>{if(H.geladen&&H.aktiv&&e.target&&e.target.tagName==='CANVAS'&&H.tippe(e.clientX,e.clientY)){e.preventDefault();e.stopImmediatePropagation()}},true);
 // Offen (groß): Spieltasten ruhen; I und Esc schließen bzw. gehen zurück
 addEventListener('keydown',e=>{if(!H.gross_()||e.ctrlKey||e.metaKey||e.altKey)return;if(/input|textarea|select/i.test(e.target.tagName||''))return;
+  if(H.ui&&H.ui.app==='kamera'&&/^(Key[WASD]|Shift(Left|Right)|Arrow(Up|Down|Left|Right))$/.test(e.code))return;   // in der Kamera läuft und fährt man weiter
   if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();H.esc_taste()}else if(e.code==='KeyI'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)H.umschalten()}
   else{if(e.code==='Space'){e.preventDefault();H.leertaste&&H.leertaste(e)}e.stopImmediatePropagation()}},true);
 // ---------- Monatswechsel: Förster und Bauer melden sich mit dem, was wirklich los ist ----------

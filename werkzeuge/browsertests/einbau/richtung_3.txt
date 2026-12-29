@@ -1,0 +1,21 @@
+// Richtungs-Test (Schritt 1): jede neue Ansicht oben, unten, links, rechts mit echtem Finger/Maus. Vergleich mit dem Spiel selbst.
+// Drei Teile (richtung_1/2/3.txt), nacheinander über den Daemon schicken (../revier/LIESMICH.md); jeder Teil muss nur OK melden.
+const pg=S.pg,q=e=>pg.q(e),warte=ms=>q("new Promise(r=>setTimeout(r,"+ms+"))");
+const erg=[],pruefe=(n,ok,w)=>erg.push((ok?'OK   ':'FEHLT ')+n+(ok?'':' '+JSON.stringify(w)));
+const zieh=async(x,y,dx,dy)=>{await pg.mouse.move(x,y);await pg.mouse.down();for(let i=1;i<=6;i++)await pg.mouse.move(x+dx*i/6,y+dy*i/6);await pg.mouse.up();await warte(400)};
+const blick=async()=>JSON.parse(await q("JSON.stringify([yaw,pitch])"));
+const R=[['rechts',90,0],['links',-90,0],['oben',0,-90],['unten',0,90]];
+// 3) Windkarte und 4) Bestellkarte: der Inhalt folgt dem Finger (Kartenmitte wandert entgegen)
+const karte=async name=>{for(const [n,dx,dy] of R){const r=JSON.parse(await q("(()=>{const c=[...document.querySelectorAll('#handyUi canvas')].find(c=>c._A);if(!c)return 'null';const r=c.getBoundingClientRect();c._A.z=Math.max(c._A.z,2);c._A.cx=0;c._A.cz=0;return JSON.stringify([r.x+r.width/2,r.y+r.height/2])})()"));
+  if(!r){pruefe(name+': Karte da',false,r);return}await zieh(r[0],r[1],dx/2,dy/2);const A=JSON.parse(await q("(()=>{const c=[...document.querySelectorAll('#handyUi canvas')].find(c=>c._A);return JSON.stringify([c._A.cx,c._A.cz])})()"));
+  pruefe(name+': '+n+' – Inhalt folgt dem Finger',dx?Math.sign(A[0])===-Math.sign(dx):Math.sign(A[1])===-Math.sign(dy),A)}};
+await q("HANDY.zeigeApp('wind')");await warte(5000);await karte('Windkarte');
+await q("HANDY.zeigeApp('bestellen')");await warte(3000);
+await q("(()=>{const b=[...document.querySelectorAll('#handyUi button')].find(b=>/\\+/.test(b.textContent));b&&b.click()})()");await warte(1000);
+await q("(()=>{const b=[...document.querySelectorAll('#handyUi button')].find(b=>/Ort/.test(b.textContent));b&&b.click()})()");await warte(4000);await karte('Bestellkarte');
+// 5) Kleiderschrank: die Vorderseite folgt dem Finger
+await q("HANDY.umschalten()");await warte(1500);await q("KLEIDUNG.auf()");await pg.until("typeof FIGUR!=='undefined'&&!!FIGUR.objekt",90);await warte(5000);
+for(const [n,dx] of [['rechts',120],['links',-120]]){const a=await q("FIGUR.objekt.rotation.y");await zieh(300,400,dx,0);await warte(1500);const b=await q("FIGUR.objekt.rotation.y");pruefe('Kleiderschrank: '+n+' dreht mit dem Finger',Math.sign(b-a)===Math.sign(dx),[a,b])}
+await q("KLEIDUNG.zu()");
+erg.push('Fehler: '+JSON.stringify(pg.fehler()));
+return erg.join('\n');
