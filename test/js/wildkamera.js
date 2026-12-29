@@ -145,7 +145,7 @@ function baum(){const v=lookDir(),hl=Math.hypot(v.x,v.z)||1;let best=null,bd=1e9
   if(typeof REVIER!=='undefined'&&REVIER.MOOR&&REVIER.MOOR.pfosten)for(const p of REVIER.MOOR.pfosten)nimm(p[0],p[1],.16,true);
   return best}
 function darf(t){if(typeof REVIER!=='undefined'&&window.TL_REVIER&&!REVIER.eigen(t.x,t.z))return 'Nur auf deiner eigenen Fläche';if(L.some(k=>Math.hypot(k.x-t.x,k.z-t.z)<.5))return 'Hier hängt schon eine Kamera';return null}
-function planEnde(){if(!plan)return;const id=plan.k.id;if(!L.includes(plan.k))weg(id);plan.keil.parent&&plan.keil.parent.remove(plan.keil);plan.el.remove();plan=null;document.body.classList.remove('wkPlanen')}
+function planEnde(){if(!plan)return;if(typeof pcZurueck==='function')pcZurueck();const id=plan.k.id;if(!L.includes(plan.k))weg(id);plan.keil.parent&&plan.keil.parent.remove(plan.keil);plan.el.remove();plan=null;document.body.classList.remove('wkPlanen')}
 addEventListener('keydown',e=>{if(plan&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();planEnde()}},true);
 function keil(k){const n=14,v=[0,0,0],idx=[];for(let i=0;i<=n;i++){const w=-WINKEL+2*WINKEL*i/n;v.push(-Math.sin(w)*9,0,-Math.cos(w)*9)}for(let i=0;i<n;i++)idx.push(0,i+1,i+2);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);

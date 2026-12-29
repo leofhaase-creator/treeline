@@ -104,7 +104,7 @@ H.auf=function(){bau();toastWeg();if(O.offen){if(!O.gross)H.gross();return}
 H.gross=function(){if(!O.offen)return;O.gross=true;toastWeg();H.geraet.nah(()=>{if(!O.offen||!O.gross)return;schirm.hidden=false;rahmen.hidden=false;setzeLage();anim='auf';zeichne()});klasse()};
 H.senken=function(){if(!O.offen)return;if(O.app&&H.apps[O.app].weg)H.apps[O.app].weg();if(O.ansicht==='app'&&O.app==='kamera'){O.ansicht='start';O.app=null}
   O.gross=false;schirm.hidden=true;rahmen.hidden=true;H.geraet.fern();klasse()};
-H.zu=function(){if(!O.offen)return;if(O.app&&H.apps[O.app].weg)H.apps[O.app].weg();O.offen=false;O.gross=false;O.ansicht='sperre';O.app=null;O.stapel=[];
+H.zu=function(){if(!O.offen)return;if(typeof pcZurueck==='function')pcZurueck();if(O.app&&H.apps[O.app].weg)H.apps[O.app].weg();O.offen=false;O.gross=false;O.ansicht='sperre';O.app=null;O.stapel=[];
   H.apps.telefon&&H.apps.telefon.auflegen();schirm.hidden=true;rahmen.hidden=true;H.geraet.weg();klasse()};
 H.wechsel=()=>{if(O.offen&&!O.gross&&H.geraet.lage==='haelt')H.gross();else if(O.offen)H.zu();else H.auf()};
 H.esc_taste=()=>{if(!O.offen)return;if(O.gross&&O.ansicht!=='sperre')zurueck();else H.zu()};

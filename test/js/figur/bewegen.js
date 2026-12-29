@@ -119,8 +119,8 @@ const FIGUR_BEWEGEN = (() => {
     if (name === 'fahren') {
       const lk = B.lenker || { sitz: .82, L: V(.325, 1.11, .2), R: V(-.325, 1.11, .2), fussL: V(.39, .4, .06), fussR: V(-.39, .4, .06) };
       H.huefte.set(0, lk.sitz + .11, -.14); H.becken = eu(.14, 0, 0); H.wirbel.set(.25 + atem * .008, 0, 0); H.kopf.set(-.34, Math.sin(t * .31) * .15, 0);
-      for (const s of ['L', 'R']) { const v = s === 'L' ? 1 : -1, g = lk[s]; H['fuss' + s] = { p: lk['fuss' + s].clone(), y: v * .15, x: 0, fest: false }; H['knie' + s].set(v * .5, .3, 1);
-        H['hand' + s] = { p: g.clone().add(V(v * .012, .035, -.07)), finger: V(-v * .28, -.2, .94), flaeche: V(0, -1, -.15), kruemm: [.7, 1.25, 1.3, 1.35, 1.4], pol: V(v * .8, -.6, -.4) }; }
+      for (const s of ['L', 'R']) { const v = s === 'L' ? 1 : -1, g = lk[s]; H['fuss' + s] = { p: lk['fuss' + s].clone(), y: v * .15, x: 0, fest: false }; H['knie' + s].set(v * (lk.knie ?? .5), .3, 1);
+        H['hand' + s] = { p: g.clone().add(V(v * .012, .035, -.07)), finger: V(-v * .28, -.2, .94), flaeche: V(0, -1, -.15), kruemm: [.7, 1.25, 1.3, 1.35, 1.4], pol: V(v * (lk.ellbogen ?? .8), -.6, -.4) }; }
       H.boden = 0;
     }
     if (name === 'leiter') {
