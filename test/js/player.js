@@ -445,7 +445,7 @@ function inForest(x,z){return forestD(x,z)>.55}
 function updatePirsch(dt){
   const m=Math.min(1,Math.hypot(joy.x,joy.y));let sp=0;
   if(m>.08&&!(optWant==='scope'||optKind==='scope'&&optP>.05)){
-    const run=!PL.crouch&&m>.92;sp=PL.crouch?.95*m:run?3.8:1.55*m/.92;
+    const run=!PL.crouch&&m>.92;sp=PL.crouch?.95*m:run?3.8:1.55*m/.92;if(typeof KLEIDUNG!=='undefined')sp*=KLEIDUNG.tempo();
     const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
     const mx=(fx*-joy.y+rx*joy.x)/m,mz=(fz*-joy.y+rz*joy.x)/m;
     let nx=PL.x+mx*sp*dt,nz=PL.z+mz*sp*dt;[nx,nz]=treeCollide(nx,nz);

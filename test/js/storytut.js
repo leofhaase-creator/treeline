@@ -93,7 +93,7 @@ const STUT_STEPS=[
   el:()=>stVis(stEl('tlmDo'))&&!stEl('tlmDo').disabled?'tlmDo':document.querySelector('#tlmInner .tlmK[data-k="lampe"]'),side:()=>stVis(stEl('tlmDo')),done:()=>TLPROG.st().erforscht.length>0},
  {id:'baumZu',sec:5,t:'Gut gemacht',d:'Erforschtes kannst du jetzt im Waffenschrank kaufen. Schließe den Baum mit ✕.',el:'tlmClose',done:()=>!stOv('tlmTree')},
  // Liste 3: Knöpfe selbst einstellen (vor der Urkunde, damit gespeicherte Schritt-Nummern davor gleich bleiben)
- {id:'knoepfe',sec:5,t:'Knöpfe einstellen',d:'Du kannst die Knöpfe selbst einstellen: Zahnrad oben rechts → Einstellungen → Steuerung → „Steuerung anpassen“. Dort verschiebst du jeden Knopf, machst ihn größer oder kleiner und blendest ihn ein oder aus. Am Anfang siehst du nur Schuss, ZF, Glas, Atem und Ducken – Liegen, Stock, Locken und Schultern kannst du dort einblenden.',
+ {id:'knoepfe',sec:5,t:'Knöpfe einstellen',d:'Du kannst die Knöpfe selbst einstellen: Zahnrad oben rechts → Einstellungen → Steuerung → „Steuerung anpassen“. Dort verschiebst du jeden Knopf, machst ihn größer oder kleiner und blendest ihn ein oder aus. Am Anfang siehst du nur Schuss, ZF, Glas, Atem, Haltung, Locken und Rucksack – Stock und Schultern kannst du dort einblenden.',
   pc:'Am Laptop steuerst du alles mit Tasten. Spielst du am iPad, stellst du die Knöpfe unter Zahnrad → Einstellungen → Steuerung selbst ein: verschieben, größer oder kleiner machen, ein- oder ausblenden.',el:'gearBtn',btn:'Verstanden'},
  // ----- 6) Urkunde -----
  {id:'urkunde',sec:6,t:'Jagdschein',d:'',enter:()=>STUT_urkunde(),done:()=>false},

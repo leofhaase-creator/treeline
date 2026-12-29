@@ -202,6 +202,12 @@ function austreten(z,weit){const L=S.g.filter(g=>g.da&&!g.zug&&!S.sah.has(g)&&g.
   const vx=q.x-p.x,vz=q.z-p.z,t=clamp(((z.x-p.x)*vx+(z.z-p.z)*vz)/(vx*vx+vz*vz||1),0,1);if(Math.hypot(p.x+vx*t-z.x,p.z+vz*t-z.z)<32)continue;   // nicht dicht an der Kanzel vorbei, dort bekommt es Wind
   if(!S.vorn.has(g)){S.vorn.add(g);S.vornN+=g.ids.length}g.zx=q.x;g.zz=q.z;g.weg=false;g.ruf=1;g.t=150+rnd()*120;for(const a of A){a.home=q.clone();a.target=q.clone();a.state='walk'}return true}return false}
 const inZone=(z,p,k)=>isleClEll(z.cl||z,p.x,p.z)<k;
+// Locken (locken.js): die nächste passende Gruppe aus dem Bestand zieht zum Rufer; es entsteht kein neues Stück
+function rufen(a,kks,x,z){if(gesperrt(x,z,3)||!landOK(x,z)){x=PL.x;z=PL.z}const t=JL.abs(),passt=g=>g.a===a&&!g.bau&&g.ids.some(i=>{const q=WB.stueck(i);return q&&kks.includes(WB.kk(q,t))});
+  const L=S.g.filter(g=>passt(g)&&Math.hypot(g.x-x,g.z-z)<420).sort((p,q)=>Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z));const g=L[0];if(!g)return false;
+  g.zx=x;g.zz=z;g.zug=null;g.weg=g.futter=false;g.eil=g.ruf=1;g.t=150+rnd()*60;
+  if(g.da)for(const q of animals)if(q.rvG===g&&lebt(q)&&!q.wounded&&(q.state==='graze'||q.state==='walk'||q.state==='stand')){const v=nahe(g,8);q.home=v.clone();q.target=v;q.state='walk';q.aware=0}
+  return true}
 function nahe(g,r){for(let n=0;n<14;n++){const an=rnd()*6.28,d=Math.sqrt(rnd())*r,x=g.zx+Math.cos(an)*d,z=g.zz+Math.sin(an)*d;if(landOK(x,z)&&!gesperrt(x,z,3))return new THREE.Vector3(x,0,z)}return new THREE.Vector3(g.zx,0,g.zz)}
 {const _w=wpFor;wpFor=function(a){const g=a.rvG;if(!isIsle()||!g)return _w.apply(this,arguments);if(g.zug)return nahe(g,g.zug.frisst?16:3);const z=isleSeatZone();if(!z||g.weg)return nahe(g,40);
   if(!vornDarf(g))return nahe(g,40);
@@ -385,5 +391,5 @@ if(typeof pcEscape==='function'){const _e=pcEscape;pcEscape=function(){const o=$
  const l=$('mapLeg');if(l){const p=l.innerHTML.replace('Lodge','Hütte')+LEG('mein','deine Grenze')+LEG('kauf','zu kaufen')+LEG('grau','noch nicht zu kaufen')+LEG('weg','Weg')+LEG('str','Landstraße')+LEG('wechsel','Wechsel der Sauen (nah)')+'<span><i class="lg" style="background:#a59a55"></i>Schilf</span><span><i class="lg" style="background:#5c3418"></i>Reifenspur im Feld</span>';l.innerHTML='<button id="mapLegB">Legende</button><div id="mapLegL">'+p+'</div>';$('mapLegB').addEventListener('click',()=>l.classList.toggle('auf'))}}
 S.an=true;laden(SAVE&&SAVE.base&&SAVE.base.revier);
 {const w=setInterval(()=>{if(B.tafel&&KB()&&KB().bereit){clearInterval(w);tafelMalen()}},300)}
-Object.assign(S,{linien,wechselMalen,zugPlanen,zugTakt,ZUWACHS,WALD_PLUS,austritt,brunftD,feldFarbe,tafelMalen,tafelNeu,flaechen,altWeg,fremdJetzt:fremd,HEIM,heim,anteil,gebiet,zaehlen,umziehen,laden,abgleich,takt,lageLesen,platz,erscheinen,schussPruefen,kaufen,kaufbar,tafelAuf,tafelZu,zu,gruppenPacken,get bau(){return bau}});return S;
+Object.assign(S,{rufen,linien,wechselMalen,zugPlanen,zugTakt,ZUWACHS,WALD_PLUS,austritt,brunftD,feldFarbe,tafelMalen,tafelNeu,flaechen,altWeg,fremdJetzt:fremd,HEIM,heim,anteil,gebiet,zaehlen,umziehen,laden,abgleich,takt,lageLesen,platz,erscheinen,schussPruefen,kaufen,kaufbar,tafelAuf,tafelZu,zu,gruppenPacken,get bau(){return bau}});return S;
 })();
