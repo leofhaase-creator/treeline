@@ -1,0 +1,15 @@
+// Bestellung bis zur Palette samt Neuladen (Insel) – vorher start_frei.txt
+const q=e=>S.pg.q(e),P=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
+await q("HANDY.laden().then(()=>{})");await S.pg.until("HANDY.geladen",90);
+await q("HANDY.ui.offen||HANDY.umschalten()");await S.pg.until("HANDY.ui.gross&&!document.querySelector('.hSchirm').hidden",90);
+await q("HANDY.zeigeApp('bestellen')");await P(500);
+const klick=s=>q("document.querySelector('#handyUi "+s+"').click()");
+await klick('[data-a=mehr][data-id=mais]');await klick('[data-a=mehr][data-id=mais]');await klick('[data-a=kat][data-k=Holz]');await klick('[data-a=mehr][data-id=holz]');await klick('[data-a=weiter]');await P(900);await S.bild('b_ort0');
+// Ort: auf der eigenen Insel neben dem Spieler, Tipp mitten auf die Karte
+const geld0=await q("(shopLoad(),SH.money)");
+await q("(()=>{const c=document.querySelector('#handyUi .hKarte'),r=c.getBoundingClientRect(),o={bubbles:true,pointerId:5,clientX:r.left+r.width*.5+25,clientY:r.top+r.height*.5+25};c.onpointerdown(new PointerEvent('pointerdown',o));c.onpointerup(new PointerEvent('pointerup',o))})()");await P(700);await S.bild('b_ort1');
+out.push(['ort',await q("document.querySelector('#handyUi .hOrtSeite').innerText.replace(/\\s+/g,' ')")]);
+// Doppelt tippen bestellt nur einmal
+await q("(()=>{const b=document.querySelector('#handyUi [data-a=kaufen]');if(b&&!b.disabled){b.click();b.click()}})()");await P(600);await S.bild('b_weg');
+out.push(['nach Kauf',await q("JSON.stringify([BESTELL.liste,(shopLoad(),SH.money)])"),geld0]);
+return [out,S.pg.fehler()]
