@@ -311,7 +311,7 @@ body.bauPlan #act,body.bauPlan #harvest,body.bauPlan #krgCarry{display:none!impo
     if(e.key==='Escape'&&B.ov){zu();e.preventDefault();e.stopImmediatePropagation();return}
     if(k==='p'&&!e.repeat&&started&&!ended&&!(typeof PC!=='undefined'&&PC.menu)){if(B.ov)zu();else oeffnen()}},true);
   addEventListener('wheel',e=>{if(B.plan){planDist(e.deltaY>0?1:-1)}},{passive:true});
-  try{if(typeof STEU!=='undefined'&&Array.isArray(STEU.KN)&&!STEU.KN.some(x=>x[0]==='bauBtn'))STEU.KN.splice(STEU.KN.findIndex(x=>x[0]==='lampBtn')+1||STEU.KN.length,0,['bauBtn','Planen'])}catch(e){}})();
+  try{if(typeof STEU!=='undefined'&&Array.isArray(STEU.KN)&&!STEU.KN.some(x=>x[0]==='bauBtn'))STEU.KN.splice(STEU.KN.findIndex(x=>x[0]==='rsBtn')+1||STEU.KN.length,0,['bauBtn','Planen'])}catch(e){}})();
 function oeffnen(){if(!B.plaene.length){msg('Erst einen Bauplan am Schuppen kaufen',2.4);return}if(!insel()||!PL.onFoot||LODGE.in){msg('Planen geht nur zu Fuß draußen',2);return}if(B.plan)planEnde();panel('wahl')}
 // ---------- laufend ----------
 function tick(dt){if(!started||!insel())return;

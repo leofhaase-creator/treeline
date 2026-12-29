@@ -1,7 +1,7 @@
 'use strict';
 // ===================== PC / Laptop: Tastatur und Maus =====================
 // WASD gehen · Shift sprinten (beim Zielen: Atem anhalten) · Leertaste springen · rechte Maus zielen (halten)
-// linke Maus schießen · Mausrad Vergrößerung · F Fernglas · E Aktion · R nachladen · C ducken · Q Blatter · M Karte · Esc Menü
+// linke Maus schießen · Mausrad Vergrößerung · F Fernglas · E Aktion · R nachladen · C ducken · Q Locken · U Rucksack · I Handy · M Karte · Esc Menü
 const PC={on:false,locked:false,wantLock:false,quiet:false,jy:0,vy:0,menu:false};
 const pcLike=()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}};
 function pcOn(v){PC.on=v;document.body.classList.toggle('pc',v)}
@@ -65,7 +65,7 @@ addEventListener('keydown',e=>{
   else if(k==='e')pcUse();
   else if(k==='r')reload();
   else if(k==='c'){PL.crouch=!PL.crouch;const s=document.getElementById('stance');if(s)s.textContent=PL.crouch?'Aufstehen':'Ducken'}
-  else if(k==='q')lure();
+  else if(k==='q'){if(typeof KREIS!=='undefined')KREIS.um('lockBtn')}
   else if(k==='m')toggleMap();
   else if(e.key==='Shift'&&(optWant==='scope'||optKind==='scope'))breathe();
 });
@@ -97,7 +97,7 @@ function pcMenuEl(){
     '<button class="main" id="pmGo">Weiterjagen</button>'+
     '<button class="sec" id="pmRev">Shot Review</button><button class="sec" id="pmShop">Shop</button><button class="sec" id="pmGear">Jagdrevier</button>'+
     '<button class="sec" id="pmTut">Tutorial beenden</button><button class="sec" id="pmEnd">Jagd beenden</button></div>'+
-    '<div class="pcKeys"><b>Steuerung</b><br>WASD gehen · Shift sprinten · Leertaste springen · C ducken · L hinlegen<br>Maus umsehen · rechte Maustaste zielen (halten) · Mausrad Vergrößerung · Shift beim Zielen: Atem anhalten<br>linke Maustaste schießen · R nachladen · F Fernglas · E Tür, Fenster, Anschuss, Bergen · Q Blatter · M Karte · Esc Menü</div>';
+    '<div class="pcKeys"><b>Steuerung</b><br>WASD gehen · Shift sprinten · Leertaste springen · C ducken · L hinlegen<br>Maus umsehen · rechte Maustaste zielen (halten) · Mausrad Vergrößerung · Shift beim Zielen: Atem anhalten<br>linke Maustaste schießen · R nachladen · F Fernglas · E Tür, Fenster, Anschuss, Bergen · Q Locken · U Rucksack · I Handy · M Karte · Esc Menü</div>';
   document.body.appendChild(m);
   const go=fn=>()=>{pcMenu(false);fn()};
   document.getElementById('pmGo').addEventListener('click',()=>{pcMenu(false);pcLock()});

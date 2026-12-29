@@ -1,0 +1,6 @@
+// Insel (Freie Jagd) 1180×820 mit Touch
+const t0=Date.now();await S.oeffne('http://localhost:8000/test/index.html?modus=frei',{w:1180,h:820,touch:true});
+await S.pg.until("(started&&SAVE.gateDone)||document.querySelector('#go:not([disabled])')",200).catch(e=>0);
+await S.pg.q("document.querySelector('#tlmFrei')&&document.querySelector('#tlmFrei').click()");await S.pg.q("!started&&document.querySelector('#goP')&&document.querySelector('#goP').click()");
+await S.pg.until("started&&HS.ready&&GLBA.ready",200).catch(e=>0);
+return [Date.now()-t0,await S.pg.q("JSON.stringify([started,paused,JL.monat,TD.min,typeof WETTER,WETTER.stand,WIND.stand])"),S.pg.fehler()]

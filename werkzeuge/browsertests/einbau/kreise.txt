@@ -1,0 +1,7 @@
+const q=e=>S.pg.q(e),P=ms=>new Promise(r=>setTimeout(r,ms));const out=[];
+await q("JL.setzen(8,1,false);WETTER.stand=null;tdSet(1140,true);$('tut')&&($('tut').style.display='none');typeof TUT!=='undefined'&&TUT.on&&tutEnd&&tutEnd()").catch(e=>0);await P(1500);
+await S.bild('k0');
+for(const id of ['rsBtn','haltBtn','lockBtn']){await q("KREIS.zu();KREIS.auf('"+id+"')");await P(400);await S.bild('k_'+id);
+ out.push([id,await q(`JSON.stringify([...document.querySelectorAll('#krOv .krB')].map(b=>{const r=b.getBoundingClientRect();return [b.dataset.id,Math.round(r.left),Math.round(r.top),Math.round(r.width),b.querySelector('small')?.textContent||'']}))`)])}
+await q("KREIS.zu()");
+return [out,S.pg.fehler()]
