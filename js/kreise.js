@@ -83,7 +83,8 @@ addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/inp
     if(i>=0){e.preventDefault();e.stopImmediatePropagation();const x=ov._l[i];if(x&&!x.aus){zu();x.fn()}return}
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();zu();return}}
   if(!da()||(typeof PC!=='undefined'&&PC.menu)||(typeof HANDY!=='undefined'&&HANDY.gross_&&HANDY.gross_()))return;const k=(e.key||'').toLowerCase();
-  if(k==='u'){e.preventDefault();um('rsBtn')}},true);
+  if(k==='u'){e.preventDefault();um('rsBtn')}
+  else if(k==='i'&&typeof HANDY!=='undefined'){e.preventDefault();e.stopImmediatePropagation();HANDY.umschalten()}},true);
 const st=document.createElement('style');st.textContent=`
 #stance,#prone,#call,#lampBtn,#swBtn{display:none!important}
 .btn.kr{display:none;width:68px;height:68px;font-size:13px;place-content:center;justify-items:center;gap:2px;padding:0}

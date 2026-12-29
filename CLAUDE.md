@@ -6,7 +6,7 @@
 - Gearbeitet wird nur auf `feature/…`-Branches, nie direkt auf `entwicklung` oder `main` (Ablauf und Ausnahmen: Abschnitt „Ablauf jedes Auftrags“ unten). Neue Stände kommen erst in den Testordner (`werkzeuge/testordner.sh`), erst nach dem OK des Auftraggebers ins echte Spiel.
 - Den Rückweg-Commit (letzter `main`-Stand vor einem Release) immer im Bericht notieren. Bei einem gemeldeten Fehler: `git revert` zurück auf diesen Stand.
 - **Keine Abkürzungen im echten Spiel:** Test-Menü, +XP, Forschung freischalten, Testgeld, Start ohne Anmeldung gibt es nur im Testordner. Dafür liegen sie in `werkzeuge/testordner/` (`testhilfen.js`, `testladen.js`) und werden nur von `testordner.sh` eingebaut – nie in `js/` oder `shop.html` schreiben.
-- Spielstand: `js/save.js` mit `SAVE_V` (jetzt 13, Wind) und `SAVE_MIGR`. Neue Felder → `SAVE_V` erhöhen + Migration + `saveNormalize`. Alte Stände (v1–v12) müssen immer vollständig ankommen; ein unlesbarer Stand wird gesichert (`saveKaputt`), nie gelöscht. Prüfen mit `node werkzeuge/browsertests/jahreszeiten/migration_v13.js js/save.js` (Nachfolger von v12; prüft auch volle v12-Stände Feld für Feld).
+- Spielstand: `js/save.js` mit `SAVE_V` (jetzt 14, Handy/Kleidung/Wildkameras) und `SAVE_MIGR`. Neue Felder → `SAVE_V` erhöhen + Migration + `saveNormalize`. Alte Stände (v1–v13) müssen immer vollständig ankommen; ein unlesbarer Stand wird gesichert (`saveKaputt`), nie gelöscht. Prüfen mit `node werkzeuge/browsertests/einbau/migration_v14.js js/save.js` (Nachfolger von v13; prüft alte Stände aller Modi).
 - **Ein Konto, drei Modi** (`js/modusstand.js`): Revier, Freie Jagd und Story liegen in **einem** Konto-Stand. Oben liegt immer ein Insel-Modus, das Revier immer in `modusAblage.revier` (so reicht eine alte Fassung es unverändert durch). Zusammengeführt wird **je Modus** nach Änderungszeit `mt`; vor jedem Hochladen wird mit dem Server abgeglichen. Nie ohne Abgleich hochladen. Es speichert nur ein offener Tab (`treeline-tab`), weil sich die Modi Geräte-Schlüssel teilen; beim Abmelden auch die Insel-Schlüssel aus dem Revier heraus löschen (`DREI.geraetLeeren`). Alles, was bleiben soll, gehört in den Spielstand, nie nur in einen Geräte-Schlüssel. Prüfen mit `werkzeuge/browsertests/release_haasen/` (`konto.js b c d`, `zwei.js`, `angriffe.js`).
 - Spielmodi: `js/modi.js` (Freie Jagd / Story, XP, Forschungsbaum), `js/storytut.js` (Jagdschein). Neue Ladenartikel brauchen `buyBtnL(LOCK(…))` in `shop.html` und einen Knoten im Forschungsbaum, sonst sind sie im Story-Modus sofort kaufbar.
 - Vor neuen globalen Namen im Code suchen (Kollisionen gab es schon). Neue Oberflächen im Milchglas-Stil (dunkel, halbdurchsichtig, dünner Rand).
@@ -39,7 +39,7 @@ Stand 26.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - zielfernrohr.js / shopobj.js / shop3d.js / optik.js / magazine.js – Optik- und Waffenmodelle, Laden-Fenster, Magazine – `ZF SHOPOBJ SHOP3D OPTIK MAGZ`
 
 **js/ – Spielstand, Konto, Modi**
-- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **13**), `SAVE_MIGR SAVE saveCollect saveNormalize`
+- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **14**), `SAVE_MIGR SAVE saveCollect saveNormalize`
 - konto.js – Anmeldung Mail + Passwort (Supabase Auth) – `KONTO kontoRpc kontoAuth`
 - login.js – Anmelde-Fenster, Spielercode + PIN, „Was ist neu“ – `TL_NEWS TL_VERSION tlShow`
 - modi.js – Freie Jagd / Story, XP, Forschungsbaum – `TLMODUS TLPROG`
@@ -147,6 +147,16 @@ Stand 26.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - Texte „Was ist neu“: `login.js` (`TL_NEWS`, `TL_VERSION`).
 - Test-Hilfen, Prüfseiten, Browsertests: nur `werkzeuge/` bzw. `test/`, nie in `js/`. Neue Prüfseite → `werkzeuge/testordner/seiten/`.
 - Modelle: groß und selten gebraucht → `.glb`/`.bin` in `models/<thema>/` und per Fetch laden; `.b64.txt` nur, wenn das Modell sofort beim Start da sein muss.
+
+- **Handy, Kleidung, Kreis-Knöpfe, Wildkameras (alle Modi):**
+  - `js/kreise.js` – runde Knöpfe „Rucksack“ (Handy, Taschenlampe, Waffe wechseln, Zusätze über `KREIS.rucksack`), „Haltung“, „Locken“; PC-Tasten U, I, Q – `KREIS`.
+  - `js/locken.js` – Lockrufe Reh, Rotwild, Damwild, Fuchs nach Monat, holt Stücke aus dem Bestand – `LOCKEN`.
+  - `js/wetter.js` – Wind und Wetter für diesen und nächsten Monat, eine Quelle für Welt, Handy, Kleidung (Feld `wetter`) – `WETTER`.
+  - `js/handy_start.js` (klein, immer geladen: Meldungen, Nachrichten, Feld `handy`) lädt bei Bedarf `js/handy/` (Handy, Karte, Apps) – `HANDY`.
+  - `js/bestellung.js` – Bestellen mit 20 % Aufschlag, Palette im nächsten Monat (Feld `bestell`; Baumaterial nur im Revier) – `BESTELL`.
+  - `js/kleidung.js` – Kleiderschrank (Hütte, Lodge), Tarnung/Leise/Wärme, Ärmel und Handschuhe, Fahrer auf Quad/Carry (Feld `kleidung`) – `KLEIDUNG`. Figur in `js/figur/` + `models/figur/`, wird erst bei Bedarf geladen (`FIGUR*`; `testordner.sh` kopiert die Modelle mit).
+  - `js/wildkamera.js` – Wildkameras (Feld `wkam` = Ort, Richtung, Name; Anzahl gekauft in `SH.wkam`; Bilder nur im Gerät, IndexedDB `treeline-wildkamera`): Hintergrund wird beim Aufhängen und je Monat aus der Nähe aufgenommen, eine Aufnahme zeichnet nur das Stück dazu – `WKAM`.
+  - Prüfungen: `werkzeuge/browsertests/einbau/` (`richtung_1…3.txt` Steuerung, `revier.txt`, `leistung.txt`, `migration_v14.js`).
 
 **Bekannte Baustellen (nur gelistet, nichts gelöscht)**
 - Doppelte Kleinstwerkzeuge in vielen Dateien: `clamp`, `rng`, `lerp`, `vnoise`/`fbm`, `gunzip` (`gras2.js` und `damwild_scanschaufel.js`), `hash`. Jede Datei hat ihre eigene Fassung (Kollisionsgefahr, siehe oben).
