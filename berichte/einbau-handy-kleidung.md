@@ -30,9 +30,12 @@ Geändert: `index.html`, `shop.html`, `js/save.js`, `js/wind.js`, `js/animals.js
 ## Tests (Testbrowser)
 
 - Migration v14: alle OK.
-- Richtungs-Test: 20 Prüfungen, alle OK (Handy-Kamera, Laufen, Tasten, Windkarte, Bestellkarte, Kleiderschrank).
-- Kreis-Knöpfe, alle Apps, Bestellung bis Palette mit Neuladen, Umziehen, Wildkamera bei Tag und Nacht, Revier (Einkaufsliste, Telefon, Karte, Kamera), Locken.
-- Rechenzeit bei 4-fach gebremstem Prozessor: neue Dateien zusammen 0,05 %. Figur und Handy laden erst bei Bedarf.
+- Richtungs-Test mit dem Finger (20 Prüfungen, alle OK): Handy-Kamera, Laufen, Tasten, Windkarte, Bestellkarte, Kleiderschrank.
+- Maus am PC (`maus.txt`): Handy-Kamera dreht genau wie das Spiel, ein Klick allein dreht nichts. Echtes Fangen der Maus geht im Testbrowser nicht.
+- Kreis-Knöpfe, Apps, Bestellung bis Palette mit Neuladen, Säcke gestapelt, Umziehen, Kälte und Hitze, Selbstbild, Fahrer auf Quad und im Carry.
+- Alle vier Lockrufe in gutem und falschem Monat.
+- Wildkamera: im Laden kaufen, aufhängen, Bild bei Tag und Nacht, Bild nach Monatswechsel, umbenennen, abnehmen.
+- Rechenzeit bei 4-fach gebremstem Prozessor: neue Dateien zusammen 0,05 %.
 
 ## Prüfer-Runde (1)
 
@@ -40,11 +43,13 @@ Ein getrennter Prüfer fand unter anderem: Windrichtung im Handy verkehrt herum,
 
 ## Offene Punkte
 
-- Nicht auf einem echten iPad oder Laptop geprüft. Am Laptop bitte ausprobieren: Maus nach dem Schließen von Handy oder Kreis wieder anklicken.
+- Nicht auf einem echten iPad oder Laptop geprüft. Am Laptop bitte ausprobieren: Kommt die Maus nach dem Schließen von Handy oder Kreis von selbst zurück? Sonst wie bisher Esc und „Weiterjagen“.
 - Wildkamera: Das Wild steht im Bild immer vor dem Hintergrund, auch wenn in echt ein Ast davor wäre. Der Hintergrund stammt vom Aufhängen oder vom letzten Besuch in diesem Monat.
 - Kleiderschrank auf kleinem Bildschirm (844×390): der Satz „Angenehm um … °C“ ist nicht zu sehen, nur die Balken.
 - Im Fahrzeug gibt es die Kreis-Knöpfe nicht, das Handy also erst nach dem Aussteigen.
 - Höchstens 48 Säcke Futter je Bestellung.
+- Nicht im Browser geprüft: alter Spielstand in den drei Modi (nur Migrationstest), Forschungsknoten der Wildkamera in Story und Revier, Kamerabild „in Galerie sichern“, Palette im Revier direkt an der Baustelle nutzen und aufs Fahrzeug verladen, Monatswechsel durch Schlafen (geprüft nur der Monatssprung).
+- Carry: am Radkasten kann eine Schuhspitze leicht durchscheinen.
 - Die Figur wirkt etwas puppenhaft (siehe `berichte/figur.md`).
 
 ## Testordner

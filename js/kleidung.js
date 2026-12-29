@@ -75,9 +75,11 @@ function fahren(dt){const f=typeof FZ!=='undefined'&&FZ.driving,zeig=!!f&&FZ.kam
   const e=f.t.eye;o.rotation.set(0,Math.PI,0);o.position.set(f.id==='quad'?0:e[0],f.id==='quad'?0:e[1]-1.45,f.id==='quad'?0:e[2]-.2);haende(f,o);FIGUR.update(dt,cam)}
 // Hände an den echten Lenker (Quad) bzw. ans Lenkrad (Carry)
 function haende(f,o){f.g.updateMatrixWorld(true);
-  const an=side=>{if(f.id==='quad')return o.worldToLocal(vehGrip(-side));const p=f.lenk.g.getWorldPosition(new THREE.Vector3());o.worldToLocal(p);p.x+=side*.16;return p};
+  const an=side=>{if(f.id==='quad')return o.worldToLocal(vehGrip(-side));const p=f.lenk.g.getWorldPosition(new THREE.Vector3());o.worldToLocal(p);p.x+=side*.13;return p};
   if(f.id!=='quad'&&!f.lenk){FIGUR_BEWEGEN.lenker=null;return}
-  FIGUR_BEWEGEN.lenker={sitz:.82,L:an(1),R:an(-1),fussL:new THREE.Vector3(.39,.4,.06),fussR:new THREE.Vector3(-.39,.4,.06)}}
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),quad=f.id==='quad';
+  // im Carry sitzt er im geschlossenen Fahrerhaus: Beine und Ellbogen eng, sonst stoßen sie durch die Tür
+  FIGUR_BEWEGEN.lenker=quad?{sitz:.82,L:an(1),R:an(-1),fussL:V(.39,.4,.06),fussR:V(-.39,.4,.06)}:{sitz:.82,L:an(1),R:an(-1),fussL:V(.11,.62,.22),fussR:V(-.11,.62,.22),knie:.04,ellbogen:.1}}
 // ---------- Kleiderschrank: drehen und kostenlos anziehen ----------
 let offen=false,O=null;
 const REITER=[['saetze','Sätze'],['kopf','Kopf'],['jacke','Jacke'],['hose','Hose'],['hand','Hände'],['schuh','Schuhe'],['mehr','Gepäck'],['person','Person']];
