@@ -1,0 +1,20 @@
+// Waffenladen: nur ein Grafik-Kontext neben dem Spiel, beim Schließen freigegeben
+S.pg.setDefaultTimeout(180000);const q=e=>S.pg.q(e),P=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
+await S.pg.context().addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;window.__gl=[];HTMLCanvasElement.prototype.getContext=function(t,...a){const c=g.call(this,t,...a);if(c&&/webgl/.test(t)){let T=window;try{T=window.top}catch(e){}T.__ctx=T.__ctx||[];if(!T.__ctx.includes(c))T.__ctx.push(c)}return c}});
+await q("location.reload()").catch(e=>0);await P(3000);await S.pg.until("typeof started!=='undefined'&&started&&SAVE.gateDone&&REVIER.WELTB.erst",200);
+const lebend=()=>q("window.__ctx.filter(c=>!c.isContextLost()).length");out.push(['Start',await lebend()]);
+await q("lodgeEnter(true)");await P(6000);
+for(let i=0;i<3;i++){
+  await q("REVIER.HAUS.STELLEN[0].tun()");await P(9000);
+  const w="document.getElementById('shopFr').contentWindow";
+  await q(`(()=>{const d=${w}.document;const b=[...d.querySelectorAll('button')].find(b=>/Ausrüsten/i.test(b.textContent));b&&b.click()})()`);await P(8000);
+  if(i===0)await S.bild('l_bank');
+  await q(`(()=>{const d=${w}.document;const b=[...d.querySelectorAll('button')].find(b=>/Durchschauen/i.test(b.textContent));b&&b.click()})()`);await P(8000);
+  if(i===0)await S.bild('l_optik');
+  out.push(['offen',await lebend()]);
+  await q(`(()=>{const d=${w}.document;const b=[...d.querySelectorAll('button')].find(b=>/Zurück/.test(b.textContent)&&b.closest('#optOv'));b&&b.click()})()`);await P(4000);
+  if(i===0)await S.bild('l_zurueck');
+  await q("closeShop()");await P(2000);out.push(['zu',await lebend()]);
+}
+await q("KLEIDUNG.auf()");await P(3000);out.push(['Schrank',await lebend()]);await q("KLEIDUNG.zu()");await P(1000);out.push(['Schrank zu',await lebend()]);
+return [out,S.pg.fehler()]

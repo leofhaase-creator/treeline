@@ -71,7 +71,10 @@ let kam=null,rt=null,puf=null,lw=null;
 function geraet(k){if(!kam){kam=new THREE.PerspectiveCamera(FOV,BW/BH,.12,500);rt=new THREE.WebGLRenderTarget(BW,BH);puf=new Uint8Array(BW*BH*4);lw=document.createElement('canvas');lw.width=BW;lw.height=BH}
   const e=auge(k);kam.position.copy(e);kam.far=cam.far;kam.updateProjectionMatrix();kam.rotation.set(-.07,k.r,0,'YXZ');kam.updateMatrixWorld(true);return kam}
 function lesen(){renderer.readRenderTargetPixels(rt,0,0,BW,BH,puf);const g=lw.getContext('2d'),d=g.createImageData(BW,BH);for(let y=0;y<BH;y++)d.data.set(puf.subarray((BH-1-y)*BW*4,(BH-y)*BW*4),y*BW*4);g.putImageData(d,0,0);return d}
-function zeichne(szene,k){const alt=renderer.getRenderTarget(),sa=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.clear();renderer.render(szene,geraet(k));renderer.setRenderTarget(alt);renderer.shadowMap.autoUpdate=sa}
+// Renderziel und Schatten immer zurückstellen, auch bei einem Fehler – sonst bleibt die 3D-Welt schwarz bzw. stehen
+function zeichne(szene,k){const alt=renderer.getRenderTarget(),sa=renderer.shadowMap.autoUpdate,c=geraet(k);
+  try{renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.clear();renderer.render(szene,c)}finally{renderer.setRenderTarget(alt);renderer.shadowMap.autoUpdate=sa}}
+const blind=()=>renderer.getContext().isContextLost();   // ohne Grafik nichts aufnehmen (sonst schwarze Bilder)
 // Der Blick ohne Wild, ohne eigene Waffe und ohne die Kamera selbst
 function hintergrundBild(k){const weg=[],aus=o=>{if(o&&o.visible){o.visible=false;weg.push(o)}};
   for(const a of animals)aus(a.g);aus(cam);aus(G[k.id]);if(typeof rifle!=='undefined')aus(rifle);
@@ -81,7 +84,7 @@ function hintergrundBild(k){const weg=[],aus=o=>{if(o&&o.visible){o.visible=fals
   finally{if(isf){cam.position.copy(p);yaw=y0;cam.fov=f0;cam.aspect=a0;isfUpdate(true)}for(const o of weg)o.visible=true}
   const d=lesen();for(let i=3;i<d.data.length;i+=4)d.data[i]=255;const c=document.createElement('canvas');c.width=BW;c.height=BH;c.getContext('2d').putImageData(d,0,0);return c}
 const blobVon=c=>new Promise(ja=>c.toBlob(ja,'image/jpeg',.82));
-function hintergrund(k){const w=besitzer,c=hintergrundBild(k),mon=JL.abs();return blobVon(c).then(bl=>{if(!bl||besitzer!==w)return;const h={id:w+'|'+k.id,w,kam:k.id,mon,x:k.x,z:k.z,r:k.r,blob:bl};H[k.id]=h;tx('h','readwrite',s=>s.put(h))})}
+async function hintergrund(k){if(blind())return;const w=besitzer,c=hintergrundBild(k),mon=JL.abs();return blobVon(c).then(bl=>{if(!bl||besitzer!==w)return;const h={id:w+'|'+k.id,w,kam:k.id,mon,x:k.x,z:k.z,r:k.r,blob:bl};H[k.id]=h;tx('h','readwrite',s=>s.put(h))})}
 const passt=(h,k)=>h&&Math.abs(h.x-k.x)<.1&&Math.abs(h.z-k.z)<.1&&Math.abs(h.r-k.r)<.01;
 const bild=bl=>new Promise((ja,nein)=>{const u=URL.createObjectURL(bl),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ja(i)};i.onerror=()=>{URL.revokeObjectURL(u);nein(new Error('Bild'))};i.src=u});
 // Nur das eine Stück, aus demselben Blick, mit durchsichtigem Rest
@@ -101,7 +104,7 @@ function entwickeln(g,nacht){const d=g.getImageData(0,0,BW,BH),p=d.data;let sum=
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const uhr=min=>String(Math.floor(min/60)%24).padStart(2,'0')+':'+String(Math.floor(min%60)).padStart(2,'0');
 const artName=a=>{const n=a.name||a.mk;const t=typeof KINDS!=='undefined'&&KINDS[a.kk]?KINDS[a.kk].name:a.k&&a.k.name||'Wild';return n?n+' ('+t+')':t};
-async function aufnahme(k,a,zeit){const h=H[k.id],w=besitzer;if(!passt(h,k))return false;const tier=wildBild(a,k);        // Wild sofort zeichnen, solange es dort steht
+async function aufnahme(k,a,zeit){const h=H[k.id],w=besitzer;if(blind()||!passt(h,k))return false;const tier=wildBild(a,k);        // Wild sofort zeichnen, solange es dort steht
   const lage=document.createElement('canvas');lage.width=BW;lage.height=BH;lage.getContext('2d').drawImage(tier,0,0);aufhellen(lage);
   const titel=artName(a),abs=JL.abs(),mon=zeit!=null?zeit.mon:abs,min=zeit!=null?zeit.min:TD.min,m=(mon%12)+1,nacht=nachtBei(min,m),temp=WETTER.temp(min);
   const hg=await bild(h.blob);if(besitzer!==w||!L.includes(k))return false;

@@ -26,6 +26,7 @@ Stand 26.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - player.js – Spielzustand, Ton, Schuss, Kamera – `PL yaw dayT report initAudio`
 - ui.js – HUD, Munition, Kompass, Hauptschleife `loop()` – `renderHud msg loop AMMO_MM`
 - hud2.js – Ladebild, neue HUD-Anordnung, Karte, Reisen – `HUD2 TRAVEL travel`
+- bildschutz.js – die 3D-Welt darf nie schwarz bleiben: verlorene Grafik abfangen (Hinweis, Stand sichern, alles neu backen über `REVIER.WELTB.neuBacken`, nach 3 s ohne Grafik einmal selbst neu laden und am selben Ort weiter), Renderziel und Kamera vor jedem Bild prüfen, Fehlerbericht; lädt vor `grafikauto.js`. **Wer in ein Renderziel zeichnet, stellt es mit `try/finally` zurück; neu selbst gebackene Bilder gehören in `neuBacken`** – `BILDSCHUTZ`
 - steuerung.js – Einstellungen mit Reitern, Steuerung anpassen – `STEU`
 - desktop.js – Laptop: Tastatur und Maus – `PC pcLike pcOn`
 - schusswarm.js – wärmt Schweiß-Shader und -Texturen vor dem ersten Schuss auf (kein Ruckeln) – `SCHWARM`

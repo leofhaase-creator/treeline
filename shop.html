@@ -542,6 +542,8 @@ if(window.TL_REVIER){const WINDE=[['quad','Quad'],['carry','Carry'],['truck','Tr
     viewVehicles=function(m){_vv(m);const g=el('div','grid');g.style.marginTop='16px';for(const [id,name] of WINDE){const x='winde_'+id,own=S.extras.includes(x),da=S.vehicles.includes(id),c=el('div','card'+(own?' own':''));const p=el('div','pic');p.style.background='#d9d3c8';p.style.display='grid';p.style.placeItems='center';p.innerHTML=BILD;c.appendChild(p);
         c.appendChild(el('h3',null,'Seilwinde für '+name));c.appendChild(el('div','cal','Zubehör · 40 m Seil · vorne am Fahrzeug'));c.appendChild(el('p','desc','Zieht dein Fahrzeug aus dem Moor: Seil nehmen, an einem Baum oder Pfosten festmachen, Winde an. '+(da||own?'':'Dafür brauchst du zuerst das Fahrzeug ('+name+').')));
         if(da||own)c.appendChild(buyBtnL(null,PREIS,own,()=>{S.money-=PREIS;S.extras.push(x);save();toast('Seilwinde gekauft – sitzt vorne am Fahrzeug');render()}));g.appendChild(c)}m.appendChild(g)}}
+// Beim Schließen des Ladens den Grafik-Kontext ganz freigeben (js/ui.js closeShop)
+window.TL_LADEN_FREI=()=>{try{if(typeof SHOPOBJ!=='undefined')SHOPOBJ.frei()}catch(e){}};
 }
 </script>
 </body></html>

@@ -1,0 +1,30 @@
+// Grafikverlust, Renderziel-Fehler, ungültige Kamera (nach 00_start.txt aus ../revier)
+S.pg.setDefaultTimeout(180000);const q=e=>S.pg.q(e),P=ms=>new Promise(r=>setTimeout(r,ms)),out={};
+await q(`window.__deck=()=>{const M=[],seen=new Set();scene.traverse(o=>{const m=o.material;if(m&&m.map&&!seen.has(m.map)){const i=m.map.image;if(i&&!i.data&&!i.getContext&&!i.src&&!(window.ImageBitmap&&i instanceof ImageBitmap)){seen.add(m.map);M.push([o.name||o.type,m.map])}}});
+ const sc=new THREE.Scene(),c=new THREE.OrthographicCamera(-1,1,1,-1,0,1),rt=new THREE.WebGLRenderTarget(64,64),mat=new THREE.MeshBasicMaterial({blending:THREE.NoBlending}),p=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);sc.add(p);const out={},b=new Uint8Array(64*64*4);
+ for(const [n,t] of M){mat.map=t;mat.needsUpdate=true;renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(sc,c);renderer.readRenderTargetPixels(rt,0,0,64,64,b);let a=0;for(let i=3;i<b.length;i+=4)if(b[i]>100)a++;out[n]=a}
+ renderer.setRenderTarget(null);rt.dispose();return JSON.stringify(out)}`);
+await q("window.__stand=()=>{const s=saveCollect();delete s.t;delete s.mt;return JSON.stringify(s)}");
+out.tafeln0=await q("__deck()");
+await q("window.__ext=renderer.getContext().getExtension('WEBGL_lose_context')");
+out.lauf=[];
+for(let i=0;i<10;i++){
+  const vor=await q("__stand()"),was=['Wald','Fahren','Handy','Schrank','Monatswechsel'][i%5];
+  if(i===1)await q("(()=>{PL.onFoot=true;const f=FZ.by.quad;f.owned=true;vehMount(f)})()").catch(e=>0);
+  if(i===6)await q("vehDismount()");
+  if(i%5===2)await q("HANDY.laden().then(()=>{HANDY.ui.offen||HANDY.umschalten()})");
+  if(i%5===3)await q("KLEIDUNG.auf()");
+  await P(1500);
+  const vor2=await q("__stand()");
+  await q("__ext.loseContext()");
+  if(i%5===4)await q("JL.weiter(1)");
+  await P(1200);const hin=await q("JSON.stringify([BILDSCHUTZ.verloren,paused,document.getElementById('bsHinweis')&&document.getElementById('bsHinweis').textContent])");
+  await q("__ext.restoreContext()");await P(5000);
+  const nach=await q("__stand()");
+  out.lauf.push([i,was,hin,await q("JSON.stringify([BILDSCHUTZ.verloren,BILDSCHUTZ.probe(),!!renderer.getRenderTarget(),paused])"),await q("__deck()"),i%5===4?'monat':vor2===nach?'Stand gleich':'Stand ANDERS']);
+  await q("if(KLEIDUNG.offen)KLEIDUNG.zu();if(HANDY.ui&&HANDY.ui.offen)HANDY.zu()");
+  if(i===4)await S.bild('g_nach4');
+}
+await S.bild('g_nach9');
+out.bericht=await q("BILDSCHUTZ.bericht()");
+return [out,S.pg.fehler()]
