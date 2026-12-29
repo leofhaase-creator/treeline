@@ -1,0 +1,29 @@
+// Revier: Einkaufsliste, Baumaterial bestellen und liefern, Telefon Bauer, Wildkamera, Locken
+await S.oeffne('http://localhost:8000/test/index.html?revier=1',{w:844,h:390,touch:true});
+const pg=S.pg,q=e=>pg.q(e),warte=ms=>q("new Promise(r=>setTimeout(r,"+ms+"))"),o={};
+await pg.until("typeof started!=='undefined'&&started&&REVIER.WELTB.fertig",200);await warte(5000);
+await q("STUT.on&&STUT_fertig()");await warte(1000);
+o.gruen=await q("JSON.stringify([REVIER.besitz&&[...REVIER.besitz],JL.monat,SH.money])");
+await q("REVIER.LODGE.laden({v:1,p:2,m:[0,0,0],f:1})");await warte(3000);
+o.liste=await q("JSON.stringify([REVIER.KASSE.liste&&REVIER.KASSE.liste(),BESTELL.einkaufsliste()])");
+await q("HANDY.umschalten()");await pg.until("HANDY.geladen",60);await warte(8000);await q("HANDY.zeigeApp('bestellen')");await warte(3000);
+await q("(()=>{const b=[...document.querySelectorAll('#handyUi button')].find(b=>/Einkaufsliste/.test(b.textContent));b&&b.click()})()");await warte(2000);await S.bild('rv_liste');
+await q("HANDY.zeigeApp('telefon')");await warte(3000);await S.bild('rv_tel');
+await q("(()=>{const b=[...document.querySelectorAll('#handyUi [data-a=ruf]')].find(b=>/bauer/i.test(b.dataset.k));b&&b.click()})()");await warte(4000);await S.bild('rv_bauer');
+await q("HANDY.zeigeApp('wind')");await warte(5000);await S.bild('rv_wind');
+await q("HANDY.zeigeApp('wetter')");await warte(3000);await S.bild('rv_wetter');
+await q("HANDY.umschalten()");await warte(2000);
+o.ort=await q("(()=>{for(let x=-800;x<800;x+=25)for(let z=-800;z<800;z+=25)if(!BESTELL.ortFehler(x,z)){window.__o=[x,z];return JSON.stringify(__o)}return 'keiner'})()");
+o.best=await q("JSON.stringify(BESTELL.bestellen({steine:2,holz:1},__o[0],__o[1]))");
+await q("JL.weiter?JL.weiter():0");await warte(6000);
+o.lief=await q("JSON.stringify([JL.monat,saveCollect().bestell,HANDY.daten.meldungen&&HANDY.daten.meldungen.slice(-2)])");
+// Wildkamera im Revier
+await q("shopLoad();SH.wkam=1;shopSave();tdSet(720,true)");
+o.kam=await q("(()=>{let t=null,bd=1e9;const L={x:__o[0],z:__o[1]};for(const c of treeGrid.values())for(const b of c){const d=Math.hypot(b[0]-L.x,b[1]-L.z);if(d<bd&&REVIER.eigen(b[0],b[1])){bd=d;t=b}}if(!t)return 'kein Baum';PL.onFoot=true;PL.x=t[0]+1.6;PL.z=t[1];yaw=Math.atan2(-(t[0]-PL.x),-(t[1]-PL.z));pitch=-.2;return JSON.stringify(t)})()");
+await warte(9000);await q("WKAM.aufhaengen()");await warte(5000);await S.bild('rv_kplan');
+await q("document.querySelector('#wkPlan [data-a=ja]')&&document.querySelector('#wkPlan [data-a=ja]').click()");await warte(8000);
+await q("(async()=>{const k=WKAM.kameras[0];if(!k)return;const a=animals.filter(a=>a.kk&&a.g)[0];if(!a)return;const x=k.x-Math.sin(k.r)*5,z=k.z-Math.cos(k.r)*5;a.g.position.set(x,heightAt(x,z),z);a.g.rotation.y=k.r+1.6;a.g.visible=true;await WKAM.aufnahme(k,a)})()");await warte(3000);
+await q("(()=>{const d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;inset:0;z-index:999;background:#123';const b=WKAM.bildListe.slice(-1)[0];if(b){const i=new Image();i.src=URL.createObjectURL(b.blob);i.style.width='520px';d.appendChild(i)}document.body.appendChild(d)})()");await warte(3000);await S.bild('rv_foto');await q("$('dbg').remove()");
+o.k=await q("JSON.stringify([WKAM.liste(),WKAM.bildListe.map(b=>b.titel),WKAM.fehler&&WKAM.fehler.message,KLEIDUNG.fehler&&KLEIDUNG.fehler.message,animals.length])");
+o.fehler=pg.fehler();
+return o;

@@ -37,7 +37,7 @@ H.apps.wind={zeige(){const w=Q.wind(wahl);
 H.apps.wetter={zeige(){const karten=[0,1].map(i=>{const w=Q.wetter(i);
     const symbol=w.schnee.startsWith('ja')?'schnee':WETTER.plan(i).nebel>=.55?'nebel':'sonne';
     return '<section class="hWMonat"><h3>'+(i?'Nächster Monat':'Dieser Monat')+'<small>'+Q.MON[w.monat-1]+'</small></h3><div class="hWKopf">'+I(symbol)+'<strong>'+w.tag+'°</strong><i>'+w.nacht+'°</i></div>'+
-      '<div class="hZeile"><span>Bei Tag / bei Nacht</span><b>'+w.tag+'° / '+w.nacht+'°</b></div><div class="hZeile"><span>Nebel</span><b>'+w.nebel+'</b></div><div class="hZeile"><span>Schnee</span><b>'+w.schnee+'</b></div>'+
+      '<div class="hZeile"><span>Mittags / nachts</span><b>'+w.tag+'° / '+w.nacht+'°</b></div><div class="hZeile"><span>Nebel</span><b>'+w.nebel+'</b></div><div class="hZeile"><span>Schnee</span><b>'+w.schnee+'</b></div>'+
       '<div class="hZeile"><span>Sonnenaufgang</span><b>'+Q.uhr(w.auf)+'</b></div><div class="hZeile"><span>Sonnenuntergang</span><b>'+Q.uhr(w.unter)+'</b></div></section>'}).join('');
   return {titel:'Wetter',kopf:'<span class="hInfo">Jetzt '+Q.temperatur()+' °C</span>',html:'<div class="hWetter2" data-scroll="wet">'+karten+'</div>'}}};
 // ---------- Jagdzeiten (Tabelle und Regeln nur aus js/jagdzeiten.js, hier nichts abgeschrieben) ----------
