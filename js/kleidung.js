@@ -99,7 +99,7 @@ function setze(p,w){const a=Object.assign({},auswahl());
   if(p==='satz'){const s=W.saetze[w];for(const k of PLATZ.concat(['rucksack','fernglas']))a[k]=s[k]}
   else a[p]=w==='true'?true:w==='false'?false:isNaN(+w)?w:+w;
   delete a.mon;A=pruefe(a);selbstGewaehlt=true;merk=null;prueft=0;farben();saveSoon('kleidung');zeichne();if(O)figur().then(()=>{if(O)O.neu=true})}
-function zu(){if(!O)return;offen=false;cancelAnimationFrame(O.raf);const o=typeof FIGUR!=='undefined'&&FIGUR.objekt;if(o&&o.parent===O.szene)O.szene.remove(o);O.R.dispose();O.R.forceContextLoss&&O.R.forceContextLoss();O.el.remove();O=null;paused=vorPause}
+function zu(){if(!O)return;offen=false;if(typeof pcZurueck==='function')pcZurueck();cancelAnimationFrame(O.raf);const o=typeof FIGUR!=='undefined'&&FIGUR.objekt;if(o&&o.parent===O.szene)O.szene.remove(o);O.R.dispose();O.R.forceContextLoss&&O.R.forceContextLoss();O.el.remove();O=null;paused=vorPause}
 function auf(){if(O)return;offen=true;vorPause=paused;paused=true;if(typeof pcUnlock==='function'&&typeof PC!=='undefined'&&PC.on)pcUnlock(true);
   const el=document.createElement('div');el.id='klOv';el.innerHTML='<div class="klF"><canvas></canvas><span class="klL">Figur wird geladen …</span></div><div class="klP"><div class="klK"><h2>Kleiderschrank</h2><button data-zu="1">✕ Schließen</button></div><div class="klR"></div><div class="klT"></div><div class="klW"></div></div>';document.body.appendChild(el);
   const cv=el.querySelector('canvas'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;

@@ -1,0 +1,14 @@
+// PC mit Maus: Klick dreht nichts, Ziehen im Spiel und in der Handy-Kamera in dieselbe Richtung und gleich weit
+await S.oeffne('http://localhost:8000/test/index.html?modus=frei',{w:1440,h:900,touch:false});
+const pg=S.pg,q=e=>pg.q(e),warte=ms=>q("new Promise(r=>setTimeout(r,"+ms+"))"),erg=[];
+await pg.until("typeof started!=='undefined'&&started",120);await warte(6000);
+const stand=async()=>JSON.parse(await q("JSON.stringify([+yaw.toFixed(3),+pitch.toFixed(3),joy.id,!!document.pointerLockElement])"));
+const ruhe=async()=>{let v='';for(let i=0;i<8;i++){await warte(1500);const n=JSON.stringify(await stand());if(n===v)break;v=n}return stand()};
+const null0=async()=>{await q("yaw=0;pitch=0");await warte(1500);await q("yaw=0;pitch=0")};
+const zieh=async(x,y,dx,dy)=>{await pg.mouse.move(x,y);await null0();await pg.mouse.down();for(let i=1;i<=6;i++)await pg.mouse.move(x+dx*i/6,y+dy*i/6);await pg.mouse.up();return ruhe()};
+await q("PL.onFoot=true");await pg.mouse.move(300,700);await pg.mouse.down();await pg.mouse.up();await null0();await pg.mouse.move(900,400);await pg.mouse.move(1000,500);
+const k=await ruhe();erg.push('Klick links unten, dann Maus ohne Taste: '+JSON.stringify(k));
+for(const [n,dx,dy] of [['rechts',90,0],['oben',0,-90]])erg.push('Spiel '+n+' '+JSON.stringify(await zieh(900,400,dx,dy)));
+await pg.keyboard.press('i');await pg.until("HANDY.geladen&&HANDY.gross_()",200);await warte(4000);await q("HANDY.zeigeApp('kamera')");await warte(5000);
+for(const [n,dx,dy] of [['rechts',90,0],['oben',0,-90]])erg.push('Kamera '+n+' '+JSON.stringify(await zieh(720,450,dx,dy)));
+erg.push('Fehler '+JSON.stringify(pg.fehler()));return erg.join('\n');

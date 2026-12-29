@@ -41,7 +41,7 @@ const LISTEN={
       return {id:k,t:n,i:'horn',u:w>0?'warte '+Math.ceil(w)+' s':['jetzt nicht','schlecht','gut'][g],k:'g'+g,aus:g===0||w>0,fn:()=>LOCKEN.rufe(k)}})}};
 // ---------- Kreis ----------
 let ov=null,offen=null;
-function zu(){if(!offen)return;offen=null;ov.style.display='none';ov.textContent='';document.body.classList.remove('krOffen')}
+function zu(){if(!offen)return;offen=null;if(typeof pcZurueck==='function')pcZurueck();ov.style.display='none';ov.textContent='';document.body.classList.remove('krOffen')}
 // Plätze auf einem Bogen um den Knopf, ganz im Bild, ohne sich zu berühren
 function plaetze(cx,cy,n,g){
   const W=innerWidth,H=innerHeight,ab=g+8,mitte=Math.atan2(H/2-cy,W/2-cx);

@@ -11,6 +11,8 @@ addEventListener('touchstart',()=>{if(PC.on)pcOn(false)},{passive:true});
 const pcCanvas=()=>document.getElementById('game');
 const anyOverlay=()=>['shopOv','settings','revOv','report','trophy','start','mapOv','spekOv','turOv','sleepOv','ablOv','wkOv','krgOv','bauOv','klOv','wkPlan','wkName'].some(id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=='none'})||document.body.classList.contains('krOffen')||!!(typeof HANDY!=='undefined'&&HANDY.gross_&&HANDY.gross_())||PC.menu;
 function pcLock(){if(!PC.on)return;const c=pcCanvas();if(c&&c.requestPointerLock&&document.pointerLockElement!==c){try{const p=c.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+// nach dem Schließen von Kreis, Handy, Kleiderschrank und Kamera-Fenster die Maus wieder fangen (im selben Klick bzw. Tastendruck)
+function pcZurueck(){setTimeout(()=>{if(PC.on&&started&&!ended&&!PC.menu&&!anyOverlay())pcLock()},60)}
 function pcUnlock(quiet){PC.quiet=!!quiet;if(document.pointerLockElement){try{document.exitPointerLock()}catch(e){}}}
 document.addEventListener('pointerlockchange',()=>{
   PC.locked=document.pointerLockElement===pcCanvas();document.body.classList.toggle('locked',PC.locked);
@@ -35,7 +37,7 @@ addEventListener('pointerdown',e=>{
 },true);
 addEventListener('mousedown',e=>{
   if(typeof STEU!=='undefined'&&STEU.touchNah()&&!PC.locked)return;
-  if(e.target!==pcCanvas()&&!(e.target.tagName==='CANVAS'&&e.target.parentNode===pcCanvas())&&!PC.locked)return;
+  if(e.target!==pcCanvas()&&!PC.locked)return;
   if(!started||ended||anyOverlay())return;
   if(!PC.locked){pcLock();return}
   if(e.button===0)fire();
