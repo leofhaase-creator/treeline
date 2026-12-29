@@ -1,6 +1,8 @@
 # Update-Mails einrichten (Klick-Anleitung fürs iPad)
 
-Reihenfolge: SQL → Brevo → Supabase → GitHub Secrets → Impressum → Testmail. Schlüssel nur in die genannten Felder einfügen, **nie in einen Chat**.
+Reihenfolge: SQL → Brevo → Supabase → GitHub Secrets → Impressum → Testmail. Schlüssel nur in die genannten Felder einfügen – **nie in einen Chat und nie in eine Notiz**.
+
+So geht das: Tab 1 = Brevo (oder Supabase), Tab 2 = das Zielfeld. Schlüssel kopieren, sofort in Tab 2 einsetzen und speichern, erst dann das Fenster in Tab 1 schließen. Ein Schlüssel wird nur einmal gezeigt; ging er verloren, einfach neu anlegen.
 
 **Wichtig:** Spiel-Frage, Bestätigungs-Seite und der Knopf für den Versand gibt es erst, wenn dieser Stand in `main` ist. Schritte 1–5 gehen jetzt schon, die Testmail (6) erst danach.
 
@@ -22,15 +24,8 @@ GitHub und Supabase haben ständig andere IP-Adressen. Brevo würde sie sperren.
 4. Dasselbe in der Zeile **SMTP keys**.
 Folge: Wer einen Schlüssel stiehlt, kann ihn von überall benutzen. Darum Schlüssel nie weitergeben; im Zweifel in Brevo löschen und neu anlegen.
 
-### 2b. API-Schlüssel (für Bestätigungs-Mail und Versand)
-1. Oben rechts Name → **SMTP & API** → Reiter **API Keys**.
-2. **Generate a new API key** → Name `treeline` → **Generate**.
-3. Schlüssel **kopieren** und in einer Notiz auf dem iPad kurz aufheben (er wird nur einmal gezeigt).
-
-### 2c. SMTP-Schlüssel (für „Passwort vergessen“)
-1. Gleiche Seite, Reiter **SMTP**.
-2. **Login** ablesen und merken (sieht oft aus wie `…@smtp-brevo.com`).
-3. **Generate a new SMTP key** → Name `supabase` → **Generate** → kopieren, in die Notiz.
+### 2b. Wo die Brevo-Schlüssel liegen (anlegen erst beim Einsetzen)
+Oben rechts Name → **SMTP & API**. Reiter **API Keys**: **Generate a new API key** (brauchst du in 3a und 4). Reiter **SMTP**: dort stehen **Login** und **Generate a new SMTP key** (brauchst du in 3b).
 
 ### 2d. Freiwillig: weniger Messung
 **Automations → Transactional emails → Settings → Tracking**: anonymes Tracking einschalten, falls angeboten.
@@ -38,13 +33,13 @@ Folge: Wer einen Schlüssel stiehlt, kann ihn von überall benutzen. Darum Schl�
 ## 3. Supabase
 ### 3a. Schlüssel für die Bestätigungs-Mail (Vault)
 1. Links **Integrations** → **Vault** → Reiter **Secrets** → **Add new secret**.
-2. Name genau `brevo_api_key`, Wert: der API-Schlüssel aus 2b → **Add secret**.
+2. Name genau `brevo_api_key`. Jetzt in Brevo (Tab 1, Reiter **API Keys**) einen Schlüssel mit Namen `supabase` erzeugen, kopieren, hier als Wert einsetzen → **Add secret**.
 3. Noch einmal **Add new secret**: Name genau `mail_antwort`, Wert: deine Gmail-Adresse.
 
 ### 3b. SMTP
 1. **Authentication** → **Emails** → **SMTP Settings** → **Enable custom SMTP** an.
 2. Sender email `info@treeline-jagd.de`, Sender name `Treeline`.
-3. Host `smtp-relay.brevo.com`, Port `587`, Username: der **Login** aus 2c, Password: der SMTP-Schlüssel → **Save**.
+3. Host `smtp-relay.brevo.com`, Port `587`, Username: der **Login** aus Brevo (Reiter **SMTP**). Password: dort **Generate a new SMTP key** → kopieren → hier einsetzen → **Save**.
 
 ### 3c. Deutsche Vorlagen
 1. Safari: **github.com/leofhaase-creator/treeline/blob/feature/update-mails/supabase/mail_vorlagen/bestaetigen.html** → **Copy raw file**.
@@ -56,16 +51,15 @@ Folge: Wer einen Schlüssel stiehlt, kann ihn von überall benutzen. Darum Schl�
 1. **Authentication** → **Sign In / Providers** → **Email**: **Confirm email bleibt aus**.
 2. **Authentication** → **URL Configuration**: Site URL `https://leofhaase-creator.github.io/treeline/`, bei Redirect URLs `https://leofhaase-creator.github.io/treeline/**`.
 
-### 3e. Geheimen Schlüssel für den Versand holen
-**Project Settings** (Zahnrad) → **API Keys** → Abschnitt **Secret keys** → beim Schlüssel auf **Reveal/Copy** (beginnt mit `sb_secret_`). Gibt es keinen: **Create new secret key**. Dieser Schlüssel darf alles – nur in GitHub einfügen.
+### 3e. Wo der geheime Schlüssel für den Versand liegt (kopieren erst in 4)
+**Project Settings** (Zahnrad) → **API Keys** → Abschnitt **Secret keys** (beginnt mit `sb_secret_`). Gibt es keinen: **Create new secret key**. Dieser Schlüssel darf alles – nur in GitHub einfügen.
 
 ## 4. GitHub Secrets
 1. Safari: **github.com/leofhaase-creator/treeline/settings/secrets/actions**.
 2. **New repository secret**, dreimal:
-   - Name `BREVO_API_KEY` – Wert: API-Schlüssel aus 2b → **Add secret**.
-   - Name `SUPABASE_SECRET_KEY` – Wert: aus 3e → **Add secret**.
+   - Name `BREVO_API_KEY` – in Brevo einen **zweiten** API-Schlüssel mit Namen `github` erzeugen, kopieren, einsetzen → **Add secret**.
+   - Name `SUPABASE_SECRET_KEY` – in Supabase (3e) beim Schlüssel auf **Reveal/Copy**, einsetzen → **Add secret**.
    - Name `MAIL_ADRESSE` – Wert: deine Gmail-Adresse (Testadresse und Antwort-Adresse) → **Add secret**.
-3. Danach die Notiz mit den Schlüsseln löschen.
 
 ## 5. Impressum ausfüllen
 1. Safari: **github.com/leofhaase-creator/treeline/blob/feature/update-mails/datenschutz.html**.
@@ -81,7 +75,7 @@ Hinweis: Das Repo und die Seite sind öffentlich, die Angaben sind für alle sic
 2. Safari: **github.com/leofhaase-creator/treeline/actions/workflows/update-mail.yml**.
 3. **Run workflow** → Branch `main` → „An wen?“ **Testmail nur an mich** → grüner Knopf **Run workflow**.
 4. Nach etwa 1 Minute: grüner Haken. In Gmail die Mail „[Test] Treeline: …“ prüfen (auch Spam), **Jetzt spielen**, **Abmelden**, **Impressum** antippen. „Abmelden“ meldet dich wirklich ab.
-5. Alles gut? Dann noch einmal **Run workflow** mit **An alle**. Höchstens 280 pro Start; steht „noch offen“, am nächsten Tag wieder starten. Niemand bekommt eine Version zweimal.
+5. Alles gut? Dann noch einmal **Run workflow** mit **An alle**. Höchstens 280 pro Start; steht „noch offen“, am nächsten Tag wieder starten. Niemand bekommt eine Version zweimal. Steht bei „unklar“ eine Zahl (keine Antwort von Brevo), werden diese Mails absichtlich nicht wiederholt, damit niemand sie doppelt bekommt.
 
 ## Wenn etwas nicht klappt
 - Roter Haken mit **Status 401**: Schlüssel falsch oder IP-Sperre (2a) noch an.

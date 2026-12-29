@@ -40,6 +40,8 @@ async function neuLaden(pg,bis){await pg.reload();await pg.until(`(${bis})||(${L
   await seite('bestaetigen='+t);ok(sql("select count(*) from treeline_mail_einwilligung where bestaetigt_am is not null")==='0','Öffnen des Links allein bestätigt noch nicht');
   await m.pg.shot('mail_seite');await klick(m.pg,'b');await m.pg.until('/Bestätigt/.test(document.getElementById("t").textContent)',30);
   ok(sql("select count(*) from treeline_mail_einwilligung where bestaetigt_am is not null")==='1','Klick bestätigt (ohne Anmeldung)');
+  const weg=()=>m.pg.q('getComputedStyle(document.getElementById("b")).display==="none"');
+  ok(await weg(),'nach dem Bestätigen kein Knopf mehr');await seite('abmelden=test');ok(await weg(),'Testmail-Link ohne Knopf');await seite('x=1');ok(await weg(),'unvollständiger Link ohne Knopf');
   await seite('abmelden='+sql("select abmelde_token from treeline_mail_einwilligung limit 1"));await klick(m.pg,'b');await m.pg.until('/Abgemeldet/.test(document.getElementById("t").textContent)',30);
   ok(sql("select count(*) from treeline_konten where update_mails")==='0','Abmelde-Link ohne Anmeldung');
   ok(!m.pg.fehler().length,'mails.html ohne Konsolenfehler '+m.pg.fehler().join('|'));await m.ctx.close();
@@ -54,4 +56,12 @@ async function neuLaden(pg,bis){await pg.reload();await pg.until(`(${bis})||(${L
   ({ctx,pg}=await neuesKonto('haken@test.de',true));await pg.until(WAHL,120);
   ok(!(await pg.q(FRAGE))&&sql("select count(*) from net.ausgang where body->'to'->0->>'email'='haken@test.de'")==='1','Häkchen bei Registrierung: Bestätigungs-Mail, keine zweite Frage');
   ok(!pg.fehler().length,'Spiel (Häkchen) ohne Konsolenfehler '+pg.fehler().slice(0,4).join('|'));await ctx.close();
+  // 4) Revier: Frage nach dem Seitenwechsel, Nein, Spielstand gespeichert
+  ({ctx,pg}=await neuesKonto('revier@test.de',false));await pg.until(WAHL,120);await klick(pg,'tlmRevier');
+  await pg.until(FRAGE,300);ok(/revier=1/.test(pg.url()),'Revier: Frage nach dem Seitenwechsel');await klick(pg,'umNein');
+  const DA='typeof started!=="undefined"&&started&&SAVE.gateDone&&window.TL_REVIER';
+  await pg.until(DA,300);await W(5000);await pg.q('saveNow("test",true)');await pg.until('!SAVE.pending&&SAVE.status==="ok"',90);
+  ok(sql("select (k.spielstand ? 'v') from treeline_konten k join auth.users u on u.id=k.user_id where email='revier@test.de'")==='t','Revier startet, Spielstand gespeichert');
+  await pg.reload();await pg.until(`(${DA})||(${FRAGE})||(${WAHL})`,300);ok(!(await pg.q(FRAGE)),'Revier: keine zweite Frage');
+  ok(!pg.fehler().length,'Revier ohne Konsolenfehler '+pg.fehler().slice(0,4).join('|'));await ctx.close();
   console.log('\n'+fehler+' Fehler');await b.close();process.exit(fehler?1:0)})().catch(e=>{console.error(e.message);process.exit(2)});
