@@ -60,7 +60,7 @@ Stand 26.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - marken.js – Marken im Fernglas (Knopf „Markieren“, Taste H), Namen, Liste „Meine Marken“ in den Einstellungen, Spielstand-Feld `marken`; seit Release 20.12.2026 auch im echten Spiel (`BEN`): Knopf „Benennen“ mit Vorschlag „Tierart + Nummer“, Spielstand-Feld `benannt` (benannte Stücke bleiben im Bestand, siehe `wildbestand.js`) – `MARKE`
 - range.js – Schießstand (Revier, Scheibe, Einschießen) – `RG isStand`
 - schiessstand.js – freies Üben am Schießstand, Fuchs-Scheibe – `RANGE_FREE rfEnter`
-- vehicle.js – Quad, Carry, Truck – `FZT FZ fzMake`
+- vehicle.js – Quad, Carry, Truck; Fahrzeuglicht (nur das gefahrene Fahrzeug, im Dunkeln nach `JL.SONNE` von selbst an, ein Licht ohne Schatten, ab dem Ladebild in der Szene, Lampen je Fahrzeug in `FZLICHT.LAMPEN`) – `FZT FZ fzMake FZLICHT`
 - bauen.js – Holz, Hochsitze bauen – `BAU`
 - kirrung.js – Futter, Kirrungen, Salzlecke – `KIRRUNG`
 
