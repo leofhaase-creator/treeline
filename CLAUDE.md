@@ -48,7 +48,7 @@ Stand 26.12.2026. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - tutorial.js – Tutorial beim ersten Ansitz – `TUT TUT_STEPS`
 
 **js/ – Welt, Insel, Zeit**
-- island.js – Insel, Lodge (mit Trophäenwand und Schild „Trophäen ansehen“), Kanzeln, Wegpunkte, große Karte, Schlafen (1 Monat 100 $ mit Aufwachzeit / 1 Jahr 1000 $, Warnung vor verderbendem Wildbret) – `LODGE WP isleSetup openSleep sleepGo SLEEP_COST sleepZeiten`
+- island.js – Insel, Lodge (mit Trophäenwand und Schild „Trophäen ansehen“), Kanzeln, Wegpunkte, große Karte, Schlafen (1 Monat 100 $ mit Aufwachzeit / 1 Jahr 1000 $, Warnung vor verderbendem Wildbret); `FARBKARTE(cv,o)` zeichnet die große Karte samt Bedienung in ein anderes Fenster (Lieferort im Handy, Teleport im Test) – `LODGE WP isleSetup openSleep sleepGo SLEEP_COST sleepZeiten FARBKARTE`
 - islandforest.js – Bäume, Büsche, Gras auf der Insel (nur Sichtbares) – `ISF isfUpdate`
 - forest.js – Waldboden, Relief, Steine – `FOREST buildForestGround`
 - gras2.js – Gras-Büschel aus `models/gras2.bin` – `GRAS2`

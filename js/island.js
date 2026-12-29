@@ -370,6 +370,34 @@ function mapRender(){
   x.font='700 18px "Barlow Condensed",sans-serif';x.fillStyle='rgba(255,246,234,.85)';x.textAlign='center';x.fillText('N',w/2,24);
   if(MAPV.sel)mapPopShow(MAPV.sel,false);
 }
+// Die große Karte in ein anderes Fenster zeichnen (Lieferort im Handy): genau dasselbe Bild mit Wegen, Gebäuden, Hochsitzen,
+// eigenen Flächen und dem eigenen Pfeil. Verschieben, Zoomen und Tippen wie auf der großen Karte. v merkt sich den Ausschnitt.
+function FARBKARTE(cv,o){
+  const v=o.sicht||{};o.sicht=v;
+  const mit=f=>{const a={ms:MAPV.ms,cx:MAPV.cx,cz:MAPV.cz,z:MAPV.z,pins:MAPV.pins,sel:MAPV.sel},w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+    MAPV.ms={cv,w,h};MAPV.sel=null;if(v.z==null){const me=isleMe(),m=o.mitte||[me.x,me.z];v.x=m[0];v.cz=m[1];v.z=o.zoom||w/520}
+    // Einige Karten-Ergänzungen malen direkt auf „mapCv“: für diesen Augenblick heißt das Zielfenster so
+    const gross=document.getElementById('mapCv'),alt=cv.id;if(gross&&gross!==cv)gross.id='mapCvRuht';cv.id='mapCv';
+    MAPV.cx=v.x;MAPV.cz=v.cz;MAPV.z=v.z;try{mapClampZ();v.x=MAPV.cx;v.cz=MAPV.cz;v.z=MAPV.z;f(w,h)}finally{Object.assign(MAPV,a);cv.id=alt;if(gross&&gross!==cv)gross.id='mapCv'}};
+  const malen=()=>{if(!cv.isConnected)return;mit(()=>{mapRender();if(o.malen)o.malen(cv.getContext('2d'),mapW2S)})};
+  const ort=(e)=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.clientWidth/r.width,(e.clientY-r.top)*cv.clientHeight/r.height]};
+  const zoomen=(f,px,py)=>{mit((w,h)=>{if(px==null){px=w/2;py=h/2}const [x,z]=mapS2W(px,py);MAPV.z*=f;mapClampZ();MAPV.cx=x-(px-w/2)/MAPV.z;MAPV.cz=z-(py-h/2)/MAPV.z;mapClampZ();v.x=MAPV.cx;v.cz=MAPV.cz;v.z=MAPV.z});malen()};
+  const P=new Map();let weg=0,ab=null,start=null;
+  cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,ort(e));if(P.size===1){weg=0;start=ort(e)}else weg=99;ab=null});
+  cv.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;e.preventDefault();const n=ort(e);P.set(e.pointerId,n);
+    if(P.size===1){weg=Math.max(weg,Math.hypot(n[0]-start[0],n[1]-start[1]));if(weg<8)return;mit(()=>{MAPV.cx-=(n[0]-q[0])/MAPV.z;MAPV.cz-=(n[1]-q[1])/MAPV.z;mapClampZ();v.x=MAPV.cx;v.cz=MAPV.cz});malen()}
+    else{const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(ab&&d>8&&ab>8)zoomen(d/ab,(a[0]+b[0])/2,(a[1]+b[1])/2);ab=d}});
+  const ende=e=>{if(!P.has(e.pointerId))return;e.stopPropagation();P.delete(e.pointerId);ab=null;
+    if(e.type==='pointerup'&&!P.size&&weg<8&&o.tipp){let w=null;const p=ort(e);mit(()=>{w=mapS2W(p[0],p[1])});if(w)o.tipp(w[0],w[1])}};
+  cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+  cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const p=ort(e);zoomen(e.deltaY<0?1.2:1/1.2,p[0],p[1])},{passive:false});
+  // Kacheln des Reviers entstehen nach und nach: so lange nachzeichnen, wie das Fenster offen ist
+  if(typeof REVIER!=='undefined'&&REVIER.KARTENBILD)REVIER.KARTENBILD.fremd={cv,malen};
+  if(!MAPV.img&&typeof REVIER==='undefined')mapBaseImg();
+  malen();
+  return {malen,zoomen,zuMir(){const me=isleMe();mit(()=>{v.x=me.x;v.cz=me.z;MAPV.cx=me.x;MAPV.cz=me.z;mapClampZ();v.x=MAPV.cx;v.cz=MAPV.cz});malen()}};
+}
 function mapPopShow(p,fresh){
   const pop=$('mapPop');MAPV.sel=p;const [px,py]=mapW2S(p.x,p.z),{w,h}=mapSize();
   if(fresh){$('mpT').textContent=p.name+(p.sub?' · '+p.sub:'');$('mpC').textContent=coordText(p.x,p.z);
