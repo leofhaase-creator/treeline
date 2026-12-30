@@ -207,6 +207,10 @@ function allesRaus(){if(!S.f||typeof animals==='undefined')return;for(const a of
   if(PL.onFoot&&!FZ.driving&&H.stand==null&&imWeg(PL.x,PL.z)){const p=e.welt(0,13);PL.x=p.x;PL.z=p.z}}
 // ---------- Test-Knopf: Plan und Material für die nächste Stufe ----------
 X.testMaterial=function(){if(!R0.besitz.has('guts'))return 'Erst die Gutsfelder kaufen';if(fertig())return 'Die Jagdlodge ist schon fertig';if(kann(S.f))return 'Es wird gerade gebaut';if(S.p<=S.f)S.p=S.f+1;const u=soll(S.f+1);for(let k=0;k<3;k++)S.m[k]=Math.max(S.m[k],u[k]);langT=0;D.dirty();saveSoon('lodge');return 'Plan und Material für „'+STUFE[S.f]+'“ sind da'};
+// ---------- Baupläne gratis (testhilfen.js): alle vier Stufen sind geplant, gespeichert wird nur Gekauftes ----------
+{let p=S.p;Object.defineProperty(S,'p',{configurable:true,enumerable:true,get(){return typeof tFreiAn==='function'&&tFreiAn()?4:p},set(v){p=v}});
+  // Schon gebaute Stufen brauchen ihren Plan, sonst ginge der Baufortschritt beim Laden verloren
+  const packen=X.packen;X.packen=function(){const o=packen.apply(this,arguments);o.p=Math.max(p,S.f);return o}}
 // ===================== Spielstand =====================
 const ganz=(v,a,b)=>isFinite(v)?clamp(Math.floor(v),a,b):a;X.packen=()=>({v:1,p:S.p,m:S.m.slice(),f:S.f,auf:S.auf});
 X.laden=function(o){if(!o||typeof o!=='object'||o.v!==1)o={};S.p=ganz(+o.p||0,0,4);S.m=[0,1,2].map(k=>ganz(+(o.m&&o.m[k])||0,0,JE));S.f=ganz(+o.f||0,0,S.p);const u=soll(S.f);S.m=S.m.map((n,k)=>Math.max(n,u[k]));S.auf=o.auf&&typeof o.auf==='object'?o.auf:{};zeig=S.f;standK=palK='';langT=0;if(X.PR){X.PR.neuLesen();aufbauen()}D.dirty();allesRaus()};

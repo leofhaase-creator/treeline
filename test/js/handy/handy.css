@@ -162,13 +162,19 @@ body.hyGross #mmBox,body.hyGross #hud,body.hyGross #gearBtn,body.hyGross #mwKnop
 #handyUi .hWKopf strong{font-size:38px;font-weight:300}
 #handyUi .hWKopf i{font-size:22px;opacity:.6;font-style:normal}
 #handyUi .hWMonat .hZeile{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid rgba(255,244,226,.1)}
-#handyUi .hOrt{display:flex;gap:10px;height:100%}
-#handyUi .hOrt .hKarteBox{flex:1;height:100%}
-#handyUi .hOrtSeite{width:210px;display:flex;flex-direction:column;gap:6px}
-#handyUi .hOrtSeite .hKnopf{width:100%}
+#handyUi .hOrtGanz{padding:0}
+#handyUi .hOrt{display:flex;gap:8px;height:100%;padding:4px 8px 6px;box-sizing:border-box}
+#handyUi .hOrt .hKarteBox{position:relative;flex:1;min-width:0;height:100%;margin:0}
+#handyUi .hOrt .hZur{position:absolute;left:6px;top:6px}
+#handyUi .hOrt .hFrage{position:absolute;left:58px;top:8px;padding:5px 12px;border-radius:10px;background:rgba(14,18,14,.72);border:1px solid rgba(255,244,226,.18);pointer-events:none}
+#handyUi .hOrt .hZoom{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}
+#handyUi .hOrt .hKarteBox .hKnopf{background:rgba(14,18,14,.72);border:1px solid rgba(255,244,226,.22);min-height:44px;min-width:44px}
+#handyUi .hOrtSeite{width:176px;flex:none;display:flex;flex-direction:column;gap:6px;overflow:auto}
+#handyUi .hOrtSeite .hKnopf{width:100%;flex:none}
 #handyUi .hSumme.klein{font-size:14px;opacity:.8}
 #handyUi .hKorb .hSumme{display:flex;justify-content:space-between}
 #handyUi .hOrtSeite .hSumme{display:flex;justify-content:space-between;gap:6px}
+#handyUi .hOrtSeite .hSumme>*:last-child{white-space:nowrap}
 
 /* Kamera offen: Laufknopf und Fahren bleiben bedienbar */
 body.hyGross #joy{z-index:22}

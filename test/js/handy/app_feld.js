@@ -69,7 +69,7 @@ H.apps.telefon={auflegen(){clearTimeout(uhrZeit);G=null},
     else if(a==='auflegen'){gesperrtBis=performance.now()+900;H.apps.telefon.auflegen();H.zurueck()}else if(a==='sms')H.unter({sms:+d.id})},
   zurueck(){const u=H.ui.unter;if(u&&u.anruf)H.apps.telefon.auflegen();return false},weg(){H.apps.telefon.auflegen()}};
 // ====================== Bestellen (Regeln in js/bestellung.js) ======================
-let kat='Futter',korb={},ort=null,ansicht=null;
+let kat='Futter',korb={},ort=null,ansicht=null,karte=null;
 const posten=()=>BESTELL.artikel().filter(a=>korb[a.id]);
 const guthaben=()=>'<span class="hInfo">Guthaben <b>'+H.fmt(H.geld())+'</b></span>';
 const summenBlock=P=>'<div class="hSumme klein"><span>Ware</span><b>'+H.fmt(P.ware)+'</b></div><div class="hSumme klein"><span>Lieferaufschlag 20 %</span><b>'+H.fmt(P.auf)+'</b></div><div class="hSumme"><span>Summe</span><b>'+H.fmt(P.gesamt)+'</b></div>';
@@ -78,8 +78,11 @@ H.apps.bestellen={
   zeige(u){const P=BESTELL.summe(korb),n=posten().length,offen=BESTELL.liste.filter(b=>!b.d).length;
     if(u==='weg')return {titel:'Lieferungen',kopf:guthaben(),html:'<div class="hZeilen" data-scroll="lief">'+(BESTELL.liste.length?BESTELL.liste.slice().reverse().map(b=>'<div class="hLief'+(b.d?' da':'')+'"><b>Nr. '+b.id+'</b><span>'+E(BESTELL.text(b.w)||'liegt am Ort')+'</span><small>'+(b.d?'Liegt am markierten Ort (Zeichen auf der Karte)':'Kommt zu Beginn des nächsten Monats')+'</small></div>').join(''):'<p class="hLeer">Nichts unterwegs.</p>')+'</div>'};
     if(u==='ort'){if(!n)return {titel:'Ort wählen',html:'<p class="hLeer">Der Warenkorb ist leer.</p>'};const f=BESTELL.ortFehler(ort?ort[0]:NaN,ort?ort[1]:NaN),zu=P.gesamt>H.geld();
-      return {titel:'Wohin liefern?',kopf:guthaben(),html:'<div class="hOrt"><div class="hKarteBox"><canvas class="hKarte hKeinWisch" width="490" height="284"></canvas></div><div class="hOrtSeite">'+summenBlock(P)+
-        '<small class="'+(f?'schlecht':'gut')+'">'+(f?E(f):'Hier kann die Palette hin.')+'</small>'+(zu?'<small class="schlecht">Dafür reicht das Guthaben nicht.</small>':'')+
+      // Ganzes Handy für die Karte; der Zurück-Knopf liegt darauf
+      return {ganz:true,klasse:'hOrtGanz',html:'<div class="hOrt"><div class="hKarteBox"><canvas class="hKarte hKeinWisch"></canvas>'+
+        '<button class="hKnopf rund hZur" data-h="zurueck" aria-label="Zurück">'+I('zurueck')+'</button><b class="hFrage">Wohin liefern?</b>'+
+        '<div class="hZoom"><button class="hKnopf" data-a="zumir">Zu mir</button><button class="hKnopf rund" data-a="rein" aria-label="Vergrößern">+</button><button class="hKnopf rund" data-a="raus" aria-label="Verkleinern">−</button></div></div>'+
+        '<div class="hOrtSeite">'+guthaben()+summenBlock(P)+'<small class="'+(f?'schlecht':'gut')+'">'+(f?E(f):'Hier kann die Palette hin.')+'</small>'+(zu?'<small class="schlecht">Dafür reicht das Guthaben nicht.</small>':'')+
         '<button class="hKnopf gruen" data-a="kaufen"'+(f||zu?' disabled':'')+'>Bestellen</button></div></div>'}}
     const revier=Q.revier(),kats=['Futter','Holz'].concat(revier?['Baumaterial']:[]);if(!kats.includes(kat))kat='Futter';
     const zeilen=BESTELL.artikel().filter(a=>a.kat===kat).map(a=>{const m=korb[a.id]||0,s=a.id==='holz'?5:1;return '<div class="hWare"><span><b>'+a.name+'</b><small>'+H.fmt(a.preis)+' je '+a.einheit+'</small></span><button class="hKnopf rund" data-a="weniger" data-id="'+a.id+'" data-s="'+s+'" aria-label="weniger"'+(m?'':' disabled')+'>−</button><em>'+m+'</em><button class="hKnopf rund" data-a="mehr" data-id="'+a.id+'" data-s="'+s+'" aria-label="mehr">+</button></div>'}).join('');
@@ -87,9 +90,11 @@ H.apps.bestellen={
     return {titel:'Bestellen',kopf:guthaben()+'<button class="hKnopf" data-a="lieferungen">Lieferungen'+(offen?' ('+offen+')':'')+'</button>',html:'<div class="hLaden"><div class="hLinks"><div class="hChips">'+kats.map(k=>'<button class="hKnopf'+(kat===k?' an':'')+'" data-a="kat" data-k="'+k+'">'+k+'</button>').join('')+'</div><div class="hWaren" data-scroll="w-'+kat+'">'+zeilen+'</div></div>'+
       '<div class="hKorb"><button class="hKnopf" data-a="liste"'+(hat?'':' disabled')+'>Einkaufsliste übernehmen</button><div class="hPosten" data-scroll="korb">'+(n?posten().map(a=>'<div><span>'+korb[a.id]+'× '+a.name+'</span><b>'+H.fmt(a.preis*korb[a.id])+'</b></div>').join(''):'<p class="hLeer">'+(hat?'leer':'leer – den Baustellen fehlt nichts')+'</p>')+'</div>'+
       summenBlock(P)+'<button class="hKnopf gruen breit" data-a="weiter"'+(n?'':' disabled')+'>Ort wählen</button></div></div>'}},
+  // Die normale farbige Karte des Spiels (js/island.js FARBKARTE) mit Wegen, Gebäuden, Hochsitzen und eigenen Flächen
   danach(el){const cv=el.querySelector('.hKarte');if(!cv)return;
-    const k=HANDY.karte(cv,{ansicht,mitte:ort||[PL.x,PL.z],zoom:ansicht?null:1.4,malen:malenOrt,tipp(x,z){ort=[x,z];H.neu()}});ansicht=k.ansicht},
-  aktion(a,d){if(a==='kat')kat=d.k;else if(a==='mehr')korb[d.id]=Math.min(99,(korb[d.id]||0)+ +d.s);else if(a==='weniger'){korb[d.id]=Math.max(0,(korb[d.id]||0)-d.s);if(!korb[d.id])delete korb[d.id]}
+    karte=FARBKARTE(cv,{sicht:ansicht||(ansicht={}),mitte:ort,malen:malenOrt,tipp(x,z){ort=[x,z];H.neu()}})},
+  aktion(a,d){if(a==='zumir'){if(karte)karte.zuMir();return}if(a==='rein'||a==='raus'){if(karte)karte.zoomen(a==='rein'?1.5:1/1.5);return}
+    if(a==='kat')kat=d.k;else if(a==='mehr')korb[d.id]=Math.min(99,(korb[d.id]||0)+ +d.s);else if(a==='weniger'){korb[d.id]=Math.max(0,(korb[d.id]||0)-d.s);if(!korb[d.id])delete korb[d.id]}
     else if(a==='liste')korb=BESTELL.einkaufsliste();else if(a==='lieferungen')return H.unter('weg');else if(a==='weiter'){ort=null;ansicht=null;return H.unter('ort')}
     else if(a==='kaufen'){if(!ort||!posten().length)return;if(!BESTELL.bestellen(korb,ort[0],ort[1]))return H.neu();korb={};ort=null;H.ui.stapel=[null];H.ui.unter='weg';return H.neu()}
     H.neu()},

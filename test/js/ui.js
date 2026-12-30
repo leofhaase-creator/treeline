@@ -155,7 +155,7 @@ function renderGear(){const box=$('sGear');box.textContent='';for(const [k,v] of
 let shopWasPaused=false;
 const SHOP_DIR=window.TL_BASIS||'';   // beim Laden festgelegt: ein Unterordner nimmt seinen eigenen Laden
 function openShop(){shopWasPaused=paused;paused=true;optWant=null;$('shopFr').src=SHOP_DIR+'shop.html?embed=1&t='+Date.now();$('shopOv').style.display='block'}
-function closeShop(){$('shopOv').style.display='none';$('shopFr').src='about:blank';paused=shopWasPaused;
+function closeShop(){try{const w=$('shopFr').contentWindow;w&&w.TL_LADEN_FREI&&w.TL_LADEN_FREI()}catch(e){}$('shopOv').style.display='none';$('shopFr').src='about:blank';paused=shopWasPaused;
   applyShop();buildRifle();buildReticle();renderAmmo();renderHud();updateStartInfo();
   if(draft){draft.weapon=cfg.weapon;draft.ret=cfg.ret;draft.stock=cfg.stock;renderSettings()}
   if(started&&!ended)msg(W().name+' · '+(curGlass()?curGlass().name:'ohne Glas')+(curSupp()?' · '+curSupp().name:'')+' · '+shopRounds()+' Schuss',3)}

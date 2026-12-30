@@ -82,8 +82,8 @@ function bildMat(){const m=new THREE.MeshLambertMaterial({map:BILD.rt.texture,al
     sh.fragmentShader='varying vec3 vGf;varying float vF;varying float vA;varying float vG;\nfloat dHash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}\n'+hinten(sh.fragmentShader.replace('#include <map_fragment>','if(vF<dHash(gl_FragCoord.xy))discard;vec4 tq=texture2D(map,vUv);diffuseColor.rgb=tq.rgb/max(tq.a,.2)*vGf;diffuseColor.a=tq.a*vA;vec3 vor=diffuseColor.rgb;').replace('#include <specularmap_fragment>','diffuseColor.rgb=mix(vor,diffuseColor.rgb,vG);\n#include <specularmap_fragment>'))};
   m.customProgramCacheKey=()=>'revier-ferne';return m}
 function zelle(c,g,w,h){const X=c%4*PX,Y=(c>>2)*PX,C=BILD.cam,old=renderer.getRenderTarget(),oa=renderer.getClearAlpha(),oc=new THREE.Color(),ac=renderer.autoClear,sh=renderer.shadowMap.autoUpdate;renderer.getClearColor(oc);renderer.shadowMap.autoUpdate=false;renderer.autoClear=true;
-  C.left=-w/2;C.right=w/2;C.top=h;C.bottom=0;C.updateProjectionMatrix();BILD.sc.add(g);BILD.rt.viewport.set(X,Y,PX,PX);BILD.rt.scissor.set(X,Y,PX,PX);BILD.rt.scissorTest=true;renderer.setRenderTarget(BILD.rt);renderer.setClearColor(0,0);renderer.render(BILD.sc,C);
-  renderer.setRenderTarget(old);renderer.setClearColor(oc,oa);renderer.autoClear=ac;renderer.shadowMap.autoUpdate=sh;BILD.sc.remove(g)}
+  C.left=-w/2;C.right=w/2;C.top=h;C.bottom=0;C.updateProjectionMatrix();BILD.sc.add(g);BILD.rt.viewport.set(X,Y,PX,PX);BILD.rt.scissor.set(X,Y,PX,PX);BILD.rt.scissorTest=true;
+  try{renderer.setRenderTarget(BILD.rt);renderer.setClearColor(0,0);renderer.render(BILD.sc,C)}finally{renderer.setRenderTarget(old);renderer.setClearColor(oc,oa);renderer.autoClear=ac;renderer.shadowMap.autoUpdate=sh;BILD.sc.remove(g)}}
 // Gras-Büschel: dieselben Halme, mit halber Helligkeit gezeichnet (die Farbe des Platzes kommt im Spiel dazu)
 const BMAT=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,fog:false});
 function grasBacken(k){const F=halme(40+k,[190,150,140,170][k],1.05,{h0:.1,h1:[.26,.28,.3,.2][k],br:.03,le:.15,seg:2,rispen:[8,34,10,3][k],trocken:[8,12,44,4][k]}),n=F.t.length,p=new Float32Array(n*3),c=new Float32Array(n*3);
@@ -127,6 +127,8 @@ S.bauen=function(g,w){W=w;U.uTime=windU;BILD.rt=new THREE.WebGLRenderTarget(1024
   for(let k=0;k<4;k++)grasBacken(k);const jl=(m,k)=>{if(typeof JL!=='undefined')JL.patch(m,k);return W.lampe(m)};
   NF=netz('grasFein',900,FEIN(),jl(halmMat(1),'g'));NM=netz('grasEinfach',5200,EINF(),jl(halmMat(0),'g'));const bm=bildMat();NB=netz('grasBild',16000,{},jl(bm,'g'));NF.m.receiveShadow=NM.m.receiveShadow=true;NB.m.receiveShadow=false;
   grp=g;for(const n of [NF,NM,NB])g.add(n.m);mitJahr();for(const _ of S.monat(JL.monat));};
+// Nach verlorener Grafik: alle selbst gezeichneten Bilder neu (js/bildschutz.js)
+S.neuBacken=()=>{if(!grp)return;for(let k=0;k<4;k++)grasBacken(k);for(const _ of S.monat(JL.monat));};
 S.frisch=()=>{lx=1e9;if(W)W.neu();if(grp&&!S.alt)S.takt(cam.position.x,cam.position.z)};   // nach dem Umschalten der Stufe oder Darstellung
 S.zielbild=()=>BILD.rt;
 S.bilder=()=>BILD.rt?[BILD.rt.texture,flT]:[];

@@ -230,7 +230,7 @@ function bildMat(){const m=new THREE.MeshLambertMaterial({map:AT.rt.texture,alph
 // Ein Modell in Zelle c zeichnen
 function backen(c,teile,w,h){const S=AT.px,old=renderer.getRenderTarget(),oa=renderer.getClearAlpha(),oc=new THREE.Color();renderer.getClearColor(oc);const g=new THREE.Group();for(const p of teile){const m=new THREE.Mesh(p.geo,p.mat);if(p.x)m.position.set(p.x,0,p.z||0);g.add(m)}AT.sc.add(g);
   const cx=AT.cam;cx.left=-w/2;cx.right=w/2;cx.bottom=0;cx.top=h;cx.position.set(0,0,50);cx.lookAt(0,0,0);cx.updateProjectionMatrix();const X=(c%4)*S,Y=Math.floor(c/4)*S,sh=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
-  AT.rt.viewport.set(X,Y,S,S);AT.rt.scissor.set(X,Y,S,S);AT.rt.scissorTest=true;renderer.setRenderTarget(AT.rt);renderer.setClearColor(0x000000,0);const ac=renderer.autoClear;renderer.autoClear=true;const f=AT.sc.fog;renderer.render(AT.sc,cx);renderer.autoClear=ac;renderer.setRenderTarget(old);renderer.setClearColor(oc,oa);renderer.shadowMap.autoUpdate=sh;AT.sc.remove(g)}
+  AT.rt.viewport.set(X,Y,S,S);AT.rt.scissor.set(X,Y,S,S);AT.rt.scissorTest=true;const ac=renderer.autoClear;try{renderer.setRenderTarget(AT.rt);renderer.setClearColor(0x000000,0);renderer.autoClear=true;renderer.render(AT.sc,cx)}finally{renderer.autoClear=ac;renderer.setRenderTarget(old);renderer.setClearColor(oc,oa);renderer.shadowMap.autoUpdate=sh;AT.sc.remove(g)}}
 function baumBacken(i){const n=AT.namen[i],t=TYP[n];if(!t)return;if(!AT.masse[n]){const b=new THREE.Box3();for(const im of t.ims){im.geometry.computeBoundingBox();b.union(im.geometry.boundingBox)}AT.masse[n]=[2*Math.max(-b.min.x,b.max.x,.1)*1.02,b.max.y*1.02]}const [w,h]=AT.masse[n];backen(i,t.ims.map(im=>({geo:im.geometry,mat:im.material})),w,h)}
 // ---------- Felder ----------
 // Bestand je Monat: Pflanzen-Stücke (Pool je Frucht und Variante für alle Felder zusammen), Karten und Decke
@@ -392,7 +392,7 @@ B.nebel=()=>{const m=typeof TD!=='undefined'?TD.min/60:12;return smooth(3.6,5.4,
 // Grauer Dunst: Mit der Entfernung werden Farben blasser und Umrisse weicher (nur Farbe und Reichweite des normalen Szenen-Nebels, keine Flächen, kein Filter).
 // NEBEL[0/1] = Anfang und Ende bei voller Stärke; auf 200 m trübt der Dunst rund 40 %, auf 100 m rund 15 %. Übergang 70 m vor bis 35 m hinter der Moorgrenze.
 const NEBEL=[-30,500];let nebI=0;
-function nebel(dt){const c=cam.position,im=R0.imMoor(c.x,c.z),d=R0.moorAbst(c.x,c.z),ziel=B.nebel()*(typeof WETTER!=='undefined'?WETTER.moorFaktor():1)*(im?.6+.4*smooth(0,30,d):.6*(1-smooth(0,70,d)));
+function nebel(dt){const c=cam.position,im=R0.imMoor(c.x,c.z),d=R0.moorAbst(c.x,c.z),T=typeof WETTER!=='undefined'?WETTER.test:null,ziel=T&&T.nebel!=null?T.nebel:B.nebel()*(typeof WETTER!=='undefined'?WETTER.moorFaktor():1)*(im?.6+.4*smooth(0,30,d):.6*(1-smooth(0,70,d)));   // T: nur das Testmenü (überall Nebel)
   B.nebZiel=ziel;nebI+=(ziel-nebI)*Math.min(1,dt*.7);if(nebI<.001)nebI=0;B.nebI=nebI;
   if(isIsle()&&scene.fog&&!(typeof LODGE!=='undefined'&&LODGE.in)){const f=MAPS.insel.fog,k=Math.pow(nebI,.8);scene.fog.near=f[0]+(NEBEL[0]-f[0])*k;scene.fog.far=f[1]+(NEBEL[1]-f[1])*k}}
 // Farbe des Dunstes: das Himmelslicht am Horizont, entfärbt und immer etwas dunkler, bei wenig Tageslicht noch dunkler. Der Horizont selbst wird mit grau, darum leuchtet nichts.
@@ -423,7 +423,9 @@ function aufbau(){if(B.fertig){treeGrid=B.tg;bushGrid=B.bg;return}const t0=now()
     if(JL.monat===FRU.soll)return;FRU.soll=JL.monat;const da=k=>Q.some(q=>q.key===k);if(!da('feld'))auftrag('feld',()=>-1,()=>feldGen(JL.monat));if(!da('ferne'))auftrag('ferne',()=>0,()=>R0.FERNE.monat(JL.monat));if(!da('schilf'))auftrag('schilf',()=>0,()=>R0.SCHILF.monat(JL.monat));for(let i=0;i<AT.namen.length;i++)if(!da('bild'+i))auftrag('bild'+i,()=>1,function*(){baumBacken(i);yield})})}
 // Einmal alles Nötige zur Grafikkarte schicken, solange das Ladebild steht (sonst ruckelt der erste Blick auf den Ort)
 function aufwaermen(){try{const v=[];grp.traverse(o=>{if(o.isMesh||o.isPoints){v.push([o,o.visible,o.frustumCulled,o.isInstancedMesh?o.count:null]);o.visible=true;o.frustumCulled=false;if(o.isInstancedMesh&&!o.count)o.count=1}});const g=[B.ortG,B.ortF,B.pfostenG].map(q=>[q,q.visible]);for(const [q] of g)q.visible=true;
-    const rt=new THREE.WebGLRenderTarget(16,16),old=renderer.getRenderTarget();renderer.setRenderTarget(rt);_thRender(scene,cam);renderer.setRenderTarget(old);rt.dispose();for(const [o,s,f,c] of v){o.visible=s;o.frustumCulled=f;if(c!=null)o.count=c}for(const [q,s] of g)q.visible=s}catch(e){console.warn('Revier aufwärmen',e&&e.message)}}
+    const rt=new THREE.WebGLRenderTarget(16,16),old=renderer.getRenderTarget();try{renderer.setRenderTarget(rt);_thRender(scene,cam)}finally{renderer.setRenderTarget(old);rt.dispose();for(const [o,s,f,c] of v){o.visible=s;o.frustumCulled=f;if(c!=null)o.count=c}for(const [q,s] of g)q.visible=s}}catch(e){console.warn('Revier aufwärmen',e&&e.message)}}
+// Nach verlorener Grafik: Baumbilder, Gras, Schilf und Bodenbild neu (js/bildschutz.js)
+B.neuBacken=()=>{if(!B.fertig)return;if(MASKE.t){MASKE.t.generateMipmaps=true;MASKE.t.needsUpdate=true}AT.namen.forEach((n,i)=>baumBacken(i));R0.FERNE.neuBacken();R0.SCHILF.neuBacken();B.neu=true};
 {const _d=disposeWorld;disposeWorld=function(){if(grp.parent)grp.parent.remove(grp);return _d.apply(this,arguments)}}
 buildIsland=function(){R0.raster();heightAt=R0.hoeheAn;TG=null;const echt=typeof isfKitReady==='function'&&isfKitReady()&&FOREST.ready;
   if(typeof ISF!=='undefined'){ISF.on=false;ISF.types.length=0}grassMesh=null;water=null;mapImg=null;
