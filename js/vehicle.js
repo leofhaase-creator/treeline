@@ -344,7 +344,10 @@ const FZLICHT={l:null,t:null,k:0,f:null,schein:null,
         const h=new THREE.Sprite(new THREE.SpriteMaterial({...this.schein,color:hof,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
         h.position.set(sx*bx,y,z+(vorn?-.04:.04));h.scale.set(r*7,r*7,1);G.add(h);halo.push(h);alle.push([h.material,staerke])}}
     G.visible=false;f.g.add(G);return f.lampen={G,alle,halo}},
-  tick(dt){const f=FZ.driving,an=f&&isIsle()&&this.dunkel();
+  // Lampen gleich nach dem Laden ein paar Bilder lang unsichtbar mitzeichnen: die Shader sind dann beim Einschalten fertig
+  vorbauen(){for(const f of FZ.list){if(!f.ready||!f.g)continue;const P=this.lampen(f);if(P.warm===0)continue;if(P.warm===undefined)P.warm=4;
+    const an=--P.warm>0;P.G.visible=an;P.G.traverse(o=>{o.frustumCulled=!an})}},
+  tick(dt){this.vorbauen();const f=FZ.driving,an=f&&isIsle()&&this.dunkel();
     if(f&&this.f!==f){if(this.f&&this.f.lampen)this.f.lampen.G.visible=false;this.f=f;this.k=0}
     if(!this.f||!this.f.g)return;if(!this.l&&!an)return;this.bereit();
     this.k+=((an?1:0)-this.k)*Math.min(1,dt*4);if(this.k<.004)this.k=0;

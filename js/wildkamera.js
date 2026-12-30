@@ -52,15 +52,26 @@ function modell(sa,neig,dreh){const M=mats(),lod=new THREE.LOD(),nah=new THREE.G
   nah.add(setz(gehaeuse()));
   const f=new THREE.Group();const q=new THREE.Mesh(new THREE.BoxGeometry(.1,.14,.064),M.tarn);q.position.z=.002;f.add(q);fern.add(setz(f));
   lod.addLevel(nah,0);lod.addLevel(fern,14);lod.name='wildkamera';return lod}
+// Wo die Kamera wirklich hängt. Auf der Insel wird der Wald bei jedem Laden neu gewürfelt: Steht am gespeicherten Ort
+// kein Baum mehr, hängt sie am nächsten Stamm (nur in dieser Sitzung, der gespeicherte Ort bleibt – so wandert nichts weiter).
+const AX=k=>k.ax!==undefined?k.ax:k.x,AZ=k=>k.az!==undefined?k.az:k.z;
+function anker(k){if(k.pf||window.TL_REVIER||typeof treeGrid==='undefined'||!treeGrid||!treeGrid.size||k.ag===treeGrid)return k;
+  let b=null,bd=12;const cx=Math.floor(k.x/8),cz=Math.floor(k.z/8);
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(const t of treeGrid.get((cx+i)+','+(cz+j))||[]){const d=Math.hypot(t[0]-k.x,t[1]-k.z);if(d<bd){bd=d;b=t}}
+  k.ag=treeGrid;delete k.mr;k.ax=b&&bd>.15?b[0]:k.x;k.az=b&&bd>.15?b[1]:k.z;weg(k.id);return k}
 // Rinde genau an der Hängestelle messen: Mitte des Stamms (rundum), dann Strahlen in Blickrichtung auf die Fläche der Rückseite.
 // Gibt null, wenn das Baum- oder Pfosten-Modell dort (noch) nicht geladen ist – dann wird später neu gemessen.
-function messen(k){const y=heightAt(k.x,k.z)+HOCH,mx=new THREE.Matrix4(),probe=new THREE.Mesh(),ray=new THREE.Raycaster(),T=[];probe.matrixAutoUpdate=false;
-  scene.traverse(o=>{if(!o.isInstancedMesh||!o.geometry.attributes.position)return;const mm=[].concat(o.material)[0];if(mm.alphaTest>0||mm.transparent)return;   // Laub und Zweige zählen nicht
+function messen(k){const X=AX(k),Z=AZ(k),y=heightAt(X,Z)+HOCH,mx=new THREE.Matrix4(),probe=new THREE.Mesh(),ray=new THREE.Raycaster(),O=[],A=[];probe.matrixAutoUpdate=false;
+  const dazu=(o,m)=>{const mm=[].concat(o.material)[0];(mm.alphaTest>0||mm.transparent?A:O).push({g:o.geometry,m:o.material,w:new THREE.Matrix4().multiplyMatrices(o.matrixWorld,m)})};
+  if(!k.pf&&typeof ISF!=='undefined'&&ISF.on){   // Insel: gezeichnet wird nur das Blickfeld, die Standorte stehen aber alle in der Liste
+    for(const t of ISF.types){if(!/^(Tree-|Teebaum)/.test(t.name))continue;for(let i=0;i<t.n;i++){if(Math.abs(t.X[i]-X)>.12||Math.abs(t.Z[i]-Z)>.12)continue;mx.fromArray(t.M,i*16);for(const im of t.ims)dazu(im,mx)}}}
+  else scene.traverse(o=>{if(!o.isInstancedMesh||!o.geometry.attributes.position)return;
     const a=o.instanceMatrix.array,ox=o.matrixWorld.elements[12],oz=o.matrixWorld.elements[14];
-    for(let i=0;i<o.count;i++){if(Math.abs(a[i*16+12]+ox-k.x)>.12||Math.abs(a[i*16+14]+oz-k.z)>.12)continue;o.getMatrixAt(i,mx);T.push({g:o.geometry,m:o.material,w:new THREE.Matrix4().multiplyMatrices(o.matrixWorld,mx)})}});
+    for(let i=0;i<o.count;i++){if(Math.abs(a[i*16+12]+ox-X)>.12||Math.abs(a[i*16+14]+oz-Z)>.12)continue;o.getMatrixAt(i,mx);dazu(o,mx)}});
+  const T=O.length?O:A;   // Laub und Zweige zählen nur, wenn es sonst nichts gibt
   const strahl=(x,yy,z,dx,dz)=>{const h=[];ray.set(new THREE.Vector3(x,yy,z),new THREE.Vector3(dx,0,dz));for(const t of T){probe.geometry=t.g;probe.material=t.m;probe.matrixWorld.copy(t.w);probe.raycast(ray,h)}return h.sort((p,q)=>p.distance-q.distance)};
   // Nur in Blickrichtung der Kamera abtasten (auch dünne, schiefe oder mehrere Stämmchen): n aus dem Stamm heraus, q quer
-  const nx=-Math.sin(k.r),nz=-Math.cos(k.r),qx=-nz,qz=nx,vor=(o,v)=>{const h=strahl(k.x+qx*o+nx*1.5,y+v,k.z+qz*o+nz*1.5,-nx,-nz);return h.length&&h[0].distance<2.4?1.5-h[0].distance:null};
+  const nx=-Math.sin(k.r),nz=-Math.cos(k.r),qx=-nz,qz=nx,vor=(o,v)=>{const h=strahl(X+qx*o+nx*1.5,y+v,Z+qz*o+nz*1.5,-nx,-nz);return h.length&&h[0].distance<2.4?1.5-h[0].distance:null};
   const G=[];let g=null;for(let o=-.6;o<=.601;o+=.02){if(vor(o,0)==null){g=null;continue}if(!g)G.push(g=[o,o]);else g[1]=o}
   if(!G.length)return null;const nah=a=>a[0]<=0&&a[1]>=0?0:Math.min(Math.abs(a[0]),Math.abs(a[1])),st=G.sort((a,b)=>nah(a)-nah(b))[0];   // der Stamm an der Hängestelle
   const rs=clamp((st[1]-st[0])/2+.01,.03,.7),m=clamp(nah(st)===0&&rs>.08?0:(st[0]+st[1])/2,-.4,.4),ox=qx*m,oz=qz*m;
@@ -75,9 +86,9 @@ const G={};                                  // id → LOD
 function weg(id){const o=G[id];if(!o)return;o.parent&&o.parent.remove(o);delete G[id]}
 // Gemessen wird nur aus der Nähe (dort steht das feine Modell); bis dahin gilt ein Schätzwert, der nicht gespeichert wird
 const gemessen=k=>k.mr===k.r;
-function stellen(k){weg(k.id);if(!gemessen(k)&&Math.hypot(k.x-PL.x,k.z-PL.z)<30){const q=messen(k);if(q)Object.assign(k,q)}
-  const g=gemessen(k),o=modell(g?k.s0:k.pf?.11:clamp((k.tr||.3)*.55,.07,.5),g?k.th:0,g?k.dr:0);o.position.set(k.x+(k.ox||0),heightAt(k.x,k.z)+HOCH,k.z+(k.oz||0));o.rotation.y=k.r;scene.add(o);G[k.id]=o;return o}
-const auge=k=>{const a=(gemessen(k)?k.s0:k.pf?.11:k.rs||.2)+2*RUECK+.03;return new THREE.Vector3(k.x+(k.ox||0)-Math.sin(k.r)*a,heightAt(k.x,k.z)+HOCH,k.z+(k.oz||0)-Math.cos(k.r)*a)};
+function stellen(k){anker(k);weg(k.id);if(!gemessen(k)&&Math.hypot(AX(k)-PL.x,AZ(k)-PL.z)<30){const q=messen(k);if(q)Object.assign(k,q)}
+  const g=gemessen(k),o=modell(g?k.s0:k.pf?.11:clamp((k.tr||.3)*.55,.07,.5),g?k.th:0,g?k.dr:0);o.position.set(AX(k)+(k.ox||0),heightAt(AX(k),AZ(k))+HOCH,AZ(k)+(k.oz||0));o.rotation.y=k.r;scene.add(o);G[k.id]=o;return o}
+const auge=k=>{const a=(gemessen(k)?k.s0:k.pf?.11:k.rs||.2)+2*RUECK+.03;return new THREE.Vector3(AX(k)+(k.ox||0)-Math.sin(k.r)*a,heightAt(AX(k),AZ(k))+HOCH,AZ(k)+(k.oz||0)-Math.cos(k.r)*a)};
 // ---------- Aufnehmen ----------
 let kam=null,rt=null,puf=null,lw=null;
 function geraet(k){if(!kam){kam=new THREE.PerspectiveCamera(FOV,BW/BH,.12,500);rt=new THREE.WebGLRenderTarget(BW,BH);puf=new Uint8Array(BW*BH*4);lw=document.createElement('canvas');lw.width=BW;lw.height=BH}
@@ -96,7 +107,7 @@ function hintergrundBild(k){const weg=[],aus=o=>{if(o&&o.visible){o.visible=fals
   finally{if(isf){cam.position.copy(p);yaw=y0;cam.fov=f0;cam.aspect=a0;isfUpdate(true)}for(const o of weg)o.visible=true}
   const d=lesen();for(let i=3;i<d.data.length;i+=4)d.data[i]=255;const c=document.createElement('canvas');c.width=BW;c.height=BH;c.getContext('2d').putImageData(d,0,0);return c}
 const blobVon=c=>new Promise(ja=>c.toBlob(ja,'image/jpeg',.82));
-async function hintergrund(k){if(blind())return;const w=besitzer,c=hintergrundBild(k),mon=JL.abs();return blobVon(c).then(bl=>{if(!bl||besitzer!==w)return;const h={id:w+'|'+k.id,w,kam:k.id,mon,x:k.x,z:k.z,r:k.r,blob:bl,v:2};H[k.id]=h;tx('h','readwrite',s=>s.put(h))})}
+async function hintergrund(k){if(blind())return;const w=besitzer,gem=gemessen(k),c=hintergrundBild(k),mon=JL.abs();return blobVon(c).then(bl=>{if(!bl||besitzer!==w)return;const h={id:w+'|'+k.id,w,kam:k.id,mon,x:k.x,z:k.z,r:k.r,ax:AX(k),az:AZ(k),blob:bl,v:gem?2:0};H[k.id]=h;tx('h','readwrite',s=>s.put(h))})}
 const passt=(h,k)=>h&&Math.abs(h.x-k.x)<.1&&Math.abs(h.z-k.z)<.1&&Math.abs(h.r-k.r)<.01;
 const bild=bl=>new Promise((ja,nein)=>{const u=URL.createObjectURL(bl),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ja(i)};i.onerror=()=>{URL.revokeObjectURL(u);nein(new Error('Bild'))};i.src=u});
 // Nur das eine Stück, aus demselben Blick, mit durchsichtigem Rest
@@ -131,14 +142,14 @@ function melden(k){const t=performance.now();if(gemeldet[k.id]&&t-gemeldet[k.id]
 // ---------- Wann kommt ein Stück vorbei? ----------
 function davor(a,k){if(!a.g||a.removed||a.state==='down'||a.state==='deathrun')return false;const e=auge(k),dx=a.g.position.x-e.x,dz=a.g.position.z-e.z,d=Math.hypot(dx,dz);if(d<1.5||d>WEIT)return false;
   if((-Math.sin(k.r)*dx-Math.cos(k.r)*dz)/d<Math.cos(WINKEL))return false;if(Math.abs(a.g.position.y-e.y+HOCH)>4)return false;
-  if(typeof treeGrid!=='undefined'&&treeGrid)for(let s=.15;s<.85;s+=.12){const x=e.x+dx*s,z=e.z+dz*s,c=treeGrid.get(Math.floor(x/8)+','+Math.floor(z/8));if(c)for(const t of c)if(Math.hypot(x-t[0],z-t[1])<t[2]*.45&&Math.hypot(t[0]-k.x,t[1]-k.z)>.2)return false}
+  if(typeof treeGrid!=='undefined'&&treeGrid)for(let s=.15;s<.85;s+=.12){const x=e.x+dx*s,z=e.z+dz*s,c=treeGrid.get(Math.floor(x/8)+','+Math.floor(z/8));if(c)for(const t of c)if(Math.hypot(x-t[0],z-t[1])<t[2]*.45&&Math.hypot(t[0]-AX(k),t[1]-AZ(k))>.2)return false}
   return true}
 const zuletzt=new WeakMap();let arbeitet=false,pause=0,pruefT=0;
 function takt(dt){laden();if((pause-=dt)>0||arbeitet||(pruefT-=dt)>0)return;pruefT=.6;const t=performance.now(),mon=JL.abs();
-  for(const k of L){if(!G[k.id]){if(Math.hypot(k.x-PL.x,k.z-PL.z)<60)stellen(k);continue}
-    const d=Math.hypot(k.x-PL.x,k.z-PL.z),h=H[k.id];
-    if(d<25&&!gemessen(k)){stellen(k);if(!gemessen(k))continue}   // noch nicht an der Rinde gemessen
-    if(d<40&&(!passt(h,k)||h.mon!==mon||h.v!==2&&gemessen(k))&&db){arbeitet=true;pause=1.5;hintergrund(k).catch(e=>console.warn('Wildkamera',e)).then(()=>arbeitet=false);return}
+  for(const k of L){anker(k);if(!G[k.id]){if(Math.hypot(AX(k)-PL.x,AZ(k)-PL.z)<60)stellen(k);continue}
+    const d=Math.hypot(AX(k)-PL.x,AZ(k)-PL.z),h=H[k.id];
+    if(d<25&&!gemessen(k)&&t-(k.versuch||0)>4000){k.versuch=t;stellen(k)}   // noch nicht an der Rinde gemessen: ab und zu nachholen
+    if(d<40&&(!passt(h,k)||h.mon!==mon||h.v!==2&&gemessen(k)||passt(h,k)&&Math.hypot((h.ax!==undefined?h.ax:h.x)-AX(k),(h.az!==undefined?h.az:h.z)-AZ(k))>.1)&&db){arbeitet=true;pause=1.5;hintergrund(k).catch(e=>console.warn('Wildkamera',e)).then(()=>arbeitet=false);return}
     if(!passt(h,k))continue;
     for(const a of animals){if(!davor(a,k))continue;const z=zuletzt.get(a)||{};if(z[k.id]&&t-z[k.id]<60000)continue;if(k.zuletzt&&t-k.zuletzt<9000)continue;
       z[k.id]=t;zuletzt.set(a,z);k.zuletzt=t;arbeitet=true;pause=1.5;aufnahme(k,a).catch(e=>console.warn('Wildkamera',e)).then(()=>arbeitet=false);return}}}
@@ -184,7 +195,7 @@ function umbenennen(k){const el=document.createElement('div');el.id='wkName';el.
   for(const e of ['keydown','keyup'])el.addEventListener(e,x=>{x.stopPropagation();if(x.key==='Escape')zu()});el.addEventListener('pointerdown',x=>x.stopPropagation());
   el.querySelector('button[type=button]').onclick=zu;el.querySelector('form').onsubmit=e=>{e.preventDefault();const n=i.value.trim();if(n){k.name=n.slice(0,24);saveSoon('wildkamera');fertigMeld()}zu()};i.focus()}
 function ziele(){if(!started||ended||plan||!PL.onFoot||(typeof LODGE!=='undefined'&&LODGE.in)||(typeof BAU!=='undefined'&&BAU.plan))return [];const v=lookDir(),hl=Math.hypot(v.x,v.z)||1;
-  for(const k of L){const dx=k.x-PL.x,dz=k.z-PL.z,d=Math.hypot(dx,dz);if(d>2.2+(k.rs||.2)||(dx*v.x+dz*v.z)/(hl*(d||1))<.6)continue;
+  for(const k of L){const dx=AX(k)-PL.x,dz=AZ(k)-PL.z,d=Math.hypot(dx,dz);if(d>2.2+(k.rs||.2)||(dx*v.x+dz*v.z)/(hl*(d||1))<.6)continue;
     return [{k:'wkAb',label:'Kamera abnehmen',rv:()=>abnehmen(k)},{k:'wkName',label:'„'+k.name+'“ umbenennen',rv:()=>umbenennen(k)}]}return []}
 function aktHaken(){const a=window.REVIER_AKT;if(a&&a.wk)return;const f=()=>{const L=a?a():[];try{if(!L.some(z=>z.wk))L.push(...ziele().map(z=>({k:'rv',label:z.label,rv:z.rv,wk:1})))}catch(e){}return L};f.wk=1;f.bst=!!(a&&a.bst);window.REVIER_AKT=f}
 // ---------- Für das Handy ----------

@@ -36,6 +36,8 @@ Ursache: Er hatte keine Höhe und steckte 0,45 m im Boden der Jagdhütte, außer
 ## 6. Wildkamera ohne Gurt
 Die Rückseite wird an der Hängestelle in Blickrichtung an die Rinde gemessen und wie der Stamm geneigt. Schon hängende Kameras setzen sich neu an, sobald man in der Nähe ist (Name und Bilder bleiben).
 
+**Dabei gefunden (gab es schon vorher):** Auf der Insel wird der Wald bei jedem Laden neu gewürfelt. Eine dort hängende Kamera hing danach in der Luft. Sie hängt sich jetzt an den nächsten Stamm; der gespeicherte Ort bleibt, der Blick kann dadurch um einige Meter verschoben sein. Die Bilder bleiben.
+
 ![vorher / nachher](bilder_1229/wildkamera.jpg)
 
 ## 7. Fahrzeuglicht
@@ -51,11 +53,14 @@ Nur das gefahrene Fahrzeug: im Dunkeln (nach Sonnenauf- und -untergang des Monat
 
 ## Geprüft (Testbrowser)
 - Grafikverlust 10-mal (Wald, Fahren, Handy, Schrank, Monatswechsel, mit und ohne Rückkehr): jedes Mal wieder ein vollständiges Bild (`werkzeuge/browsertests/verbesserungen1229/`).
-- Testmenü: Knöpfe durchgeklickt; „Leistung messen“ selbst nicht. Teleport zu Fuß und mit Quad, Carry, Truck samt Ladung an 20 Orte; Ziele in Wasser oder Moor werden 14–36 m verschoben.
+- Testmenü: Knöpfe durchgeklickt. „Leistung messen“ lief schon vorher nie (ein Kommentar verschluckte Code), jetzt behoben. Teleport zu Fuß und mit Quad, Carry, Truck samt Ladung an 20 Orte; Ziele in Wasser oder Moor werden 14–36 m verschoben.
 - Pläne gesetzt, ein Hochsitz mit gekauftem Holz fertig gebaut (Revier).
-- Lieferort: Pfeil an 10 Orten wie auf der kleinen Karte (Insel), Ansicht in Revier und Insel.
-- Schrank in Hütte (Revier, Insel) und Lodge; Wildkamera an 10 Bäumen und einem Pfosten; Licht nachts, Dämmerung, mittags.
-- Rechenzeit je Bild bei 4-fach gebremstem Prozessor: nachts 35 ms mit Licht / 34–38 ms ohne, mittags 30–33 / 34 ms (innerhalb der Schwankung).
+- Lieferort: Pfeil an 10 Orten wie auf der kleinen Karte (auf der Insel geprüft), Ansicht in Revier und Insel.
+- Schrank in Hütte (Revier, Insel) und Lodge; Licht nachts, Dämmerung, mittags.
+- Wildkamera: 10 Bäume und ein Pfosten im Revier, 3 Bäume auf der Insel samt Neuladen. Bei einem sehr dünnen Baum sieht die Kamera in tiefhängendes Laub (nicht in den Stamm); beim Aufhängen zeigt die Vorschau das, dann hilft ein anderer Baum.
+- Grafikverlust und Spielstand: Mit und ohne Verlust ändern sich nur Uhrzeit, Wind und Standorte des Wilds.
+- Moduswechsel Frei → Story → Revier → Frei: Stand bleibt.
+- Rechenzeit je Bild (ms) bei 4-fach gebremstem Prozessor, je drei Läufe mit etwa 27 Bildern: nachts mit Licht 91 / 35 / 35, ohne 34 / 31 / 38; mittags mit 30 / 33 / 33, ohne 34 / 34 / 34. Die 91 war vermutlich das Anlaufen. Es ist kein Mehraufwand zu erkennen, für einen sicheren Nachweis der 5-%-Grenze sind die Läufe aber zu kurz.
 - 1180×820, 844×390, PC; alter Stand in allen drei Modi kommt vollständig an; `migration_v14.js` OK.
 
 ## Nur auf dem iPad prüfbar
@@ -64,8 +69,7 @@ Nur das gefahrene Fahrzeug: im Dunkeln (nach Sonnenauf- und -untergang des Monat
 - Safari: Verhalten beim App-Wechsel, Kopieren in die Zwischenablage, Bedienung der Karte mit zwei Fingern.
 
 ## Offen
-- Werden im Testordner die Modi direkt nacheinander über die Adresse aufgerufen, ging im Prüfablauf ein Stand verloren, auch mit dem alten Testordner. Einzeln je Modus lädt alles. Nicht näher geklärt.
-- Sehr versetzte Stämme: Die Kamera wird erst in der Nähe (unter 30 m) gemessen.
+- Der Insel-Wald wechselt bei jedem Laden. Ein fester Wald wäre ein eigener Auftrag (betrifft auch gebaute Sitze und Kirrungen dort).
 
 ## Vorschlag „Was ist neu“
 Bild bleibt nicht mehr schwarz · Lieferort auf der farbigen Karte · neuer Kleiderschrank · Wildkamera ohne Gurt · Fahrzeuge mit Licht.
