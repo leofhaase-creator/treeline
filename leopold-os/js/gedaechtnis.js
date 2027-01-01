@@ -42,10 +42,11 @@ void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
   float kern = 1.0 - smoothstep(0.62 - 2.0 / vGross, 0.62 + 1.0 / vGross, r);
   float hof = (1.0 - smoothstep(0.3, 1.0, r)) * 0.22;
-  vec3 farbe = mix(vec3(0.95, 0.93, 0.89), uTon, 0.28);
-  farbe = mix(farbe, uRosa, vRosa);
+  vec3 ton = linearToOutputTexel(vec4(uTon, 1.0)).rgb;
+  vec3 farbe = mix(vec3(0.95, 0.93, 0.89), ton, 0.28);
+  farbe = mix(farbe, linearToOutputTexel(vec4(uRosa, 1.0)).rgb, vRosa);
   bool wach = (uSuche > 0.5 && vMarke > 0.5) || (uWahl > 0.5 && vMarke > 1.5);
-  if (wach) farbe = mix(vec3(1.0), uTon, vMarke > 2.5 ? 0.1 : 0.55);
+  if (wach) farbe = mix(vec3(1.0), ton, vMarke > 2.5 ? 0.1 : 0.55);
   float a = clamp((kern + hof * (wach ? 2.2 : 1.0)) * (wach ? 1.0 : vHell), 0.0, 1.0);
   if (a < 0.012) discard;
   gl_FragColor = vec4(farbe * a, a);
@@ -223,7 +224,9 @@ export function baueGedaechtnis({ canvas, schilder, kern, daten, ruhig, melde })
   }
 
   function fokus(nr, { still = false } = {}) {
+    const hatteWahl = !!wahl;
     waehle(null, { still: true });
+    if (hatteWahl && !still) melde.auswahl(null);
     fokusNr = nr === null || nr < 0 ? -1 : (nr + inseln.length) % inseln.length;
     if (fokusNr < 0) flieg(ansichtUebersicht());
     else {
@@ -358,29 +361,50 @@ export function baueGedaechtnis({ canvas, schilder, kern, daten, ruhig, melde })
     const imBlick = fokusNr < 0 && mitte[0] > 30 && mitte[0] < W - 30;
     kern.style.visibility = imBlick ? '' : 'hidden';
     kernLicht.material.opacity = 1 - .8 * u.uFokusK.value;
+    const steil = jetzt.el > .85, schmal = W < 520, h = schmal ? 24 : 28;
     const liste = inseln.map(i => {
-      // Bei der herangeholten Insel sitzt das Schild an ihrem hinteren Rand, damit es die Punkte freilässt.
-      const p = i.nr === fokusNr ? new THREE.Vector3(i.x - Math.sin(jetzt.yaw) * i.r * 1.08, i.hoch * .3, i.z - Math.cos(jetzt.yaw) * i.r * 1.08) : new THREE.Vector3(i.x, i.hoch + 3, i.z), fern = kamera.position.distanceTo(p), s = aufSchirm(p);
+      // Bei steiler Kamera oder herangeholter Insel sitzt das Schild am hinteren Rand und lässt die Punkte frei.
+      const p = steil || i.nr === fokusNr
+        ? new THREE.Vector3(i.x - Math.sin(jetzt.yaw) * i.r * 1.05, i.hoch * .3, i.z - Math.cos(jetzt.yaw) * i.r * 1.05)
+        : new THREE.Vector3(i.x, i.hoch + 3, i.z);
+      const fern = kamera.position.distanceTo(p), s = aufSchirm(p);
+      // Fläche der Insel auf dem Schirm (Mitte und Halbachsen) zum Bewerten der Plätze.
+      const m = aufSchirm(v.set(i.x, i.hoch * .4, i.z).clone());
+      const seit = aufSchirm(v.set(i.x + Math.cos(jetzt.yaw) * i.r, i.hoch * .4, i.z - Math.sin(jetzt.yaw) * i.r).clone());
+      i.bild = [m[0], m[1], Math.hypot(seit[0] - m[0], seit[1] - m[1]) * .85];
       return { i, x: s[0], y: s[1], fern, vorn: s[2] < 1 };
     }).sort((a, b) => (b.i.nr === fokusNr) - (a.i.nr === fokusNr) || a.fern - b.fern);
     const belegt = imBlick ? [...hindernisse, [mitte[0] - 36, mitte[1] - 16, 72, 62]] : [...hindernisse];
+    // Wie viel vom Schild liegt auf einer Inselfläche? Fremde zählen stark, die eigene wenig.
+    const auflage = (r, eigene) => {
+      let summe = 0;
+      for (const j of inseln) {
+        const [x, y, rad] = j.bild;
+        let drin = 0;
+        for (const fx of [.08, .3, .5, .7, .92]) if (Math.hypot(r[0] + r[2] * fx - x, (r[1] + r[3] / 2 - y) * 1.15) < rad) drin++;
+        summe += drin * (j === eigene ? 6 : 22);
+      }
+      return summe;
+    };
     for (const s of liste) {
       const { i } = s;
-      const w = i.breite || (i.breite = i.schild.offsetWidth || 110), h = 28;
+      const w = i.breite || (i.breite = i.schild.offsetWidth || 100);
       const draussen = !s.vorn || s.x < -30 || s.x > W + 30 || s.y < 0 || s.y > H + 20;
-      let platz = null;
+      let platz = null, best = 1e9;
       if (!draussen) {
-        const versuch = ([dx, dy]) => {
-          const r = [klemm(s.x - w / 2 + dx, 4, W - w - 4), klemm(s.y - h - 6 + dy, 4, H - h - 4), w, h];
-          return belegt.some(b => trifft([r[0] - 2, r[1] - 2, w + 4, h + 4], b)) ? null : [r, [dx, dy]];
+        const versuch = (dx, dy) => {
+          const r = [klemm(s.x - w / 2 + dx, 4, W - w - 4), klemm(s.y - h - 4 + dy, 4, H - h - 4), w, h];
+          if (belegt.some(b => trifft([r[0] - 2, r[1] - 2, w + 4, h + 4], b))) return;
+          const weg = Math.hypot(r[0] + w / 2 - s.x, r[1] + h / 2 - s.y);
+          const wert = auflage(r, i) + weg * .7 - (dx === i.platz[0] && dy === i.platz[1] ? 12 : 0);
+          if (wert < best) { best = wert; platz = [r, [dx, dy]]; }
         };
-        platz = versuch([0, 0]) || versuch(i.platz);
-        for (let k = 1; !platz && k < 9; k++) platz = versuch([0, -k * 31]) || versuch([0, k * 31]) || versuch([-w * .6, -(k - 1) * 31]) || versuch([w * .6, -(k - 1) * 31]);
+        versuch(...i.platz);
+        for (let k = 0; k < 7; k++) for (const dy of k ? [-k * (h + 3), k * (h + 3)] : [0]) for (const dx of [0, -w * .45, w * .45, -w * .8, w * .8]) versuch(dx, dy);
       }
-      const sichtbar = !!platz;
-      i.schild.style.visibility = sichtbar ? '' : 'hidden';
+      i.schild.style.visibility = platz ? '' : 'hidden';
       i.faden.style.display = 'none';
-      if (!sichtbar) continue;
+      if (!platz) continue;
       const [r, d] = platz;
       i.platz = d; belegt.push(r);
       let deck = klemm(1 - (s.fern - jetzt.dist) / R * .5, .52, 1);
@@ -388,8 +412,8 @@ export function baueGedaechtnis({ canvas, schilder, kern, daten, ruhig, melde })
       i.schild.style.transform = `translate(${r[0]}px, ${r[1]}px)`;
       i.schild.style.opacity = deck;
       i.schild.style.zIndex = Math.round(deck * 10);
-      const ax = r[0] + w / 2, ay = r[1] > s.y ? r[1] : r[1] + h, lang = Math.hypot(s.x - ax, s.y - ay);
-      if (lang > 10) Object.assign(i.faden.style, { display: 'block', height: lang + 'px', opacity: deck, transform: `translate(${ax}px, ${ay}px) rotate(${Math.atan2(ax - s.x, s.y - ay)}rad)` });
+      const ax = klemm(s.x, r[0] + 8, r[0] + w - 8), ay = r[1] > s.y ? r[1] : r[1] + h, lang = Math.hypot(s.x - ax, s.y - ay);
+      if (lang > 9) Object.assign(i.faden.style, { display: 'block', height: lang + 'px', opacity: deck, transform: `translate(${ax}px, ${ay}px) rotate(${Math.atan2(ax - s.x, s.y - ay)}rad)` });
     }
   }
 

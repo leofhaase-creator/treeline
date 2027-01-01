@@ -160,13 +160,16 @@ body.ohne-karten #projekte { display: none; }
   #seite { width: 100%; flex-direction: row; padding: 4px; border-right: 0; border-top: 1px solid var(--rand); overflow: visible; }
   .marke, #seite .auslastung { display: none; }
   #menue { flex: 1; flex-direction: row; justify-content: space-between; gap: 0; }
-  #menue button { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 0; font-size: 11px; border-radius: 12px; height: 52px; }
+  #menue button { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 0; font-size: 10.5px; letter-spacing: -.1px; border-radius: 12px; height: 52px; }
   #projekte { padding: 8px 8px 0; gap: 8px; }
   .projekt { flex-basis: 234px; padding: 8px 10px; }
   #leiste { padding: 8px; gap: 6px; }
   #umschalter { flex: 1; }
   #umschalter button { flex: 1; padding: 0 4px; }
   .suche { flex: 1 1 100%; order: 2; }
+  .schild { height: 24px; padding: 0 8px; gap: 5px; font-size: 12px; }
+  .schild small { font-size: 11px; }
+  .schild::after { inset: -10px -2px; }
   #zahlen { order: 3; flex: 1 1 100%; text-align: center; font-size: 12px; line-height: 1.2; }
   body.tafel-an #projekte { display: none; }
   .zettel .griff { min-height: 44px; width: 40px; }

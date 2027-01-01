@@ -36,7 +36,7 @@ const warte = (p, ms) => p.waitForTimeout(ms);
   const id = await p.evaluate(() => leopold.daten.inseln.find(i => i.id==='schule').eintraege[5].id);
   await tippe(id); await warte(p, 2500); console.log('nach 1. Tipp', await p.textContent('#inselname'), (await z()).wahl);
   await tippe(id); await warte(p, 2000); console.log('nach 2. Tipp Wahl', (await z()).wahl, 'Karte:', await p.textContent('#karte h2'));
-  await p.tap('#karte [data-zu]'); await p.tap('#b-vor'); await warte(p, 2000); console.log('weiter', await p.textContent('#inselname'));
+  await p.tap('#b-vor'); await warte(p, 2000); console.log('weiter', await p.textContent('#inselname'), 'Karte zu:', await p.locator('#karte').isHidden());
   await p.tap('#b-uebersicht'); await warte(p, 1500);
   await p.fill('#suchfeld', 'Nebel'); await warte(p, 2000);
   console.log('Suche', await p.textContent('#treffer')); await p.screenshot({ path: S+'/a-suche.png' });
