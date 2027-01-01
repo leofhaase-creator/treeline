@@ -61,7 +61,7 @@ Stand 01.01.2027. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - `lib/` three.js r128, GLTFLoader, SkeletonUtils · `supabase/` SQL
 - `models/` Modelle (`*.b64.txt` = ins Skript geladene GLB, `gun_*.json` Waffen, `shop/`, `trophaeen/`, `bauen/`, `kirrung/`, `damwild_scan/`, `gras2*`; `lodge/`, `gebaeude/` groß, laden erst in der Nähe)
 - `werkzeuge/` Skripte und Browsertests (`testordner.sh`, `testordner/` samt `app/`, `prep_play.sh`, `ersatz_server.py`, `tafel.py`, Modell- und Scan-Werkzeuge) · `berichte/` · `doku/` · `test/` Testordner und Prüfseiten (auch `test/kasse/`, `test/laden/`)
-- `tafel/` Projekt-Tafel · `.claude/` Rollen und Team-Umschalter · `ZIEL.md`
+- `tafel/` Projekt-Tafel (`index.html`, `sw.js` hält die Seite für ohne Internet; Daten auf dem Branch `tafel`) · `.claude/` Rollen und Team-Umschalter · `ZIEL.md`
 
 **js/ – Grundlagen und Spielschleife**
 - world.js – Grundwerkzeuge, Waffen-Daten, `deckTex` (weiche Leinwand-Bilder für Safari: Farbe und Deckkraft getrennt; für jedes neue Bild mit weichem Rand benutzen) – `$ R RI clamp G WEAPONS W() deckTex`

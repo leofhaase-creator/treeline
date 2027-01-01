@@ -23,7 +23,7 @@ body{
 }
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding:10px 14px}
 h1{font-size:22px}
-.info{color:#b9c4b4;font-size:13px;min-width:0}
+.info{color:#cdd7c8;font-size:14px;min-width:0}
 .info b{color:#eef2ea;font-weight:600}
 button{
   font:inherit;color:inherit;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:12px;
@@ -33,42 +33,70 @@ button:active{background:rgba(255,255,255,.2)}
 button:disabled{opacity:.6}
 .warnung{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;
-  margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(150,62,34,.5);border:2px solid #ff9a6b;font-weight:600;
+  margin-top:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));border-radius:14px;background:#5c2a19;border:2px solid #ff9a6b;font-weight:600;
 }
+#oben{position:sticky;top:-10px;z-index:5;display:flex;flex-direction:column}
 .warnung span{flex:1 1 220px;min-width:0}
 nav{display:none}
-main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px;align-items:start}
-section{min-width:0;padding:10px;scroll-margin-top:72px}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px;align-items:start;overflow-anchor:none}
+section{min-width:0;padding:10px;scroll-margin-top:calc(var(--oben,0px) + 4px)}
 h2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:17px;padding:0 2px 8px}
-.zahl{font-size:13px;min-width:26px;text-align:center;border-radius:99px;padding:1px 8px;background:rgba(255,255,255,.12)}
+.zahl{font-size:14px;min-width:26px;text-align:center;border-radius:99px;padding:1px 8px;background:rgba(255,255,255,.12)}
 .liste{display:flex;flex-direction:column;gap:8px;min-width:0}
 .karte{min-width:0;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13)}
 .karte h3{font-size:16px;line-height:1.3;margin-bottom:4px}
 .karte p{font-size:14px;color:#d5ddd0}
-.karte .zeile{margin-top:7px;font-size:13px;color:#aab6a5}
-.karte .zeile b{color:#d5ddd0;font-weight:600}
+.karte .zeile{margin-top:7px;font-size:14px;color:#c3cdbe}
+.karte .zeile b{color:#e4ebdf;font-weight:600}
 .marke{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
 .marke.pruefen{color:#ffe08a;border:1px dashed #ffe08a;background:rgba(255,224,138,.1)}
 .marke.testen{color:#231700;background:#ffb62e}
-.leer{font-size:14px;color:#aab6a5;border:1px dashed rgba(255,255,255,.2);border-radius:12px;padding:14px;text-align:center}
+.leer{font-size:14px;color:#c3cdbe;border:1px dashed rgba(255,255,255,.2);border-radius:12px;padding:14px;text-align:center}
 #test{background:rgba(92,66,12,.5);border:2px solid #ffb62e;box-shadow:0 0 22px rgba(255,182,46,.25)}
 #test h2{color:#ffcc66}
 #test .zahl{background:#ffb62e;color:#231700;font-weight:700}
 #test .karte{background:rgba(255,182,46,.14);border:1px solid #ffb62e;border-left:6px solid #ffb62e}
-#test .karte .testtext{color:#fff;background:rgba(0,0,0,.3);border-radius:8px;padding:7px 9px;font-size:14px}
+#test .karte .testtext{color:#fff;background:rgba(0,0,0,.3);border-radius:8px;padding:7px 9px}
+#test .karte p,#test .karte .zeile{font-size:15px}
+#test .marke{font-size:13px}
 #test .testtext b{color:#ffcc66}
 .nichts{margin-top:10px;padding:28px 18px;text-align:center}
 .nichts p{margin-bottom:14px}
-.fuss{margin-top:14px;text-align:center;font-size:12px;color:#8f9b8a}
+.fuss{margin-top:14px;text-align:center;font-size:14px;color:#b3bdae}
 @media (max-width:899px){
+  header{flex-wrap:nowrap;gap:10px;padding:6px 10px}
+  header>div{min-width:0}
+  header button,.warnung button{flex:none;font-size:14px;padding:6px 12px}
+  h1{font-size:18px;line-height:1.2}
+  .info{font-size:12px;line-height:1.35}
+  .warnung{flex-wrap:nowrap;gap:8px;margin-top:6px;padding:4px 8px;padding-top:max(4px,env(safe-area-inset-top));font-size:13px;line-height:1.3}
+  .warnung span{flex:1 1 0}
   nav{
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:5;
-    margin:10px -4px 0;padding:6px 4px;padding-top:max(6px,env(safe-area-inset-top));background:rgba(13,18,13,.92);
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+    margin:10px -4px 0;padding:6px 4px;padding-top:max(6px,env(safe-area-inset-top));background:#0d120d;
   }
+  .warnung:not([hidden]) + nav{margin-top:0;padding-top:6px}
+  #test,nav button[data-ziel=test]{order:-1}
   nav button{padding:6px 2px;font-size:13px;line-height:1.2;min-height:50px;overflow-wrap:normal}
   nav button strong{display:block;font-size:16px}
   nav button[data-ziel=test]{background:#ffb62e;border-color:#ffb62e;color:#231700;font-weight:700}
   main{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:900px){
+  main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr)}
+  header{padding:8px 14px}
+  section{padding:8px}
+  h2{padding-bottom:6px}
+  .liste{gap:6px}
+  .karte{padding:8px 10px}
+  .karte h3{margin-bottom:2px}
+  .karte p{line-height:1.35}
+  .karte .zeile{margin-top:4px;line-height:1.35}
+  .marke{margin-bottom:3px}
+  .karte .meta{display:flex;flex-wrap:wrap;column-gap:12px}
+  #test .karte{padding:6px 10px}
+  #test .karte p,#test .karte .zeile{line-height:1.3}
+  #test .karte .testtext{padding:4px 8px}
 }
 @media (max-width:359px){nav button{font-size:12px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -83,17 +111,18 @@ h2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-si
   <button type="button" id="neu">Neu laden</button>
 </header>
 
-<div class="warnung" id="warnung" role="alert" hidden>
-  <span id="warntext"></span>
-  <button type="button" id="nochmal">Noch einmal versuchen</button>
-</div>
-
 <div class="nichts glas" id="nichts">
   <p id="nichtstext">Die Tafel wird geladen …</p>
   <button type="button" id="neu2" hidden>Neu laden</button>
 </div>
 
+<div id="oben">
+<div class="warnung" id="warnung" role="alert" hidden>
+  <span id="warntext"></span>
+  <button type="button" id="nochmal">Neu laden</button>
+</div>
 <nav id="nav" aria-label="Zu einer Spalte springen" hidden></nav>
+</div>
 <main id="tafel" hidden></main>
 
 <p class="fuss">Nur zum Anschauen. Die Tafel lädt alle 5 Minuten neu. Änderungen können bis etwa 5–10 Minuten brauchen.</p>
@@ -157,7 +186,7 @@ function wann(zeit){
 function karte(k){
   var a=el('article','karte');
   if(k.spalte==='test')a.appendChild(el('span','marke testen','▶ Bitte testen'));
-  if(k.pruefen)a.appendChild(el('span','marke pruefen','bitte prüfen'));
+  if(k.pruefen)a.appendChild(el('span','marke pruefen','Eintrag unsicher – bitte prüfen'));
   a.appendChild(el('h3','',k.titel));
   if(k.satz)a.appendChild(el('p','',k.satz));
   function zeile(name,wert,klasse){
@@ -165,12 +194,16 @@ function karte(k){
     var z=el('div','zeile'+(klasse?' '+klasse:''));
     z.appendChild(el('b','',name+': '));
     z.appendChild(document.createTextNode(wert));
-    a.appendChild(z);
+    ziel.appendChild(z);
   }
-  zeile('Branch/Chat',k.ort);
+  var ziel=a;
   zeile('Das sollst du testen',k.testen,'testtext');
+  ziel=el('div','meta');
+  zeile('Branch/Chat',k.ort);
   var d=datumsTeile(k.datum);
   zeile('Letzte Änderung',d?d.zeigen:k.datum);
+  a.appendChild(ziel);
+  a.setAttribute('data-k',JSON.stringify(k));
   return a;
 }
 
@@ -191,8 +224,36 @@ function aufbauen(){
   });
 }
 
-function zeichnen(){
-  SPALTEN.forEach(function(s){
+// Merkt sich die sichtbaren Karten, führt die Änderung aus und scrollt so nach,
+// dass die gelesene Karte stehen bleibt. Anker: zuerst „Im Test“, sonst andere
+// Spalten; ganz sichtbare vor angeschnittenen. Geänderte oder verschobene
+// Karten haben neue Kennzeichen und zählen deshalb nicht.
+function festhalten(aendern){
+  var rand=$('oben').getBoundingClientRect().bottom;
+  var vorher=window.scrollY>0?Array.prototype.map.call(document.querySelectorAll('.karte'),function(k){
+    var r=k.getBoundingClientRect();
+    return {k:k.getAttribute('data-k'),oben:r.top,unten:r.bottom,
+      rang:(k.closest('#test')?0:2)+(r.top>=rand?0:1)};
+  }).filter(function(x){return x.unten>rand&&x.oben<window.innerHeight;})
+    .sort(function(a,b){return a.rang-b.rang||a.oben-b.oben;}):[];
+  var haupt=$('tafel');
+  haupt.style.minHeight='';
+  aendern();
+  var jetzt=Array.prototype.slice.call(document.querySelectorAll('.karte'));
+  vorher.some(function(x){
+    var k=jetzt.filter(function(j){return j.getAttribute('data-k')===x.k;})[0];
+    if(!k)return false;
+    function versatz(){return k.getBoundingClientRect().top-x.oben;}
+    function nach(){var weg=versatz();if(Math.abs(weg)>0.5)window.scrollBy({top:weg,behavior:'instant'});}
+    nach();
+    // Neu messen. Wird die Seite kürzer, fehlt unten Platz zum Scrollen.
+    if(versatz()>1){haupt.style.minHeight=Math.ceil(haupt.offsetHeight+versatz())+'px';nach();}
+    return true;
+  });
+}
+
+function zeichnen(nurKopf){
+  if(!nurKopf)SPALTEN.forEach(function(s){
     var meine=gut.daten.karten.filter(function(k){return k.spalte===s.id;});
     meine.sort(function(a,b){
       var x=datumsTeile(a.datum), y=datumsTeile(b.datum);
@@ -225,7 +286,7 @@ function erinnern(){
 
 function fehler(){
   if(gut){
-    $('warntext').textContent='Konnte nicht neu laden – das ist der Stand von '+wann(gut.zeit)+'.';
+    $('warntext').textContent='Nicht neu geladen. Stand von '+wann(gut.zeit)+'.';
     $('warnung').hidden=false;
   }else{
     $('nichtstext').textContent='Die Tafel konnte nicht geladen werden. Bitte prüfe das Internet und versuche es noch einmal.';
@@ -251,16 +312,24 @@ function laden(){
     .then(function(roh){
       var daten=pruefeDaten(roh);
       if(!daten)throw new Error('Daten unbrauchbar');
+      var gleich=!!gut&&JSON.stringify(gut.daten.karten)===JSON.stringify(daten.karten);
       gut={daten:daten,zeit:Date.now()};
       merken();
-      $('warnung').hidden=true;
-      zeichnen();
+      festhalten(function(){
+        $('warnung').hidden=true;
+        zeichnen(gleich);
+      });
     })
-    .catch(fehler)
+    .catch(function(){festhalten(fehler);})
     .then(function(){clearTimeout(uhr);laedt=false;knoepfe(false);});
 }
 
 aufbauen();
+// Höhe der klebenden Leiste, damit Sprünge keine Überschrift verdecken.
+if(window.ResizeObserver)new ResizeObserver(function(){
+  document.documentElement.style.setProperty('--oben',Math.max(0,$('oben').offsetHeight-10)+'px');
+}).observe($('oben'));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 gut=erinnern();
 if(gut)zeichnen();
 ['neu','neu2','nochmal'].forEach(function(id){$(id).addEventListener('click',laden);});
