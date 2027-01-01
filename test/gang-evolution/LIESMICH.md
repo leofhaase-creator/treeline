@@ -25,7 +25,7 @@ Nachricht des Auftraggebers: **„Runde N: Sieger Vx, Anmerkung …“**
 5. `node werkzeuge/gang_evolution/bauen.js N` → `runde-NN.json`, `runden.json`.
 6. Prüfen: `e1_pruefung.js` (Rutschen ≤ 2 cm mit Fuß-IK, Fußfolge richtig, „Takt sauber“ Streuung < 3 %, 1,0 Tritte je Lauf), Bilder ansehen (`e3_bilder.js`), dann Videos (`e5_video.js`) nach `videos/runde-NN/`.
 7. **Alte Runden bleiben** (Dateien nie löschen oder überschreiben).
-8. Abschluss wie in Runde 1: Push `feature/gang-evolution`, Merge in `entwicklung`, Testordner bauen und nur `test/gang-evolution.html`, `test/gang-evolution.js`, `test/gang-evolution/` nach `main`; Antwort mit Links.
+8. Abschluss nach `CLAUDE.md` („Ablauf jedes Auftrags“): Pull Request nach `entwicklung`, Testordner nur wie dort beschrieben; Antwort mit Links.
 
 Erst wenn der Auftraggeber **„fertig“** schreibt, wird der Sieger als **Tabelle GANG für den Rothirsch** ins Spiel (zuerst Testordner) übernommen: `GANG_GEN.zuGANG(erbgut)` liefert die GANG-Teile (`art.rot`, `g.geh/trab/galopp`, `schritt.deer`, `beschl`, `einblend`, `takt0`); die Zusatzbewegung (`koerper`, `kopf`, `video`-Anteile, `fuss.uebertritt`, `fuss.mittig`) muss dafür in `js/gangarten.js` / `js/gehen.js` eingebaut werden.
 
