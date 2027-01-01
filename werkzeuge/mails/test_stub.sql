@@ -15,3 +15,5 @@ grant usage on schema public, extensions, auth to anon, authenticated, service_r
 -- wie Supabase: neue Tabellen und Funktionen sind erst einmal für alle offen
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+-- Platzhalter für den Vault (sonst geht keine Mail in net.ausgang)
+insert into vault.decrypted_secrets values ('brevo_api_key', 'x'), ('mail_antwort', 'antwort@test.de') on conflict do nothing;

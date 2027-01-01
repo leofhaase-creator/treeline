@@ -69,7 +69,7 @@ def mail_bauen(n, token, test):
         '<h1 style="font-size:25px;margin:6px 0 14px">%s</h1>'
         '<ul style="padding-left:20px;margin:0">%s</ul>'
         '<p style="text-align:center;margin:26px 0"><a href="%s" style="display:inline-block;background:#c8461f;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 32px;border-radius:10px">Jetzt spielen</a></p>'
-        '<p style="font-size:14px;color:#6b5c4b;border-top:1px solid #e4d8c6;padding-top:14px">Du bekommst diese Mail, weil du Update-Mails bestätigt hast.<br>'
+        '<p style="font-size:14px;color:#6b5c4b;border-top:1px solid #e4d8c6;padding-top:14px">Du bekommst diese Mail, weil du im Spiel Update-Mails eingeschaltet hast.<br>'
         '<a href="%s" style="color:#8a3a1a">Abmelden</a> · <a href="%s" style="color:#8a3a1a">Impressum</a></p>'
         '</div></body></html>') % (e(datum), e(n['titel']), punkte, SPIEL, ab, impressum)
     text = '%s\n\n%s\n\nJetzt spielen: %s\n\nAbmelden: %s\nImpressum: %s\n' % (

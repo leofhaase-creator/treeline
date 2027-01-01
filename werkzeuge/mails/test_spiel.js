@@ -26,23 +26,20 @@ async function neuLaden(pg,bis){await pg.reload();await pg.until(`(${bis})||(${L
   const k=await pg.q('["umJa","umNein"].map(i=>{const e=document.getElementById(i),r=e.getBoundingClientRect(),c=getComputedStyle(e);return [Math.round(r.width),Math.round(r.height),c.backgroundColor,c.fontSize].join()})');
   ok(k[0]===k[1],'Ja und Nein gleich groß und gleich gestaltet ('+k[0]+')');
   await klick(pg,'umJa');await pg.until(WAHL,120);
-  ok(sql("select count(*) from net.ausgang where body->'to'->0->>'email'='ja@test.de'")==='1','Ja: Bestätigungs-Mail, danach Moduswahl');
+  ok(sql("select count(*) from net.ausgang where body->'to'->0->>'email'='ja@test.de'")==='1','Ja: Dankes-Mail, danach Moduswahl');
   await neuLaden(pg,WAHL);ok(!(await pg.q(FRAGE)),'nach Ja nicht noch einmal gefragt');
   // Einstellungen
   await klick(pg,'tlmFrei');await pg.until('typeof started!=="undefined"&&started&&SAVE.gateDone&&!TLMODUS.wahlOffen',300);await W(1500);
   await pg.q('(()=>{const n=document.getElementById("tlNewsOk");if(n)n.click();document.getElementById("settings").style.display="flex";saveStatusRender();document.getElementById("svKonto").scrollIntoView({block:"center"})})()');
-  ok(await pg.q('document.getElementById("svUpd").checked&&/noch nicht bestätigt/.test(document.getElementById("svKonto").textContent)'),'Einstellungen: Häkchen an, noch nicht bestätigt');
+  ok(await pg.q('document.getElementById("svUpd").checked&&!/noch nicht aktiv/.test(document.getElementById("svKonto").textContent)'),'Einstellungen: Häkchen an und sofort aktiv');
   await pg.shot('mail_einstellungen');
-  // Link aus der Mail
-  const t=sql("select substring(body->>'textContent' from 'bestaetigen=([0-9a-f]+)') from net.ausgang order by id desc limit 1");
+  // Abmelde-Link aus der Dankes-Mail
+  const t=sql("select substring(body->>'textContent' from 'abmelden=([0-9a-f]+)') from net.ausgang order by id desc limit 1");
   const m=await neu(b,{w:390,h:780,touch:true});
   const seite=async q=>{await m.pg.goto('http://localhost:8000/mails.html?'+q+'&server=http://localhost:8787')};
-  await seite('bestaetigen='+t);ok(sql("select count(*) from treeline_mail_einwilligung where bestaetigt_am is not null")==='0','Öffnen des Links allein bestätigt noch nicht');
-  await m.pg.shot('mail_seite');await klick(m.pg,'b');await m.pg.until('/Bestätigt/.test(document.getElementById("t").textContent)',30);
-  ok(sql("select count(*) from treeline_mail_einwilligung where bestaetigt_am is not null")==='1','Klick bestätigt (ohne Anmeldung)');
   const weg=()=>m.pg.q('getComputedStyle(document.getElementById("b")).display==="none"');
-  ok(await weg(),'nach dem Bestätigen kein Knopf mehr');await seite('abmelden=test');ok(await weg(),'Testmail-Link ohne Knopf');await seite('x=1');ok(await weg(),'unvollständiger Link ohne Knopf');
-  await seite('abmelden='+sql("select abmelde_token from treeline_mail_einwilligung limit 1"));await klick(m.pg,'b');await m.pg.until('/Abgemeldet/.test(document.getElementById("t").textContent)',30);
+  await seite('abmelden=test');ok(await weg(),'Testmail-Link ohne Knopf');await seite('x=1');ok(await weg(),'unvollständiger Link ohne Knopf');
+  await seite('abmelden='+t);ok(sql("select count(*) from treeline_konten where update_mails")==='1','Öffnen des Links allein meldet noch nicht ab');await m.pg.shot('mail_seite');await klick(m.pg,'b');await m.pg.until('/Abgemeldet/.test(document.getElementById("t").textContent)',30);
   ok(sql("select count(*) from treeline_konten where update_mails")==='0','Abmelde-Link ohne Anmeldung');
   ok(!m.pg.fehler().length,'mails.html ohne Konsolenfehler '+m.pg.fehler().join('|'));await m.ctx.close();
   ok(!pg.fehler().length,'Spiel (Ja) ohne Konsolenfehler '+pg.fehler().slice(0,4).join('|'));await ctx.close();
@@ -54,7 +51,7 @@ async function neuLaden(pg,bis){await pg.reload();await pg.until(`(${bis})||(${L
   ok(!pg.fehler().length,'Spiel (Nein) ohne Konsolenfehler '+pg.fehler().slice(0,4).join('|'));await ctx.close();
   // 3) Häkchen bei der Registrierung = Ja mit Bestätigung
   ({ctx,pg}=await neuesKonto('haken@test.de',true));await pg.until(WAHL,120);
-  ok(!(await pg.q(FRAGE))&&sql("select count(*) from net.ausgang where body->'to'->0->>'email'='haken@test.de'")==='1','Häkchen bei Registrierung: Bestätigungs-Mail, keine zweite Frage');
+  ok(!(await pg.q(FRAGE))&&sql("select count(*) from net.ausgang where body->'to'->0->>'email'='haken@test.de'")==='1','Häkchen bei Registrierung: Dankes-Mail, keine zweite Frage');
   ok(!pg.fehler().length,'Spiel (Häkchen) ohne Konsolenfehler '+pg.fehler().slice(0,4).join('|'));await ctx.close();
   // 4) Revier: Frage nach dem Seitenwechsel, Nein, Spielstand gespeichert
   ({ctx,pg}=await neuesKonto('revier@test.de',false));await pg.until(WAHL,120);await klick(pg,'tlmRevier');

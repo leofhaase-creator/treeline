@@ -186,7 +186,7 @@ async function kontoBegin(neu){
   // vorher mit Code angemeldet (Wechsel aus den Einstellungen)? Dann den Code gleich übernehmen
   if(SAVE.code&&!SAVE.konto&&SAVE.code[0]!=='@'){KONTO.prevCode=SAVE.code;try{saveNow('wechsel',true);for(let i=0;i<20&&SAVE.uploading;i++)await new Promise(q=>setTimeout(q,150))}catch(e){}}
   kontoUse();KONTO.updates=!!r.update_mails;
-  // Häkchen aus der Registrierung: an = Ja (Bestätigungs-Mail). Leer ist kein Nein – gefragt wird dann beim nächsten Mal.
+  // Häkchen aus der Registrierung: an = Ja (Dankes-Mail). Leer ist kein Nein – gefragt wird dann beim nächsten Mal.
   const want=ls.get('treeline-konto-upd');if(want!=null){ls.del('treeline-konto-upd');if(want==='1')await kontoSetUpdates(true,true);else if(typeof UPDATEMAIL!=='undefined')UPDATEMAIL.spaeter()}
   const leer=!r.spielstand||!Object.keys(r.spielstand).length;
   if(KONTO.prevCode)return kontoTakeCode(KONTO.prevCode,r);
@@ -312,6 +312,6 @@ function kontoConfirmDelete(){
 }catch(e){console.warn('Konto-Einstellungen:',e&&e.message)}})();
 {const _r=saveStatusRender;saveStatusRender=function(){const r=_r.apply(this,arguments);try{
   const on=kontoOn&&SAVE.konto,show=(id,v)=>{const e=document.getElementById(id);if(e)e.style.display=v?'':'none'};
-  show('svMail',kontoOn&&!SAVE.konto&&!TL_NUR_MAIL);if(TL_NUR_MAIL){const ci=document.getElementById('svIn');if(ci)ci.style.display='none'}show('svDel',on);show('svKonto',on);const u=document.getElementById('svUpd');if(u)u.checked=!!KONTO.updates;const um=document.getElementById('svUpdT');if(um)um.textContent=KONTO.updates&&!KONTO.mailOk?' – noch nicht bestätigt (Link in der Mail antippen)':'';
+  show('svMail',kontoOn&&!SAVE.konto&&!TL_NUR_MAIL);if(TL_NUR_MAIL){const ci=document.getElementById('svIn');if(ci)ci.style.display='none'}show('svDel',on);show('svKonto',on);const u=document.getElementById('svUpd');if(u)u.checked=!!KONTO.updates;const um=document.getElementById('svUpdT');if(um)um.textContent=KONTO.updates&&!KONTO.mailOk?' – noch nicht aktiv, bitte einmal aus- und wieder einschalten':'';
   const li=document.getElementById('svIn');if(li&&SAVE.konto)li.style.display='none';
 }catch(e){}return r}}
