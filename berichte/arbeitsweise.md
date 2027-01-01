@@ -29,6 +29,10 @@ Spielcode, Modelle und Spielstände sind nicht geändert. Neue Spielstand-Felder
 | `test/gang-evolution/LIESMICH.md` Schritt 8 | Verweis auf `CLAUDE.md` | **Rückfrage**; widersprach „nie selbst mergen“ |
 | `werkzeuge/testupdate.sh` | gelöscht (Archiv-Branch vorher) | **Rückfrage**; `test-update/` gibt es nicht mehr |
 | `README.md` „Spielercode + PIN“ | „Mail und Passwort“ | veraltet |
+| „Landkarte pflegen“ | gilt jetzt auch für die passende Datei in `doku/` | Folge der Auslagerung |
+| neu in `doku/pruefen.md`: Bildgrößen; Testordner zum Prüfen nur in einer Kopie bauen | | schützt `test/` vor versehentlichen Änderungen |
+| Bilder als JPG unter 150 KB | von „Ablauf“ nach `doku/pruefen.md` | gehört zum Prüfen |
+| Einleitung „Archiv“ | Liste steht in `doku/archiv.md` | Auslagerung |
 | neu: Ausnahme für Branch `tafel`, Abschnitte „Team“ und „Tafel“ | | Auftrag |
 
 ## Teil 2: Team
@@ -39,7 +43,7 @@ Spielcode, Modelle und Spielstände sind nicht geändert. Neue Spielstand-Felder
 ## Teil 3: Tafel
 - Seite `tafel/` (`index.html`, `sw.js` für ohne Internet), Daten `tafel.json` auf dem Branch `tafel`. Das Repo ist öffentlich, es braucht keinen Schlüssel.
 - Karten eintragen: `python3 werkzeuge/tafel.py` (holt neu, ändert eine Karte, nie Force).
-- Neue Stände erscheinen ohne Änderung an `main`, mit bis zu etwa 10 Minuten Verzögerung (Zwischenspeicher von GitHub plus 5-Minuten-Takt).
+- Neue Stände erscheinen ohne Änderung an `main`, mit möglicher Verzögerung von bis zu etwa 10 Minuten (5 Minuten Zwischenspeicher bei GitHub plus 5-Minuten-Takt; gemessen beim frischen Öffnen: eine Änderung war nach gut 1 Minute da).
 - Der feste Link geht erst **nach dem Merge von PR 2**.
 
 ## Prüfen
@@ -52,7 +56,8 @@ Getrennter Prüfer für die Tafel (iPad quer 1180×664 mit Touch, Handy 390×844
 | Schluss | **8** | – |
 
 Restmängel: (1) Wer am iPad eine andere Spalte als „Im Test“ liest, springt beim Nachladen bis ca. 230 px. (2) Die Spaltenüberschriften scrollen mit weg. (3) Am Handy stehen bei Ladefehler zwei „Neu laden“-Knöpfe untereinander.
-Der echte Abruf von GitHub lief einmal im Testbrowser; „Änderung erscheint“ wurde mit vorgetäuschten Antworten geprüft.
+„Änderung erscheint“ ist mit vorgetäuschten Antworten (5-Minuten-Takt) und echt geprüft: Karte gepusht 10:05:46, beim Öffnen um 10:06:59 (UTC) auf der Seite.
+`werkzeuge/tafel.py`: Konflikt an einem lokalen Test-Repo ausgelöst; zweiter Versuch, beide Karten blieben erhalten.
 Im ersten Durchgang war der neue Typ `pruefer` noch nicht ladbar; er lief als allgemeiner Agent mit dem Text aus `pruefer.md`. Danach liefen `pruefer` und `bauer` als eigene Typen.
 
 ![iPad](bilder_arbeitsweise/ipad.jpg)
