@@ -1,0 +1,12 @@
+// Anteil der neuen Dateien an der Rechenzeit, Prozessor 4-fach gebremst (Handy zu, keine Kamera offen, dann mit 2 Kameras)
+await S.oeffne('http://localhost:8000/test/index.html?modus=frei',{w:844,h:390,touch:true});
+const pg=S.pg,q=e=>pg.q(e),warte=ms=>q("new Promise(r=>setTimeout(r,"+ms+"))");
+await pg.until("typeof started!=='undefined'&&started",90);await warte(8000);
+const c=await pg.context().newCDPSession(pg);await c.send('Emulation.setCPUThrottlingRate',{rate:4});await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:500});
+await c.send('Profiler.start');await warte(45000);const {profile}=await c.send('Profiler.stop');
+const id=new Map(profile.nodes.map(n=>[n.id,n])),eigen={};let ges=0,leer=0;
+for(let i=0;i<profile.samples.length;i++){const n=id.get(profile.samples[i]),dt=profile.timeDeltas[i]||0,u=n.callFrame.url,f=u.split('/').slice(-2).join('/')||n.callFrame.functionName;if(n.callFrame.functionName==='(idle)'){leer+=dt;continue}ges+=dt;eigen[f]=(eigen[f]||0)+dt}
+const neu=/kleidung|wildkamera|bestellung|handy|kreise|locken|wetter|figur\//;let s=0;const z=[];for(const [f,t] of Object.entries(eigen))if(neu.test(f)){s+=t;z.push(f+' '+(t/ges*100).toFixed(2)+' %')}
+await c.send('Emulation.setCPUThrottlingRate',{rate:1});await c.detach();
+const geladen=await q("JSON.stringify([typeof FIGUR,HANDY.geladen])");
+return 'neu zusammen '+(s/ges*100).toFixed(2)+' % der Rechenzeit\n'+z.join('\n')+'\nbusy '+(ges/1e6).toFixed(1)+' s, Figur/Handy geladen: '+geladen+'\n'+JSON.stringify(pg.fehler());

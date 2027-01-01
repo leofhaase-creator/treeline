@@ -155,18 +155,21 @@ if(typeof updatePirsch==='function'){const _u=updatePirsch;updatePirsch=function
 
 // ---------------------------------------------------------------- Steuerung anpassen ----------------------------------------------------------------
 // Knöpfe, die man verschieben, größer/kleiner machen und aus-/einblenden kann (Reihenfolge = Liste im Editor)
-const KN=[['fire','Schuss'],['zoom','ZF'],['glass','Glas'],['breath','Atem'],['call','Locken'],['stance','Ducken'],['prone','Liegen'],['stick','Stock'],['schBtn','Schultern'],
-  ['lampBtn','Lampe'],['wpBtn','Wegpunkt'],['act','Aktion (E)'],['harvest','Bergen'],['mmBox','Karte'],['wpn','Waffe · Patronen']];
+const KN=[['fire','Schuss'],['zoom','ZF'],['glass','Glas'],['breath','Atem'],['lockBtn','Locken'],['haltBtn','Haltung'],['stick','Stock'],['schBtn','Schultern'],
+  ['rsBtn','Rucksack'],['wpBtn','Wegpunkt'],['act','Aktion (E)'],['harvest','Bergen'],['mmBox','Karte'],['wpn','Waffe · Patronen']];
 const FEST=['gearBtn'];
 // Reihenfolge beim Auflösen von Überlappungen: große und wichtige Teile behalten ihren Platz, Knöpfe für besondere Lagen weichen aus
-const PRIO=['mmBox','wpn','fire','zoom','glass','stance','prone','call','stick','schBtn','lampBtn','wpBtn','breath','act','harvest'];
+const PRIO=['mmBox','wpn','fire','zoom','glass','haltBtn','lockBtn','stick','schBtn','rsBtn','wpBtn','breath','act','harvest'];
 const prio=id=>{const i=PRIO.indexOf(id);return i<0?99:i};   // fest (nicht verschiebbar), aber nichts darf darauf liegen
 const klasse=()=>Math.min(innerWidth,innerHeight)<520?'klein':'gross';
 function layAlle(){const L=cfg.lay&&typeof cfg.lay==='object'?JSON.parse(JSON.stringify(cfg.lay)):{};return L}
 const RAND=4;
 // Start-Layout (Liste 3, 12.12.2026): neue Spieler sehen nur Schuss, ZF, Glas, Atem und Ducken (plus Aktion, Bergen, Karte, Waffe – die erscheinen nur, wenn man sie braucht).
 // cfg.knAus = Knöpfe, die ohne eigene Anordnung ausgeblendet sind. Fehlt es (alte Spielstände), bleibt alles wie bisher sichtbar.
-const START_AUS=['call','prone','stick','schBtn','lampBtn','bauBtn'];
+const START_AUS=['stick','schBtn','bauBtn'];
+// Anordnungen von früher kennen die Kreis-Knöpfe nicht: Platz des alten Einzelknopfs übernehmen (immer sichtbar), sonst freien Platz suchen
+const ALT={haltBtn:'stance',lockBtn:'call',rsBtn:'lampBtn'};
+function eintrag(L,id){if(L[id]||!ALT[id])return L[id];const a=L[ALT[id]];if(a)return Object.assign({},a,{v:true});const m=messen(id);return m?{x:(m.x+m.w/2)/innerWidth,y:(m.y+m.h/2)/innerHeight,w:m.w,h:m.h,s:1,v:true}:undefined}
 const knAus=()=>Array.isArray(cfg.knAus)?cfg.knAus:[];
 // Ist der Knopf in der Anordnung für diesen Bildschirm eingeblendet?
 function knSichtbar(id){const L=layAlle()[klasse()];if(L&&Object.keys(L).length)return !L[id]||L[id].v!==false;return !knAus().includes(id)}
@@ -188,7 +191,7 @@ function frei(r,andere){const W=innerWidth,H=innerHeight;const ok=q=>q.x>=RAND&&
 // CSS für die eigene Anordnung schreiben; vorher Überlappungen auf diesem Bildschirm auflösen
 function anwenden(){const L=layAlle()[klasse()];if(!L||!Object.keys(L).length){ST.textContent=knAus().map(id=>'#'+id+'#'+id+'{visibility:hidden!important;pointer-events:none!important}').join('\n');document.body.classList.remove('layEigen');return}
   const fest=FEST.map(messen).filter(Boolean),plaetze=[...fest];let css='';
-  for(const [id] of KN.slice().sort((p,q)=>prio(p[0])-prio(q[0]))){const e=L[id];if(!e)continue;
+  for(const [id] of KN.slice().sort((p,q)=>prio(p[0])-prio(q[0]))){const e=eintrag(L,id);if(!e)continue;
     if(e.v===false){css+='#'+id+'#'+id+'{visibility:hidden!important;pointer-events:none!important}\n';continue}
     let r=rechteck(e);const f=frei(r,plaetze);if(f)r=f;plaetze.push(r);
     const lx=r.x+(r.w-e.w)/2,ly=r.y+(r.h-e.h)/2;
@@ -203,7 +206,7 @@ const ED={on:false,list:[],sel:null,drag:null};
 function editorAuf(){const s=$('settings');if(s)s.style.display='none';if(typeof draft!=='undefined')draft=null;paused=true;
   // aktuelle Anordnung (Standard oder eigene) messen
   const L=layAlle()[klasse()]||{};ED.list=[];
-  for(const [id,n] of KN){const m=messen(id);if(!m)continue;const e=L[id];ED.list.push({id,n,w:e?e.w:m.w,h:e?e.h:m.h,s:e?e.s:1,v:e?e.v!==false:!(Object.keys(L).length?false:knAus().includes(id)),rund:m.rund,
+  for(const [id,n] of KN){const m=messen(id);if(!m)continue;const e=Object.keys(L).length?eintrag(L,id):L[id];ED.list.push({id,n,w:e?e.w:m.w,h:e?e.h:m.h,s:e?e.s:1,v:e?e.v!==false:!(Object.keys(L).length?false:knAus().includes(id)),rund:m.rund,
     r:{x:m.x+(m.w-(e?e.w*e.s:m.w))/2,y:m.y+(m.h-(e?e.h*e.s:m.h))/2,w:e?e.w*e.s:m.w,h:e?e.h*e.s:m.h}})}
   // ausgeblendete Knöpfe stehen im Stylesheet unsichtbar, ihre Lage stimmt trotzdem; Start-Überlappungen auflösen
   const fest=FEST.map(messen).filter(Boolean);ED.fest=fest;const pl=[...fest];
@@ -246,8 +249,7 @@ addEventListener('keydown',e=>{if(ED.on&&e.key==='Escape')editorZu(false)});
 
 // ----- Knopf beim Kauf anbieten (Liste 3): Kauft man etwas, dessen Knopf ausgeblendet ist, fragt das Spiel, ob er jetzt dazukommen soll -----
 // cfg.knHatte = Knöpfe, deren Ding man schon hatte (dann wird nicht mehr gefragt). Fehlt es (alter Stand), zählt beim ersten Blick alles, was man schon hat.
-const KAUF=[['lampBtn','Lampe','eine Taschenlampe',()=>document.body.classList.contains('hasLamp')],
-  ['bauBtn','Planen','einen Bauplan',()=>document.body.classList.contains('bauHat')]].map(q=>[q[0],q[1],q[3],q[2]]);
+const KAUF=[['bauBtn','Planen','einen Bauplan',()=>document.body.classList.contains('bauHat')]].map(q=>[q[0],q[1],q[3],q[2]]);
 const knOffen=()=>['shopOv','krgOv','bauOv','settings','layEd','wkOv','revOv','mapOv','tlmTree','sleepOv','tlGate'].some(id=>{const e=$(id);return e&&getComputedStyle(e).display!=='none'});
 // Kleine Rückfrage oben in der Mitte (Milchglas): frage(titel, text, [[knopf, fn], …]) – der letzte Knopf ist der hervorgehobene. Auch für „Ladung ablegen?“.
 function frage(titel,text,knoepfe){let b=$('knFrage');
@@ -271,7 +273,7 @@ setInterval(()=>{try{
   for(const [id,name,hat,was] of KAUF){if(!hat()||cfg.knHatte.includes(id))continue;cfgSet('knHatte',cfg.knHatte.concat(id));
     if(!pc&&!knSichtbar(id)){knFrage(id,name,was);return}}
   // Freie Jagd hat kein Tutorial: neuen Spielern einmal sagen, wo es die übrigen Knöpfe gibt
-  if(Array.isArray(cfg.knAus)&&!cfg.knTipp&&!pc&&typeof TLMODUS!=='undefined'&&TLMODUS.modus==='frei'){cfgSet('knTipp',1);msg('Tipp: Weitere Knöpfe (Liegen, Stock, Locken, Schultern …) blendest du unter Einstellungen → Steuerung ein',6)}
+  if(Array.isArray(cfg.knAus)&&!cfg.knTipp&&!pc&&typeof TLMODUS!=='undefined'&&TLMODUS.modus==='frei'){cfgSet('knTipp',1);msg('Tipp: Weitere Knöpfe (Stock, Schultern …) blendest du unter Einstellungen → Steuerung ein',6)}
 }catch(e){}},1000);
 (function(){const c=document.createElement('style');c.textContent=`
 #knFrage{display:none;position:fixed;left:50%;top:max(118px,calc(env(safe-area-inset-top) + 110px));transform:translateX(-50%);z-index:30;width:min(420px,86vw);padding:12px 14px;border-radius:14px;

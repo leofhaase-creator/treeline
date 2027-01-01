@@ -148,6 +148,8 @@ const nahHaus=(r,f)=>{let b=null,bd=r;for(const h of S.haus){if(f&&!f(h))continu
 const bauFz=h=>FZ.list.filter(f=>f.ready&&f.owned&&!f.driving&&geladen(f.id)&&fzDist(f,h.x,h.z)<14);
 function abladen(h){let n=0;for(const f of bauFz(h)){const l=S.lad[f.id];for(let k=0;k<3;k++){const q=Math.min(l[k],BEDARF-h.m[k]);l[k]-=q;h.m[k]+=q;n+=q}}if(!n){msg('Kein passendes Material hier – fahr mit dem beladenen Fahrzeug an die Baustelle',3);return 0}
   h.wuchs=true;dirty();const r=summe(rest(h));msg(n+' Pakete abgeladen – '+(r?fahrtText(r):'das Schlachthaus wird fertig!'),3.4);saveSoon('verbauen');return n}
+// Baumaterial von einer gelieferten Palette (bestellung.js) direkt verbauen: m = [Steine, Balken, Ziegel], wird um das Verbaute kleiner
+D.direkt=function(h,m){let n=0;for(let k=0;k<3;k++){const q=Math.max(0,Math.min(m[k]||0,BEDARF-h.m[k]));m[k]-=q;h.m[k]+=q;n+=q}if(!n)return 0;h.wuchs=true;dirty();const r=summe(rest(h));msg(n+' Pakete verbaut – '+(r?fahrtText(r):'das Schlachthaus wird fertig!'),3.4);return n};
 // Wachsen: die Anzeige läuft dem Material in etwa zwei Sekunden hinterher
 function wachsen(dt){for(const h of S.haus){if(!h.wuchs)continue;let an=false;for(let k=0;k<3;k++)if(h.pv[k]<h.m[k]){h.pv[k]=Math.min(h.m[k],h.pv[k]+dt*5);an=true}if(h.e.A)h.e.A.fortschritt(...h.e.fort());
     if(!an){h.wuchs=false;if(!h.f&&summe(h.m)>=BEDARF*3){h.f=true;if(h.band){h.sockel.remove(h.band);h.band=null}aktivieren(true);msg('Dein Schlachthaus ist fertig! Häng dein Wild an die Haken – zerwirkt bringt es 100 %.',5);saveSoon('fertig')}}}}

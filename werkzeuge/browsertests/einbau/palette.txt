@@ -1,0 +1,6 @@
+// Palette ansehen und Zeichen auf der Karte – nach liefern.txt
+const q=e=>S.pg.q(e),P=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
+out.push(await q("JSON.stringify([BESTELL.liste.length,KIRRUNG.ware.filter(w=>BESTELL.liste.some(b=>Math.hypot(w.x-b.x,w.z-b.z)<3.6)).map(w=>w.art)])"));
+await q("(()=>{const b=BESTELL.liste[0];PL.x=b.x+.8;PL.z=b.z+4.5;yaw=0;pitch=-.35;tdSet(720,true)})()");await P(4000);await S.bild('b_palette');
+await q("toggleMap()");await P(2000);await S.bild('b_karte');await q("toggleMap(false);$('mapOv').style.display='none';paused=false");
+return [out,S.pg.fehler()]

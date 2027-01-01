@@ -1,0 +1,21 @@
+// Richtungs-Test (Schritt 1): jede neue Ansicht oben, unten, links, rechts mit echtem Finger/Maus. Vergleich mit dem Spiel selbst.
+// Drei Teile (richtung_1/2/3.txt), nacheinander über den Daemon schicken (../revier/LIESMICH.md); jeder Teil muss nur OK melden.
+await S.oeffne('http://localhost:8000/test/index.html?modus=frei',{w:1180,h:820,touch:true});
+const pg=S.pg,q=e=>pg.q(e),warte=ms=>q("new Promise(r=>setTimeout(r,"+ms+"))");
+const erg=[],pruefe=(n,ok,w)=>erg.push((ok?'OK   ':'FEHLT ')+n+(ok?'':' '+JSON.stringify(w)));
+const cdp=await pg.context().newCDPSession(pg),finger=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]});
+const zieh=async(x,y,dx,dy)=>{await finger('touchStart',x,y);for(let i=1;i<=6;i++)await finger('touchMove',x+dx*i/6,y+dy*i/6);await finger('touchEnd');
+  let v='';for(let i=0;i<8;i++){await warte(1500);const n=await q("yaw+','+pitch");if(n===v&&n!=='0,0')break;v=n}};
+const blick=async()=>JSON.parse(await q("JSON.stringify([yaw,pitch])"));
+const R=[['rechts',90,0],['links',-90,0],['oben',0,-90],['unten',0,90]];
+await pg.until("typeof started!=='undefined'&&started",90);await warte(6000);
+await q("(()=>{PL.onFoot=true;const p=INSELHAUS.huette.welt(0,16);PL.x=p.x;PL.z=p.z;yaw=0;pitch=0})()");await warte(2000);
+// 1) Spiel selbst (Vorbild)
+const spiel={};for(const [n,dx,dy] of R){await q("yaw=0;pitch=0");await warte(1500);await q("yaw=0;pitch=0");await zieh(760,300,dx,dy);spiel[n]=await blick()}
+pruefe('Spiel: rechts dreht nach rechts',spiel.rechts[0]<-.05,spiel);pruefe('Spiel: unten schaut nach unten',spiel.unten[1]<-.05,spiel);
+// 2) Handy-Kamera
+await q("HANDY.umschalten()");await pg.until("HANDY.geladen",60);await warte(6000);await q("HANDY.zeigeApp('kamera')");await warte(5000);
+for(const [n,dx,dy] of R){await q("yaw=0;pitch=0");await warte(1500);await q("yaw=0;pitch=0");await zieh(760,300,dx,dy);const b=await blick();
+  pruefe('Handy-Kamera: '+n+' wie im Spiel',Math.sign(Math.round(b[0]*100))===Math.sign(Math.round(spiel[n][0]*100))&&Math.sign(Math.round(b[1]*100))===Math.sign(Math.round(spiel[n][1]*100)),[b,spiel[n]])}
+erg.push('Fehler: '+JSON.stringify(pg.fehler()));
+return erg.join('\n');

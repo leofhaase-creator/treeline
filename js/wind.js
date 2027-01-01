@@ -32,8 +32,10 @@ function verteilung(L){
   return p}
 function haupt(){const p=verteilung(sitze());let x=Math.random(),i=0;while(i<p.length-1&&(x-=p[i])>0)i++;return wrap(i*2*Math.PI/p.length+zw(-2.4,2.4)*G)}
 const tag=()=>typeof SAVE!=='undefined'&&SAVE.tag?SAVE.tag:1;
+// Richtung und Stärke kommen aus dem Monats-Plan (wetter.js), damit die Vorhersage im Handy zum späteren Wind passt
+const staerke=()=>typeof WETTER!=='undefined'?Math.max(.4,Math.min(3.8,WETTER.plan(0).v+zw(-.4,.4))):zw(.6,3.5);
 function neuerTag(sofort){
-  const h=haupt(),vz=zw(.6,3.5);
+  const h=typeof WETTER!=='undefined'?WETTER.plan(0).h:haupt(),vz=staerke();
   if(!W)W={c:h,v:vz};
   W.t=tag();W.h=h;W.z=h;W.r=zw(600,900);W.vz=vz;
   if(sofort){W.c=h;W.v=vz}
@@ -42,7 +44,7 @@ function neuerTag(sofort){
 function takt(dt){
   if(!W)neuerTag(true);
   else if(W.t!==tag()){neuerTag(schlaf);schlaf=false}
-  if((W.r-=dt)<=0){W.r=zw(600,900);W.z=wrap(W.h+zw(-DRIFT,DRIFT));W.vz=zw(.6,3.5)}
+  if((W.r-=dt)<=0){W.r=zw(600,900);W.z=wrap(W.h+zw(-DRIFT,DRIFT));W.vz=staerke()}
   const d=wrap(W.z-W.c),s=TEMPO*dt;W.c=wrap(W.c+Math.max(-s,Math.min(s,d)));
   const e=.02*dt;W.v+=Math.max(-e,Math.min(e,W.vz-W.v));
   windDir=W.c;windTarget=W.c;windSpd=W.v;windT=1e9;

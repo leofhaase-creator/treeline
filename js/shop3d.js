@@ -6,20 +6,20 @@ const SHOP3D=(()=>{
   let R=null,scene,cam,root=null,stageEl=null,yaw=0,yawT=0,drag=null,raf=0,cfgKey='',onChange=null;
   const ANCH={w65:{ammo:[0,.005,-.09],stock:[0,-.035,.22]},r308:{ammo:[0,-.04,-.11],stock:[0,-.03,.2]},r93:{ammo:[0,-.025,-.06],stock:[0,-.04,.25]},m300:{ammo:[0,-.03,-.07],stock:[0,-.05,.25]},r222:{ammo:[0,-.02,-.08],stock:[0,-.04,.2]},r3006:{ammo:[0,-.02,-.07],stock:[0,-.04,.22]}};
   function init(){
-    if(R||!ok)return;
-    R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
-    if(THREE.sRGBEncoding)R.outputEncoding=THREE.sRGBEncoding;
-    R.domElement.className='stage3d';R.domElement.style.touchAction='none';
+    if(!ok)return;
+    const G=SHOPOBJ.gl();R=G;R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+    const el=R.domElement;el.className='stage3d';el.style.touchAction='none';
+    if(!el.stageHorcht){el.stageHorcht=1;
+      el.addEventListener('pointerdown',e=>{if(el.parentNode!==stageEl)return;drag={x:e.clientX,y0:yaw};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+      el.addEventListener('pointermove',e=>{if(!drag)return;yawT=yaw=drag.y0+(e.clientX-drag.x)*.012;if(onChange)onChange(Math.abs(yaw)<.12)});
+      const up=()=>{if(!drag)return;drag=null;yawT=0};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+    if(scene)return;
     scene=new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xfff4e6,0x2a2622,.9));
     const key=new THREE.DirectionalLight(0xffffff,1.25);key.position.set(1.2,1.6,.4);scene.add(key);
     const rim=new THREE.DirectionalLight(0xbfd6ff,.7);rim.position.set(-1,.6,-1.2);scene.add(rim);
     const fill=new THREE.DirectionalLight(0xffe2c0,.45);fill.position.set(1,-.4,1.2);scene.add(fill);
     cam=new THREE.OrthographicCamera(-.75,.75,.27,-.27,.01,10);cam.position.set(3,0,-.22);cam.lookAt(0,0,-.22);
-    const el=R.domElement;
-    el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y0:yaw};try{el.setPointerCapture(e.pointerId)}catch(_){}});
-    el.addEventListener('pointermove',e=>{if(!drag)return;yawT=yaw=drag.y0+(e.clientX-drag.x)*.012;if(onChange)onChange(Math.abs(yaw)<.12)});
-    const up=()=>{if(!drag)return;drag=null;yawT=0};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   }
   function load(id){
     if(!ok||!(IDS.includes(id)||id==='__th'))return Promise.resolve(null);
@@ -77,7 +77,9 @@ const SHOP3D=(()=>{
     const resize=()=>{const w=container.clientWidth||900,h=w*430/1200;R.setSize(w,h,false);R.domElement.style.width='100%';R.domElement.style.height='auto'};resize();
     if(!raf){const loop=()=>{raf=requestAnimationFrame(loop);if(!stageEl||!stageEl.isConnected){cancelAnimationFrame(raf);raf=0;return}
       if(!drag){yaw+=(yawT-yaw)*.12;if(onChange&&Math.abs(yaw)<.12&&Math.abs(yaw-yawT)<.05)onChange(true)}
-      if(root){root.rotation.y=yaw;root.updateMatrixWorld(true)}const w=stageEl.clientWidth;if(w&&Math.abs(w-R.domElement.width/R.getPixelRatio())>2)resize();R.render(scene,cam)};loop()}
+      const el=R.domElement;if(el.isConnected&&el.parentNode!==stageEl)return;   // die Optik hat die Leinwand gerade
+      if(el.parentNode!==stageEl){el.removeAttribute('style');el.className='stage3d';el.style.touchAction='none';R.setPixelRatio(Math.min(2,devicePixelRatio||1));stageEl.appendChild(el);resize()}
+      if(root){root.rotation.y=yaw;root.updateMatrixWorld(true)}const w=stageEl.clientWidth,pr=Math.min(2,devicePixelRatio||1);if(R.getPixelRatio()!==pr){R.setPixelRatio(pr);resize()}else if(w&&Math.abs(w-el.width/pr)>2)resize();R.render(scene,cam)};loop()}
     root.rotation.y=yaw;root.updateMatrixWorld(true);
     const A=ANCH[id]||ANCH.r308,M=models[id].meta,W=1200,H=430;
     const ax=root.userData.axis||.0775;

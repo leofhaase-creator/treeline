@@ -57,9 +57,9 @@ function stueck(mo,v,fein){const b=FR.bau(),[c0,c1,cb,cr]=FARBE[mo].map(rgb),N=2
 const KA={n:3,w:3.6,h:3.5};
 function kartenBild(mo){if(!KA.rt){KA.rt=new THREE.WebGLRenderTarget(768,256,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter});KA.sc=new THREE.Scene();KA.sc.add(new THREE.AmbientLight(0xffffff,.62));const l=new THREE.DirectionalLight(0xffffff,.55);l.position.set(.4,1,.6);KA.sc.add(l);KA.cam=new THREE.OrthographicCamera(-KA.w/2,KA.w/2,KA.h,0,.1,60);KA.cam.position.set(0,0,30);KA.cam.lookAt(0,0,0)}
   const g=new THREE.Group();KA.sc.add(g);const old=renderer.getRenderTarget(),oa=renderer.getClearAlpha(),oc=new THREE.Color(),ac=renderer.autoClear,sh=renderer.shadowMap.autoUpdate;renderer.getClearColor(oc);renderer.shadowMap.autoUpdate=false;renderer.autoClear=true;
-  for(let k=0;k<KA.n;k++){g.clear();for(const [x,z] of [[-.78,-.6],[.8,-.4],[0,.35]]){const m=new THREE.Mesh(S.pool.find(p=>!p.fein&&p.v===(k+(x>0?1:0))%3).im.geometry,FR.BILDMAT);m.position.set(x*.86,0,z);m.rotation.y=k+x*2;m.scale.set(.8,.94+.1*((k+x)&1),.8);g.add(m)}
+  try{for(let k=0;k<KA.n;k++){g.clear();for(const [x,z] of [[-.78,-.6],[.8,-.4],[0,.35]]){const m=new THREE.Mesh(S.pool.find(p=>!p.fein&&p.v===(k+(x>0?1:0))%3).im.geometry,FR.BILDMAT);m.position.set(x*.86,0,z);m.rotation.y=k+x*2;m.scale.set(.8,.94+.1*((k+x)&1),.8);g.add(m)}
     KA.rt.viewport.set(k*256,0,256,256);KA.rt.scissor.set(k*256,0,256,256);KA.rt.scissorTest=true;renderer.setRenderTarget(KA.rt);renderer.setClearColor(0,0);renderer.render(KA.sc,KA.cam)}
-  renderer.setRenderTarget(old);renderer.setClearColor(oc,oa);renderer.autoClear=ac;renderer.shadowMap.autoUpdate=sh;KA.sc.remove(g)}
+  }finally{renderer.setRenderTarget(old);renderer.setClearColor(oc,oa);renderer.autoClear=ac;renderer.shadowMap.autoUpdate=sh;KA.sc.remove(g)}}
 // Alle Büschel liegen fest in einem Netz; das Grafikprogramm dreht sie zum Betrachter und lässt sie nach Rang mit der Entfernung ausdünnen (kein plötzliches Auftauchen)
 const uK={value:new THREE.Vector4(KART,BIS,1,0)};
 function kartenListe(){const P=[],rn=R0.zufall(5151),st=1.75;for(let z=Z0;z<Z0+NH;z+=st)for(let x=X0;x<X0+NW;x+=st){const px=x+rn()*st,pz=z+rn()*st,a=rn(),b=rn(),c=rn(),d=S.dicht(px,pz);if(d<.3||a>d*1.1||a>.62)continue;const rand=Math.min(S.dicht(px+1.2,pz),S.dicht(px-1.2,pz),S.dicht(px,pz+1.2),S.dicht(px,pz-1.2))<.3;if(rand&&R0.wegAbst(px,pz)<4.6)continue;P.push(px,heightAt(px,pz)-.06,pz,(rand?.72:.9)+b*.26,c,Math.floor(rn()*3))}return P}
@@ -76,6 +76,7 @@ function kartenBauen(grp){const P=kartenListe(),n=P.length/6;S.stat.buesche=n;if
 S.pool=[];let grp=null;
 function poolNeu(mo){const neu=[];for(let v=0;v<3;v++)for(const fein of [1,0]){const cap=fein?60:420,mat=FR.material(fein?-1:A,fein?A:BIS,fein?0:5,0),im=new THREE.InstancedMesh(stueck(mo,v,fein),mat,cap);im.count=0;im.visible=false;im.frustumCulled=false;im.receiveShadow=true;im.matrixAutoUpdate=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);neu.push({im,mat,fein,v,cap,n:0,tr:im.geometry.attributes.position.count/3})}return neu}
 S.monat=function*(mo){if(!grp)return;const neu=[];for(const p of poolNeu(mo)){neu.push(p);yield}for(const p of S.pool){grp.remove(p.im);p.im.geometry.dispose();p.im.dispose();p.mat.dispose()}S.pool=neu;for(const p of neu)grp.add(p.im);kartenBild(mo);PL_.clear();R0.WELTB.fensterNeu()};
+S.neuBacken=()=>{if(grp)kartenBild(JL.monat)};
 S.bauen=function(g){grp=g;freiLesen();S.pool=poolNeu(JL.monat);for(const p of S.pool)g.add(p.im);kartenBild(JL.monat);kartenBauen(g)};
 const abstand=(x,z)=>{const b=R0.BY.moor.b;return Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.z0-z,0,z-b.z1))};
 let freiT=0;

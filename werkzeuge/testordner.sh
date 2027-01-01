@@ -53,6 +53,7 @@ PY
 done
 # Neue Modelle, die das echte Spiel noch nicht hat (Gras, Damhirsch-Schaufeln): Kopie in test/models/
 rm -rf test/models && mkdir -p test/models/trophaeen
+cp -r models/figur test/models/   # Figur und Kleidung (js/figur/)
 [ -f models/gras2.bin ] && cp -r models/gras2.bin models/gras2 test/models/
 [ -f models/trophaeen/damhirsch_schaufeln.bin ] && cp models/trophaeen/damhirsch_schaufeln.bin test/models/trophaeen/
 # Rehbock-Stufen aus Scans (Prüfseite rehbock-scan-1215): je Stufe Form (TLR2) + Farb- und Normalentextur

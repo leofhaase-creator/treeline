@@ -57,7 +57,7 @@ const OPTIK=(()=>{
     if(!s.getAttribute('xmlns'))s.setAttribute('xmlns','http://www.w3.org/2000/svg');const i=new Image();i.onload=drawView;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(s));return i}
 
   // ---------- 3D-Modell, mit dem Finger drehbar ----------
-  function model3d(box){if(!ok3)return;const R3=new THREE.WebGLRenderer({antialias:true,alpha:true});R3.setPixelRatio(Math.min(2,window.devicePixelRatio||1));if(THREE.sRGBEncoding)R3.outputEncoding=THREE.sRGBEncoding;
+  function model3d(box){if(!ok3||typeof SHOPOBJ==='undefined')return;const R3=SHOPOBJ.gl();R3.domElement.removeAttribute('style');R3.domElement.removeAttribute('class');R3.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
     const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff4e6,0x3a342e,1.0));const k=new THREE.DirectionalLight(0xffffff,1.3);k.position.set(1.5,2,2.2);sc.add(k);const r=new THREE.DirectionalLight(0xbfd6ff,.6);r.position.set(-2,1,-1.5);sc.add(r);
     const cam=new THREE.PerspectiveCamera(28,1,.001,100),piv=new THREE.Group(),tilt=new THREE.Group();tilt.add(piv);sc.add(tilt);tilt.rotation.x=.22;
     box.appendChild(R3.domElement);st.r3=R3;let yaw=-1.25,auto=true,drag=null,dist=1;
@@ -68,15 +68,15 @@ const OPTIK=(()=>{
       else if(typeof ZF!=='undefined'&&ZF.has(q.id))ZF.load(q.id).then(()=>setObj(ZF.preview(q.id)))}
     else if(typeof SHOPOBJ!=='undefined'&&SHOPOBJ.has(q.id))SHOPOBJ.load(q.id).then(()=>SHOPOBJ.model(q.id)).then(o=>{if(o){const g=new THREE.Group();g.add(o);setObj(g)}});
     const cv=R3.domElement;cv.style.touchAction='none';
-    cv.addEventListener('pointerdown',e=>{auto=false;drag={x:e.clientX,y:yaw};cv.setPointerCapture(e.pointerId)});
-    cv.addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)*.012});
-    cv.addEventListener('pointerup',()=>{drag=null});cv.addEventListener('pointercancel',()=>{drag=null});
-    const loop=()=>{if(!st||st.r3!==R3)return;st.raf=requestAnimationFrame(loop);const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
+    box.addEventListener('pointerdown',e=>{auto=false;drag={x:e.clientX,y:yaw};try{box.setPointerCapture(e.pointerId)}catch(x){}});
+    box.addEventListener('pointermove',e=>{if(drag)yaw=drag.y+(e.clientX-drag.x)*.012});
+    box.addEventListener('pointerup',()=>{drag=null});box.addEventListener('pointercancel',()=>{drag=null});
+    const loop=()=>{if(!st||st.r3!==R3)return;st.raf=requestAnimationFrame(loop);const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;{const pr=Math.min(2,window.devicePixelRatio||1);if(R3.getPixelRatio()!==pr)R3.setPixelRatio(pr)}
       if(Math.abs(cv.width-w*R3.getPixelRatio())>1||Math.abs(cv.height-h*R3.getPixelRatio())>1)R3.setSize(w,h,false);cv.style.width=w+'px';cv.style.height=h+'px';
       if(auto)yaw+=.006;piv.rotation.y=yaw;cam.aspect=w/h;const dd=dist*Math.max(1,1/cam.aspect*1.05);cam.position.set(0,0,dd);cam.near=dd/60;cam.far=dd*4;cam.lookAt(0,0,0);cam.updateProjectionMatrix();R3.render(sc,cam)};loop()}
 
   // ---------- Fenster ----------
-  function close(){if(!st)return;if(st.raf)cancelAnimationFrame(st.raf);if(st.r3){st.r3.dispose();st.r3.forceContextLoss&&st.r3.forceContextLoss()}removeEventListener('resize',drawView);st=null;if(ov){ov.remove();ov=null}}
+  function close(){if(!st)return;if(st.raf)cancelAnimationFrame(st.raf);if(st.r3)st.r3.domElement.remove();removeEventListener('resize',drawView);st=null;if(ov){ov.remove();ov=null}}
   // o = {kind:'zf'|'bino', item, reticle: SVG des Absehens, note: Zusatzzeile (z. B. „sitzt auf …“), lines: Liste „was es kann“}
   function open(o){close();const q=o.item;st={kind:o.kind,q,mag:o.kind==='zf'?(q.min||1):0,dist:100};
     ov=el('div');ov.id='optOv';const box=el('div','obox');ov.appendChild(box);

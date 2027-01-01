@@ -1,0 +1,12 @@
+// Neuladen, Monat weiter: Palette, Holzstapel, Säcke, Meldung; dann noch einmal neu laden – vorher bestellen.txt
+const q=e=>S.pg.q(e),P=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
+const stand=()=>q("JSON.stringify({m:JL.abs(),b:BESTELL.liste,st:BAU.stapel,ware:KIRRUNG.ware.filter(w=>String(w.id).startsWith('fb')).length,meld:HANDY.daten.meldungen.map(x=>x.text),geld:(shopLoad(),SH.money)})");
+const neu=async()=>{await q("saveNow('test',true)");await P(1500);await q("location.reload()").catch(e=>0);await P(4000);
+  await S.pg.until("(typeof started!=='undefined'&&started&&SAVE.gateDone)||document.querySelector('#go:not([disabled])')",200).catch(e=>0);
+  await q("!started&&document.querySelector('#goP')&&document.querySelector('#goP').click()");await S.pg.until("started&&SAVE.gateDone&&HS.ready",200).catch(e=>0);await P(2500)};
+await q("HANDY.zu()");await neu();out.push(['nach Neuladen',await stand()]);
+await q("JL.weiter(1)");await P(3000);out.push(['nach Monat',await stand()]);
+const b=JSON.parse(await q("JSON.stringify(BESTELL.liste[0]||null)"));
+if(b){await q("PL.x="+b.x+"-2;PL.z="+b.z+"+3;yaw=Math.atan2(2,3)+Math.PI;yaw=Math.atan2(-2,3);pitch=-.45");await P(2500);await S.bild('b_palette');await q("toggleMap()");await P(1500);await S.bild('b_karte');await q("toggleMap(false);$('mapOv').style.display='none';paused=false")}
+await neu();out.push(['wieder neu',await stand()]);
+return [out,S.pg.fehler()]

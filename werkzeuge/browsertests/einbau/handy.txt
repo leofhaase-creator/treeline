@@ -1,0 +1,7 @@
+// Handy: öffnen, jede App ansehen, Bildschirmfotos
+const q=e=>S.pg.q(e),P=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
+await q("HANDY.umschalten()");await S.pg.until("HANDY.geladen&&HANDY.ui&&HANDY.ui.gross&&!document.querySelector('.hSchirm').hidden",90).catch(e=>out.push('nicht offen'));await P(800);await S.bild('h0');
+for(const app of ['wind','wetter','jagd','kameras','telefon','bestellen','kamera','galerie','aufgaben']){
+  await q("HANDY.zeigeApp('"+app+"')");await P(900);await S.bild('h_'+app);
+  out.push([app,await q("(document.querySelector('#handyUi .hFlaeche').innerText||'').replace(/\\s+/g,' ').slice(0,200)")])}
+return [out,S.pg.fehler()]

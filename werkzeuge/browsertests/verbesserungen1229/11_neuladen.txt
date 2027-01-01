@@ -1,0 +1,18 @@
+// Fehler in der Wildkamera, ungültige Kamera, Grafik kommt nicht zurück (Seite lädt selbst neu, gleicher Ort, nie in Schleife)
+S.pg.setDefaultTimeout(180000);const q=e=>S.pg.q(e),P=ms=>new Promise(r=>setTimeout(r,ms)),out={};
+await q("(()=>{lodgeLeave();PL.onFoot=true;PL.x=-141;PL.z=123;yaw=0;pitch=-.1;const f=FZ.by.quad;f.owned=true;shopLoad();SH.vehicles=['quad'];shopSave();vehSync();document.body.classList.add('walk')})()");await P(4000);
+// Wildkamera-Fehler beim Aufnehmen
+await q("(()=>{const r=renderer.render;let n=1;renderer.render=function(s,c){if(n&&c&&c.fov===52){n--;throw new Error('künstlich')}return r.apply(this,arguments)};shopLoad();SH.wkam=1;WKAM.kameras.push({id:1,x:PL.x,z:PL.z-3,r:0,name:'K',tr:.3})})()");await P(12000);
+out.wk=await q("JSON.stringify([!!renderer.getRenderTarget(),renderer.shadowMap.autoUpdate,WKAM.fehler&&WKAM.fehler.message,BILDSCHUTZ.liste.map(e=>e.text).filter(t=>/künstlich/.test(t)).length])");
+await q("PL.x=NaN;yaw=NaN");await P(1500);out.nan=await q("JSON.stringify([PL.x,yaw,cam.position.x,BILDSCHUTZ.liste.filter(e=>e.art==='Kamera').length])");
+// Fahren, Grafik weg und nicht zurück
+await q("(()=>{const f=FZ.by.quad;PL.x=-150;PL.z=130;f.x=-150;f.z=130;f.h=1.2;vehPose(1,f);vehMount(f)})()");await P(2000);
+out.vor=await q("JSON.stringify([FZ.driving&&FZ.driving.id,Math.round(PL.x),Math.round(PL.z)])");
+await q("window.__alt=1;renderer.getContext().getExtension('WEBGL_lose_context').loseContext()");
+await S.pg.until("!window.__alt&&typeof started!=='undefined'&&started&&BILDSCHUTZ.liste.some(e=>e.art==='Weiter')",240).catch(e=>out.fehler=e.message);
+await P(4000);await S.bild('g_neu');
+out.nach=await q("JSON.stringify([FZ.driving&&FZ.driving.id,Math.round(PL.x),Math.round(PL.z),BILDSCHUTZ.probe()])");
+// zweiter Verlust gleich danach: nicht noch einmal neu laden, sondern Knopf
+await q("window.__alt=2;renderer.getContext().getExtension('WEBGL_lose_context').loseContext()");await P(9000);
+out.schleife=await q("JSON.stringify([window.__alt,document.getElementById('bsHinweis').textContent])");await S.bild('g_knopf');
+return [out,S.pg.fehler()]

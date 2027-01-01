@@ -17,7 +17,7 @@ Was Treeline werden soll und was Vorrang hat, steht in `ZIEL.md`.
 - **Landkarte pflegen:** Wer eine Datei anlegt, löscht, umbenennt oder ihre Aufgabe ändert, aktualisiert die „Landkarte“ (unten) und die passende Datei in `doku/` im selben Commit.
 
 ## Spielstand und Konto
-- Spielstand: `js/save.js` mit `SAVE_V` (jetzt 13, Wind) und `SAVE_MIGR`. Neue Pflicht-Felder oder geänderte Bedeutung → `SAVE_V` erhöhen + Migration + `saveNormalize`. Ein Feld, das fehlen darf (`saveNormalize` kommt damit zurecht), braucht kein neues `SAVE_V`. Alte Stände (v1–v12) müssen immer vollständig ankommen; ein unlesbarer Stand wird gesichert (`saveKaputt`), nie gelöscht. Prüfen mit `node werkzeuge/browsertests/jahreszeiten/migration_v13.js js/save.js` (Nachfolger von v12; prüft auch volle v12-Stände Feld für Feld).
+- Spielstand: `js/save.js` mit `SAVE_V` (jetzt 14, Handy/Kleidung/Wildkameras) und `SAVE_MIGR`. Neue Pflicht-Felder oder geänderte Bedeutung → `SAVE_V` erhöhen + Migration + `saveNormalize`. Ein Feld, das fehlen darf (`saveNormalize` kommt damit zurecht), braucht kein neues `SAVE_V`. Alte Stände (v1–v13) müssen immer vollständig ankommen; ein unlesbarer Stand wird gesichert (`saveKaputt`), nie gelöscht. Prüfen mit `node werkzeuge/browsertests/einbau/migration_v14.js js/save.js` (Nachfolger von v13; prüft alte Stände aller Modi).
 - **Ein Konto, drei Modi** (`js/modusstand.js`): Revier, Freie Jagd und Story liegen in **einem** Konto-Stand. Oben liegt immer ein Insel-Modus, das Revier immer in `modusAblage.revier` (so reicht eine alte Fassung es unverändert durch). Zusammengeführt wird **je Modus** nach Änderungszeit `mt`; vor jedem Hochladen wird mit dem Server abgeglichen. Nie ohne Abgleich hochladen. Es speichert nur ein offener Tab (`treeline-tab`), weil sich die Modi Geräte-Schlüssel teilen; beim Abmelden auch die Insel-Schlüssel aus dem Revier heraus löschen (`DREI.geraetLeeren`). Prüfen mit `werkzeuge/browsertests/release_haasen/` (`konto.js b c d`, `zwei.js`, `angriffe.js`).
 - Alles, was bleiben soll (vor allem Spielfortschritt), gehört in den Spielstand, nie nur in einen Geräte-Schlüssel. Eigene `localStorage`-Schlüssel (`treeline-…`) sind nur für Einstellungen und Anzeige des Geräts erlaubt.
 
@@ -69,6 +69,7 @@ Stand 01.01.2027. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - player.js – Spielzustand, Ton, Schuss, Kamera – `PL yaw dayT report initAudio`
 - ui.js – HUD, Munition, Kompass, Hauptschleife `loop()` – `renderHud msg loop AMMO_MM`
 - hud2.js – Ladebild, neue HUD-Anordnung, Karte, Reisen – `HUD2 TRAVEL travel`
+- bildschutz.js – die 3D-Welt darf nie schwarz bleiben; lädt vor `grafikauto.js`. **Wer in ein Renderziel zeichnet, stellt es mit `try/finally` zurück; neu selbst gebackene Bilder gehören in `neuBacken`** – `BILDSCHUTZ`
 - steuerung.js – Einstellungen mit Reitern, Steuerung anpassen – `STEU`
 - desktop.js – Laptop: Tastatur und Maus – `PC pcLike pcOn`
 - schusswarm.js – wärmt Schweiß-Shader und -Texturen vor dem ersten Schuss auf (kein Ruckeln) – `SCHWARM`
@@ -82,7 +83,7 @@ Stand 01.01.2027. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - zielfernrohr.js / shopobj.js / shop3d.js / optik.js / magazine.js – Optik- und Waffenmodelle, Laden-Fenster, Magazine – `ZF SHOPOBJ SHOP3D OPTIK MAGZ`
 
 **js/ – Spielstand, Konto, Modi**
-- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **13**), `SAVE_MIGR SAVE saveCollect saveNormalize`
+- save.js – Spielstand lokal + Server, Migrationen – `SAVE_V` (jetzt **14**), `SAVE_MIGR SAVE saveCollect saveNormalize`
 - konto.js – Anmeldung Mail + Passwort (Supabase Auth) – `KONTO kontoRpc kontoAuth`
 - login.js – Anmelde-Fenster, Spielercode + PIN, „Was ist neu“ – `TL_NEWS TL_VERSION tlShow`
 - modi.js – Freie Jagd / Story, XP, Forschungsbaum – `TLMODUS TLPROG`
@@ -90,7 +91,7 @@ Stand 01.01.2027. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - tutorial.js – Tutorial beim ersten Ansitz – `TUT TUT_STEPS`
 
 **js/ – Welt, Insel, Zeit**
-- island.js – Insel, Lodge, Kanzeln, Wegpunkte, große Karte, Schlafen – `LODGE WP isleSetup openSleep sleepGo SLEEP_COST sleepZeiten`
+- island.js – Insel, Lodge, Kanzeln, Wegpunkte, große Karte (auch in anderen Fenstern), Schlafen – `LODGE WP isleSetup openSleep sleepGo SLEEP_COST sleepZeiten FARBKARTE`
 - islandforest.js – Bäume, Büsche, Gras auf der Insel (nur Sichtbares) – `ISF isfUpdate`
 - forest.js – Waldboden, Relief, Steine – `FOREST buildForestGround`
 - gras2.js – Gras-Büschel aus `models/gras2.bin` – `GRAS2`
@@ -102,7 +103,7 @@ Stand 01.01.2027. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - marken.js – Marken und Namen im Fernglas, Felder `marken`, `benannt` – `MARKE`
 - range.js – Schießstand (Revier, Scheibe, Einschießen) – `RG isStand`
 - schiessstand.js – freies Üben am Schießstand, Fuchs-Scheibe – `RANGE_FREE rfEnter`
-- vehicle.js – Quad, Carry, Truck – `FZT FZ fzMake`
+- vehicle.js – Quad, Carry, Truck, Fahrzeuglicht – `FZT FZ fzMake FZLICHT`
 - bauen.js – Holz, Hochsitze bauen – `BAU`
 - kirrung.js – Futter, Kirrungen, Salzlecke – `KIRRUNG`
 
@@ -141,6 +142,12 @@ Stand 01.01.2027. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - haltung/ (Wild liegt und hängt) `HALTUNG` · aufbrechen/ (Aufbrechen, Röntgen) `AUFBRUCH`
 - haus_basis.js `HAUSBASIS` (begehbare Gebäude) · insel_haus.js `INSELHAUS` · schneefrei.js `SCHNEEFREI`
 - monate.js `MONATE` · spurenalter.js `SPURALTER` · praeparieren.js `PRAEPARATE` · sitznamen.js `SITZNAME` (Sitznamen nur als Text einsetzen, nie als HTML)
+
+**js/ – Handy, Kleidung, Kreis-Knöpfe, Wildkameras** (alle Modi; Einzelheiten: `doku/module.md`)
+- kreise.js (runde Knöpfe) `KREIS` · locken.js (Lockrufe) `LOCKEN` · wetter.js (eine Quelle für Wetter) `WETTER` · bestellung.js `BESTELL`
+- handy_start.js (immer geladen) + handy/ (`handy.js`, `geraet.js`, `karte.js`, `app_feld.js`, `app_foto.js`, `app_info.js`, `quellen.js`, `zeichen.js`, `handy.css`; erst bei Bedarf) `HANDY`
+- kleidung.js (Kleiderschrank) `KLEIDUNG` + figur/ (`figur.js`, `bewegen.js`, `stoff.js`, `werte.js`) und `models/figur/`, erst bei Bedarf (`FIGUR*`)
+- wildkamera.js (Wildkameras) `WKAM`
 
 **js/revier/ – Revier Haasenbrück** (dritter Modus, `?revier=1`; Einzelheiten: `doku/revier.md`) – globaler Name `REVIER`
 - start, preise, daten, sitze, modelle, frucht, welt, ferne, grafik, flur, spiel, moor, karte, schilf, haus, handel, kasse, bauholz, parkplatz, lodge, praep, modus (`revier_*.js`, `start.js`) und `gebaeude.js` (`GEBAEUDE`)
