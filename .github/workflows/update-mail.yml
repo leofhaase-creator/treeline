@@ -1,0 +1,32 @@
+# Update-Mails verschicken. Von Hand: GitHub → Actions → „Update-Mail“ → Run workflow. Anleitung: supabase/ANLEITUNG_MAILS.md
+name: Update-Mail
+on:
+  workflow_dispatch:
+    inputs:
+      an:
+        description: 'An wen?'
+        type: choice
+        required: true
+        default: 'Testmail nur an mich'
+        options:
+          - 'Testmail nur an mich'
+          - 'An alle'
+permissions:
+  contents: read
+concurrency:
+  group: update-mail
+  cancel-in-progress: false
+jobs:
+  senden:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Senden
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          MAIL_ADRESSE: ${{ secrets.MAIL_ADRESSE }}
+          AN: ${{ inputs.an }}
+        run: python3 werkzeuge/mails/versand.py

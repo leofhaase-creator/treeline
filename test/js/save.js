@@ -12,11 +12,13 @@
 //   v10 = Jahreszeiten 12/2026: + monat (1–12), jahr (ab 1), wild (fester Wildbestand, wildbestand.js) – alte Stände starten im September, Jahr 1, mit neuem Startbestand
 //   v11 = Sterne & Marken 12/2026: + marken (Marken im Fernglas: {n: nächste Nummer, l: [[id, seed, nr, name, kk, t, m0, s0, erlegt, g], …]}, marken.js) – alte Stände starten ohne Marken
 //   v12 = Benannte Stücke 12/2026 (Testordner): + benannt ([[id, code, geburt, staerke, mutter, seed, jungtiere, letzterWurf, nr, name], …]: lebende benannte Stücke mit ganzer Bestandszeile, marken.js) – alte Stände starten ohne benannte Stücke
+//   v13 = Revier Haasenbrück und Wind 12/2026: + wind (Wind je Modus, wind.js), modusAblage.revier (Revier-Stand, modusstand.js), praeparate, sitznamen
+//   v14 = Handy, Kleidung, Wildkameras 12/2026: + wetter (Wind/Wetter-Plan für diesen und nächsten Monat, wetter.js), kleidung (kleidung.js), wkam (aufgehängte Wildkameras: nur Ort, Richtung, Name; wildkamera.js), bestell (Bestellungen und Paletten, bestellung.js), handy (Meldungen, Anrufe, Foto-Aufgaben)
 //   v7 = Fahrzeuge 09.12.2026: Carry + Truck (ausruestung.vehicles 'carry'/'truck'); Ladung gehört einem Fahrzeug: wildkammer.items[].fz und kirrung.ql[].fz ('quad'|'carry'|'truck', alte Ladung = 'quad')
 // Gespeichert wird immer lokal ('treeline-save:<CODE>') und, wenn angemeldet, auf dem Server. Neuester Stand (t) gewinnt.
 // Die alten Einzel-Schlüssel bleiben bestehen, weil Spiel und Waffenladen (shop.html) sie weiter lesen und schreiben.
 
-const SAVE_V=12;
+const SAVE_V=14;
 // Server: Supabase. Nur der Publishable key gehört hierher – niemals der Secret key.
 // Zum Testen: ?server=http://localhost:8787 (lokaler Ersatz-Server, nur localhost) oder ?server=aus (ohne Server).
 const TL_SERVER=(()=>{const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
@@ -136,8 +138,29 @@ const SAVE_MIGR={
   11:o=>{const n=Object.assign({},o,{v:12});if(!('benannt' in n))n.benannt=null;
     if(n.modusAblage&&typeof n.modusAblage==='object'&&!Array.isArray(n.modusAblage)){n.modusAblage=Object.assign({},n.modusAblage);
       for(const k of Object.keys(n.modusAblage)){const x=n.modusAblage[k];if(x&&typeof x==='object'&&!Array.isArray(x)&&!('benannt' in x))n.modusAblage[k]=Object.assign({},x,{benannt:null})}}
-    return n}
+    return n},
+  // v13 (Revier und Wind 12/2026): neues Feld wind (null = neuer Wind beim Start). Nur dazu, nichts wird verändert; mehrfaches Ausführen ist harmlos.
+  12:o=>{const n=Object.assign({},o,{v:13});if(!('wind' in n))n.wind=null;
+    if(n.modusAblage&&typeof n.modusAblage==='object'&&!Array.isArray(n.modusAblage)){n.modusAblage=Object.assign({},n.modusAblage);
+      for(const k of Object.keys(n.modusAblage)){const x=n.modusAblage[k];if(x&&typeof x==='object'&&!Array.isArray(x)&&!('wind' in x))n.modusAblage[k]=Object.assign({},x,{wind:null})}}
+    return n},
+  // v14 (Handy, Kleidung, Wildkameras 12/2026): neue Felder, alle leer (= Standard). Nur dazu, nichts wird verändert.
+  13:o=>{const n=Object.assign({},o,{v:14}),dazu=x=>{const r=Object.assign({},x);for(const f of SAVE_F14)if(!(f in r))r[f]=null;return r},m=dazu(n);
+    if(m.modusAblage&&typeof m.modusAblage==='object'&&!Array.isArray(m.modusAblage)){m.modusAblage=Object.assign({},m.modusAblage);
+      for(const k of Object.keys(m.modusAblage)){const x=m.modusAblage[k];if(x&&typeof x==='object'&&!Array.isArray(x))m.modusAblage[k]=dazu(x)}}
+    return m}
 };
+const SAVE_F14=['wetter','kleidung','wkam','bestell','handy'];
+// v14-Felder prüfen: nur Kaputtes wegwerfen, Zahlen und Texte begrenzen
+function save14(s){
+  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),zahl=x=>typeof x==='number'&&isFinite(x),txt=(x,n)=>typeof x==='string'?x.slice(0,n):'';
+  const w=s.wetter;s.wetter=obj(w)&&zahl(w.m)&&Array.isArray(w.p)&&w.p.length===2&&w.p.every(p=>obj(p)&&['h','v','t','n','nebel','schnee'].every(k=>zahl(p[k])))?w:null;
+  s.kleidung=obj(s.kleidung)?s.kleidung:null;
+  s.wkam=Array.isArray(s.wkam)?s.wkam.filter(k=>obj(k)&&zahl(k.id)&&['x','z','r'].every(f=>zahl(k[f]))).slice(0,6).map(k=>Object.assign({},k,{name:txt(k.name,24)})):null;
+  const b=s.bestell;s.bestell=obj(b)&&Array.isArray(b.l)?Object.assign({},b,{n:zahl(b.n)?b.n:1,l:b.l.filter(e=>obj(e)&&zahl(e.id)&&zahl(e.due)&&zahl(e.x)&&zahl(e.z)&&obj(e.w)).slice(-20)}):null;
+  s.handy=obj(s.handy)?s.handy:null}
+// Wind (v13): nur ein vollständiger Zahlen-Satz bleibt, sonst null (wind.js würfelt dann neu)
+function saveWind(w){return w&&typeof w==='object'&&['t','h','c','z','r','v','vz'].every(k=>typeof w[k]==='number'&&isFinite(w[k]))?w:null}
 function saveFromLegacy(){const keys={};for(const k of SAVE_LEGACY){const v=ls.get(k);if(v!=null)keys[k]=v}return {v:1,t:0,keys}}
 function saveHasLegacy(){const sh=ls.json('ansitz-shop1');return !!(sh&&(sh.money!==3000||(sh.weapons||[]).length>1||(sh.glasses||[]).length>1))||!!(ls.json('treeline-wp')||{list:[]}).list.length}
 function saveMigrate(o){
@@ -213,7 +236,11 @@ function saveNormalize(s){
   if(!s.wild||typeof s.wild!=='object'||Array.isArray(s.wild)||!Array.isArray(s.wild.l))s.wild=null;
   s.marken=saveMarken(s.marken);
   s.benannt=saveBenannt(s.benannt);
+  s.wind=saveWind(s.wind);
+  save14(s);
   if(s.sicherung!=null&&!Array.isArray(s.sicherung))s.sicherung=[s.sicherung];
+  if('praeparate' in s){if(Array.isArray(s.praeparate))s.praeparate=s.praeparate.filter(p=>p&&typeof p==='object'&&p.id&&p.kk);else delete s.praeparate}
+  if('sitznamen' in s&&(!s.sitznamen||typeof s.sitznamen!=='object'||Array.isArray(s.sitznamen)))delete s.sitznamen;
   s.t=num(s.t,0);return s;
 }
 
@@ -262,7 +289,7 @@ function saveNow(why,force){
   let s;try{s=saveCollect()}catch(e){console.warn('Spielstand sammeln:',e&&e.message);return false}
   const body=saveBody(s);
   if(body===SAVE.lastBody&&!force&&!SAVE.pending)return false;
-  if(body!==SAVE.lastBody||!SAVE.cur){s.t=Math.max(Date.now(),((SAVE.cur&&SAVE.cur.t)||0)+1);SAVE.cur=s;SAVE.lastBody=body}
+  if(body!==SAVE.lastBody||!SAVE.cur){s.t=Math.max(Date.now(),((SAVE.cur&&SAVE.cur.t)||0)+1);s.mk=s.t;SAVE.cur=s;SAVE.lastBody=body}
   if(!SAVE.code)return true;   // ohne Code: die alten Einzel-Schlüssel reichen
   ls.set(saveKey(SAVE.code),JSON.stringify(SAVE.cur));SAVE.lastLocal=Date.now();
   if(body!==saveBody(SAVE.serverCopy||{}))SAVE.pending=true;

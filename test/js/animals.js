@@ -364,7 +364,7 @@ function senseUpdate(dt){
     if(['down','flee','deathrun','alert'].includes(a.state)){continue}
     const dx=e.x-a.g.position.x,dz=e.z-a.g.position.z,d=Math.hypot(dx,dz);
     if(d>260){a.aware=Math.max(0,a.aware-dt*.1);continue}
-    const seat=e.seat,hear=(8+PL.noise*80)*(seat?.5:1)*(.55+.45*nf),see=(PL.crouch?30:66)*(PL.moving?1.3:.5)*nf*(seat?.3:1)*(PL.prone?.6:1)*(typeof lampSee==='function'?lampSee(a):1);
+    const seat=e.seat,kl=typeof KLEIDUNG!=='undefined'?KLEIDUNG:null,hear=(kl?kl.leiseF():1)*(8+PL.noise*80)*(seat?.5:1)*(.55+.45*nf),see=(kl?kl.tarnF():1)*(PL.crouch?30:66)*(PL.moving?1.3:.5)*nf*(seat?.3:1)*(PL.prone?.6:1)*(typeof lampSee==='function'?lampSee(a):1);
     const fwd=Math.atan2(dx,dz)-a.g.rotation.y,inView=Math.cos(fwd)>-.35;
     let inc=0;
     if(d<hear)inc+=(1-d/hear)*1.3;
@@ -385,7 +385,7 @@ function updateAnimals(dt){
     if(MP.mode==='pirsch'&&!a.wounded&&a.state!=='down'&&Math.hypot(g.position.x-PL.x,g.position.z-PL.z)>440){a.removed=true;scene.remove(g);animals.splice(i,1);continue}
     animateDetails(a,dt);
     if(a.state==='down'){
-      if(a.haltung)continue;   // natürliche Haltung (HALTUNG, nur Testordner): Umfallen und Liegen rechnet haltung.js
+      if(a.haltung)continue;   // natürliche Haltung (HALTUNG): Umfallen und Liegen rechnet haltung.js
       a.v*=Math.pow(.02,dt);g.position.x+=Math.sin(g.rotation.y)*a.v*dt;g.position.z+=Math.cos(g.rotation.y)*a.v*dt;
       const fy=heightAt(g.position.x,g.position.z);
       if(a.fall<1){

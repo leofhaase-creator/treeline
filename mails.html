@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Treeline – Update-Mails</title>
+<link rel="icon" href="img/icon.png">
+<style>
+body{margin:0;min-height:100vh;background:#0b0907 url(img/load.jpg) center/cover fixed;color:#fff6ea;font:17px/1.5 -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+main{box-sizing:border-box;width:min(460px,calc(100% - 32px));background:rgba(20,16,12,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,246,234,.18);border-radius:18px;padding:24px;text-align:center}
+[hidden]{display:none!important}
+h1{font-size:25px;margin:0 0 8px}
+button,a.knopf{display:block;box-sizing:border-box;width:100%;margin-top:16px;min-height:52px;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.42);background:rgba(200,70,31,.65);color:#fff6ea;font:600 19px -apple-system,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.5}
+a.knopf{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.3)}
+p a{color:#ffb35c}p.klein{font-size:14px;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+<h1 id="t">Update-Mails</h1>
+<p id="p">Dieser Link ist nicht vollständig. Bitte den Knopf in der Mail noch einmal antippen.</p>
+<button id="b" hidden></button>
+<a class="knopf" id="s" href="./">Zum Spiel</a>
+<p class="klein"><a href="datenschutz.html#impressum">Impressum und Datenschutz</a></p>
+</main>
+<script>
+(()=>{'use strict';
+const d={url:'https://otevvtoyhiijadpjmzbh.supabase.co',key:'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'};
+const q=new URLSearchParams(location.search),sv=q.get('server');
+if(sv&&/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(sv))d.url=sv.replace(/\/$/,'');   // nur zum Testen
+const $=id=>document.getElementById(id),zeige=(t,p)=>{$('t').textContent=t;$('p').textContent=p;$('b').hidden=true};
+const art=q.has('bestaetigen')?'bestaetigen':q.has('abmelden')?'abmelden':'';if(!art)return;
+const token=q.get(art);
+if(token==='test')return zeige('Testmail','Das war eine Testmail. Hier gibt es nichts abzumelden.');
+const A=art==='bestaetigen'?{t:'Update-Mails bestätigen',p:'Tippe auf den Knopf, dann bekommst du Mails bei großen Updates.',b:'Ja, bestätigen',ok:['Bestätigt!','Du bekommst jetzt Mails bei großen Updates.']}
+  :{t:'Update-Mails abbestellen',p:'Tippe auf den Knopf, dann bekommst du keine Update-Mails mehr.',b:'Jetzt abmelden',ok:['Abgemeldet','Du bekommst keine Update-Mails mehr. Dein Konto und dein Spielstand bleiben.']};
+zeige(A.t,A.p);const b=$('b');b.textContent=A.b;b.hidden=false;
+// erst beim Antippen: Mail-Programme öffnen Links manchmal von selbst
+b.onclick=async()=>{b.disabled=true;
+  try{
+    const r=await fetch(d.url+'/rest/v1/rpc/treeline_mail_'+art,{method:'POST',headers:{'apikey':d.key,'Content-Type':'application/json'},body:JSON.stringify({p_token:token})});
+    if(!r.ok)throw new Error(r.status);const j=await r.json();
+    if(j.ok)return zeige(A.ok[0],A.ok[1]);
+    zeige('Link ungültig',art==='bestaetigen'?'Der Link ist abgelaufen oder gilt nicht mehr. Im Spiel unter Einstellungen → Spielstand die Mails aus- und wieder einschalten, dann kommt eine neue Mail.':'Diesen Link kennen wir nicht. Im Spiel kannst du die Mails unter Einstellungen → Spielstand abschalten.');
+  }catch(e){b.disabled=false;$('p').textContent='Das hat nicht geklappt. Bitte mit Internet noch einmal antippen.'}
+};
+})();
+</script>
+</body>
+</html>

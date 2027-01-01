@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e121e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<title>Leopold OS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230e121e'/%3E%3Cg fill='none' stroke='%23e9e6df' stroke-width='1.4'%3E%3Cellipse cx='12' cy='13' rx='9' ry='4.5'/%3E%3Cpath d='M12 13V5'/%3E%3C/g%3E%3Ccircle cx='12' cy='5' r='2' fill='%23d9a0a6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body class="warm">
+<div id="hintergrund" aria-hidden="true"><div></div><div></div></div>
+
+<div id="fenster">
+  <nav id="seite" aria-label="Bereiche">
+    <div class="marke"></div>
+    <div id="menue"></div>
+    <div class="auslastung"></div>
+  </nav>
+
+  <main id="inhalt">
+    <section id="projekte" aria-label="Projekte"></section>
+
+    <div id="leiste">
+      <div class="umschalter" id="umschalter" role="tablist">
+        <button data-ansicht="gedaechtnis">Gedächtnis</button>
+        <button data-ansicht="orbit">Orbit</button>
+        <button data-ansicht="tafel">Tafel</button>
+      </div>
+      <label class="suche"><span data-symbol="suche"></span><input id="suchfeld" type="search" placeholder="Namen, Themen und Dateien suchen" autocomplete="off" enterkeyhint="search"></label>
+      <div id="zahlen"></div>
+    </div>
+
+    <div id="buehne">
+      <section class="ansicht" id="v-gedaechtnis">
+        <canvas id="scheibe" aria-label="Gedächtniskarte"></canvas>
+        <div id="schilder"></div>
+        <button id="kern"><span>Frag mich</span></button>
+        <div id="liste" hidden></div>
+        <div class="umschalter klein" id="darstellung"><button data-d="karte" class="an">Karte</button><button data-d="liste">Liste</button></div>
+        <div id="treffer" hidden></div>
+        <div id="steuerleiste">
+          <button id="b-uebersicht" class="pille" aria-label="Übersicht" data-symbol="uebersicht"><span>Übersicht</span></button>
+          <div class="pille gruppe"><button id="b-zurueck" aria-label="Vorige Insel" data-symbol="links"></button><span id="inselname">Alle Inseln</span><button id="b-vor" aria-label="Nächste Insel" data-symbol="rechts"></button></div>
+          <div class="pille" id="zoom">100 %</div>
+        </div>
+        <aside id="karte" hidden></aside>
+      </section>
+      <section class="ansicht" id="v-orbit" hidden></section>
+      <section class="ansicht" id="v-tafel" hidden></section>
+      <section class="ansicht seiteninhalt" id="v-aufgaben" hidden></section>
+      <section class="ansicht seiteninhalt" id="v-ideen" hidden></section>
+      <section class="ansicht seiteninhalt" id="v-einstellungen" hidden></section>
+      <form id="frage" hidden>
+        <label for="fragefeld">Suche in Beispieldaten</label>
+        <div><input id="fragefeld" type="text" placeholder="Wonach suchst du?" autocomplete="off" enterkeyhint="search"><button class="pille an" type="submit">Suchen</button><button class="pille" type="button" id="frage-zu" aria-label="Schließen" data-symbol="zu"></button></div>
+        <p id="antwort" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+</div>
+<noscript>Diese Seite braucht JavaScript.</noscript>
+<script type="module" src="js/haupt.js"></script>
+</body>
+</html>

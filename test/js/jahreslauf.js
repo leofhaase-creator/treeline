@@ -153,10 +153,10 @@ function fallBau(){if(FALL||typeof scene==='undefined')return FALL;const N=1400,
     fragmentShader:'uniform float uOp;varying float vA;void main(){vec2 c=gl_PointCoord-.5;float r=dot(c,c);if(r>.25)discard;gl_FragColor=vec4(.95,.96,1.,uOp*vA*(1.-r*3.));}'});
   FALL=new THREE.Points(g,m);FALL.frustumCulled=false;FALL.renderOrder=5;FALL.visible=false;scene.add(FALL);return FALL}
 // An manchen Wintertagen schneit es (fest je Monat und Jahr, etwa jeder zweite Wintertag, eher morgens und nachts)
-function schneitHeute(){if(![12,1,2].includes(S.monat))return false;const h=Math.sin((S.jahr*12+S.monat)*12.9898)*43758.5453;return h-Math.floor(h)<.55}
+function schneitHeute(){if(typeof WETTER!=='undefined')return WETTER.schneit();if(![12,1,2].includes(S.monat))return false;const h=Math.sin((S.jahr*12+S.monat)*12.9898)*43758.5453;return h-Math.floor(h)<.55}
 function fallTick(dt){
   const an=typeof tdOn==='function'&&tdOn()&&schneitHeute()&&!(typeof LODGE!=='undefined'&&LODGE.in);
-  const t=typeof TD!=='undefined'?TD.min:0,stark=an?.55+.45*Math.sin(t/1440*Math.PI*4+S.monat):0;
+  const t=typeof TD!=='undefined'?TD.min:0,stark=an?(typeof WETTER!=='undefined'&&WETTER.test&&WETTER.test.schnee?1:.55+.45*Math.sin(t/1440*Math.PI*4+S.monat)):0;
   if(!an&&!FALL)return;fallBau();const U2=FALL.material.uniforms;U2.uOp.value+=(stark-U2.uOp.value)*Math.min(1,dt*.5);
   FALL.visible=U2.uOp.value>.02;if(!FALL.visible)return;U2.uT.value+=dt;U2.uC.value.copy(cam.position);
   U2.uPx.value=typeof renderer!=='undefined'?renderer.getPixelRatio():1}

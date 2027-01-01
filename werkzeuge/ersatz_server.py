@@ -25,7 +25,19 @@ SIG = {  # Funktion → Parameter (Name, Typ), wie im SQL
     'treeline_uebernehmen': [('p_code', 'text'), ('p_pin', 'text')],
     'treeline_konto_einstellungen': [('p_update_mails', 'boolean')],
     'treeline_konto_loeschen': [],
+    # Update-Mails (supabase/treeline_mails.sql)
+    'treeline_mail_status': [],
+    'treeline_mail_antwort': [('p_ja', 'boolean')],
+    'treeline_mail_bestaetigen': [('p_token', 'text')],
+    'treeline_mail_abmelden': [('p_token', 'text')],
+    'treeline_mail_offen': [('p_version', 'text'), ('p_limit', 'int')],
+    'treeline_mail_holen': [('p_version', 'text'), ('p_user', 'uuid')],
+    'treeline_mail_ergebnis': [('p_version', 'text'), ('p_user', 'uuid'), ('p_gesendet', 'boolean')],
+    'treeline_mail_test_ok': [('p_version', 'text')],
+    'treeline_mail_test_token': [('p_email', 'text')],
 }
+DIENST = 'sb_secret_test'   # Ersatz für den geheimen Schlüssel (Rolle service_role)
+BREVO = {'status': 201, 'mails': []}   # Brevo-Attrappe: POST /v3/smtp/email, Antwort-Code über POST /test/brevo
 USERS = {}      # email -> {id, pw, confirmed, data}
 TOKENS = {}     # access token -> (uid, ablauf)
 REFRESH = {}    # refresh token -> uid
@@ -127,7 +139,7 @@ ARGS = None
 LOG = []
 
 
-def call(fn, body, uid=None):
+def call(fn, body, uid=None, dienst=False):
     if fn not in SIG:
         # wie PostgREST: unbekannte/gesperrte Funktion
         return 404, {'code': 'PGRST202', 'message': 'Could not find the function public.%s' % fn}
@@ -143,7 +155,7 @@ def call(fn, body, uid=None):
             parts.append("%s := nullif(j->'%s','null'::jsonb)" % (name, name))
         else:
             parts.append("%s := (j->>'%s')::%s" % (name, name, typ))
-    role = "set role anon;"
+    role = "set role service_role;" if dienst else "set role anon;"
     if uid:
         role = "select set_config('request.jwt.claim.sub','%s',false); set role authenticated;" % uid
     sql = role + " with a as (select $%s$%s$%s$::jsonb j) select public.%s(%s)::text from a" % (tag, raw, tag, fn, ', '.join(parts))
@@ -166,6 +178,8 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith('/test/mails'):
             return self.out(200, MAILS)
+        if self.path.startswith('/test/brevo'):
+            return self.out(200, BREVO['mails'])
         if self.path.startswith('/test/log'):
             return self.out(200, LOG[-50:])
         return self.handle_auth('GET')
@@ -199,9 +213,16 @@ class H(BaseHTTPRequestHandler):
             return self.handle_auth('POST')
         n = int(self.headers.get('Content-Length') or 0)
         data = self.rfile.read(n) if n else b'{}'
+        if self.path == '/test/brevo':
+            BREVO.update(json.loads(data)); return self.out(200, {})
+        if self.path == '/v3/smtp/email':
+            if 200 <= BREVO['status'] < 300:
+                BREVO['mails'].append(json.loads(data))
+            return self.out(BREVO['status'], {'messageId': 'test'})
         if not self.path.startswith('/rest/v1/rpc/'):
             return self.out(404, {'message': 'nicht gefunden'})
-        if self.headers.get('apikey') != ARGS.key:
+        dienst = self.headers.get('apikey') == DIENST
+        if not dienst and self.headers.get('apikey') != ARGS.key:
             return self.out(401, {'message': 'Invalid API key'})
         fn = self.path.split('/rest/v1/rpc/')[1].split('?')[0]
         try:
@@ -214,7 +235,7 @@ class H(BaseHTTPRequestHandler):
                 uid = TOKENS[b][0]
             else:
                 return self.out(401, {'code': 'PGRST303', 'message': 'JWT expired'})
-        st, res = call(fn, body, uid)
+        st, res = call(fn, body, uid, dienst)
         LOG.append((fn, st, {k: v for k, v in body.items() if k != 'p_spielstand'}))
         self.out(st, res)
 

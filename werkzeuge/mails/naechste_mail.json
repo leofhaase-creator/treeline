@@ -1,0 +1,16 @@
+{
+  "hinweis": "Texte der nächsten Update-Mail. v muss genau wie v im neuesten TL_NEWS-Eintrag (js/login.js) sein, sonst bleibt „An alle“ gesperrt. Die Testmail geht schon vorher.",
+  "v": "2027-01-02",
+  "betreff": "Das musst du sehen: Das neue Treeline-Update ist da",
+  "vorschau": "Handy, Wildkameras, neue Kleidung. Dein Revier wartet.",
+  "titel": "Das musst du sehen!",
+  "einstieg": "Das neue Update ist da, und draußen hat sich einiges getan. Zieh dich um, häng deine erste Wildkamera auf und schau, wer nachts an deinem Sitz vorbeizieht.",
+  "hoehepunkte": [
+    ["Dein Handy im Revier", "Windkarte, Wetter und Jagdzeiten immer dabei. Du kannst fotografieren, den Förster anrufen und dir Ware liefern lassen."],
+    ["Wildkameras", "Häng sie an den Wechsel und sieh auf den Bildern, welches Wild aus deinem Bestand dort unterwegs war."],
+    ["Neue Kleidung", "Such dir im Kleiderschrank aus, was du trägst. Gute Tarnung und leiser Stoff helfen dir beim Ansitz."]
+  ],
+  "ausserdem": ["Lockrufe für Reh, Rotwild, Damwild und Fuchs", "Jeder Monat hat sein eigenes Wetter mit Nebel, Kälte und Schnee", "Scheinwerfer gehen im Dunkeln von selbst an"],
+  "schluss": "Dein Spielstand ist noch da. Einfach weiterspielen.",
+  "knopf": "Jetzt ins Revier"
+}

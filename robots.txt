@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /test/
+Disallow: /werkzeuge/
+Disallow: /berichte/
+Disallow: /lab.html
+Disallow: /netz.html
+
+Sitemap: https://treeline-jagd.de/sitemap.xml

@@ -58,6 +58,7 @@ const TLPROG=(()=>{
     {id:'o_z2515',ast:'optik',col:6,lv:10,fp:2,req:['o_z212'],name:'Glas 2,5–15×56',text:'Großes Objektiv für den Abendansitz.',dinge:{glasses:['z2515']}},
     // Ausrüstung
     {id:'lampe',ast:'ausr',col:7,lv:2,fp:1,name:'Taschenlampe',text:'Für die Nachsuche im Dunkeln.',dinge:{extras:['lampe']}},
+    {id:'wildkamera',ast:'ausr',col:7,lv:3,fp:1,name:'Wildkamera',text:'Hängt am Baum und fotografiert das Wild.',dinge:{extras:['wildkamera']}},
     {id:'zweitwaffe',ast:'ausr',col:7,lv:7,fp:2,name:'Zweitwaffe',text:'Eine zweite Büchse mitnehmen und im Spiel wechseln.'},
     // Fahrzeuge
     {id:'quad',ast:'fahrz',col:8,lv:15,fp:4,name:'Quad',text:'Schnell zwischen Lodge und Kanzeln – aber laut.',dinge:{vehicles:['quad']}},
@@ -232,9 +233,10 @@ async function TLMODUS_wechsel(m){
   const alt=TLMODUS.modus||'frei';
   const cur=saveCollect();cur.t=Date.now();
   const park=JSON.parse(JSON.stringify(cur));delete park.modusAblage;
+  if(park.mt)park.t=park.mk=park.mt;   // Zeit, zu der dieser Modus zuletzt gespielt wurde (modusstand.js)
   const ablage=Object.assign({},TLMODUS.ablage||{});ablage[alt]=park;
   const ziel=ablage[m]?JSON.parse(JSON.stringify(ablage[m])):TLMODUS_neuerStand(m);delete ablage[m];
-  ziel.spielmodus=m;ziel.modusAblage=ablage;ziel.t=Math.max(Date.now(),(cur.t||0)+1);
+  ziel.spielmodus=m;ziel.modusAblage=ablage;ziel.t=Math.max(Date.now(),(cur.t||0)+1);ziel.mk=ziel.t;
   TLMODUS.wechselt=true;SAVE.gateDone=false;   // ab jetzt nichts mehr aus dem laufenden Spiel speichern
   saveApply(ziel);   // Ausrüstung, Geld, Einstellungen, Wegpunkte … in den Browser
   if(SAVE.code){

@@ -6,7 +6,7 @@
 // Neue Wildarten (Schlüssel): damhirsch, damtier, damschmaltier, damkalb. Einziger neuer globaler Name: DAMSPIEL.
 // Spielstand: keine neuen Felder im Spielstand selbst; Wildkammer-Einträge tragen optional „dam“ ({tier,seed,fell}).
 const DAMSPIEL=(()=>{
-const BASIS=typeof window!=='undefined'&&window.TL_TESTORDNER?'test/':'';
+const BASIS=typeof window!=='undefined'&&window.TL_BASIS||'';
 const ARTEN=['damhirsch','damtier','damschmaltier','damkalb'];
 const istDam=kk=>ARTEN.includes(kk);
 // ---------- Wildarten ----------

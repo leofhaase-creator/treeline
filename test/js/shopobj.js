@@ -17,7 +17,11 @@ const SHOPOBJ=(()=>{
   // Kopie mit eigener Farbe (z. B. 12×50 grünlich)
   function model(id){const d=DEF[id],src=d&&files[d.f];return src&&src.then?src.then(s=>{if(!s)return null;const g=s.clone(true);
     if(d.tint)g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color=new THREE.Color(d.tint)}});return g}):Promise.resolve(null)}
-  function init(){if(R)return;R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);if(THREE.sRGBEncoding)R.outputEncoding=THREE.sRGBEncoding;
+  // Ein einziger Grafik-Kontext für den ganzen Laden (Vorschaubilder, Bühne, Optik) – beim Schließen ganz freigeben
+  let G1=null;
+  function gl(){if(!G1){G1=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});if(THREE.sRGBEncoding)G1.outputEncoding=THREE.sRGBEncoding}return G1}
+  function frei(){if(!G1)return;G1.dispose();G1.forceContextLoss&&G1.forceContextLoss();G1.domElement.remove();G1=null;R=null}
+  function init(){R=gl();R.setPixelRatio(1);R.domElement.removeAttribute('style');if(scene)return;
     scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xfff4e6,0x3a342e,1.0));const k=new THREE.DirectionalLight(0xffffff,1.3);k.position.set(1.5,2,2.2);scene.add(k);
     const r=new THREE.DirectionalLight(0xbfd6ff,.6);r.position.set(-2,1,-1.5);scene.add(r);cam=new THREE.PerspectiveCamera(28,1,.001,100)}
   // Kamera so weit zurück, dass alle 8 Ecken der Box sicher im Bild liegen (pad = genutzter Anteil der Bildbreite/-höhe)
@@ -47,5 +51,5 @@ const SHOPOBJ=(()=>{
   const ready={};function suppGet(id){const d=DEF[id];if(!ok||!d||!d.sup)return null;if(!ready[d.f]){load(id).then(sc=>{ready[d.f]=sc||0});return null}return ready[d.f]||null}
   function suppBuild(id,L,dia){const src=suppGet(id);if(!src)return null;const g=src.clone(true),bb=new THREE.Box3().setFromObject(g),s=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());
     const p=new THREE.Group();g.position.sub(c);const k=new THREE.Group();k.add(g);k.scale.set(dia/s.x,dia/s.y,L/s.z);k.position.z=-L/2;p.add(k);return p}
-  return {ok,DEF,load,model,fitCam,snapshot,snapObj,imgInto,picInto,suppGet,suppBuild,has:id=>ok&&!!DEF[id]};
+  return {ok,gl,frei,DEF,load,model,fitCam,snapshot,snapObj,imgInto,picInto,suppGet,suppBuild,has:id=>ok&&!!DEF[id]};
 })();
