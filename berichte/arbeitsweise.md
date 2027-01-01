@@ -44,7 +44,7 @@ Spielcode, Modelle und Spielstände sind nicht geändert. Neue Spielstand-Felder
 - Seite `tafel/` (`index.html`, `sw.js` für ohne Internet), Daten `tafel.json` auf dem Branch `tafel`. Das Repo ist öffentlich, es braucht keinen Schlüssel.
 - Karten eintragen: `python3 werkzeuge/tafel.py` (holt neu, ändert eine Karte, nie Force).
 - Neue Stände erscheinen ohne Änderung an `main`, mit möglicher Verzögerung von bis zu etwa 10 Minuten (5 Minuten Zwischenspeicher bei GitHub plus 5-Minuten-Takt; gemessen beim frischen Öffnen: eine Änderung war nach gut 1 Minute da).
-- Der feste Link geht erst **nach dem Merge von PR 2**.
+- PR 58 (nur `tafel/`) wurde am 01.01.2027 auf Leopolds Wunsch gemergt (`main` = `8607fc6`); der feste Link ist online und im Testbrowser geprüft.
 
 ## Prüfen
 Getrennter Prüfer für die Tafel (iPad quer 1180×664 mit Touch, Handy 390×844, PC, leere Spalte, lange Titel, Ladefehler, Änderung an `tafel.json`):
@@ -95,7 +95,7 @@ werkzeuge/testupdate.sh
 - Neue Sitzungen, die auf `main` starten, sehen die neuen Regeln erst nach dem nächsten Release.
 - Der Skill `treeline-neben-chat` (nicht im Repo) beschreibt ein direktes Mergen nach `entwicklung` für den Testordner. Das widerspricht `CLAUDE.md`; dort anpassen.
 - Karten mit „Eintrag unsicher – bitte prüfen“ sind aus Berichten abgeleitet.
-- Nicht geprüft: echtes iPad/Safari; die Seite auf GitHub Pages (erst nach PR 2).
+- Nicht geprüft: echtes iPad/Safari; die Seite auf GitHub Pages auf einem echten Gerät.
 
 ## Vorschlag „Was ist neu“
 Keiner: Für Spieler ändert sich nichts.
