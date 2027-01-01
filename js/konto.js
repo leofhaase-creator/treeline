@@ -80,6 +80,16 @@ const kontoMailOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
 .tlSmall{font-size:13px!important;opacity:.7!important}.tlSmall a,.tlChk a{color:#ffd9a8}
 #svKonto{display:flex;align-items:center;gap:10px;margin:6px 0 4px;font-size:15px}#svKonto input{width:20px;height:20px;accent-color:#c8461f}
 #svBox .svDs{display:inline-block;margin-top:6px;font-size:14px;color:#ffd9a8;opacity:.85}
+#kUmzug{margin:6px 0 10px;padding:14px;text-align:center;border:2px solid rgba(255,217,168,.75);background:rgba(200,70,31,.22)}
+#kUmzug h2{font-size:30px;line-height:1.1;color:#ffd9a8}#kUmzug h2 span{white-space:nowrap;color:#fff}
+#kUmzug p{font-size:17px;opacity:.95}
+#kKopie{display:block;width:100%;min-height:56px;margin-top:10px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:rgba(200,70,31,.75);color:#fff6ea;font:600 21px 'Barlow Condensed',sans-serif;cursor:pointer}
+#kLink:not(:empty){margin-top:8px;font:600 19px ui-monospace,Menlo,monospace;color:#fff;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+@media (max-height:760px) and (min-width:640px){
+.tlBox.umz{width:min(780px,100%);display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:start;padding:14px 18px}
+.tlBox.umz .tlLogo{height:52px;margin-bottom:8px}
+.tlBox.umz label{margin:6px 0 3px}.tlBox.umz .tlChk{margin-top:8px}.tlBox.umz .tlHint{margin-top:2px;min-height:16px}.tlBox.umz .tlRow{margin-top:6px}
+.tlBox.umz #kUmzug h2{font-size:27px}}
 `;document.head.appendChild(css)}catch(e){}})();
 
 // ---------- Startfenster: zusätzlicher Knopf ----------
@@ -93,17 +103,30 @@ const kontoMailOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
 // ---------- Umzug auf treeline-jagd.de (01/2027) ----------
 // Die alte Adresse leitet von selbst weiter. Hier steht, warum man sich einmal neu anmelden muss. Verschwindet am 01.04.2027.
 const KONTO_UMZUG=()=>(/(^|\.)treeline-jagd\.de$/.test(location.hostname)||/[?&]umzug=1/.test(location.search))&&Date.now()<Date.UTC(2027,3,1)?
-  '<div class="tlRule" id="kUmzug"><b>Treeline hat eine neue Adresse: treeline-jagd.de</b><br>Hast du schon ein Konto? Dann melde dich hier einmal neu an. Dein gespeicherter Spielstand ist noch da. Speichere dir am besten gleich den neuen Link.</div>':'';
+  '<div class="tlRule" id="kUmzug"><h2>Treeline ist umgezogen: <span>treeline-jagd.de</span></h2><p>Hast du schon ein Konto? Dann melde dich hier einmal neu an. Dein Spielstand ist noch da.</p>'+
+  '<button type="button" id="kKopie">Neuen Link kopieren</button><div id="kLink"></div></div>':'';
+// Link kopieren: erst die Zwischenablage, sonst über ein verstecktes Feld; klappt beides nicht, steht der Link zum Markieren da
+async function kontoLinkKopieren(b){
+  const url='https://treeline-jagd.de/';let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+  if(!ok){const t=document.createElement('textarea');t.value=url;t.readOnly=true;t.style.cssText='position:fixed;left:0;top:0;opacity:0;-webkit-user-select:text;user-select:text';
+    document.body.appendChild(t);try{t.focus({preventScroll:true});t.select();t.setSelectionRange(0,url.length);ok=document.execCommand('copy')}catch(e){}t.remove();b.focus({preventScroll:true})}
+  if(ok){b.textContent='Kopiert';return}
+  const l=tl$('kLink');if(l)l.textContent=url;b.textContent='Link steht darunter'
+}
 
 // ---------- Anmelden ----------
 function kontoLogin(note,mail){
-  const nur=TL_NUR_MAIL,back=!nur||TL_LATE;
-  tlShow((nur?'<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>Anmelden</h2><p>Mit deinem Konto spielst du auf jedem Gerät weiter.</p>'+(TL_LATE?'':KONTO_UMZUG()):'<h2>Mit Mail anmelden</h2>')+'<label>Mail-Adresse</label><input class="tlTx" id="kM" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" value="'+tlEsc(mail||KONTO.email||'')+'">'+
+  const nur=TL_NUR_MAIL,back=!nur||TL_LATE,umzug=nur&&!TL_LATE?KONTO_UMZUG():'';
+  // mit Umzugs-Hinweis: zwei Teile, auf niedrigen Bildschirmen stehen sie nebeneinander
+  tlShow((umzug?'<div class="kTeil"><img class="tlLogo" src="img/logo.png" alt="Treeline">'+umzug+'</div><div class="kTeil"><h2>Anmelden</h2>':
+    nur?'<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>Anmelden</h2><p>Mit deinem Konto spielst du auf jedem Gerät weiter.</p>':'<h2>Mit Mail anmelden</h2>')+'<label>Mail-Adresse</label><input class="tlTx" id="kM" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" value="'+tlEsc(mail||KONTO.email||'')+'">'+
     '<label>Passwort</label><input class="tlTx" id="kP" type="password" autocomplete="current-password">'+
     '<label class="tlChk"><input type="checkbox" id="tlRem" checked>Auf diesem Gerät angemeldet bleiben</label><div class="tlHint" id="tlH"></div>'+
     '<div class="tlRow">'+(back?'<button id="tlBack">'+(nur?'Zurück zum Spiel':'Zurück')+'</button>':'')+'<button class="pri" id="tlGo">Anmelden</button></div>'+
-    '<div class="tlLinks"><button class="tlLink" id="kNeu">Noch kein Konto? Registrieren</button><button class="tlLink" id="kVerg">Passwort vergessen?</button></div><p class="tlSmall" style="text-align:center"><a href="ueber.html">Über das Spiel</a> · <a href="datenschutz.html">Datenschutz und Impressum</a></p>');
-  const m=tl$('kM'),p=tl$('kP'),h=tl$('tlH');(m.value?p:m).focus();
+    '<div class="tlLinks"><button class="tlLink" id="kNeu">Noch kein Konto? Registrieren</button><button class="tlLink" id="kVerg">Passwort vergessen?</button></div><p class="tlSmall" style="text-align:center"><a href="ueber.html">Über das Spiel</a> · <a href="datenschutz.html">Datenschutz und Impressum</a></p>'+(umzug?'</div>':''));
+  const m=tl$('kM'),p=tl$('kP'),h=tl$('tlH');(m.value?p:m).focus({preventScroll:true});
+  if(umzug){const box=tl$('tlBox');box.classList.add('umz');box.scrollTop=0;tl$('tlGate').scrollTop=0;tl$('kKopie').onclick=e=>kontoLinkKopieren(e.currentTarget)}
   if(note||KONTO.hashErr){h.className='tlHint '+(KONTO.hashErr?'bad':'ok');h.textContent=note||KONTO.hashErr;KONTO.hashErr=''}
   const go=async()=>{
     const mail=m.value.trim().toLowerCase(),pw=p.value;
@@ -279,7 +302,7 @@ function kontoTakeCode(code,loaded){
 // ---------- Einstellungen: Konto-Bereich ----------
 async function kontoSetUpdates(v,quiet){
   try{
-    let r;try{r=await UPDATEMAIL.antwort(v);if(!quiet)msg(UPDATEMAIL.hinweis(r),5)}
+    let r;try{r=await UPDATEMAIL.antwort(v);if(!quiet)msg(UPDATEMAIL.hinweis(r),5);UPDATEMAIL.nachJa(r,quiet)}
     catch(e){if(e.http!==404)throw e;   // SQL für Update-Mails noch nicht eingerichtet: nur das Häkchen merken
       r=await kontoRpc('treeline_konto_einstellungen',{p_update_mails:!!v});if(r&&r.ok){KONTO.updates=!!r.update_mails;if(!quiet)msg('Gespeichert',2)}}
   }catch(e){if(!quiet)msg('Konnte nicht speichern – kein Internet?',2.5)}
