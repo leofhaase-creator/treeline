@@ -1,0 +1,195 @@
+{
+ "stand": "2027-01-01",
+ "karten": [
+  {
+   "id": "handy-kleidung-kameras",
+   "titel": "Handy, Kleidung und Wildkameras im Testspiel",
+   "satz": "Handy, Kleiderschrank, Wildkameras, runde Knöpfe, Locken und Wetter sind im Testordner eingebaut.",
+   "spalte": "test",
+   "ort": "feature/einbau-handy-kleidung",
+   "testen": "Unter test/ das Handy öffnen, Futter bestellen und eine Wildkamera aufhängen. Am Laptop prüfen, ob die Maus nach dem Schließen zurückkommt.",
+   "datum": "2026-12-30",
+   "pruefen": false
+  },
+  {
+   "id": "verbesserungen-1229",
+   "titel": "Schwarzer Bildschirm, Testmenü und Fahrzeuglicht",
+   "satz": "Nachbesserungen vom 29.12.: Das Bild soll nicht mehr schwarz bleiben (auf dem iPad noch nicht bestätigt), dazu neues Testmenü und Fahrzeuglicht.",
+   "spalte": "test",
+   "ort": "feature/einbau-handy-kleidung",
+   "testen": "Unter test/ auf dem iPad länger spielen und auf schwarzes Bild achten. Nachts mit einem Fahrzeug fahren: Licht und Flüssigkeit prüfen.",
+   "datum": "2026-12-30",
+   "pruefen": false
+  },
+  {
+   "id": "gelaendelaster",
+   "titel": "Geländelaster mit Kran",
+   "satz": "Eigene Testseite mit Fahren, Moor, Kran und Ladung; noch nicht im Spiel.",
+   "spalte": "test",
+   "ort": "feature/gelaendelaster",
+   "testen": "Unter test/laster/ mit dem Kran Holz oder Quad auf- und abladen. Durchs Moor fahren und Pedale, Cockpit und Ton auf dem iPad prüfen.",
+   "datum": "2026-12-27",
+   "pruefen": false
+  },
+  {
+   "id": "spielfigur",
+   "titel": "Spielfigur und Kleidung",
+   "satz": "Eigene Testseite für den Körper des Jägers mit Kleidung und Bewegungen; das Notenziel ist nicht erreicht. Inzwischen auch im Testspiel eingebaut (Karte Handy, Kleidung und Wildkameras).",
+   "spalte": "test",
+   "ort": "feature/figur",
+   "testen": "Unter test/figur/ Mann und Frau mit verschiedener Kleidung ansehen. Gefallen Gesicht, Hände, Stoffe und Laufen?",
+   "datum": "2026-12-27",
+   "pruefen": true
+  },
+  {
+   "id": "handy-testseite",
+   "titel": "Handy-Testseite",
+   "satz": "Das Handy allein zum Ansehen; inzwischen auch im Testspiel eingebaut (Karte Handy, Kleidung und Wildkameras).",
+   "spalte": "test",
+   "ort": "feature/handy",
+   "testen": "Unter test/handy/ die Apps durchtippen. Ist die Schrift gut lesbar und sehen die Hände gut aus?",
+   "datum": "2026-12-27",
+   "pruefen": true
+  },
+  {
+   "id": "laden-design",
+   "titel": "Neues Laden-Design auswählen",
+   "satz": "Vier Vorschläge für übersichtlichere Läden warten auf deine Wahl.",
+   "spalte": "test",
+   "ort": "feature/laden-design",
+   "testen": "Unter test/laden/ alle vier Designs auf iPad und Handy durchklicken. Eines auswählen.",
+   "datum": "2026-12-23",
+   "pruefen": true
+  },
+  {
+   "id": "jahreszeiten-atlas",
+   "titel": "Jahreszeiten-Atlas",
+   "satz": "Prüfseite, auf der man Fell, Geweih und Pflanzen je Monat ansehen und einstellen kann.",
+   "spalte": "test",
+   "ort": "feature/atlas",
+   "testen": "Unter test/atlas.html Monate durchschalten. Passen Fell und Geweih zum Monat?",
+   "datum": "2026-12-14",
+   "pruefen": true
+  },
+  {
+   "id": "update-mails",
+   "titel": "Mail bei großen Updates",
+   "satz": "Wer möchte, bekommt bei großen Updates eine Nachricht per Mail; gebaut, aber noch nicht eingeschaltet.",
+   "spalte": "arbeit",
+   "ort": "feature/update-mails",
+   "testen": "Noch nichts zu testen. Erst entscheiden, ob und wann das kommen soll; vorher fehlt ein Test mit echtem Mailversand.",
+   "datum": "2026-12-29",
+   "pruefen": true
+  },
+  {
+   "id": "link-vorschau",
+   "titel": "Vorschaubild beim Teilen des Links",
+   "satz": "Titel, Text und Bild, wenn man den Spiel-Link verschickt; liegt nur auf einem Branch.",
+   "spalte": "arbeit",
+   "ort": "claude/kind-bell-dmtmcm",
+   "testen": "Entscheiden, ob das noch gewünscht ist. Nach dem Einbau den Link verschicken und die Vorschau ansehen.",
+   "datum": "2026-12-13",
+   "pruefen": true
+  },
+  {
+   "id": "werbefilm",
+   "titel": "Werbefilm zum Spiel",
+   "satz": "Kurzes Video im Hochformat auf Deutsch und Englisch; liegt nur auf einem Branch.",
+   "spalte": "arbeit",
+   "ort": "claude/nice-knuth-shc0zv",
+   "testen": "Videos ansehen und entscheiden, ob sie noch zum heutigen Stand des Spiels passen.",
+   "datum": "2026-12-13",
+   "pruefen": true
+  },
+  {
+   "id": "laster-ins-spiel",
+   "titel": "Geländelaster ins Spiel einbauen",
+   "satz": "Nach der Testseite könnte der Laster kaufbar ins Spiel kommen.",
+   "spalte": "idee",
+   "ort": "feature/gelaendelaster",
+   "testen": "Erst die Testseite ansehen. Dann Preis und Level festlegen.",
+   "datum": "2026-12-27",
+   "pruefen": false
+  },
+  {
+   "id": "fester-insel-wald",
+   "titel": "Fester Wald auf der Insel",
+   "satz": "Der Insel-Wald soll nicht mehr bei jedem Laden anders aussehen.",
+   "spalte": "idee",
+   "ort": "feature/einbau-handy-kleidung",
+   "testen": "Entscheiden, ob das ein eigener Auftrag werden soll.",
+   "datum": "2026-12-29",
+   "pruefen": false
+  },
+  {
+   "id": "fahrzeug-neigung",
+   "titel": "Fahrzeuge neigen sich am Hang richtig",
+   "satz": "Am Seitenhang kippen die Fahrzeuge bisher zur falschen Seite.",
+   "spalte": "idee",
+   "ort": "feature/gelaendelaster",
+   "testen": "Mit dem Truck quer am Hang stehen und schauen, wohin er sich neigt.",
+   "datum": "2026-12-27",
+   "pruefen": false
+  },
+  {
+   "id": "revier-haasenbrueck",
+   "titel": "Revier Haasenbrück",
+   "satz": "Eigenes Revier mit sieben Flächen, Feldern, Moor, Werkstoffhof, Schlachthaus und Jagdlodge.",
+   "spalte": "spiel",
+   "ort": "main",
+   "testen": "Ein Stück erlegen und verwerten. Land oder Material kaufen und prüfen, ob alles gespeichert bleibt.",
+   "datum": "2026-12-27",
+   "pruefen": false
+  },
+  {
+   "id": "insel-huette",
+   "titel": "Insel: neue Jagdhütte und Aufbrechen",
+   "satz": "Begehbare Jagdhütte, neues Schlachthaus und Aufbrechen in sieben Schritten.",
+   "spalte": "spiel",
+   "ort": "main",
+   "testen": "In die Hütte gehen und ein Stück aufbrechen.",
+   "datum": "2026-12-27",
+   "pruefen": false
+  },
+  {
+   "id": "wind-namen-praeparate",
+   "titel": "Wind, Hochsitz-Namen und Präparate",
+   "satz": "Kompass für den Wind, eigene Namen für Hochsitze und Präparieren für alle Wildarten.",
+   "spalte": "spiel",
+   "ort": "main",
+   "testen": "Einen Hochsitz benennen und auf der Karte suchen. Den Wind-Kompass am Sitz ansehen.",
+   "datum": "2026-12-27",
+   "pruefen": false
+  },
+  {
+   "id": "trophaeen-marken",
+   "titel": "Trophäen, Sterne und Marken",
+   "satz": "Trophäen auf Eichenschild, benannte Tiere und Sterne für das Potenzial.",
+   "spalte": "spiel",
+   "ort": "main",
+   "testen": "Im Fernglas ein Tier benennen. Die Trophäenwand ansehen.",
+   "datum": "2026-12-20",
+   "pruefen": false
+  },
+  {
+   "id": "geweihe-jahreszeiten",
+   "titel": "Neue Geweihe, Bast und Jahreszeiten",
+   "satz": "Geweihe nach 3D-Scans, die sich im Jahreslauf verändern.",
+   "spalte": "spiel",
+   "ort": "main",
+   "testen": "Einen Hirsch in zwei verschiedenen Monaten ansehen.",
+   "datum": "2026-12-16",
+   "pruefen": false
+  },
+  {
+   "id": "fahrzeuge",
+   "titel": "Carry Pick-up und Truck",
+   "satz": "Zwei Fahrzeuge für Wild und Ladung, mit Fahrersicht.",
+   "spalte": "spiel",
+   "ort": "main",
+   "testen": "Beladen, losfahren und die Kamera umschalten.",
+   "datum": "2026-12-09",
+   "pruefen": false
+  }
+ ]
+}
