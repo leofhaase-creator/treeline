@@ -49,7 +49,7 @@ Oben rechts Name → **SMTP & API**. Reiter **API Keys**: **Generate a new API k
 
 ### 3d. Kontrollieren
 1. **Authentication** → **Sign In / Providers** → **Email**: **Confirm email bleibt aus**.
-2. **Authentication** → **URL Configuration**: Site URL `https://leofhaase-creator.github.io/treeline/`, bei Redirect URLs `https://leofhaase-creator.github.io/treeline/**`.
+2. **Authentication** → **URL Configuration**: Site URL `https://treeline-jagd.de/`, bei Redirect URLs `https://treeline-jagd.de/**`.
 
 ### 3e. Wo der geheime Schlüssel für den Versand liegt (kopieren erst in 4)
 **Project Settings** (Zahnrad) → **API Keys** → Abschnitt **Secret keys** (beginnt mit `sb_secret_`). Gibt es keinen: **Create new secret key**. Dieser Schlüssel darf alles – nur in GitHub einfügen.

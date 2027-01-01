@@ -87,7 +87,7 @@ begin
     select decrypted_secret into schluessel from vault.decrypted_secrets where name = 'brevo_api_key';
     select decrypted_secret into antwort from vault.decrypted_secrets where name = 'mail_antwort';
     if coalesce(schluessel, '') = '' then return false; end if;
-    ab := 'https://leofhaase-creator.github.io/treeline/mails.html?abmelden=' || e.abmelde_token;
+    ab := 'https://treeline-jagd.de/mails.html?abmelden=' || e.abmelde_token;
     inhalt := jsonb_build_object(
       'sender', jsonb_build_object('name', 'Treeline', 'email', 'info@treeline-jagd.de'),
       'to', jsonb_build_array(jsonb_build_object('email', mail)),
@@ -101,10 +101,10 @@ begin
         '<p>Waidmannsheil<br>Treeline</p>'
         '<p style="font-size:14px;color:#6b5c4b;border-top:1px solid #e4d8c6;padding-top:14px">Du bekommst diese Mail, weil du im Spiel Update-Mails eingeschaltet hast. Warst du das nicht oder möchtest du keine Mails? '
         '<a href="' || ab || '" style="color:#8a3a1a">Abmelden</a> · '
-        '<a href="https://leofhaase-creator.github.io/treeline/datenschutz.html#impressum" style="color:#8a3a1a">Impressum und Datenschutz</a></p>'
+        '<a href="https://treeline-jagd.de/datenschutz.html#impressum" style="color:#8a3a1a">Impressum und Datenschutz</a></p>'
         '</div></body></html>',
       'textContent', E'Danke fürs Anmelden!\n\nAb jetzt schreiben wir dir, wenn es ein großes Update in Treeline gibt. Mehr musst du nicht tun.\n\nWaidmannsheil\nTreeline\n\nWarst du das nicht oder möchtest du keine Mails? Abmelden: '
-        || ab || E'\nImpressum: https://leofhaase-creator.github.io/treeline/datenschutz.html#impressum');
+        || ab || E'\nImpressum: https://treeline-jagd.de/datenschutz.html#impressum');
     if coalesce(antwort, '') <> '' then
       inhalt := inhalt || jsonb_build_object('replyTo', jsonb_build_object('email', antwort));
     end if;

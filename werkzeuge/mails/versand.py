@@ -7,7 +7,7 @@ SUPABASE_URL und BREVO_URL lassen sich nur auf localhost umbiegen (Tests)."""
 import html, json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.request
 
 WURZEL = pathlib.Path(__file__).resolve().parents[2]
-SPIEL = 'https://leofhaase-creator.github.io/treeline/'
+SPIEL = 'https://treeline-jagd.de/'
 HOECHSTENS = 280
 
 

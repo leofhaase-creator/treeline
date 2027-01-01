@@ -16,3 +16,6 @@ Spielstand: keine neuen Felder. Keine neuen globalen Namen. Neue Spalten in der 
 - Die Mail-Adresse wird nicht geprüft („Confirm email“ ist aus): Wer eine fremde Adresse einträgt, löst dort Mails aus. Die Einwilligung ist ohne Bestätigung schwerer nachzuweisen. Leopold wurde darauf hingewiesen und hat so entschieden.
 - Posteingang oder Spam entscheidet der Mail-Anbieter, garantieren lässt es sich nicht.
 - Reihenfolge: erst SQL, dann dieser Stand ins echte Spiel.
+
+## Nachtrag: eigene Domain (01.01.2027)
+Alle festen Links in Mails, SQL, Vorlagen und Anleitungen zeigen jetzt auf `https://treeline-jagd.de/`. Erst ins echte Spiel übernehmen bzw. das SQL ausführen, wenn die Domain mit HTTPS läuft. Das Spiel selbst nutzt nur relative Pfade.
