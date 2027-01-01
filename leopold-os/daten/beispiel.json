@@ -6,10 +6,10 @@
 {"name":"Speicher","wert":0.28}
 ],
 "hintergruende": [
-{"id":"stadt","name":"Antike Stadt","datei":"bilder/stadt.jpg","stimmung":"warm"},
-{"id":"jagd","name":"Jagdlandschaft","datei":"bilder/jagd.jpg","stimmung":"warm"},
-{"id":"sturm","name":"See im Sturm","datei":"bilder/sturm.jpg","stimmung":"kuehl"},
-{"id":"nacht","name":"Nachthimmel","datei":"bilder/nacht.jpg","stimmung":"kuehl"}
+{"id":"stadt","name":"Antike Stadt","datei":"bilder/stadt.jpg","stimmung":"warm","ausschnitt":"30% 50%"},
+{"id":"jagd","name":"Jagdlandschaft","datei":"bilder/jagd.jpg","stimmung":"kuehl","ausschnitt":"25% 50%"},
+{"id":"sturm","name":"See im Sturm","datei":"bilder/sturm.jpg","stimmung":"warm","ausschnitt":"55% 50%"},
+{"id":"nacht","name":"Nachthimmel","datei":"bilder/nacht.jpg","stimmung":"kuehl","ausschnitt":"50% 40%"}
 ],
 "projekte": [
 "treeline",

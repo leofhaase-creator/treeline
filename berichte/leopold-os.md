@@ -10,7 +10,7 @@
 
 **Offen:**
 - Die Bilder aus dem Anhang sind nicht angekommen; gebaut und geprüft wurde nach dem Text.
-- Hintergründe sind selbst gemalte Platzhalter (`leopold-os/BILDER.md`).
+- Hintergründe sind vier gemeinfreie Gemälde (`leopold-os/BILDER.md`).
 - 60 Bilder je Sekunde auf dem iPad sind **nicht gemessen** (Testbrowser ohne Grafikkarte).
 - Online erst nach dem Zusammenführen mit `main`.
 

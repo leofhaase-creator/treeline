@@ -17,7 +17,7 @@ svg.sym { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-wi
 #hintergrund, #hintergrund div { position: fixed; inset: 0; }
 #hintergrund div { background-size: cover; background-position: center; opacity: 0; transition: opacity .8s; }
 #hintergrund div.an { opacity: 1; }
-#hintergrund::after { content: ""; position: absolute; inset: 0; background: rgba(6, 8, 14, .3); }
+#hintergrund::after { content: ""; position: absolute; inset: 0; background: rgba(6, 8, 14, .28); }
 
 #fenster { position: fixed; inset: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   display: flex; border-radius: 18px; border: 1px solid var(--rand); background: var(--glas);

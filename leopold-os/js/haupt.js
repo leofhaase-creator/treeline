@@ -28,6 +28,7 @@ function setzeHintergrund(h) {
   bg = h; merke('hintergrund', h.id);
   ebene = 1 - ebene;
   ebenen[ebene].style.backgroundImage = `url("${h.datei}")`;
+  ebenen[ebene].style.backgroundPosition = h.ausschnitt || 'center';
   ebenen[ebene].classList.add('an'); ebenen[1 - ebene].classList.remove('an');
   document.body.classList.toggle('kuehl', h.stimmung === 'kuehl');
   document.body.classList.toggle('warm', h.stimmung !== 'kuehl');
