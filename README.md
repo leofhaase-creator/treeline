@@ -1,6 +1,6 @@
 # Treeline
 
-Jagdspiel im Browser (three.js). Spielen: **https://leofhaase-creator.github.io/treeline/**
+Jagdspiel im Browser (three.js). Spielen: **https://treeline-jagd.de/**
 
 - `netz.html` – Netz-Check: prüft, ob Spiel und Speicher-Server (Supabase) von hier aus erreichbar sind.
 - `supabase/` – SQL für den Speicher-Server (Spielercode + PIN).
