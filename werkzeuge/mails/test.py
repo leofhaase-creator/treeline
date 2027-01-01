@@ -7,6 +7,20 @@ S = 'http://localhost:8787'
 KEY = 'sb_publishable_KDwdheN19oVQJZgmi7DruA_5FZvm8uE'
 DIENST = 'sb_secret_test'
 fehler = []
+# Kopie des Versandskripts: einmal mit dem echten Entwurf (Update noch nicht im Spiel), danach mit passender Version
+import pathlib, shutil, tempfile
+TMP = pathlib.Path(tempfile.mkdtemp()); (TMP / 'werkzeuge/mails').mkdir(parents=True); (TMP / 'js').mkdir()
+shutil.copy('js/login.js', TMP / 'js'); shutil.copy('werkzeuge/mails/versand.py', TMP / 'werkzeuge/mails')
+ENTWURF = json.loads(pathlib.Path('werkzeuge/mails/naechste_mail.json').read_text())
+IM_SPIEL = re.search(r"\{v:'([0-9-]+)'", pathlib.Path('js/login.js').read_text()).group(1)
+VERSAND = str(TMP / 'werkzeuge/mails/versand.py')
+
+
+def entwurf(v):
+    (TMP / 'werkzeuge/mails/naechste_mail.json').write_text(json.dumps(dict(ENTWURF, v=v)))
+
+
+entwurf('2999-01-01')
 
 
 def ok(bed, name):
@@ -49,7 +63,7 @@ def abmelde_token(mail):
 def lauf(an, extra=None):
     env = dict(os.environ, BREVO_API_KEY='x', SUPABASE_SECRET_KEY=DIENST, MAIL_ADRESSE='antwort@test.de', AN=an,
                SUPABASE_URL=S, BREVO_URL=S, **(extra or {}))
-    return subprocess.run([sys.executable, 'werkzeuge/mails/versand.py'], env=env, capture_output=True, text=True)
+    return subprocess.run([sys.executable, VERSAND], env=env, capture_output=True, text=True)
 
 
 brevo = lambda: req('/test/brevo')[1]
@@ -103,18 +117,25 @@ for fn, args in (('treeline_mail_offen', {'p_version': 'x'}), ('treeline_mail_te
                  ('treeline_mail_test_token', {'p_email': 'a@test.de'}), ('treeline_mail_holen', {'p_version': 'x', 'p_user': '0' * 32})):
     ok(rpc(fn, args)[0] == 401 and rpc(fn, args, token=a)[0] == 401, fn + ' nur mit geheimem Schlüssel')
 
+# --- Update noch nicht im Spiel: Testmail geht, „An alle“ nie
+p = lauf('Testmail nur an mich')
+ok(p.returncode == 0 and len(brevo()) == 1, 'Testmail für ein kommendes Update')
+p = lauf('An alle')
+ok(p.returncode != 0 and 'noch nicht im Spiel' in p.stderr and len(brevo()) == 1, '„An alle“ gesperrt, solange das Update nicht im Spiel ist')
+sql('truncate treeline_mail_tests'); entwurf(IM_SPIEL); VOR = len(brevo())
+
 # --- Testmail-Sperre
 p = lauf('An alle')
-ok(p.returncode != 0 and 'Gesperrt' in p.stderr and not brevo(), '„An alle“ ohne Testmail gesperrt')
+ok(p.returncode != 0 and 'Gesperrt' in p.stderr and len(brevo()) == VOR, '„An alle“ ohne Testmail gesperrt')
 status(401)
 p = lauf('Testmail nur an mich')
 ok(p.returncode != 0 and sql('select count(*) from treeline_mail_tests') == '0', 'gescheiterte Testmail schaltet nichts frei')
 status(201)
 p = lauf('Testmail nur an mich')
-m = brevo()
+m = brevo()[VOR:]
 ok(p.returncode == 0 and len(m) == 1 and m[0]['to'] == [{'email': 'antwort@test.de'}], 'Testmail nur an die Testadresse')
 h = m[0]['htmlContent']
-ok('Jetzt spielen' in h and 'abmelden=test' in h and '#impressum' in h and 'Revier Haasenbrück' in h, 'Inhalt der Mail')
+ok(ENTWURF['knopf'] in h and 'abmelden=test' in h and '#impressum' in h and ENTWURF['titel'] in h and 'mail_kopf.jpg' in h and '#fffaf2' not in h, 'Inhalt der Mail')
 open(os.environ.get('MAILBILD', '/tmp/update_mail.html'), 'w').write(h)
 
 # --- Versand: erst abgelehnt (Kontingent), dann normal, dann nichts doppelt
@@ -123,10 +144,10 @@ p = lauf('An alle')
 ok(p.returncode != 0 and sql('select count(*) from treeline_mail_versand') == '0', 'Brevo lehnt ab: Platz wird frei')
 status(201)
 p1 = lauf('An alle')
-neu = brevo()[1:]
+neu = brevo()[VOR + 1:]
 ok(p1.returncode == 0 and sorted(x['to'][0]['email'] for x in neu) == ['a@test.de', 'd@test.de'], 'nur wer Ja gesagt hat bekommt die Mail, jeder einzeln')
 p2 = lauf('An alle')
-ok(p2.returncode == 0 and len(brevo()) == 3, 'zweiter Lauf: kein doppelter Versand')
+ok(p2.returncode == 0 and len(brevo()) == VOR + 3, 'zweiter Lauf: kein doppelter Versand')
 ok(all('@' not in (x.stdout + x.stderr) for x in (p, p1, p2)), 'Protokoll ohne Adressen')
 
 # --- Abmelden

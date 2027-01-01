@@ -19,3 +19,9 @@ Spielstand: keine neuen Felder. Keine neuen globalen Namen. Neue Spalten in der 
 
 ## Nachtrag: eigene Domain (01.01.2027)
 Alle festen Links in Mails, SQL, Vorlagen und Anleitungen zeigen jetzt auf `https://treeline-jagd.de/`. Erst ins echte Spiel übernehmen bzw. das SQL ausführen, wenn die Domain mit HTTPS läuft. Das Spiel selbst nutzt nur relative Pfade.
+
+## Nachtrag 2: neues Aussehen (01.01.2027)
+- Dunkles Aussehen mit Kopfbild `img/mail_kopf.jpg` für Update-Mail, Dankes-Mail und beide Supabase-Vorlagen.
+- Texte der nächsten Mail in `werkzeuge/mails/naechste_mail.json`. Die Testmail geht schon vor dem Update, „An alle“ ist gesperrt, bis `v` dort und im neuesten `TL_NEWS`-Eintrag gleich sind.
+- Rückweg (main davor): `5970229`. `test.py` 43 Prüfungen ohne Fehler.
+- Offen: `supabase/treeline_mails.sql` und die zwei Vorlagen in Supabase neu einsetzen (nur Aussehen der Dankes-Mail; der Ablauf läuft schon).
