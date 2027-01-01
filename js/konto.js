@@ -9,7 +9,7 @@ const TL_MAIL_AN=true;
 const TL_NUR_MAIL=true;
 // Release 12/2026: kein Umschalten mehr über die Adresse (?mail=0 öffnete früher das alte Startfenster mit „ohne Code spielen“)
 const kontoOn=TL_MAIL_AN;
-const KONTO={email:'',uid:'',updates:false,hash:null,hashErr:'',sess:null,remember:true,prevCode:null};
+const KONTO={email:'',uid:'',updates:false,mailOk:false,hash:null,hashErr:'',sess:null,remember:true,prevCode:null};
 
 // ---------- Sitzung (Zugangs- und Erneuerungs-Token) ----------
 function kontoSave(){const v=JSON.stringify(KONTO.sess);if(KONTO.remember){ls.set('treeline-konto',v);ss.del('treeline-konto')}else{ss.set('treeline-konto',v);ls.del('treeline-konto')}}
@@ -186,7 +186,8 @@ async function kontoBegin(neu){
   // vorher mit Code angemeldet (Wechsel aus den Einstellungen)? Dann den Code gleich übernehmen
   if(SAVE.code&&!SAVE.konto&&SAVE.code[0]!=='@'){KONTO.prevCode=SAVE.code;try{saveNow('wechsel',true);for(let i=0;i<20&&SAVE.uploading;i++)await new Promise(q=>setTimeout(q,150))}catch(e){}}
   kontoUse();KONTO.updates=!!r.update_mails;
-  const want=ls.get('treeline-konto-upd');if(want!=null){ls.del('treeline-konto-upd');if((want==='1')!==KONTO.updates)kontoSetUpdates(want==='1',true)}
+  // Häkchen aus der Registrierung: an = Ja (Bestätigungs-Mail). Leer ist kein Nein – gefragt wird dann beim nächsten Mal.
+  const want=ls.get('treeline-konto-upd');if(want!=null){ls.del('treeline-konto-upd');if(want==='1')await kontoSetUpdates(true,true);else if(typeof UPDATEMAIL!=='undefined')UPDATEMAIL.spaeter()}
   const leer=!r.spielstand||!Object.keys(r.spielstand).length;
   if(KONTO.prevCode)return kontoTakeCode(KONTO.prevCode,r);
   if(leer)return kontoEmpty(neu);
@@ -272,8 +273,11 @@ function kontoTakeCode(code,loaded){
 
 // ---------- Einstellungen: Konto-Bereich ----------
 async function kontoSetUpdates(v,quiet){
-  try{const r=await kontoRpc('treeline_konto_einstellungen',{p_update_mails:!!v});if(r&&r.ok){KONTO.updates=!!r.update_mails;if(!quiet)msg(v?'Du bekommst Mails bei großen Updates':'Keine Update-Mails mehr',2.5)}}
-  catch(e){if(!quiet)msg('Konnte nicht speichern – kein Internet?',2.5)}
+  try{
+    let r;try{r=await UPDATEMAIL.antwort(v);if(!quiet)msg(UPDATEMAIL.hinweis(r),5)}
+    catch(e){if(e.http!==404)throw e;   // SQL für Update-Mails noch nicht eingerichtet: nur das Häkchen merken
+      r=await kontoRpc('treeline_konto_einstellungen',{p_update_mails:!!v});if(r&&r.ok){KONTO.updates=!!r.update_mails;if(!quiet)msg('Gespeichert',2)}}
+  }catch(e){if(!quiet)msg('Konnte nicht speichern – kein Internet?',2.5)}
   saveStatusRender();
 }
 function kontoConfirmDelete(){
@@ -300,7 +304,7 @@ function kontoConfirmDelete(){
   if(kontoOn){
     add('svMail','Mit Mail sichern',()=>{document.getElementById('settings').style.display='none';draft=null;TL_LATE=true;kontoLogin('Melde dich an oder erstelle ein Konto. Dein Spielstand kommt mit.')});
     add('svDel','Konto löschen',()=>kontoConfirmDelete());
-    const k=document.createElement('label');k.id='svKonto';k.innerHTML='<input type="checkbox" id="svUpd">Mails bei großen Updates bekommen';row.parentNode.insertBefore(k,row.nextSibling);
+    const k=document.createElement('label');k.id='svKonto';k.innerHTML='<input type="checkbox" id="svUpd"><span>Mails bei großen Updates bekommen<small id="svUpdT"></small></span>';row.parentNode.insertBefore(k,row.nextSibling);
     document.getElementById('svUpd').addEventListener('change',e=>kontoSetUpdates(e.target.checked));
   }
   const a=document.createElement('a');a.className='svDs';a.href='datenschutz.html';a.target='_blank';a.rel='noopener';a.textContent='Datenschutz und Impressum';
@@ -308,6 +312,6 @@ function kontoConfirmDelete(){
 }catch(e){console.warn('Konto-Einstellungen:',e&&e.message)}})();
 {const _r=saveStatusRender;saveStatusRender=function(){const r=_r.apply(this,arguments);try{
   const on=kontoOn&&SAVE.konto,show=(id,v)=>{const e=document.getElementById(id);if(e)e.style.display=v?'':'none'};
-  show('svMail',kontoOn&&!SAVE.konto&&!TL_NUR_MAIL);if(TL_NUR_MAIL){const ci=document.getElementById('svIn');if(ci)ci.style.display='none'}show('svDel',on);show('svKonto',on);const u=document.getElementById('svUpd');if(u)u.checked=!!KONTO.updates;
+  show('svMail',kontoOn&&!SAVE.konto&&!TL_NUR_MAIL);if(TL_NUR_MAIL){const ci=document.getElementById('svIn');if(ci)ci.style.display='none'}show('svDel',on);show('svKonto',on);const u=document.getElementById('svUpd');if(u)u.checked=!!KONTO.updates;const um=document.getElementById('svUpdT');if(um)um.textContent=KONTO.updates&&!KONTO.mailOk?' – noch nicht bestätigt (Link in der Mail antippen)':'';
   const li=document.getElementById('svIn');if(li&&SAVE.konto)li.style.display='none';
 }catch(e){}return r}}
