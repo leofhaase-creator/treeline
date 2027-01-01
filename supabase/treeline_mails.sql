@@ -1,16 +1,16 @@
 -- =====================================================================
--- Treeline – Update-Mails (Einwilligung mit Bestätigung, Abmelden, Versand)
+-- Treeline – Update-Mails (Einwilligung, Dankes-Mail, Abmelden, Versand)
 -- Braucht Plan B (treeline_planb.sql). Einmal komplett in Supabase → SQL Editor einfügen und „Run“ drücken.
 -- Kann gefahrlos noch einmal ausgeführt werden. Löscht nichts.
 --
--- Zählt für eine Update-Mail nur: Häkchen an UND Link in der Bestätigungs-Mail angetippt.
+-- Seit 01.01.2027: Ein Ja im Spiel zählt sofort. Es kommt einmal eine Dankes-Mail, danach nur noch Update-Mails.
 -- Schlüssel stehen NICHT hier, sondern in Supabase → Vault:
 --   brevo_api_key   (Pflicht)   Schlüssel von Brevo
 --   mail_antwort    (freiwillig) Antwort-Adresse
 -- =====================================================================
 
 create extension if not exists pgcrypto with schema extensions;
--- pg_net verschickt die Bestätigungs-Mail direkt aus der Datenbank
+-- pg_net verschickt die Dankes-Mail direkt aus der Datenbank
 do $$ begin
   if exists (select 1 from pg_available_extensions where name = 'pg_net') then
     create extension if not exists pg_net;
@@ -22,17 +22,20 @@ create table if not exists public.treeline_mail_einwilligung (
   user_id          uuid primary key references auth.users(id) on delete cascade,
   gefragt_am       timestamptz,                 -- wann zuletzt geantwortet (null = noch nie gefragt)
   antwort          boolean,                     -- Ja / Nein
-  confirm_hash     text,                        -- Bestätigungs-Link (nur als Prüfwert)
+  confirm_hash     text,                        -- alt: Bestätigungs-Link (nur als Prüfwert)
   confirm_email    text,
   confirm_bis      timestamptz,
-  gesendet_am      timestamptz,                 -- letzte Bestätigungs-Mail
+  gesendet_am      timestamptz,                 -- alt: letzte Bestätigungs-Mail
   sende_tag        date,
-  sende_zahl       int not null default 0,      -- Bestätigungs-Mails an diesem Tag
-  bestaetigt_am    timestamptz,                 -- erst damit zählt die Einwilligung
+  sende_zahl       int not null default 0,      -- alt
+  bestaetigt_am    timestamptz,                 -- seit wann die Einwilligung gilt
   bestaetigt_email text,
   abmelde_token    text not null unique default encode(extensions.gen_random_bytes(24), 'hex'),
   abgemeldet_am    timestamptz
 );
+-- neu 01.01.2027
+alter table public.treeline_mail_einwilligung add column if not exists danke_am timestamptz;              -- letzte Dankes-Mail
+alter table public.treeline_mail_einwilligung add column if not exists frage_v  int not null default 1;   -- welche Fassung der Frage beantwortet ist (jetzt 2: alle werden einmal neu gefragt)
 -- Welche Version ging an wen (höchstens einmal je Spieler)
 create table if not exists public.treeline_mail_versand (
   version       text not null,
@@ -67,53 +70,42 @@ drop trigger if exists treeline_mail_haken on public.treeline_konten;
 create trigger treeline_mail_haken after update of update_mails on public.treeline_konten
   for each row when (old.update_mails and not new.update_mails) execute function public.treeline_mail_haken_aus();
 
--- ---------- Bestätigungs-Mail verschicken (nur intern) ----------
-create or replace function public.treeline_mail_bestaetigung_senden(p_uid uuid)
-returns text language plpgsql security definer set search_path = public, extensions, pg_temp as $$
-declare e treeline_mail_einwilligung%rowtype; mail text; schluessel text; antwort text; t text; link text; n int; inhalt jsonb;
+-- ---------- Dankes-Mail verschicken (nur intern). Sie ist nur nett gemeint: klappt sie nicht, gilt das Ja trotzdem ----------
+drop function if exists public.treeline_mail_bestaetigung_senden(uuid);   -- alte Fassung mit Bestätigungs-Link
+create or replace function public.treeline_mail_danke_senden(p_uid uuid)
+returns boolean language plpgsql security definer set search_path = public, extensions, pg_temp as $$
+declare e treeline_mail_einwilligung%rowtype; mail text; schluessel text; antwort text; ab text; n int; inhalt jsonb;
 begin
   select email into mail from auth.users where id = p_uid;
   select * into e from treeline_mail_einwilligung where user_id = p_uid for update;
-  if mail is null or not found then return 'fehler'; end if;
-  if e.bestaetigt_am is not null and e.bestaetigt_email = mail then return 'bestaetigt'; end if;
-  -- Bremsen: je Konto alle 10 Minuten und höchstens 3 am Tag, alle zusammen höchstens 60 am Tag
-  if e.gesendet_am > now() - interval '10 minutes' then return 'warten'; end if;
-  if e.sende_tag = current_date and e.sende_zahl >= 3 then return 'warten'; end if;
-  select coalesce(sum(sende_zahl), 0) into n from treeline_mail_einwilligung where sende_tag = current_date;
-  if n >= 60 then return 'warten'; end if;
+  if mail is null or not found then return false; end if;
+  -- Bremsen: je Konto höchstens eine in 24 Stunden, alle zusammen höchstens 60 in 24 Stunden
+  if e.danke_am > now() - interval '24 hours' then return false; end if;
+  select count(*) into n from treeline_mail_einwilligung where danke_am > now() - interval '24 hours';
+  if n >= 60 then return false; end if;
   begin
     select decrypted_secret into schluessel from vault.decrypted_secrets where name = 'brevo_api_key';
     select decrypted_secret into antwort from vault.decrypted_secrets where name = 'mail_antwort';
-    if coalesce(schluessel, '') = '' then return 'nicht_eingerichtet'; end if;
-    t := encode(gen_random_bytes(24), 'hex');
-    link := 'https://leofhaase-creator.github.io/treeline/mails.html?bestaetigen=' || t;
+    if coalesce(schluessel, '') = '' then return false; end if;
+    ab := 'https://treeline-jagd.de/mails.html?abmelden=' || e.abmelde_token;
     inhalt := jsonb_build_object(
       'sender', jsonb_build_object('name', 'Treeline', 'email', 'info@treeline-jagd.de'),
       'to', jsonb_build_array(jsonb_build_object('email', mail)),
-      'subject', 'Treeline: Bitte bestätige die Update-Mails',
+      'subject', 'Danke fürs Anmelden bei Treeline',
       'htmlContent',
-        '<!doctype html><html lang="de"><body style="margin:0;padding:16px;background:#14110d;font-family:Arial,Helvetica,sans-serif">'
-        '<div style="max-width:520px;margin:0 auto;background:#fffaf2;border-radius:14px;padding:24px;color:#22190f;font-size:17px;line-height:1.45">'
-        '<h1 style="font-size:23px;margin:0 0 12px">Fast geschafft</h1>'
-        '<p>Du möchtest bei großen Updates von Treeline eine Mail bekommen. Bitte bestätige das:</p>'
-        '<p style="text-align:center;margin:24px 0"><a href="' || link || '" style="display:inline-block;background:#c8461f;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:10px">Ja, bestätigen</a></p>'
-        '<p style="font-size:14px;color:#6b5c4b">Warst du das nicht? Dann mach einfach nichts – du bekommst keine Update-Mails. Der Link gilt 7 Tage.</p>'
-        '<p style="font-size:14px"><a href="https://leofhaase-creator.github.io/treeline/datenschutz.html#impressum" style="color:#8a3a1a">Impressum und Datenschutz</a></p>'
-        '</div></body></html>',
-      'textContent', 'Bitte bestätige die Update-Mails von Treeline: ' || link || E'\n\nWarst du das nicht? Dann mach einfach nichts. Der Link gilt 7 Tage.');
+        '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head><body bgcolor="#0b0907" style="margin:0;padding:0;background:#0b0907"><div style="display:none;max-height:0;overflow:hidden;opacity:0">Ab jetzt verpasst du kein großes Update mehr.</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b0907"><tr><td align="center" style="padding:14px 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1b1611" style="max-width:560px;border:1px solid #3a3027;border-radius:14px;overflow:hidden"><tr><td bgcolor="#1b1611"><a href="https://treeline-jagd.de/" style="color:#ffd9a8;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:32px;font-weight:bold"><img src="https://treeline-jagd.de/img/mail_kopf.jpg" alt="Treeline" width="560" style="display:block;width:100%;height:auto;border:0"></a></td></tr><tr><td bgcolor="#1b1611" style="padding:6px 24px 24px;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.5;color:#fff6ea"><h1 style="font-size:28px;line-height:1.2;margin:8px 0 12px;color:#ffd9a8">Danke fürs Anmelden!</h1><p style="margin:0 0 14px">Ab jetzt schreiben wir dir, wenn es ein großes Update in Treeline gibt. Mehr musst du nicht tun.</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:22px auto"><tr><td bgcolor="#c8461f" style="border-radius:10px"><a href="https://treeline-jagd.de/" style="display:inline-block;color:#fff6ea;text-decoration:none;font-weight:bold;font-size:18px;padding:15px 34px">Jetzt ins Revier</a></td></tr></table><p style="margin:0 0 14px">Waidmannsheil<br>Treeline</p><p style="font-size:14px;color:#b8a892;border-top:1px solid #3a3027;padding-top:14px;margin:22px 0 0">Du bekommst diese Mail, weil du im Spiel Update-Mails eingeschaltet hast. Warst du das nicht oder möchtest du keine Mails? <a href="' || ab || '" style="color:#ffb35c">Abmelden</a> · <a href="https://treeline-jagd.de/datenschutz.html#impressum" style="color:#ffb35c">Impressum und Datenschutz</a></p></td></tr></table></td></tr></table></body></html>',
+      'textContent', E'Danke fürs Anmelden!\n\nAb jetzt schreiben wir dir, wenn es ein großes Update in Treeline gibt. Mehr musst du nicht tun.\n\nWaidmannsheil\nTreeline\n\nWarst du das nicht oder möchtest du keine Mails? Abmelden: '
+        || ab || E'\nImpressum: https://treeline-jagd.de/datenschutz.html#impressum');
     if coalesce(antwort, '') <> '' then
       inhalt := inhalt || jsonb_build_object('replyTo', jsonb_build_object('email', antwort));
     end if;
     perform net.http_post(url := 'https://api.brevo.com/v3/smtp/email', body := inhalt,
       headers := jsonb_build_object('api-key', schluessel, 'Content-Type', 'application/json', 'Accept', 'application/json'));
   exception when others then
-    return 'nicht_eingerichtet';
+    return false;
   end;
-  update treeline_mail_einwilligung
-     set confirm_hash = encode(digest(t, 'sha256'), 'hex'), confirm_email = mail, confirm_bis = now() + interval '7 days',
-         gesendet_am = now(), sende_zahl = case when sende_tag = current_date then sende_zahl + 1 else 1 end, sende_tag = current_date
-   where user_id = p_uid;
-  return 'gesendet';
+  update treeline_mail_einwilligung set danke_am = now() where user_id = p_uid;
+  return true;
 end $$;
 
 -- ---------- Im Spiel (angemeldet): Stand abfragen ----------
@@ -125,29 +117,36 @@ begin
   select * into e from treeline_mail_einwilligung where user_id = uid;
   select update_mails into will from treeline_konten where user_id = uid;
   select email into mail from auth.users where id = uid;
-  return jsonb_build_object('ok', true, 'gefragt', e.gefragt_am is not null, 'will', coalesce(will, false),
+  return jsonb_build_object('ok', true, 'gefragt', coalesce(e.gefragt_am is not null and e.frage_v >= 2, false), 'will', coalesce(will, false),
                             'bestaetigt', coalesce(e.bestaetigt_am is not null and e.bestaetigt_email = mail, false));
 end $$;
 
 -- ---------- Im Spiel (angemeldet): Ja oder Nein ----------
 create or replace function public.treeline_mail_antwort(p_ja boolean)
 returns jsonb language plpgsql security definer set search_path = public, extensions, pg_temp as $$
-declare uid uuid := auth.uid(); ja boolean := coalesce(p_ja, false); mail_status text := 'aus';
+declare uid uuid := auth.uid(); ja boolean := coalesce(p_ja, false); danke boolean := false; adresse text; schon boolean;
 begin
   if uid is null then return jsonb_build_object('ok', false, 'fehler', 'nicht_angemeldet'); end if;
+  select email into adresse from auth.users where id = uid;
   insert into treeline_konten(user_id) values (uid) on conflict do nothing;
   insert into treeline_mail_einwilligung(user_id) values (uid) on conflict do nothing;
-  update treeline_mail_einwilligung set gefragt_am = now(), antwort = ja where user_id = uid;
+  select bestaetigt_am is not null and bestaetigt_email = adresse and danke_am is not null into schon
+    from treeline_mail_einwilligung where user_id = uid;
+  update treeline_mail_einwilligung set gefragt_am = now(), antwort = ja, frage_v = 2 where user_id = uid;
   update treeline_konten set update_mails = ja, aktualisiert = now() where user_id = uid;
   if ja then
-    mail_status := treeline_mail_bestaetigung_senden(uid);
+    update treeline_mail_einwilligung
+       set bestaetigt_am = case when bestaetigt_email = adresse then coalesce(bestaetigt_am, now()) else now() end,
+           bestaetigt_email = adresse, abgemeldet_am = null
+     where user_id = uid;
+    if not coalesce(schon, false) then danke := treeline_mail_danke_senden(uid); end if;
   else
     update treeline_mail_einwilligung set bestaetigt_am = null, bestaetigt_email = null, confirm_hash = null where user_id = uid;
   end if;
-  return jsonb_build_object('ok', true, 'update_mails', ja, 'mail', mail_status);
+  return jsonb_build_object('ok', true, 'update_mails', ja, 'mail', case when ja then 'bestaetigt' else 'aus' end, 'danke', danke);
 end $$;
 
--- ---------- Link aus der Mail (ohne Anmeldung): bestätigen ----------
+-- ---------- Link aus einer alten Bestätigungs-Mail (vor dem 01.01.2027): gilt noch, bis er abläuft ----------
 create or replace function public.treeline_mail_bestaetigen(p_token text)
 returns jsonb language plpgsql security definer set search_path = public, extensions, pg_temp as $$
 declare e treeline_mail_einwilligung%rowtype;
@@ -175,7 +174,7 @@ begin
   if uid is null then return jsonb_build_object('ok', false, 'fehler', 'ungueltig'); end if;
   update treeline_konten set update_mails = false, aktualisiert = now() where user_id = uid;
   update treeline_mail_einwilligung
-     set antwort = false, gefragt_am = coalesce(gefragt_am, now()), bestaetigt_am = null, bestaetigt_email = null,
+     set antwort = false, frage_v = 2, gefragt_am = coalesce(gefragt_am, now()), bestaetigt_am = null, bestaetigt_email = null,
          confirm_hash = null, abgemeldet_am = now()
    where user_id = uid;
   return jsonb_build_object('ok', true);
@@ -259,7 +258,7 @@ end $$;
 
 -- ---------- Rechte ----------
 revoke all on function public.treeline_mail_haken_aus()                      from public, anon, authenticated;
-revoke all on function public.treeline_mail_bestaetigung_senden(uuid)        from public, anon, authenticated;
+revoke all on function public.treeline_mail_danke_senden(uuid)               from public, anon, authenticated;
 revoke all on function public.treeline_mail_status()                         from public, anon, authenticated;
 revoke all on function public.treeline_mail_antwort(boolean)                 from public, anon, authenticated;
 revoke all on function public.treeline_mail_bestaetigen(text)                from public, anon, authenticated;
