@@ -193,7 +193,7 @@
   },
   {
    "id": "arbeitsweise",
-   "testen": "Nach dem Merge der Tafel nach main diese Seite auf iPad und Handy ansehen. Die zwei Pull Requests prüfen.",
+   "testen": "Diese Seite auf iPad und Handy ansehen. Danach Pull Request 57 prüfen.",
    "pruefen": false,
    "titel": "Arbeitsweise und Treeline-Tafel",
    "satz": "Regeln aufgeräumt, vier Helfer-Rollen angelegt und diese Tafel gebaut.",
