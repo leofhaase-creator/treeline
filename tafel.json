@@ -190,6 +190,16 @@
    "testen": "Beladen, losfahren und die Kamera umschalten.",
    "datum": "2026-12-09",
    "pruefen": false
+  },
+  {
+   "id": "arbeitsweise",
+   "testen": "Diese Seite auf iPad und Handy ansehen. Die zwei Pull Requests prüfen.",
+   "pruefen": false,
+   "titel": "Arbeitsweise und Treeline-Tafel",
+   "satz": "Regeln aufgeräumt, vier Helfer-Rollen angelegt und diese Tafel gebaut.",
+   "spalte": "arbeit",
+   "ort": "feature/arbeitsweise",
+   "datum": "2027-01-01"
   }
  ]
 }
