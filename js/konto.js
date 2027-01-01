@@ -90,14 +90,19 @@ const kontoMailOk=m=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m);
     b.innerHTML='Mit Mail anmelden<small>Konto mit Mail und Passwort</small>';b.onclick=()=>kontoLogin();g.parentNode.insertBefore(b,g)}catch(e){}}
   return r}}
 
+// ---------- Umzug auf treeline-jagd.de (01/2027) ----------
+// Die alte Adresse leitet von selbst weiter. Hier steht, warum man sich einmal neu anmelden muss. Verschwindet am 01.04.2027.
+const KONTO_UMZUG=()=>(/(^|\.)treeline-jagd\.de$/.test(location.hostname)||/[?&]umzug=1/.test(location.search))&&Date.now()<Date.UTC(2027,3,1)?
+  '<div class="tlRule" id="kUmzug"><b>Treeline hat eine neue Adresse: treeline-jagd.de</b><br>Hast du schon ein Konto? Dann melde dich hier einmal neu an. Dein gespeicherter Spielstand ist noch da. Speichere dir am besten gleich den neuen Link.</div>':'';
+
 // ---------- Anmelden ----------
 function kontoLogin(note,mail){
   const nur=TL_NUR_MAIL,back=!nur||TL_LATE;
-  tlShow((nur?'<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>Anmelden</h2><p>Mit deinem Konto spielst du auf jedem Gerät weiter.</p>':'<h2>Mit Mail anmelden</h2>')+'<label>Mail-Adresse</label><input class="tlTx" id="kM" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" value="'+tlEsc(mail||KONTO.email||'')+'">'+
+  tlShow((nur?'<img class="tlLogo" src="img/logo.png" alt="Treeline"><h2>Anmelden</h2><p>Mit deinem Konto spielst du auf jedem Gerät weiter.</p>'+(TL_LATE?'':KONTO_UMZUG()):'<h2>Mit Mail anmelden</h2>')+'<label>Mail-Adresse</label><input class="tlTx" id="kM" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@beispiel.de" value="'+tlEsc(mail||KONTO.email||'')+'">'+
     '<label>Passwort</label><input class="tlTx" id="kP" type="password" autocomplete="current-password">'+
     '<label class="tlChk"><input type="checkbox" id="tlRem" checked>Auf diesem Gerät angemeldet bleiben</label><div class="tlHint" id="tlH"></div>'+
     '<div class="tlRow">'+(back?'<button id="tlBack">'+(nur?'Zurück zum Spiel':'Zurück')+'</button>':'')+'<button class="pri" id="tlGo">Anmelden</button></div>'+
-    '<div class="tlLinks"><button class="tlLink" id="kNeu">Noch kein Konto? Registrieren</button><button class="tlLink" id="kVerg">Passwort vergessen?</button></div>');
+    '<div class="tlLinks"><button class="tlLink" id="kNeu">Noch kein Konto? Registrieren</button><button class="tlLink" id="kVerg">Passwort vergessen?</button></div><p class="tlSmall" style="text-align:center"><a href="ueber.html">Über das Spiel</a> · <a href="datenschutz.html">Datenschutz und Impressum</a></p>');
   const m=tl$('kM'),p=tl$('kP'),h=tl$('tlH');(m.value?p:m).focus();
   if(note||KONTO.hashErr){h.className='tlHint '+(KONTO.hashErr?'bad':'ok');h.textContent=note||KONTO.hashErr;KONTO.hashErr=''}
   const go=async()=>{
