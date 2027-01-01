@@ -17,14 +17,14 @@ svg.sym { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-wi
 #hintergrund, #hintergrund div { position: fixed; inset: 0; }
 #hintergrund div { background-size: cover; background-position: center; opacity: 0; transition: opacity .8s; }
 #hintergrund div.an { opacity: 1; }
-#hintergrund::after { content: ""; position: absolute; inset: 0; background: rgba(6, 8, 14, .38); }
+#hintergrund::after { content: ""; position: absolute; inset: 0; background: rgba(6, 8, 14, .3); }
 
 #fenster { position: fixed; inset: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   display: flex; border-radius: 18px; border: 1px solid var(--rand); background: var(--glas);
   -webkit-backdrop-filter: blur(24px) saturate(1.15); backdrop-filter: blur(24px) saturate(1.15); overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
 
 #seite { width: 184px; flex: none; display: flex; flex-direction: column; gap: 14px; padding: 14px 10px; border-right: 1px solid var(--rand); background: rgba(0, 0, 0, .14); overflow-y: auto; }
-.marke { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; padding: 2px 10px 6px; }
+.marke { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; padding: 2px 8px 6px; white-space: nowrap; }
 .marke svg.sym { width: 24px; height: 24px; color: var(--ton); }
 #menue { display: flex; flex-direction: column; gap: 2px; }
 #menue button { display: flex; align-items: center; gap: 10px; padding: 0 12px; text-align: left; color: var(--leise); }
@@ -69,7 +69,7 @@ svg.sym { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-wi
 .schild small { font-size: 13px; color: var(--leise); }
 .faden { position: absolute; left: 0; top: 0; width: 1px; background: rgba(255, 255, 255, .28); transform-origin: 0 0; }
 #kern { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border: 0; will-change: transform; }
-#kern span { position: absolute; left: 50%; top: 38px; transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 600; text-shadow: 0 1px 6px #000, 0 0 3px #000; }
+#kern span { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 600; text-shadow: 0 1px 6px #000, 0 0 3px #000; }
 
 #darstellung { position: absolute; left: 10px; top: 10px; z-index: 3; }
 .umschalter.klein button { padding: 0 12px; font-size: 13px; }
@@ -80,13 +80,14 @@ svg.sym { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-wi
 .pille.an { background: rgba(255, 255, 255, .15); border-color: rgba(255, 255, 255, .22); }
 .gruppe { padding: 0; }
 .gruppe button { display: grid; place-items: center; }
+#b-uebersicht svg { display: none; }
 #inselname { min-width: 112px; text-align: center; font-size: 13px; }
 #zoom { min-width: 70px; font-size: 13px; font-variant-numeric: tabular-nums; }
 
-#karte { position: absolute; z-index: 4; right: 12px; top: 12px; width: min(320px, calc(100% - 24px)); max-height: calc(100% - 78px); display: flex; flex-direction: column; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(12, 15, 26, .78); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+#karte { position: absolute; z-index: 4; right: 12px; top: 12px; width: min(320px, calc(100% - 24px)); max-height: calc(100% - 78px); display: flex; flex-direction: column; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(12, 15, 26, .86); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 #karte header { display: flex; align-items: flex-start; gap: 8px; padding: 10px 6px 0 14px; }
 #karte header > div { flex: 1; min-width: 0; padding-top: 4px; }
-#karte p { padding: 6px 14px; }
+#karte p { padding: 6px 8px; }
 #karte .rolle { overflow-y: auto; padding: 0 6px 8px; overscroll-behavior: contain; }
 #karte .rolle button { display: block; width: 100%; text-align: left; border-radius: 10px; padding: 0 8px; font-size: 13px; }
 #karte .rolle button:active { background: rgba(255, 255, 255, .1); }
@@ -107,7 +108,7 @@ svg.sym { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-wi
 #v-orbit svg.raum { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
 #v-orbit { display: flex; flex-direction: column; }
 #v-orbit .feld { position: relative; flex: 1; min-height: 0; }
-#v-orbit text { fill: var(--text); font-size: 13px; }
+#v-orbit text { fill: var(--text); font-size: 13px; paint-order: stroke; stroke: rgba(12, 11, 18, .8); stroke-width: 3px; stroke-linejoin: round; }
 #v-orbit text.leise { fill: var(--leise); }
 #v-orbit text.kopf { font-weight: 600; font-size: 14px; }
 #v-orbit .tipp { cursor: pointer; }
@@ -148,6 +149,9 @@ svg.sym { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-wi
 /* Volle Karte: ohne Projektkarten */
 body.ohne-karten #projekte { display: none; }
 
+@media (min-width: 701px) and (min-height: 600px) {
+  #fenster { inset: max(26px, env(safe-area-inset-top)) max(26px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(26px, env(safe-area-inset-left)); }
+}
 @media (max-width: 1000px) and (min-width: 701px) {
   #seite { width: 158px; }
 }
@@ -156,18 +160,24 @@ body.ohne-karten #projekte { display: none; }
   #seite { width: 100%; flex-direction: row; padding: 4px; border-right: 0; border-top: 1px solid var(--rand); overflow: visible; }
   .marke, #seite .auslastung { display: none; }
   #menue { flex: 1; flex-direction: row; justify-content: space-between; gap: 0; }
-  #menue button { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 0; font-size: 10.5px; border-radius: 12px; height: 52px; }
+  #menue button { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 0; font-size: 11px; border-radius: 12px; height: 52px; }
   #projekte { padding: 8px 8px 0; gap: 8px; }
   .projekt { flex-basis: 234px; padding: 8px 10px; }
   #leiste { padding: 8px; gap: 6px; }
   #umschalter { flex: 1; }
   #umschalter button { flex: 1; padding: 0 4px; }
   .suche { flex: 1 1 100%; order: 2; }
-  #zahlen { order: 3; flex: 1 1 100%; text-align: center; }
+  #zahlen { order: 3; flex: 1 1 100%; text-align: center; font-size: 12px; line-height: 1.2; }
+  body.tafel-an #projekte { display: none; }
+  .zettel .griff { min-height: 44px; width: 40px; }
+  .zettel > span { padding: 3px 8px 3px 0; }
+  .spalte h3 { padding: 6px 12px 4px; }
   #steuerleiste { gap: 4px; bottom: 6px; }
   #steuerleiste .pille { padding: 0 10px; font-size: 13px; }
   #steuerleiste .gruppe { padding: 0; }
-  #inselname { min-width: 0; max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+  #inselname { min-width: 0; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+  #b-uebersicht span { display: none; }
+  #b-uebersicht svg { display: block; }
   #zoom { min-width: 0; }
   #karte { top: auto; bottom: 6px; right: 6px; width: calc(100% - 12px); max-height: 56%; z-index: 5; }
   #v-tafel { grid-template-columns: 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); padding: 8px; gap: 8px; }

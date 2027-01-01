@@ -75,10 +75,10 @@ for (let i = 0; i < 260; i++) {
 // Aufgaben: status offen (auf den Karten "wartet"), laeuft, fertig.
 const A = (bereich, titel, status) => ({ bereich, titel, status });
 const aufgaben = [
-  A('treeline', 'Nebel am Morgen abstimmen', 'laeuft'), A('treeline', 'Spieltest auf dem Tablet', 'offen'), A('treeline', 'Neue Hochsitz-Namen prüfen', 'fertig'), A('treeline', 'Geräusche im Wald leiser', 'offen'), A('treeline', 'Karte schneller laden', 'laeuft'),
-  A('schule', 'Referat Genetik gliedern', 'laeuft'), A('schule', 'Übungsblatt Vektoren', 'fertig'), A('schule', 'Lernplan für die Klausur', 'offen'), A('schule', 'Gedichtanalyse überarbeiten', 'offen'),
-  A('junior', 'Übungszettel 7 abgeben', 'laeuft'), A('junior', 'Skript Graphen lesen', 'offen'), A('junior', 'Anmeldung zur Klausur', 'fertig'), A('junior', 'Beweis zur Rekursion', 'offen'),
-  A('instagram', 'Bildserie Morgennebel', 'offen'), A('instagram', 'Kurzvideo schneiden', 'laeuft'), A('instagram', 'Texte für die Woche', 'fertig'), A('instagram', 'Auswertung vom Monat', 'offen'),
+  A('treeline', 'Nebel abstimmen', 'laeuft'), A('treeline', 'Spieltest auf dem Tablet', 'offen'), A('treeline', 'Neue Hochsitz-Namen prüfen', 'fertig'), A('treeline', 'Geräusche im Wald leiser', 'offen'), A('treeline', 'Karte beschleunigen', 'laeuft'),
+  A('schule', 'Referat gliedern', 'laeuft'), A('schule', 'Übungsblatt Vektoren', 'fertig'), A('schule', 'Lernplan Klausur', 'offen'), A('schule', 'Gedichtanalyse überarbeiten', 'offen'),
+  A('junior', 'Zettel 7 abgeben', 'laeuft'), A('junior', 'Skript lesen', 'offen'), A('junior', 'Anmeldung zur Klausur', 'fertig'), A('junior', 'Beweis zur Rekursion', 'offen'),
+  A('instagram', 'Bildserie Nebel', 'offen'), A('instagram', 'Video schneiden', 'laeuft'), A('instagram', 'Texte für die Woche', 'fertig'), A('instagram', 'Auswertung vom Monat', 'offen'),
   A('ideen', 'Drei Ideen auswählen', 'offen'), A('ideen', 'Sternkarte skizzieren', 'laeuft'), A('ideen', 'Lernkartei testen', 'offen'), A('ideen', 'Vogelhaus vermessen', 'fertig'),
   A('organisation', 'Wochenplan schreiben', 'fertig'), A('organisation', 'Dateien aufräumen', 'offen'), A('organisation', 'Termine eintragen', 'laeuft'), A('organisation', 'Sicherung anlegen', 'offen'),
 ].map((a, i) => ({ id: 'a' + (i + 1), ...a }));
