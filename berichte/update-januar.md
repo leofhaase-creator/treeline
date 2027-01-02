@@ -29,7 +29,7 @@ Nichts: Der neu gebaute Testordner löscht gegenüber `main/test/` keine Datei.
 
 ## Nicht geprüft / offen
 - Kein echtes iPad mit Safari, kein echtes Supabase und Brevo.
-- `supabase/treeline_mails.sql` muss laut `berichte/update-mails.md` in Supabase noch einmal ausgeführt werden, falls das noch nicht passiert ist (ebenso die zwei Mail-Vorlagen für das neue Aussehen).
+- Laut `berichte/mails-einfach.md` (Nachtrag 2): `supabase/treeline_mails.sql` und die zwei Mail-Vorlagen noch in Supabase neu einsetzen, falls nicht schon passiert. Der Ablauf läuft schon, es ändert nur das Aussehen (Dankes-Mail, Supabase-Mails).
 - Auf der Seite im Testbrowser hingen zwei Ladevorgänge, wenn zwei Fenster gleichzeitig zeichneten (Grafik ohne Grafikkarte). Auf echten Geräten nicht zu erwarten, aber nicht nachgewiesen.
 - Nicht dabei: Unimog (PR #46), Testseiten (PR #54, #55).
 
