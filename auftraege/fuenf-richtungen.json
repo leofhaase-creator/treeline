@@ -1,0 +1,16 @@
+{
+ "stimmen": [
+  "v1_trocken",
+  "v2_kumpel",
+  "v3_schnell",
+  "v4_geschichte",
+  "sprecher_3_lebhaft"
+ ],
+ "versuche": 3,
+ "saetze": {
+  "probe": {
+   "tempo": 1.08,
+   "text": "Okay, ich zeig dir ein Jagdspiel. Ja, ich weiß. Klingt nach Opa im Wald. Aber warte kurz! Du sitzt hier oben, es wird dunkel, und dann kommt er. Ein Hirsch, groß wie ein Kühlschrank! Du hast genau einen Schuss. Und? Kammertreffer! Das Ganze heißt Treeline, läuft direkt auf deinem iPad, und es kostet: gar nichts."
+  }
+ }
+}

@@ -2,6 +2,7 @@
 import json, pathlib, subprocess, sys, time, traceback
 
 prog = sys.argv[1]
+nur = sys.argv[2] if len(sys.argv) > 2 else None
 stimmen = json.load(open("stimmen.json", encoding="utf-8"))
 gemerkt = {}
 
@@ -56,7 +57,7 @@ def bewerte(probe, text, gesprochen, soll):
     gehoert = " ".join(x[0] for x in woerter)
     f0 = librosa.pyin(ton16, fmin=60, fmax=400, sr=16000)[0]; f0 = f0[~np.isnan(f0)]
     teile = []
-    for teil in (ton[:len(ton) // 2], ton[len(ton) // 2:]):
+    for teil in (ton[:len(ton) // 2], ton[len(ton) // 2:]) if soll is not None else ():
         sf.write("/tmp/teil.wav", teil, sr); teile.append(kennung("/tmp/teil.wav"))
     cos = lambda a, b: round(float(torch.nn.functional.cosine_similarity(a, b, dim=0)), 3)
     try:
@@ -66,7 +67,7 @@ def bewerte(probe, text, gesprochen, soll):
     ok = len(re.findall(r"[iɪ]ː?ː?l+aɪn", laute))
     return {"datei": probe, "gesprochen": gesprochen, "treeline_ok": ok >= text.count("Treeline"), "laute": laute,
         "text_ok": round(difflib.SequenceMatcher(None, glatt(text), glatt(gehoert)).ratio(), 3),
-        "stimme_wie_vorlage": cos(soll, kennung(probe)), "anfang_wie_ende": cos(*teile), "tonhoehe_hz": round(float(np.median(f0))),
+        "stimme_wie_vorlage": cos(soll, kennung(probe)) if teile else 0, "anfang_wie_ende": cos(*teile) if teile else 0, "tonhoehe_hz": round(float(np.median(f0))),
         "lebendigkeit": round(float(np.std(12 * np.log2(f0 / np.median(f0)))), 2), "gehoert": gehoert, "woerter": woerter}
 
 def waehle(liste, wav):
@@ -90,25 +91,29 @@ def klon(text, st, wav, versuche=3):
     for n in range(versuche):
         torch.manual_seed(100 + n); g = sprechweise(text, n)
         w, sr = m.generate_voice_clone(text=g, language="German", voice_clone_prompt=prompt, max_new_tokens=700)
-        probe = f"{wav[:-4]}_v{n}.wav"; sf.write(probe, w[0], sr)
+        probe = f"{wav[:-4]}_v{n}.wav"; sf.write(probe, w[0], sr); straffe(probe)
         liste.append(bewerte(probe, text, g, soll))
     return waehle(liste, wav)
 
-def entwurf(text, st, wav, versuche=3):
-    """Neue Stimme nach Beschreibung, gewählt wird die lebendigste, die der Hauptstimme ähnelt."""
-    import gc, torch, soundfile as sf
+def straffe(probe):
+    """Kürzt Pausen, damit es flott klingt."""
+    neu = probe[:-4] + "_s.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", probe, "-af", "silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_duration=0.3:stop_threshold=-42dB:stop_silence=0.2", neu], check=True)
+    pathlib.Path(neu).replace(probe)
+
+def wahl(text, st, wav, versuche=3):
+    """Neue Stimme nach Beschreibung, mehrere Versuche, der beste gewinnt."""
+    import torch, soundfile as sf
     from qwen_tts import Qwen3TTSModel
-    gemerkt.pop("k", None); gc.collect(); torch.set_num_threads(4)
+    torch.set_num_threads(4)
     m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", device_map="cpu", dtype=torch.bfloat16, attn_implementation="sdpa")
-    proben = []
+    liste = []
     for n in range(versuche):
-        torch.manual_seed(20 + n); g = sprechweise(text, n)
-        w, sr = m.generate_voice_design(text=g, language="German", instruct=st["beschreibung"], max_new_tokens=220)
-        probe = f"{wav[:-4]}_v{n}.wav"; sf.write(probe, w[0], sr); proben.append((probe, g)); print(probe, round(len(w[0]) / sr, 1), 's', flush=True)
-    del m; gc.collect()
-    import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)  # Speicher wirklich freigeben
-    soll = kennung(st["aehnlich_zu"])
-    return waehle([bewerte(p, text, g, soll) for p, g in proben], wav)
+        torch.manual_seed(40 + n); g = sprechweise(text, n)
+        w, sr = m.generate_voice_design(text=g, language="German", instruct=st["beschreibung"], max_new_tokens=400)
+        probe = f"{wav[:-4]}_v{n}.wav"; sf.write(probe, w[0], sr); print(probe, round(len(w[0]) / sr, 1), "s roh", flush=True)
+        straffe(probe); liste.append(bewerte(probe, text, g, None))
+    return waehle(liste, wav)
 
 def kokoro(text, st, wav):
     subprocess.run([sys.executable, "inference.py", text, str(pathlib.Path(wav).resolve())], cwd="modell", check=True)
@@ -125,7 +130,7 @@ for datei in sorted(pathlib.Path("auftraege").glob("*.json")):
     ziel.mkdir(parents=True, exist_ok=True)
     for name in auftrag["stimmen"]:
         st = stimmen[name]
-        if st["programm"] != prog:
+        if st["programm"] != prog or (nur and nur != name):
             continue
         for satz, wert in auftrag["saetze"].items():
             text, tempo = (wert, 1.0) if isinstance(wert, str) else (wert["text"], wert.get("tempo", 1.0))
@@ -134,7 +139,7 @@ for datei in sorted(pathlib.Path("auftraege").glob("*.json")):
             t = time.time()
             try:
                 wav = str(basis) + ".wav"
-                mehr = (auftrag.get("versuche", 3),) if prog in ("klon", "entwurf") else ()
+                mehr = (auftrag.get("versuche", 3),) if prog in ("klon", "wahl") else ()
                 werte = globals()[prog](text, st, wav, *mehr)
                 if werte:
                     b = werte["bester"]

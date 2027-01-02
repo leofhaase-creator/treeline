@@ -17,14 +17,20 @@
     "vorlage": "vorlagen/sprecher_3_lebhaft.wav",
     "vorlage_text": "Du denkst, Jagdspiele sind langweilig? Dann pass mal auf! Nachts, Mondlicht, und plötzlich kommen die Wildschweine!"
   },
-  "entwurf_begeistert": {
-    "programm": "entwurf",
-    "aehnlich_zu": "vorlagen/sprecher_3.wav",
-    "beschreibung": "Junger deutscher Sprecher, etwa 20 Jahre alt, freundliche, helle Stimme. Spricht extrem begeistert und mitreißend, mit breitem Lächeln, lauter Stimme und großen Tonhöhensprüngen, wie ein Gaming-Creator, der seinen Freunden etwas Unglaubliches zeigt. Akzentfreies Hochdeutsch."
+  "v1_trocken": {
+    "programm": "wahl",
+    "beschreibung": "Junger deutscher Mann, etwa 25 Jahre alt, mittlere, angenehme Stimme. Erzählt trocken, schlagfertig und mit einem Schmunzeln, wie ein beliebter Creator, der seinem Kumpel etwas Absurdes erklärt. Flottes, natürliches Sprechtempo, kaum Pausen, Pointen leicht betont. Akzentfreies Hochdeutsch, klare Aufnahme, keine Musik."
   },
-  "entwurf_spannung": {
-    "programm": "entwurf",
-    "aehnlich_zu": "vorlagen/sprecher_3.wav",
-    "beschreibung": "Junger deutscher Sprecher, etwa 20 Jahre alt, freundliche, helle Stimme. Beginnt aufgeregt und spannungsgeladen, fast atemlos, steigert sich bis zum Ende zu purer Begeisterung, wie in einem viralen Kurzvideo. Betont einzelne Wörter stark. Akzentfreies Hochdeutsch."
+  "v2_kumpel": {
+    "programm": "wahl",
+    "beschreibung": "Junger deutscher Mann, etwa 20 Jahre alt, helle, warme Stimme mit hörbarem Lächeln. Erzählt begeistert und mitreißend, als hätte er gerade etwas Unglaubliches entdeckt. Schnell, lebhaft, mit großen Tonhöhensprüngen, kaum Pausen. Akzentfreies Hochdeutsch, klare Aufnahme, keine Musik."
+  },
+  "v3_schnell": {
+    "programm": "wahl",
+    "beschreibung": "Junger deutscher Mann, etwa 23 Jahre alt, selbstbewusste, klare Stimme. Spricht sehr schnell und energiegeladen wie in einem viralen Technik-Kurzvideo, knackige Betonungen, jeder Satz treibt den nächsten an. Akzentfreies Hochdeutsch, klare Aufnahme, keine Musik."
+  },
+  "v4_geschichte": {
+    "programm": "wahl",
+    "beschreibung": "Deutscher Mann, etwa 30 Jahre alt, etwas tiefere, markante Stimme. Erzählt spannend wie ein guter Geschichtenerzähler, beginnt leise und verschwörerisch, steigert sich zum Höhepunkt und endet mit einer trockenen Pointe. Zügiges Tempo. Akzentfreies Hochdeutsch, klare Aufnahme, keine Musik."
   }
 }
