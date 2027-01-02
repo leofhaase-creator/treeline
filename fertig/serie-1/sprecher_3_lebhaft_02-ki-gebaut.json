@@ -1,0 +1,287 @@
+{
+ "stimme": "sprecher_3_lebhaft",
+ "satz": "02-ki-gebaut",
+ "text": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja! Der Wald, der Nebel, die Hirsche, alles! Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge! Und das Beste: Es kostet nichts! Einfach auf dem iPad öffnen und losspielen!",
+ "tempo": 1.12,
+ "zeiten": [
+  [
+   "Warte",
+   0.0,
+   0.59
+  ],
+  [
+   "mal,",
+   0.59,
+   0.79
+  ],
+  [
+   "dieses",
+   1.04,
+   1.18
+  ],
+  [
+   "Spiel",
+   1.18,
+   1.41
+  ],
+  [
+   "ist",
+   1.41,
+   1.57
+  ],
+  [
+   "selbst",
+   1.57,
+   1.79
+  ],
+  [
+   "gebaut?",
+   1.79,
+   2.09
+  ],
+  [
+   "Mit",
+   2.45,
+   2.55
+  ],
+  [
+   "KI?",
+   2.55,
+   2.77
+  ],
+  [
+   "Ja.",
+   3.12,
+   3.29
+  ],
+  [
+   "Der",
+   3.73,
+   3.86
+  ],
+  [
+   "Wald,",
+   3.86,
+   4.07
+  ],
+  [
+   "der",
+   4.34,
+   4.41
+  ],
+  [
+   "Nebel,",
+   4.41,
+   4.73
+  ],
+  [
+   "die",
+   4.96,
+   5.07
+  ],
+  [
+   "Hirsche,",
+   5.07,
+   5.41
+  ],
+  [
+   "alles.",
+   5.57,
+   5.75
+  ],
+  [
+   "Du",
+   6.02,
+   6.11
+  ],
+  [
+   "sitzt",
+   6.11,
+   6.27
+  ],
+  [
+   "auf",
+   6.27,
+   6.5
+  ],
+  [
+   "dem",
+   6.5,
+   6.62
+  ],
+  [
+   "Hochsitz,",
+   6.62,
+   7.04
+  ],
+  [
+   "du",
+   7.29,
+   7.37
+  ],
+  [
+   "fährst",
+   7.37,
+   7.66
+  ],
+  [
+   "durchs",
+   7.66,
+   7.87
+  ],
+  [
+   "Revier,",
+   7.87,
+   8.18
+  ],
+  [
+   "du",
+   8.41,
+   8.46
+  ],
+  [
+   "baust",
+   8.46,
+   8.7
+  ],
+  [
+   "deine",
+   8.7,
+   8.86
+  ],
+  [
+   "eigene",
+   8.86,
+   9.11
+  ],
+  [
+   "Lodge.",
+   9.11,
+   9.45
+  ],
+  [
+   "Und",
+   9.77,
+   9.89
+  ],
+  [
+   "das",
+   9.89,
+   10.04
+  ],
+  [
+   "Beste,",
+   10.04,
+   10.32
+  ],
+  [
+   "es",
+   10.62,
+   10.71
+  ],
+  [
+   "kostet",
+   10.71,
+   11.04
+  ],
+  [
+   "nichts.",
+   11.04,
+   11.2
+  ],
+  [
+   "Einfach",
+   11.59,
+   11.89
+  ],
+  [
+   "auf",
+   11.89,
+   12.02
+  ],
+  [
+   "dem",
+   12.02,
+   12.12
+  ],
+  [
+   "iPad",
+   12.12,
+   12.36
+  ],
+  [
+   "öffnen",
+   12.36,
+   12.68
+  ],
+  [
+   "und",
+   12.68,
+   12.87
+  ],
+  [
+   "los",
+   12.87,
+   13.05
+  ],
+  [
+   "spielen.",
+   13.05,
+   13.27
+  ]
+ ],
+ "pruefung": {
+  "bester": {
+   "datei": "aus/serie-1/sprecher_3_lebhaft_02-ki-gebaut_v2.wav",
+   "gesprochen": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja! Der Wald, der Nebel, die Hirsche, alles! Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge! Und das Beste: Es kostet nichts! Einfach auf dem iPad öffnen und losspielen!",
+   "treeline_ok": true,
+   "laute": "vɑːtəmaɪldiːzɪʃbiːlɪszɛpsɡəbaʊtmɪtkɑːiːjɑːdɛɾvaɪltdɛɾnneːbədiːhɪɾʃəalɪsduːzɪtstaʊfdɪmhoːxsɪttsduːfɛɾsd??sɾɪviːduːbaʊstaɪnɜaɪɡənəlɔtʃʊntasbɛstəɛskɔstədnɪçttsaɪnfɜxɔftəmaɪpɛtœfnənʊntloːʃbiːən",
+   "text_ok": 0.966,
+   "stimme_wie_vorlage": 0.991,
+   "anfang_wie_ende": 0.993,
+   "tonhoehe_hz": 198,
+   "lebendigkeit": 4.28,
+   "gehoert": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja. Der Wald, der Nebel, die Hirsche, alles. Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge. Und das Beste, es kostet nichts. Einfach auf dem iPad öffnen und los spielen."
+  },
+  "alle": [
+   {
+    "datei": "aus/serie-1/sprecher_3_lebhaft_02-ki-gebaut_v0.wav",
+    "gesprochen": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja! Der Wald, der Nebel, die Hirsche, alles! Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge! Und das Beste: Es kostet nichts! Einfach auf dem iPad öffnen und losspielen!",
+    "treeline_ok": true,
+    "laute": "vaɾtəmɑːldiːzəʃpiːlɪszɛpɡəbaʊtmɪtkɑːiːjɑːdɛɾvaltdɛɾneːbədiːhyːɾʃəaləsduːzɪtsstaʊfdɪmhoːxsɪtsdʊfɛɾst??sɾəviːduːbaʊstaɪnɜaɪɡnəlɔtʊntdasbɛstəɛskɔstɛtnɪçttsaɪnfɜxɔfdəmaɪpɛtœfnənʊntloːʃpiːən",
+    "text_ok": 0.966,
+    "stimme_wie_vorlage": 0.992,
+    "anfang_wie_ende": 0.994,
+    "tonhoehe_hz": 202,
+    "lebendigkeit": 3.94,
+    "gehoert": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja, der Wald, der Nebel, die Hirsche, alles! Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge. Und das Beste, es kostet nichts! Einfach auf dem iPad öffnen und los spielen!"
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_lebhaft_02-ki-gebaut_v1.wav",
+    "gesprochen": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja! Der Wald, der Nebel, die Hirsche, alles! Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge! Und das Beste: Es kostet nichts! Einfach auf dem iPad öffnen und losspielen!",
+    "treeline_ok": true,
+    "laute": "vɑːtəmaldiːzəʃbiːləszɛpsɡəbaʊtmɪtkɑːɾiːjɑːdɛɾvaɪldɛɾneːbədiːhyːʃəaləsduːzɪtstaʊfdɪmhoːxsɪttsduːfɛɾst??sɾəviːduːbaʊstaɪnɜaɪɡənəlɔtʃʊntasbɛstəɛskɔstətnɪçttsaɪnfɑːxɔfdɪmaɪpɛtœfnənʊntloːʃbiːən",
+    "text_ok": 0.966,
+    "stimme_wie_vorlage": 0.995,
+    "anfang_wie_ende": 0.995,
+    "tonhoehe_hz": 186,
+    "lebendigkeit": 3.83,
+    "gehoert": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja! Der Wald der Nebel, die Hirsche, alles. Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge. Und das Beste, es kostet nichts. Einfach auf dem iPad öffnen und los spielen."
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_lebhaft_02-ki-gebaut_v2.wav",
+    "gesprochen": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja! Der Wald, der Nebel, die Hirsche, alles! Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge! Und das Beste: Es kostet nichts! Einfach auf dem iPad öffnen und losspielen!",
+    "treeline_ok": true,
+    "laute": "vɑːtəmaɪldiːzɪʃbiːlɪszɛpsɡəbaʊtmɪtkɑːiːjɑːdɛɾvaɪltdɛɾnneːbədiːhɪɾʃəalɪsduːzɪtstaʊfdɪmhoːxsɪttsduːfɛɾsd??sɾɪviːduːbaʊstaɪnɜaɪɡənəlɔtʃʊntasbɛstəɛskɔstədnɪçttsaɪnfɜxɔftəmaɪpɛtœfnənʊntloːʃbiːən",
+    "text_ok": 0.966,
+    "stimme_wie_vorlage": 0.991,
+    "anfang_wie_ende": 0.993,
+    "tonhoehe_hz": 198,
+    "lebendigkeit": 4.28,
+    "gehoert": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja. Der Wald, der Nebel, die Hirsche, alles. Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge. Und das Beste, es kostet nichts. Einfach auf dem iPad öffnen und los spielen."
+   }
+  ]
+ },
+ "rechenzeit_s": 191.0,
+ "laenge_s": 13.43
+}
