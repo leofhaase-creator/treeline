@@ -31,6 +31,7 @@ def hole(nr, laenge, dreh):
         if n in szenen:
             if n != nr: fehlt.add(nr)
             auf = szenen[n]; auf = auf[dreh % len(auf):] + auf[:dreh % len(auf)]
+            if n in (7, 8, 9): auf = auf[:1]  # Schuss, Flug und Röntgen gehören zur selben Aufnahme
             a = next((x for x in auf if x[2] + laenge <= x[1]), None)
             if a is None:
                 a = max(auf, key=lambda x: x[1]); a[2] = 0.0
