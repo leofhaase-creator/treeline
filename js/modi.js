@@ -235,7 +235,7 @@ async function TLMODUS_wechsel(m){
   // Dann den geladenen Stand unverändert ablegen – saveCollect() würde hier alles mit 0 überschreiben.
   const geladen=SAVE.after&&(SAVE.cur||SAVE.base);
   const cur=geladen?JSON.parse(JSON.stringify(geladen)):saveCollect();
-  if(geladen&&typeof DREI!=='undefined')cur.mt=DREI.zeit(cur);
+  if(geladen&&typeof DREI!=='undefined')cur.mt=DREI.zeit(SAVE.base);   // SAVE.base: bei alten Ständen ist SAVE.cur.t um 1 ms erhöht
   cur.t=Date.now();
   const park=JSON.parse(JSON.stringify(cur));delete park.modusAblage;
   if(park.mt)park.t=park.mk=park.mt;   // Zeit, zu der dieser Modus zuletzt gespielt wurde (modusstand.js)
