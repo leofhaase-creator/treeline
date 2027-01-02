@@ -1,0 +1,216 @@
+{
+ "stimme": "sprecher_3_lebhaft",
+ "satz": "werbung",
+ "text": "Stopp! Siehst du ihn? Da hinten, ein riesiger Hirsch! Das ist Treeline, und es läuft direkt auf deinem iPad! Komplett kostenlos! Und jetzt du: Triffst du?",
+ "tempo": 1.06,
+ "zeiten": [
+  [
+   "Stopp,",
+   0.0,
+   0.55
+  ],
+  [
+   "siehst",
+   0.62,
+   0.83
+  ],
+  [
+   "du",
+   0.83,
+   0.94
+  ],
+  [
+   "ihn,",
+   0.94,
+   1.08
+  ],
+  [
+   "da",
+   1.32,
+   1.45
+  ],
+  [
+   "hinten,",
+   1.45,
+   1.68
+  ],
+  [
+   "ein",
+   1.94,
+   2.09
+  ],
+  [
+   "riesiger",
+   2.09,
+   2.51
+  ],
+  [
+   "Hirsch,",
+   2.51,
+   2.89
+  ],
+  [
+   "das",
+   3.06,
+   3.17
+  ],
+  [
+   "ist",
+   3.17,
+   3.28
+  ],
+  [
+   "Treeline",
+   3.28,
+   3.72
+  ],
+  [
+   "und",
+   3.72,
+   4.09
+  ],
+  [
+   "es",
+   4.09,
+   4.23
+  ],
+  [
+   "läuft",
+   4.23,
+   4.4
+  ],
+  [
+   "direkt",
+   4.4,
+   4.62
+  ],
+  [
+   "auf",
+   4.62,
+   4.83
+  ],
+  [
+   "deinem",
+   4.83,
+   5.06
+  ],
+  [
+   "iPad,",
+   5.06,
+   5.32
+  ],
+  [
+   "komplett",
+   5.62,
+   5.96
+  ],
+  [
+   "kostenlos",
+   5.96,
+   6.55
+  ],
+  [
+   "und",
+   6.55,
+   6.98
+  ],
+  [
+   "jetzt",
+   6.98,
+   7.15
+  ],
+  [
+   "du,",
+   7.15,
+   7.38
+  ],
+  [
+   "triffst",
+   7.57,
+   7.85
+  ],
+  [
+   "du?",
+   7.85,
+   7.94
+  ]
+ ],
+ "pruefung": {
+  "bester": {
+   "datei": "aus/begeistert-1/sprecher_3_lebhaft_werbung_v0.wav",
+   "gesprochen": "Stopp! Siehst du ihn? Da hinten, ein riesiger Hirsch! Das ist Tree Line, und es läuft direkt auf deinem iPad! Komplett kostenlos! Und jetzt du: Triffst du?",
+   "treeline_ok": true,
+   "laute": "ʃtɔpziːstuːiːndahɪntənaɪnriːzɪɡɜhyːʃdasəstɾiːlaɪnʊndɛslɔøfdiːrɛktɔfdaɪnəmaɪpɛtkɔmplɛtkɔstənloːsʊndjɛsduːtɾɪfstʊ",
+   "text_ok": 1.0,
+   "stimme_wie_vorlage": 0.991,
+   "anfang_wie_ende": 0.989,
+   "tonhoehe_hz": 203,
+   "lebendigkeit": 5.03,
+   "gehoert": "Stopp, siehst du ihn, da hinten, ein riesiger Hirsch, das ist Treeline und es läuft direkt auf deinem iPad, komplett kostenlos und jetzt du, triffst du?"
+  },
+  "alle": [
+   {
+    "datei": "aus/begeistert-1/sprecher_3_lebhaft_werbung_v0.wav",
+    "gesprochen": "Stopp! Siehst du ihn? Da hinten, ein riesiger Hirsch! Das ist Tree Line, und es läuft direkt auf deinem iPad! Komplett kostenlos! Und jetzt du: Triffst du?",
+    "treeline_ok": true,
+    "laute": "ʃtɔpziːstuːiːndahɪntənaɪnriːzɪɡɜhyːʃdasəstɾiːlaɪnʊndɛslɔøfdiːrɛktɔfdaɪnəmaɪpɛtkɔmplɛtkɔstənloːsʊndjɛsduːtɾɪfstʊ",
+    "text_ok": 1.0,
+    "stimme_wie_vorlage": 0.991,
+    "anfang_wie_ende": 0.989,
+    "tonhoehe_hz": 203,
+    "lebendigkeit": 5.03,
+    "gehoert": "Stopp, siehst du ihn, da hinten, ein riesiger Hirsch, das ist Treeline und es läuft direkt auf deinem iPad, komplett kostenlos und jetzt du, triffst du?"
+   },
+   {
+    "datei": "aus/begeistert-1/sprecher_3_lebhaft_werbung_v1.wav",
+    "gesprochen": "Stopp! Siehst du ihn? Da hinten, ein riesiger Hirsch! Das ist Trielein, und es läuft direkt auf deinem iPad! Komplett kostenlos! Und jetzt du: Triffst du?",
+    "treeline_ok": true,
+    "laute": "ʃtɔpziːstʊɪndaɾhɪntənaɪnriːzɪɡɜhyːʃdasɛstriːlaɪnʊntɛslɔfdiːrɛktɔfdaɪnəmaɪpɛtkɔmplɛtkɔstənloːsʊndjɛstuːtɾɪfstuː",
+    "text_ok": 0.923,
+    "stimme_wie_vorlage": 0.992,
+    "anfang_wie_ende": 0.991,
+    "tonhoehe_hz": 197,
+    "lebendigkeit": 4.83,
+    "gehoert": "Stop! Siehst du ihn? Da hinten, ein riesiger Hirsch. Das ist Triline und es läuft direkt auf deinem iPad. Komplett kostenlos. Und jetzt du? Triffst du?"
+   },
+   {
+    "datei": "aus/begeistert-1/sprecher_3_lebhaft_werbung_v2.wav",
+    "gesprochen": "Stopp! Siehst du ihn? Da hinten, ein riesiger Hirsch! Das ist Triehlein, und es läuft direkt auf deinem iPad! Komplett kostenlos! Und jetzt du: Triffst du?",
+    "treeline_ok": true,
+    "laute": "ʃtɔpziːstuːɪndaɾhɪntənaɪnriːzɪɡɜhɪʃdasəstɾiːlaɪnʊntəslɔøfdɪrɛktɔfdaɪnəmaɪpɛtkɔmplɛtkɔstənloːsʊntdjɛstuːtɾɪfstuː",
+    "text_ok": 0.962,
+    "stimme_wie_vorlage": 0.993,
+    "anfang_wie_ende": 0.991,
+    "tonhoehe_hz": 202,
+    "lebendigkeit": 4.47,
+    "gehoert": "Stopp, siehst du ihn? Da hinten ein riesiger Hirsch, das ist Triline und es läuft direkt auf deinem iPad. Komplett kostenlos. Und jetzt du, triffst du?"
+   },
+   {
+    "datei": "aus/begeistert-1/sprecher_3_lebhaft_werbung_v3.wav",
+    "gesprochen": "Stopp! Siehst du ihn? Da hinten, ein riesiger Hirsch! Das ist Tree-Line, und es läuft direkt auf deinem iPad! Komplett kostenlos! Und jetzt du: Triffst du?",
+    "treeline_ok": true,
+    "laute": "ʃtɔpziːstʊɪndaɾhɪntənaɪnriːzɪɡɜhɪʃdasəstiːlaɪnʊndəslɔfdiːrɛktɔfdaɪnəmaɪpɛtkɔmplɛtkɔstənloːsʊntjɛtstuːtrɪfstuː",
+    "text_ok": 0.962,
+    "stimme_wie_vorlage": 0.991,
+    "anfang_wie_ende": 0.987,
+    "tonhoehe_hz": 198,
+    "lebendigkeit": 4.47,
+    "gehoert": "Stop! Siehst du ihn? Da hinten ein riesiger Hirsch. Das ist TreeLine und es läuft direkt auf deinem iPad. Komplett kostenlos. Und jetzt du? Triffst du?"
+   },
+   {
+    "datei": "aus/begeistert-1/sprecher_3_lebhaft_werbung_v4.wav",
+    "gesprochen": "Stopp! Siehst du ihn? Da hinten, ein riesiger Hirsch! Das ist Treeline, und es läuft direkt auf deinem iPad! Komplett kostenlos! Und jetzt du: Triffst du?",
+    "treeline_ok": false,
+    "laute": "ʃtɔpziːstuːɪndahɪntənaɪnriːzɪɡɜhyːʃdasəstriːlənəʊndaslɔøfdiːrɛktɔfdanəmaɪpɛtkɔmplɛtkɔstənloːsʊndjɛtsduːtrɪfstuː",
+    "text_ok": 0.923,
+    "stimme_wie_vorlage": 0.992,
+    "anfang_wie_ende": 0.991,
+    "tonhoehe_hz": 196,
+    "lebendigkeit": 4.74,
+    "gehoert": "Stop! Siehst du ihn? Da hinten, ein riesiger Hirsch. Das ist Triline und es läuft direkt auf deinem iPad. Komplett kostenlos. Und jetzt du? Triffst du?"
+   }
+  ]
+ },
+ "rechenzeit_s": 246.6,
+ "laenge_s": 8.16
+}
