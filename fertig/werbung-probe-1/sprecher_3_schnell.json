@@ -1,7 +1,0 @@
-{
- "stimme": "sprecher_3",
- "satz": "schnell",
- "text": "Stopp! Du denkst, Jagdspiele sind langweilig? Dann pass mal auf! Das hier ist Treeline, und es läuft direkt auf deinem iPad! Kein Download, komplett kostenlos! Du sitzt oben auf dem Hochsitz, und plötzlich steht er da. Ein riesiger Hirsch! Und jetzt? Triffst du?",
- "tempo": 1.12,
- "fehler": "TypeError(\"open() got an unexpected keyword argument 'metadata_errors'\")"
-}

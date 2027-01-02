@@ -38,7 +38,7 @@ def klon(text, st, wav, versuche=3):
         w, sr = m.generate_voice_clone(text=text, language="German", voice_clone_prompt=prompt, max_new_tokens=700)
         probe = f"{wav[:-4]}_v{n}.wav"
         sf.write(probe, w[0], sr)
-        seg, _ = gemerkt["w"].transcribe(probe, language="de", word_timestamps=True)
+        seg, _ = gemerkt["w"].transcribe(librosa.load(probe, sr=16000)[0], language="de", word_timestamps=True)
         woerter = [(x.word.strip(), round(x.start, 2), round(x.end, 2)) for s in seg for x in s.words]
         gehoert = " ".join(x[0] for x in woerter)
         f0, _, _ = librosa.pyin(librosa.load(probe, sr=16000)[0], fmin=60, fmax=400, sr=16000)

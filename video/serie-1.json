@@ -1,0 +1,46 @@
+{
+ "hinweis": "Szenennummern = Kino-Modus. Mehrere Nummern in einem Teil: Schnitte in dieser Reihenfolge. Fehlt eine Szene, nimmt film.py die Ersatzszene.",
+ "videos": {
+  "01-triffst-du": {"stil": "schnell", "haken": "TRIFFST DU?", "beschreibung": "Ein Schuss. Triffst du? 🌲 Treeline, kostenlos im Browser. Link in der Bio.", "teile": [
+    {"text": "Stopp! Siehst du ihn?", "szenen": [7]},
+    {"text": "Da hinten, am Waldrand! Ein riesiger Hirsch!", "szenen": [3, 2]},
+    {"text": "Du hast genau einen Schuss! Ruhig atmen! Und jetzt?", "szenen": [7, 8]},
+    {"text": "Das ist Treeline, ein Jagdspiel, das direkt auf deinem iPad läuft! Kein Download!", "szenen": [1, 12, 10]},
+    {"text": "Also, triffst du?", "szenen": [7]}]},
+  "02-ki-gebaut": {"stil": "schnell", "haken": "MIT KI GEBAUT", "beschreibung": "Dieses Spiel ist selbst gebaut, mit KI. Was soll als Nächstes rein? 🌲 Link in der Bio.", "teile": [
+    {"text": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI?", "szenen": [1, 5]},
+    {"text": "Ja! Der Wald, der Nebel, die Hirsche, alles!", "szenen": [14, 3, 5]},
+    {"text": "Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge!", "szenen": [2, 12, 11]},
+    {"text": "Und das Beste: Es kostet nichts! Einfach auf dem iPad öffnen und losspielen!", "szenen": [10, 1]}]},
+  "03-langweilig": {"stil": "schnell", "haken": "JAGDSPIELE SIND LANGWEILIG?", "beschreibung": "Noch nie ein Jagdspiel gespielt? Dann fang hier an. 🌲 Link in der Bio.", "teile": [
+    {"text": "Du denkst, Jagdspiele sind langweilig? Dann pass mal auf!", "szenen": [13, 7]},
+    {"text": "Nachts, Mondlicht, und plötzlich kommen die Wildschweine!", "szenen": [4, 15]},
+    {"text": "Du musst leise sein! Du musst warten! Und dann geht alles ganz schnell!", "szenen": [2, 7, 8]},
+    {"text": "Treeline! Gemacht fürs iPad, komplett kostenlos! Probier es aus!", "szenen": [12, 10]}]},
+  "04-nur-kurz": {"stil": "normal", "haken": "NUR KURZ REINSCHAUEN?", "beschreibung": "Nur noch ein Ansitz … 🌲 Treeline, kostenlos im Browser. Link in der Bio.", "teile": [
+    {"text": "Nur mal kurz reinschauen? Viel Glück!", "szenen": [1]},
+    {"text": "Denn erst kommt ein Reh. Dann hörst du etwas im Wald. Und dann willst du auf keinen Fall mehr aufstehen!", "szenen": [6, 2, 3]},
+    {"text": "Das ist Treeline, ein Jagdspiel, gemacht fürs iPad.", "szenen": [5]},
+    {"text": "Es kostet nichts, und du kannst sofort anfangen!", "szenen": [10]}]},
+  "05-eigenes-revier": {"stil": "normal", "haken": "DEIN EIGENES REVIER", "beschreibung": "Klein anfangen, groß werden. Wie würdest du dein Revier bauen? 🌲 Link in der Bio.", "teile": [
+    {"text": "Stell dir vor, dieser Wald gehört dir!", "szenen": [1]},
+    {"text": "Du fängst klein an. Ein Hochsitz, ein paar Wiesen, das erste Reh.", "szenen": [13, 6]},
+    {"text": "Dann kaufst du Land dazu, holst dir ein Quad und baust dir eine richtige Jagdlodge!", "szenen": [12, 11]},
+    {"text": "Treeline, gemacht fürs iPad. Was baust du zuerst?", "szenen": [14, 1]}]},
+  "06-roentgen": {"stil": "normal", "haken": "WAR DER SCHUSS GUT?", "beschreibung": "Nach jedem Schuss siehst du die Auswertung. 🌲 Treeline, kostenlos im Browser.", "teile": [
+    {"text": "War der Schuss wirklich gut? Hier siehst du es ganz genau!", "szenen": [7, 9]},
+    {"text": "Nach jedem Schuss zeigt dir Treeline den Weg der Kugel, wie auf einem Röntgenbild.", "szenen": [8, 9]},
+    {"text": "Keine Ausreden mehr! Entweder du hast sauber getroffen, oder du übst weiter!", "szenen": [9, 7]},
+    {"text": "Gemacht fürs iPad, und kostenlos!", "szenen": [10]}]},
+  "07-daemmerung": {"stil": "ruhig", "haken": "JETZT NICHT BEWEGEN", "beschreibung": "Abendansitz. Kennst du diesen Moment? 🌲 Treeline, kostenlos im Browser.", "teile": [
+    {"text": "Pssst! Jetzt bloß nicht bewegen!", "szenen": [2]},
+    {"text": "Der Nebel zieht über die Lichtung. Und ganz leise tritt er aus dem Wald.", "szenen": [3]},
+    {"text": "Wer schon mal auf dem Hochsitz saß, kennt diesen Moment!", "szenen": [5, 2]},
+    {"text": "Treeline bringt ihn auf dein iPad. Kostenlos!", "szenen": [1, 10]}]},
+  "08-zwoelf-monate": {"stil": "ruhig", "haken": "EIN REVIER. ZWÖLF MONATE.", "beschreibung": "Frühling, Sommer, Herbst, Schnee. Welcher Monat ist deiner? 🌲 Link in der Bio.", "teile": [
+    {"text": "Ein Revier. Zwölf Monate. Und jeder sieht anders aus!", "szenen": [14]},
+    {"text": "Im Frühling wird alles grün. Im Herbst leuchtet der ganze Wald. Und im Winter liegt Schnee auf deinem Hochsitz!", "szenen": [6, 3, 14]},
+    {"text": "Mit echten Jagdzeiten, wie draußen im Wald.", "szenen": [5, 2]},
+    {"text": "Treeline, gemacht fürs iPad. Welcher Monat ist deiner?", "szenen": [1, 11]}]}
+ }
+}

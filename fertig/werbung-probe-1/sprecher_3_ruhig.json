@@ -1,7 +1,0 @@
-{
- "stimme": "sprecher_3",
- "satz": "ruhig",
- "text": "Es wird langsam dunkel. Der Nebel zieht über die Lichtung. Und dann, ganz leise, tritt er aus dem Wald. Jetzt bloß nicht bewegen! Das ist Treeline. Dein eigenes Revier, direkt auf dem iPad. Geh auf die Jagd, kostenlos!",
- "tempo": 0.93,
- "fehler": "TypeError(\"open() got an unexpected keyword argument 'metadata_errors'\")"
-}

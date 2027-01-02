@@ -1,7 +1,0 @@
-{
- "stimme": "sprecher_3",
- "satz": "normal",
- "text": "Ich wollte nur kurz reinschauen, und dann saß ich eine Stunde auf dem Hochsitz! Das ist Treeline, ein Jagdspiel, gemacht fürs iPad. Du beobachtest das Wild, du baust dein eigenes Revier auf, und du sammelst richtig starke Trophäen! Probier es aus, es kostet nichts!",
- "tempo": 1.0,
- "fehler": "TypeError(\"open() got an unexpected keyword argument 'metadata_errors'\")"
-}
