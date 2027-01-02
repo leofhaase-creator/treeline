@@ -1,7 +1,7 @@
 # Januar-Update „Handy, Kleidung und Wildkameras“
 
 Zusammengeführt auf `feature/update-januar`. **Nicht veröffentlicht, keine Mail verschickt.**
-Rückweg vor dem Release: `main` = `fcf6878` (Stand vor dem neuen Testordner).
+Rückweg vor dem Release: `main` = `c2676ec` (heutiges Spiel mit neuem Testordner; das Spiel selbst ist gleich wie `fcf6878`).
 
 ## Gebaut
 - `origin/entwicklung` + `origin/main` zusammengeführt (Umzug, Google-Seiten, neue Update-Mails, Leopold OS). `CLAUDE.md` bleibt kurz, Einzelheiten stehen in `doku/module.md`.
@@ -37,3 +37,7 @@ Nichts: Der neu gebaute Testordner löscht gegenüber `main/test/` keine Datei.
 1. Update ins echte Spiel (erst nach „Update fertig, ins echte Spiel“).
 2. Testmail nur an Leopold.
 3. Erst nach Leopolds OK „An alle“.
+
+## Testordner
+Gebaut aus `feature/update-januar` und nach `main` gebracht (`c2676ec`, nur `test/`, nichts gelöscht). Online geprüft: https://treeline-jagd.de/test/ lädt ohne Fehler, geänderte Dateien gleich.
+Im Testordner startet man ohne Anmeldung: Umzugs-Hinweis, Mail-Frage und „Moduswahl nach der Anmeldung“ lassen sich dort nicht prüfen (nur im Testbrowser geprüft).
