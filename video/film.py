@@ -124,9 +124,9 @@ PlayResY: {H}
 WrapStyle: 0
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Haken,Montserrat Black,104,&H00FFFFFF,0,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,9,3,8,90,90,330,1
-Style: Wort,Montserrat Black,88,&H00FFFFFF,0,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,8,2,2,110,110,640,1
-Style: Marke,Montserrat SemiBold,46,&H00FFFFFF,0,&H50101010,&H50101010,0,0,0,0,100,100,1,0,3,14,0,8,90,90,290,1
+Style: Haken,Montserrat Black,136,&H00FFFFFF,0,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,9,3,8,90,90,330,1
+Style: Wort,Montserrat Black,108,&H00FFFFFF,0,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,8,2,2,110,110,640,1
+Style: Marke,Montserrat SemiBold,74,&H00FFFFFF,0,&H50101010,&H50101010,0,0,0,0,100,100,1,0,3,14,0,8,90,90,290,1
 Style: Ende,Montserrat ExtraBold,84,&H00FFFFFF,0,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,8,70,70,1080,1
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
