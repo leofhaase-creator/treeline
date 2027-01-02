@@ -200,6 +200,16 @@
    "spalte": "spiel",
    "ort": "feature/arbeitsweise",
    "datum": "2027-01-01"
+  },
+  {
+   "id": "kino-modus",
+   "testen": "Auf dem iPad im Hochformat öffnen und 1 Minute abspielen.",
+   "pruefen": false,
+   "titel": "Kino-Modus für Videos",
+   "satz": "Eigene Seite, die von selbst schöne Szenen aus dem Spiel abspielt – zum Aufnehmen fürs Video.",
+   "spalte": "arbeit",
+   "ort": "feature/kino-modus",
+   "datum": "2027-01-02"
   }
  ]
 }
