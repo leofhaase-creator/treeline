@@ -1,0 +1,9 @@
+{
+  "stimmen": ["sprecher_3"],
+  "versuche": 4,
+  "saetze": {
+    "schnell": {"tempo": 1.12, "text": "Stopp! Du denkst, Jagdspiele sind langweilig? Dann pass mal auf! Das hier ist Treeline, und es läuft direkt auf deinem iPad! Kein Download, komplett kostenlos! Du sitzt oben auf dem Hochsitz, und plötzlich steht er da. Ein riesiger Hirsch! Und jetzt? Triffst du?"},
+    "normal": {"tempo": 1.0, "text": "Ich wollte nur kurz reinschauen, und dann saß ich eine Stunde auf dem Hochsitz! Das ist Treeline, ein Jagdspiel, gemacht fürs iPad. Du beobachtest das Wild, du baust dein eigenes Revier auf, und du sammelst richtig starke Trophäen! Probier es aus, es kostet nichts!"},
+    "ruhig": {"tempo": 0.93, "text": "Es wird langsam dunkel. Der Nebel zieht über die Lichtung. Und dann, ganz leise, tritt er aus dem Wald. Jetzt bloß nicht bewegen! Das ist Treeline. Dein eigenes Revier, direkt auf dem iPad. Geh auf die Jagd, kostenlos!"}
+  }
+}

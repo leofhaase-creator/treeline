@@ -9,13 +9,34 @@ concurrency:
   group: stimmen
   cancel-in-progress: false
 jobs:
+  planen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      programme: ${{ steps.p.outputs.programme }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, pathlib
+          st = json.load(open("stimmen.json"))
+          p = set()
+          for d in pathlib.Path("auftraege").glob("*.json"):
+              if not (pathlib.Path("fertig") / d.stem).exists():
+                  p |= {st[s]["programm"] for s in json.load(open(d))["stimmen"]}
+          print("programme=" + json.dumps(sorted(p)))
+          PY
   sprechen:
+    needs: planen
+    if: needs.planen.outputs.programme != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        programm: [qwen, kokoro, piper]
+        programm: ${{ fromJSON(needs.planen.outputs.programme) }}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -27,10 +48,10 @@ jobs:
           key: modelle-${{ matrix.programm }}-1
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng sox libsndfile1
       - name: Qwen einrichten
-        if: matrix.programm == 'qwen'
+        if: matrix.programm == 'qwen' || matrix.programm == 'klon'
         run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-tts==0.1.1 soundfile
+          pip install -q qwen-tts==0.1.1 soundfile librosa faster-whisper
       - name: Thorsten (Kokoro) einrichten
         if: matrix.programm == 'kokoro'
         run: |
@@ -54,7 +75,7 @@ jobs:
           retention-days: 5
   ablegen:
     needs: sprechen
-    if: always()
+    if: always() && needs.sprechen.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

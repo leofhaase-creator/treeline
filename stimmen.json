@@ -1,7 +1,10 @@
 {
-  "a_erzaehler": {"programm": "qwen", "beschreibung": "Ein deutscher Muttersprachler, etwa 50 Jahre alt, mit tiefer, warmer, ruhiger Erzählstimme. Spricht langsam und spannungsvoll wie der Sprecher einer Naturdokumentation, akzentfreies Hochdeutsch."},
-  "b_jung_mann": {"programm": "qwen", "beschreibung": "Ein deutscher Muttersprachler, etwa 22 Jahre alt, helle, energiegeladene Stimme. Spricht schnell, locker und begeistert wie in einem kurzen Social-Media-Video, akzentfreies Hochdeutsch."},
-  "c_jung_frau": {"programm": "qwen", "beschreibung": "Eine deutsche Muttersprachlerin, etwa 22 Jahre alt, freundliche, lebendige Stimme. Spricht locker, zügig und neugierig wie in einem kurzen Social-Media-Video, akzentfreies Hochdeutsch."},
+  "sprecher_3": {
+    "programm": "klon",
+    "hinweis": "Hauptstimme, von Leopold am 02.01.2027 gewählt (Stimmprobe 1, Datei c_jung_frau). Junger Sprecher. Künstliche Stimme, keine echte Person.",
+    "vorlage": "vorlagen/sprecher_3.wav",
+    "vorlage_text": "Warte mal, das ist ein Jagdspiel? Und das läuft einfach so auf dem iPad?"
+  },
   "d_thorsten": {"programm": "kokoro"},
   "e_reserve": {"programm": "piper"}
 }
