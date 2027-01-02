@@ -358,7 +358,7 @@ function mapRender(){
   MAPV.pins=[];const sc=clamp(.8+MAPV.z*.5,1,1.6);
   {const [px,py]=mapW2S(ISLE.lodge.x,ISLE.lodge.z);drawLodgeIcon(x,px,py,sc*1.2);MAPV.pins.push({t:'lodge',px,py,name:'Lodge',x:ISLE.lodge.x,z:ISLE.lodge.z});
    if(MAPV.z>.45){x.font='600 14px "Barlow Condensed",sans-serif';x.fillStyle='#fff6ea';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.textAlign='center';x.strokeText('Lodge',px,py+24);x.fillText('Lodge',px,py+24)}}
-  // Testordner: Zeichen und Namen aller Hochsitze (werkzeuge/testordner/sitznamen.js); im echten Spiel gibt es SITZNAME nicht
+  // Zeichen und Namen aller Hochsitze (js/sitznamen.js)
   if(typeof SITZNAME!=='undefined')SITZNAME.karte(x,sc);else ISLE.kanz.forEach((k,i)=>{const [px,py]=mapW2S(k.x,k.z);drawKanzIcon(x,px,py,sc*1.2,i+1);MAPV.pins.push({t:'kanz',px,py,name:k.name,sub:k.kurz,x:k.x,z:k.z});
     if(MAPV.z>.45){x.font='600 14px "Barlow Condensed",sans-serif';x.fillStyle='#ffe6b0';x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=3;x.textAlign='center';x.strokeText(k.name,px,py+24);x.fillText(k.name,px,py+24)}});
   for(const wp of WP){const [px,py]=mapW2S(wp.x,wp.z);drawWpIcon(x,px,py,sc*1.15,wp.n);MAPV.pins.push({t:'wp',px,py,name:'Wegpunkt '+wp.n,id:wp.id,x:wp.x,z:wp.z})}
@@ -369,6 +369,34 @@ function mapRender(){
   {const m=MAPV.z<.6?200:100,len=m*MAPV.z;x.fillStyle='rgba(0,0,0,.45)';x.fillRect(14,h-38,len+16,26);x.fillStyle='#fff6ea';x.fillRect(22,h-20,len,3);x.font='600 13px "Barlow Condensed",sans-serif';x.textAlign='left';x.fillText(m+' m',24,h-25)}
   x.font='700 18px "Barlow Condensed",sans-serif';x.fillStyle='rgba(255,246,234,.85)';x.textAlign='center';x.fillText('N',w/2,24);
   if(MAPV.sel)mapPopShow(MAPV.sel,false);
+}
+// Die große Karte in ein anderes Fenster zeichnen (Lieferort im Handy): genau dasselbe Bild mit Wegen, Gebäuden, Hochsitzen,
+// eigenen Flächen und dem eigenen Pfeil. Verschieben, Zoomen und Tippen wie auf der großen Karte. v merkt sich den Ausschnitt.
+function FARBKARTE(cv,o){
+  const v=o.sicht||{};o.sicht=v;
+  const mit=f=>{const a={ms:MAPV.ms,cx:MAPV.cx,cz:MAPV.cz,z:MAPV.z,pins:MAPV.pins,sel:MAPV.sel},w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+    MAPV.ms={cv,w,h};MAPV.sel=null;if(v.z==null){const me=isleMe(),m=o.mitte||[me.x,me.z];v.x=m[0];v.cz=m[1];v.z=o.zoom||w/520}
+    // Einige Karten-Ergänzungen malen direkt auf „mapCv“: für diesen Augenblick heißt das Zielfenster so
+    const gross=document.getElementById('mapCv'),alt=cv.id;if(gross&&gross!==cv)gross.id='mapCvRuht';cv.id='mapCv';
+    MAPV.cx=v.x;MAPV.cz=v.cz;MAPV.z=v.z;try{mapClampZ();v.x=MAPV.cx;v.cz=MAPV.cz;v.z=MAPV.z;f(w,h)}finally{Object.assign(MAPV,a);cv.id=alt;if(gross&&gross!==cv)gross.id='mapCv'}};
+  const malen=()=>{if(!cv.isConnected)return;mit(()=>{mapRender();if(o.malen)o.malen(cv.getContext('2d'),mapW2S)})};
+  const ort=(e)=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.clientWidth/r.width,(e.clientY-r.top)*cv.clientHeight/r.height]};
+  const zoomen=(f,px,py)=>{mit((w,h)=>{if(px==null){px=w/2;py=h/2}const [x,z]=mapS2W(px,py);MAPV.z*=f;mapClampZ();MAPV.cx=x-(px-w/2)/MAPV.z;MAPV.cz=z-(py-h/2)/MAPV.z;mapClampZ();v.x=MAPV.cx;v.cz=MAPV.cz;v.z=MAPV.z});malen()};
+  const P=new Map();let weg=0,ab=null,start=null;
+  cv.style.touchAction='none';
+  cv.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}P.set(e.pointerId,ort(e));if(P.size===1){weg=0;start=ort(e)}else weg=99;ab=null});
+  cv.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;e.preventDefault();const n=ort(e);P.set(e.pointerId,n);
+    if(P.size===1){weg=Math.max(weg,Math.hypot(n[0]-start[0],n[1]-start[1]));if(weg<8)return;mit(()=>{MAPV.cx-=(n[0]-q[0])/MAPV.z;MAPV.cz-=(n[1]-q[1])/MAPV.z;mapClampZ();v.x=MAPV.cx;v.cz=MAPV.cz});malen()}
+    else{const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(ab&&d>8&&ab>8)zoomen(d/ab,(a[0]+b[0])/2,(a[1]+b[1])/2);ab=d}});
+  const ende=e=>{if(!P.has(e.pointerId))return;e.stopPropagation();P.delete(e.pointerId);ab=null;
+    if(e.type==='pointerup'&&!P.size&&weg<8&&o.tipp){let w=null;const p=ort(e);mit(()=>{w=mapS2W(p[0],p[1])});if(w)o.tipp(w[0],w[1])}};
+  cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+  cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const p=ort(e);zoomen(e.deltaY<0?1.2:1/1.2,p[0],p[1])},{passive:false});
+  // Kacheln des Reviers entstehen nach und nach: so lange nachzeichnen, wie das Fenster offen ist
+  if(typeof REVIER!=='undefined'&&REVIER.KARTENBILD)REVIER.KARTENBILD.fremd={cv,malen};
+  if(!MAPV.img&&typeof REVIER==='undefined')mapBaseImg();
+  malen();
+  return {malen,zoomen,zuMir(){const me=isleMe();mit(()=>{v.x=me.x;v.cz=me.z;MAPV.cx=me.x;MAPV.cz=me.z;mapClampZ();v.x=MAPV.cx;v.cz=MAPV.cz});malen()}};
 }
 function mapPopShow(p,fresh){
   const pop=$('mapPop');MAPV.sel=p;const [px,py]=mapW2S(p.x,p.z),{w,h}=mapSize();

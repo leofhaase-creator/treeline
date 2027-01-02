@@ -25,11 +25,11 @@ Dauer: ca. 10 Minuten. Reihenfolge einhalten. Danach Claude Bescheid geben, dann
 
 ## 3. Adressen für die Links aus den Mails
 1. **Authentication** → **URL Configuration**.
-2. **Site URL**: `https://leofhaase-creator.github.io/treeline/` → **Save**.
-3. **Redirect URLs** → **Add URL**: `https://leofhaase-creator.github.io/treeline/**` → **Save URLs**.
+2. **Site URL**: `https://treeline-jagd.de/` → **Save**.
+3. **Redirect URLs** → **Add URL**: `https://treeline-jagd.de/**` → **Save URLs**.
 
 ## 4. Testen (mit ?mail=1, noch nicht für alle sichtbar)
-1. **leofhaase-creator.github.io/treeline/?mail=1** öffnen.
+1. **treeline-jagd.de/?mail=1** öffnen.
 2. Unter den beiden großen Knöpfen: **Mit Mail anmelden** → **Noch kein Konto? Registrieren**.
 3. Mail + Passwort (8 Zeichen), Datenschutz-Häkchen → **Konto erstellen** → „Neu anfangen“ oder „Ich habe einen Spielercode“.
 4. Im Supabase-Dashboard: **Table Editor** → **treeline_spielerliste** zeigt jetzt deine Mail (nur du siehst das).

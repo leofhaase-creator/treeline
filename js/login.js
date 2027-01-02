@@ -4,6 +4,16 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  // Update Januar 2027
+  {v:'2027-01-02',titel:'Handy, Kleidung und Wildkameras',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Neu: dein Handy (Knopf „Rucksack“, Laptop: I) mit Windkarte, Wetter, Jagdzeiten, Anrufen beim Förster (im Revier auch beim Bauern) und Kamera mit Galerie und Foto-Aufgaben.',
+    'Bestellen per Handy: Lieferort auf der Karte antippen, zu Beginn des nächsten Monats liegt die Ware dort.',
+    'Kleiderschrank in der Jagdhütte und in der großen Lodge: Kleidung wirkt auf Tarnung, Lautstärke und Wärme.',
+    'Wildkameras: im Laden unter Extras kaufen (in Story und Revier erst erforschen), an einen Baum hängen und Bilder vom Wild aus deinem Revier ansehen.',
+    'Locken: Reh, Rotwild, Damwild und Fuchs, die Wirkung hängt vom Monat ab. „Rucksack“, „Haltung“ und „Locken“ sind jetzt runde Knöpfe.',
+    'Jeder Monat hat sein eigenes Wetter mit Temperatur und Nebel, im Winter auch Schnee. Im Dunkeln gehen die Scheinwerfer deines Fahrzeugs von selbst an.',
+    'Schwarzer Bildschirm: Geht die Grafik verloren, fängt das Spiel das jetzt ab und stellt das Bild wieder her.']},
   // Release 26.12.2026
   {v:'2026-12-26',titel:'Revier Haasenbrück',punkte:[
     'Dein Spielstand bleibt komplett erhalten.',
@@ -139,7 +149,7 @@ const TL_VERSION=TL_NEWS[0].v;
 const tlEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tl$=id=>document.getElementById(id);
 let TL_LATE=false;   // true = Anmeldung aus den Einstellungen (Spiel läuft schon)
-function tlShow(html){tl$('tlBox').innerHTML=html;tl$('tlGate').classList.add('on');paused=true}
+function tlShow(html){tl$('tlBox').className='tlBox';tl$('tlBox').innerHTML=html;tl$('tlGate').classList.add('on');paused=true}
 function tlHide(){tl$('tlGate').classList.remove('on')}
 function tlBusy(btn,on,txt){if(!btn)return;btn.disabled=on;if(txt)btn.textContent=txt}
 const RULE_HTML='<div class="tlRule">So baust du deinen Code:<br>'+

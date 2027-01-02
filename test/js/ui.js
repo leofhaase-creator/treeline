@@ -69,7 +69,6 @@ const press=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault()
 press('zoom',()=>{if(optWant!=='scope')wantOptic('scope');else if(zl===1){zl=2;clothSound()}else{zl=1;wantOptic(null)}});
 press('glass',()=>wantOptic(optWant==='glass'?null:'glass'));
 press('fire',()=>fire());
-press('call',()=>lure());
 press('breath',()=>breathe());
 press('stance',()=>{PL.crouch=!PL.crouch;$('stance').textContent=PL.crouch?'Aufstehen':'Ducken';clothSound()});
 press('stick',()=>{if(PL.moving)return;PL.stick=!PL.stick;if(PL.stick){PL.crouch=false;$('stance').textContent='Ducken'}$('stick').classList.toggle('on',PL.stick);clothSound()});
@@ -87,19 +86,6 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});// Tastenbelegun
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 let keyMove=false;
 function keyJoy(){if(joy.id!==null)return;const any=keys.w||keys.a||keys.s||keys.d;if(!any){if(keyMove){joy.x=joy.y=0;keyMove=false}return}keyMove=true;const x=(keys.d?1:0)-(keys.a?1:0),y=(keys.s?1:0)-(keys.w?1:0);joy.x=x*(keys.shift?1:.7);joy.y=y*(keys.shift?1:.7)}
-
-// ===================== Locken =====================
-function lure(){
-  if(!started||ended||paused||callCD>0)return;
-  callCD=40;$('call').disabled=true;fiep();
-  const goodWind=MP.mode==='pirsch'?true:Math.cos(windDir)>.2;
-  if(!goodWind){msg('Fiep… – bei diesem Wind riecht dich das Wild eher');return}
-  const tgt=()=>MP.mode==='pirsch'?(()=>{const a=yaw+Math.PI+R(-.6,.6);const d=R(35,60);const x=PL.x-Math.sin(yaw)*d+R(-10,10),z=PL.z-Math.cos(yaw)*d+R(-10,10);return new THREE.Vector3(x,0,z)})():new THREE.Vector3(R(-MP.wpX*.4,MP.wpX*.4),0,MP.lureZ+R(-6,6));
-  let n=0;
-  for(const a of animals)if(a.k.lure&&['walk','graze','leave','stand'].includes(a.state)&&a.g.position.distanceTo(cam.position)<260){a.leader=null;a.state='walk';a.wpLeft=2;a.target=tgt();a.aware=0;n++}
-  if(!n&&Math.random()<.65)setTimeout(()=>{if(!ended){const L=spawnGroup([Math.random()<.65?'rehbock':'fuchs']);if(L){L.target=tgt();L.wpLeft=2}}},R(4000,9000));
-  msg('Fiep… fiep… – Blatter eingesetzt');
-}
 
 // ===================== Bergen & Trophäe =====================
 function collectAnimal(a){
@@ -167,9 +153,9 @@ function renderGear(){const box=$('sGear');box.textContent='';for(const [k,v] of
   const b=document.createElement('button');b.className='sec';b.textContent='Im Waffenladen ändern';b.addEventListener('click',openShop);box.appendChild(b)}
 // Waffenladen als Fenster über dem Spiel (gleicher Spielstand im Browser)
 let shopWasPaused=false;
-const SHOP_DIR=window.TL_TESTORDNER?'test/':'';   // beim Laden festgelegt: Testordner nimmt seinen eigenen Laden
+const SHOP_DIR=window.TL_BASIS||'';   // beim Laden festgelegt: ein Unterordner nimmt seinen eigenen Laden
 function openShop(){shopWasPaused=paused;paused=true;optWant=null;$('shopFr').src=SHOP_DIR+'shop.html?embed=1&t='+Date.now();$('shopOv').style.display='block'}
-function closeShop(){$('shopOv').style.display='none';$('shopFr').src='about:blank';paused=shopWasPaused;
+function closeShop(){try{const w=$('shopFr').contentWindow;w&&w.TL_LADEN_FREI&&w.TL_LADEN_FREI()}catch(e){}$('shopOv').style.display='none';$('shopFr').src='about:blank';paused=shopWasPaused;
   applyShop();buildRifle();buildReticle();renderAmmo();renderHud();updateStartInfo();
   if(draft){draft.weapon=cfg.weapon;draft.ret=cfg.ret;draft.stock=cfg.stock;renderSettings()}
   if(started&&!ended)msg(W().name+' · '+(curGlass()?curGlass().name:'ohne Glas')+(curSupp()?' · '+curSupp().name:'')+' · '+shopRounds()+' Schuss',3)}

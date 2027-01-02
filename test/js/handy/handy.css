@@ -1,0 +1,181 @@
+/* ===================== Handy-Oberfläche (Treeline: dunkel, ruhig, warmes Weiß, Bernstein) ===================== */
+#handyUi{position:fixed;inset:0;pointer-events:none;z-index:20;font:500 16px/1.25 system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#handyUi [hidden]{display:none!important}
+#handyUi *{box-sizing:border-box;margin:0;padding:0}
+#handyUi button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#handyUi button:disabled{opacity:.36;cursor:default}
+.hSchirm{--bg:#141a14;--bg2:#1f2a20;--karte:rgba(255,244,226,.085);--rand:rgba(255,236,210,.16);--t:#f4efe6;--t2:#c4beb0;--akz:#e3a24a;--gut:#a8d870;--mittel:#f0c862;--schlecht:#ff8a70;--knopf:rgba(255,244,226,.12);
+  position:absolute;left:0;top:0;width:720px;height:360px;transform-origin:0 0;overflow:hidden;border-radius:12px;pointer-events:auto;color:var(--t);background:linear-gradient(170deg,var(--bg2),var(--bg));touch-action:none;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.hSchirm.nacht{--bg:#0b0302;--bg2:#1c0806;--karte:rgba(200,60,40,.13);--rand:rgba(220,80,55,.24);--t:#e08070;--t2:#b0685a;--akz:#d0553c;--gut:#c99a50;--mittel:#c8703c;--schlecht:#ff5238;--knopf:rgba(210,70,48,.2)}
+.hSchirm.nacht .hIcon{background:#3a120d!important}.hSchirm.nacht img{filter:sepia(.7) hue-rotate(-30deg) brightness(.6)}.hSchirm.nacht .hCam .hMini img{filter:brightness(.6)}
+.hSchirm.sucher{background:transparent}
+.hStatus{position:absolute;left:0;right:0;top:0;height:24px;display:flex;align-items:center;gap:12px;padding:3px 20px 0;font-size:15px;font-weight:600;z-index:3}
+.hSchirm.sucher .hStatus{background:#0b0d0a}
+.hFrei{flex:1}.hEmpfang{display:flex;align-items:flex-end;gap:6px}.hEmpfang small{font-size:14px;color:var(--t2)}
+.hBalken{display:inline-flex;align-items:flex-end;gap:2px;height:16px}.hBalken i{width:4px;background:currentColor;opacity:.25;border-radius:1px}.hBalken i.an{opacity:1}
+.hAkku{display:flex;align-items:center;gap:6px}.hBat{display:inline-block;width:26px;height:13px;border:1.5px solid currentColor;border-radius:3px;padding:1.5px;position:relative;vertical-align:-1px}.hBat i{display:block;height:100%;background:currentColor;border-radius:1px}.hBat.leer{color:var(--schlecht)}
+.hFlaeche{position:absolute;left:0;right:0;top:24px;bottom:0}
+.hSeite{position:absolute;inset:0}
+.hSeite.vor{animation:hVor .24s ease-out}.hSeite.rueck{animation:hRueck .24s ease-out}.hSeite.auf{animation:hAuf .22s ease-out}
+@keyframes hVor{from{opacity:0;transform:translateX(46px)}}@keyframes hRueck{from{opacity:0;transform:translateX(-46px)}}@keyframes hAuf{from{opacity:0}}
+.hKnopf{min-height:46px;min-width:46px;padding:0 14px!important;border-radius:13px;background:var(--knopf)!important;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.hKnopf:active{background:var(--akz)!important}.hKnopf.an{background:var(--akz)!important;color:#1a1208!important;font-weight:700}
+.hKnopf.rund{width:48px;padding:0!important;flex:none}.hKnopf svg{width:22px;height:22px;flex:none}.hKnopf.rund svg{width:26px;height:26px}
+.hKnopf.breit{width:100%}.hKnopf.gruen{background:#4d7a34!important;color:#fff!important}.hKnopf.rot{background:#97372a!important;color:#fff!important}
+.nacht .hKnopf.gruen{background:#5a2a14!important;color:#e8a080!important}.nacht .hKnopf.rot{background:#6a1a10!important;color:#e8a080!important}
+.hReihe{display:flex;gap:10px;justify-content:center}
+#handyUi small{font-size:14px}
+.hLeer{color:var(--t2);text-align:center;padding:18px!important;grid-column:1/-1}
+.hInfo{color:var(--t2);font-size:15px;white-space:nowrap}.hInfo b{color:var(--t)}
+.gut{color:var(--gut)}.geht{color:var(--mittel)}.schlecht{color:var(--schlecht)}.vage{opacity:.55}
+/* Sperrbild, Startseite */
+.hSperre{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='110'%3E%3Cpath fill='%2378a06e' fill-opacity='.10' d='M10 110L40 30 70 110ZM-30 110L0 62 30 110ZM50 110L80 62 110 110Z'/%3E%3C/svg%3E") repeat-x bottom;display:flex;height:100%;padding:0 22px!important;gap:20px}
+.hGross{width:330px;display:flex;flex-direction:column;justify-content:center;gap:12px;align-items:flex-start}.hGross .hKnopf{width:240px;margin-top:14px}.hGross small{font-size:14px;color:var(--t2)}
+.hZeit{font-size:104px;line-height:1;font-weight:200;font-variant-numeric:tabular-nums}.hTag{font-size:19px}
+.hListe{flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:0}
+.hMeld,#handyUi .hBanner{display:flex!important;align-items:center;gap:11px;width:100%;min-height:58px;padding:6px 12px!important;border-radius:14px;background:var(--karte)!important;border:1px solid var(--rand)!important;text-align:left;font-size:15px}
+.hMeld.neu{border-color:var(--akz)!important}.hMeld svg,.hBanner svg{width:28px;height:28px;flex:none;color:var(--akz)}.hMeld span{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hMeld small{font-size:14px;color:var(--t2)}
+#handyUi .hBanner{position:absolute;top:28px;left:150px;width:420px;z-index:9;background:#2a3426!important;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:hBan .3s ease-out}.nacht #handyUi .hBanner,#handyUi .nacht .hBanner{background:#2a0c08!important}
+@keyframes hBan{from{transform:translateY(-70px);opacity:0}}
+.hStart{height:100%;display:flex;flex-direction:column}
+.hRaster{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);padding:8px 20px 0!important}
+.hApp{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:15px}
+.hIcon{position:relative;width:76px;height:76px;border-radius:24px 24px 24px 6px;background:var(--f);display:flex;align-items:center;justify-content:center;border:1px solid var(--rand);transition:transform .12s}
+.hApp:active .hIcon{transform:scale(.9)}.hIcon svg{width:46px;height:46px}
+.hIcon em,.hKam em{position:absolute;right:-7px;top:-7px;min-width:24px;height:24px;border-radius:12px;background:#c0442c;color:#fff;font:700 14px/24px system-ui;text-align:center;font-style:normal}
+.hFuss{display:flex;justify-content:space-between;align-items:center;padding:4px 20px 10px!important;color:var(--t2)}.hFuss b{color:var(--t)}
+/* App-Rahmen */
+.hAppSeite{position:absolute;inset:0;display:flex;flex-direction:column}
+.hAppSeite header{height:52px;display:flex;align-items:center;gap:8px;padding:0 8px 4px!important;flex:none}
+.hAppSeite h2{font-size:19px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hKopf{display:flex;align-items:center;gap:6px}
+.hAppSeite main{flex:1;min-height:0;position:relative}
+[data-scroll]{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin}
+/* Wind */
+.hWind{display:flex;gap:10px;padding:0 8px!important;height:100%}
+.hKal{width:468px;flex:none}.hWt{display:grid;grid-template-columns:repeat(7,66px);gap:1px;font-size:14px;color:var(--t2);text-align:center;height:17px}
+.hMonat{display:grid;grid-template-columns:repeat(7,66px);grid-auto-rows:44px;gap:1px}
+.hTagZelle{padding:0!important;min-width:0!important;white-space:nowrap;display:flex!important;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:var(--karte)!important;font-size:14px;line-height:1;gap:1px}
+.hTagZelle>span{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}.hTagZelle>span:first-child{justify-content:space-between;padding:0 2px!important;font-weight:700}.hTagZelle i{letter-spacing:-.8px}
+.hTagZelle i{font-style:normal;font-weight:500;color:var(--t2)}.hTagZelle small{font-size:14px;letter-spacing:-.6px;color:var(--t2)}
+.hTagZelle.alt{opacity:.45}.hTagZelle.heute{box-shadow:inset 0 0 0 2px var(--akz)}.hTagZelle.an{background:var(--akz)!important;color:#1a1208}.hTagZelle.an i,.hTagZelle.an small{color:#3a2a14}.hTagZelle.an .pfeil{fill:#1a1208}.hTagZelle.an .faecher{fill:rgba(40,20,0,.3)}
+.hKompass{flex:none;overflow:visible}.hKompass .pfeil{fill:var(--t)}.hKompass .faecher{fill:var(--akz);opacity:.42}.hKompass .ring{fill:rgba(0,0,0,.25);stroke:var(--rand)}.hKompass text{fill:var(--t2);font-size:9px;text-anchor:middle}
+.hDetail{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.hDTitel{font-size:16px}
+.hDKopf{display:flex;gap:8px;align-items:center}.hDKopf div{display:flex;flex-direction:column;font-size:14px;white-space:nowrap}.hDKopf b{font-size:15px}.hProz{color:var(--akz);font-weight:700}
+.hSitzListe{list-style:none;font-size:14px;margin-top:2px!important}.hSitzListe li{display:flex;justify-content:space-between;line-height:22px;border-top:1px solid var(--rand)}.hSitzListe span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hTafel{padding:0 10px!important}.hTafel table{width:100%;border-collapse:collapse;font-size:15px}.hTafel th{font-weight:600;font-size:14px;line-height:1.15;padding:2px}.hTafel th small{display:block;font-size:14px;font-weight:500;color:var(--t2)}
+.hTafel td{border-top:1px solid var(--rand);text-align:center;height:29px}.hTafel td:first-child,.hTafel th:first-child{text-align:left;width:172px}.hTafel p{font-size:14px;color:var(--t2);margin-top:6px!important}
+/* Wetter */
+.hWetter{padding:0 10px!important;display:flex;flex-direction:column;gap:6px;height:100%}
+.hJetzt{display:flex;align-items:center;gap:10px}.hJetzt>svg{width:46px;height:46px;flex:none}.hJetzt strong{font-size:42px;font-weight:300}.hJetzt>div:nth-of-type(1){flex:1;display:flex;flex-direction:column;font-size:14px;min-width:0}.hJetzt>div:nth-of-type(1) b{font-size:17px}
+.hSonne{display:flex;flex-direction:column;font-size:14px;color:var(--t2);text-align:right}
+.hStunden{display:flex;gap:4px;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x!important;flex:none;height:92px}
+.hStd{flex:0 0 62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;background:var(--karte);font-size:14px}.hStd svg{width:24px;height:24px}.hStd small{font-size:14px;color:var(--t2)}
+.hTage{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;height:100px}
+.hWTag{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;background:var(--karte)!important;font-size:14px}.hWTag svg{width:28px;height:28px}.hWTag i{font-style:normal;color:var(--t2);font-weight:500}.hWTag small{font-size:14px;color:var(--t2)}.hWTag.an{box-shadow:inset 0 0 0 2px var(--akz)}
+/* Jagdzeiten */
+.hMonatName{min-width:128px;text-align:center;font-weight:700;font-size:17px}.hMonatName small{font-size:14px;color:var(--akz);font-weight:600}
+.hJagd{height:100%;padding:0 10px 10px!important;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.hJagd section{background:var(--karte);border-radius:12px;padding:6px 10px!important}.hJagd p{grid-column:1/-1}.hJagd section.zu{opacity:.75}
+.hJagd h3{font-size:16px;display:flex;justify-content:space-between}.hJagd h3 small{font-size:14px;font-weight:500;color:var(--t2)}.hJagd p{font-size:14px;color:var(--t2)}
+.hZeile{display:flex;gap:8px;align-items:center;font-size:15px;line-height:25px;border-top:1px solid var(--rand)}.hZeile span{flex:1;white-space:nowrap}.hZeile small{font-size:14px;color:var(--t2);white-space:nowrap}.hZeile b{width:82px;text-align:right}
+.hJahr{height:100%;padding:0 10px!important}.hJahr table{width:100%;border-collapse:collapse;font-size:14px}.hJahr th{position:sticky;top:0;background:var(--bg2)}.hJahr td{height:23px;text-align:center}.hJahr td:first-child{text-align:left;white-space:nowrap}
+.hJahr i{display:block;height:15px;margin:0 1px;border-radius:4px;background:var(--knopf)}.hJahr i.f{background:var(--gut)}.hJahr .cur{box-shadow:inset 0 0 0 1px var(--akz)}.hJahr p{font-size:14px;color:var(--t2);padding:6px 0!important}
+/* Wildkameras */
+.hKams{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;padding:0 10px 10px!important;height:100%}
+.hKam{display:flex!important;gap:10px;align-items:stretch;border-radius:14px;background:var(--karte)!important;overflow:hidden;text-align:left;min-height:0}.hKam img,.hKam>.hLaedt{width:150px;height:100%;object-fit:cover;flex:none}
+.hKam div{display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:14px;min-width:0;padding-right:6px!important}.hKam b{font-size:16px}.hKam b em{font:700 14px system-ui;font-style:normal;color:var(--akz)}
+.hLaedt{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:var(--t2);font-size:14px}
+.hChips{display:flex;gap:6px;padding:0 10px 6px!important;flex:none}
+.hRasterF{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:136px;gap:6px;padding:0 10px 10px!important;height:calc(100% - 52px)}
+.hRasterF.vier{grid-template-columns:repeat(4,1fr);grid-auto-rows:124px;height:100%}
+.hFotoK{position:relative;border-radius:10px;overflow:hidden;background:#000!important;min-height:0}.hFotoK img{width:100%;height:100%;object-fit:cover;display:block}.hFotoK>span:last-child{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.66);color:#f4efe6;font-size:14px;padding:2px 7px!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hFotoK>.hLaedt{height:100%}.hFotoK.neu{box-shadow:0 0 0 2px var(--akz)}.hFotoK em{position:absolute;right:6px;top:6px;color:#ffd060}.hFotoK em svg{width:22px;height:22px;fill:currentColor}
+.hAnsicht{display:flex;gap:10px;padding:0 10px 10px!important;height:100%}
+.hBildRahmen{position:relative;width:456px;height:285px;flex:none;border-radius:8px;overflow:hidden}.hBildRahmen img{width:100%;height:100%;object-fit:cover}.hStempel{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);color:#e8e8e8;font:500 14px/22px ui-monospace,Menlo,monospace;padding:0 8px!important;white-space:pre;overflow:hidden}
+.hBildFeld{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;background:#000;border-radius:8px}.hBildFeld img{max-width:100%;max-height:100%;object-fit:contain}
+.hSeitlich{flex:1;display:flex;flex-direction:column;gap:6px;font-size:15px;justify-content:flex-end;min-width:0}.hAnsicht.galerie .hSeitlich{flex:0 0 232px;gap:5px}.hSeitlich>span{color:var(--t2);font-size:14px}
+.hAnsicht.galerie .hKnopf{min-height:44px}.hAnsicht.galerie .hKnopf.breit{justify-content:flex-start;font-size:15px}.hAnsicht.galerie .hReihe .hKnopf{min-height:44px}
+.hVoll{margin:0 10px 6px!important;padding:6px 10px!important;border-radius:10px;background:#8a3224;color:#fff;font-size:14px}
+.hWand{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:repeating-linear-gradient(90deg,#5b3d24 0 2px,#7b5433 2px 56px,#74502f 56px 58px,#6d4a2c 58px 112px);box-shadow:inset 0 0 90px rgba(20,8,0,.75)}
+.nacht .hWand{filter:brightness(.7) sepia(.5) hue-rotate(-25deg)}.hSchirm.nacht .hWand img{filter:none}
+.hRahmen{padding:11px!important;background:linear-gradient(135deg,#c99a4e,#6b4718 45%,#e0b868 60%,#5a3a12);border-radius:4px;box-shadow:0 16px 30px rgba(0,0,0,.65),0 3px 6px rgba(0,0,0,.5)}
+.hRahmen img{display:block;height:196px;max-width:520px;object-fit:cover;border:12px solid #efe8d8;box-shadow:inset 0 0 0 1px #000}
+.hSchild{background:linear-gradient(#d9b66a,#9c7832);color:#2a1a06;font-size:14px;font-weight:700;padding:4px 16px!important;border-radius:3px;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+/* Kamera */
+.hCam .hFeld{position:absolute;box-shadow:0 0 0 900px #0b0d0a;touch-action:none;cursor:move;border-radius:4px}
+.hSpalte{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0!important;z-index:2;color:#f4efe6}
+.hSpalte.links{left:0;width:108px}.hSpalte.rechts{right:0;width:108px}.hSpalte .hKnopf{--knopf:rgba(255,244,226,.14);min-width:92px}.hSpalte .hKnopf.rund{min-width:48px}
+.hSpalte.links .hKnopf:nth-of-type(3){flex-direction:column;gap:0;height:60px;font-size:14px}.hSpalte small{font-size:14px}
+.hMini{width:72px;height:54px;border-radius:10px;overflow:hidden;border:2px solid rgba(255,244,226,.5)!important;display:flex!important;align-items:center;justify-content:center}.hMini img{width:100%;height:100%;object-fit:cover}.hMini svg{width:28px}
+.hAusloeser{width:74px;height:74px;border-radius:50%;background:#f4efe6!important;border:5px solid #0b0d0a!important;box-shadow:0 0 0 3px #f4efe6;flex:none}.hAusloeser:active{transform:scale(.9)}
+.hZooms{display:grid;grid-template-columns:48px 48px;gap:6px}.hZooms .hKnopf{min-width:48px!important;padding:0!important}
+.nacht .hAusloeser{background:#6a2418!important;box-shadow:0 0 0 3px #8a3426!important}.nacht .hSpalte{color:#e08070}.nacht .hSpalte .hKnopf{--knopf:rgba(210,70,48,.2)}.nacht .hZooms .hKnopf.an{color:#1a0604!important}
+.hBlitz{position:absolute;inset:0;background:#fff;z-index:8;animation:hBlitz .45s ease-out forwards;pointer-events:none}@keyframes hBlitz{to{opacity:0}}
+.hHinweis{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(0,0,0,.66);color:#f4efe6;font-size:14px;padding:3px 12px!important;border-radius:10px;white-space:nowrap;z-index:2;pointer-events:none}
+/* Telefon */
+.hKontakte{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 12px!important}
+.hKontakt{display:flex!important;align-items:center;gap:12px;min-height:110px;padding:0 14px!important;border-radius:16px;background:var(--karte)!important;text-align:left}.hKontakt>span:nth-child(2){flex:1;display:flex;flex-direction:column;min-width:0}.hKontakt small{font-size:14px;color:var(--t2)}.hKontakt svg{width:30px;height:30px;color:var(--gut)}
+.hKreis{width:56px;height:56px;border-radius:50%;background:var(--f,#3e7a5c);display:flex!important;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#f4efe6;flex:none}.hKreis svg{width:32px;height:32px}
+.hZeilen{height:100%;padding:0 12px 10px!important;display:flex;flex-direction:column;gap:6px}
+.hEintrag{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;position:relative;min-height:58px;padding:7px 12px!important;border-radius:12px;background:var(--karte)!important;flex:none}.hEintrag span{font-size:14px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.hEintrag small{position:absolute;right:12px;top:7px;font-size:14px;color:var(--t2)}
+.hEintrag.neu{box-shadow:inset 4px 0 0 var(--akz)}.hEintrag.verpasst b{color:var(--schlecht)}
+.hGespraech{display:flex;gap:10px;height:100%;padding:0 10px 10px!important}
+.hBlasen{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}.hBlasen p{max-width:88%;padding:8px 12px!important;border-radius:14px;font-size:16px;animation:hAuf .3s}.hBlasen p.sie{align-self:flex-start;background:var(--karte);border-bottom-left-radius:4px}.hBlasen p.ich{align-self:flex-end;background:#3f5a30;color:#fff;border-bottom-right-radius:4px}.nacht .hBlasen p.ich{background:#4a1a10;color:#e8a080}.hBlasen small{display:block;font-size:14px;color:var(--t2)}
+.hAntworten{width:264px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}.hAntworten .hKnopf{white-space:normal;text-align:center;min-height:50px;font-size:15px;padding:4px 10px!important}
+.hAnruf{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.hAnruf .hKreis{width:86px;height:86px;animation:hWackel 1.4s infinite}.hAnruf .hReihe{margin-top:16px!important;gap:44px}.hAnruf .hKnopf{width:170px;min-height:56px}
+@keyframes hWackel{0%,60%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}}
+/* Bestellen */
+.hLaden{display:flex;gap:10px;height:100%;padding:0 10px 10px!important}.hLinks{width:458px;display:flex;flex-direction:column;min-height:0}.hLinks .hChips{padding:0 0 6px!important}
+.hWaren{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px}.hWare{display:flex;align-items:center;gap:6px;background:var(--karte);border-radius:12px;padding:3px 6px 3px 12px!important;flex:none}.hWare>span{flex:1;display:flex;flex-direction:column;min-width:0;font-size:15px}.hWare small{font-size:14px;color:var(--t2)}.hWare em{width:26px;text-align:center;font-style:normal;font-weight:700}.hWare .hKnopf{font-size:24px}
+.hKorb{flex:1;display:flex;flex-direction:column;gap:4px;background:var(--karte);border-radius:14px;padding:8px 10px!important;min-width:0;font-size:14px}.hPosten{flex:1;min-height:0}.hPosten div{display:flex;justify-content:space-between;gap:6px;line-height:20px}.hPosten span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hPosten b{white-space:nowrap}.hSumme{display:flex;justify-content:space-between;font-size:18px;border-top:1px solid var(--rand);padding-top:4px!important}
+.hLief{background:var(--karte);border-radius:12px;padding:8px 12px!important;display:flex;flex-direction:column;gap:4px;font-size:15px;flex:none}.hLief small{font-size:14px;color:var(--t2)}.hFort{height:8px;border-radius:4px;background:var(--knopf);overflow:hidden}.hFort i{display:block;height:100%;background:var(--akz)}.hLief.da .hFort i{background:var(--gut)}
+/* Aufgaben */
+.hAufgaben{height:100%;padding:0 10px 10px!important;display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-auto-rows:min-content}
+.hAufgabe{display:flex;gap:10px;background:var(--karte);border-radius:14px;padding:8px 10px!important}.hAufgabe div{display:flex;flex-direction:column;gap:2px;font-size:14px;min-width:0}.hAufgabe b{font-size:15px}.hAufgabe small{font-size:14px;color:var(--akz)}.hHaken{flex:none;color:var(--t2)}.hHaken svg{width:30px;height:30px}.hAufgabe.ok{border:1px solid var(--gut)}.hAufgabe.ok .hHaken,.hAufgabe.ok small{color:var(--gut)}.hAufgaben>.hKnopf{grid-column:1/-1}
+/* Knöpfe neben dem Gerät und Hinweis bei geschlossenem Handy */
+.hRand{position:absolute;inset:0;pointer-events:none}
+.hAussen{position:absolute;top:max(8px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;pointer-events:auto;background:rgba(12,14,12,.6)!important;border:1px solid rgba(255,255,255,.3)!important;color:#f4efe6;display:flex!important;align-items:center;justify-content:center}
+.hAussen svg{width:24px;height:24px}.hAussen span{display:none}.hAussen[data-h=senken]{left:max(4px,env(safe-area-inset-left))}.hAussen[data-h=zu]{right:max(4px,env(safe-area-inset-right))}
+#handyToast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:30;display:flex;align-items:center;gap:10px;min-height:48px;width:max-content;max-width:min(560px,calc(100vw - 290px));padding:6px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.3);background:rgba(12,14,12,.82);color:#f4efe6;font:500 15px system-ui,sans-serif;opacity:0;pointer-events:none;transition:.25s;text-align:left}
+#handyToast.an{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}#handyToast svg{width:26px;height:26px;flex:none;color:#e3a24a}#handyToast b{white-space:nowrap;color:#e3a24a;font-size:14px}
+
+.hJagd section:nth-of-type(3){grid-row:span 2}
+.hKam b em{position:static;display:inline-block;height:auto;min-width:0;border-radius:8px;padding:0 6px!important;line-height:20px;color:#fff}
+#handyUi .hStatus{padding:3px 20px 0}
+.hJagd{gap:6px!important}.hJagd section{padding:3px 10px!important}.hJagd h3{font-size:15px;line-height:19px}.hJagd .hZeile{padding:0!important;line-height:19px;min-height:0;font-size:14px}.hJagd .hZeile>*{line-height:19px}
+
+#handyUi .hBanner{position:absolute;left:170px;right:170px;top:1px;bottom:auto;height:23px;min-height:0;width:auto;transform:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;border-radius:8px;font-size:14px;line-height:23px;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:6;padding:0 8px!important}
+.hBanner span{overflow:hidden;text-overflow:ellipsis;min-width:0}#handyUi .hBanner svg{width:18px;height:18px;flex:none}
+.hSchirm.nacht .hKreis{background:#5a241c!important;color:#f0b4a6}
+
+/* ---------- Einbau ins Spiel: Karte, Wetter in zwei Monaten, Bestellen ---------- */
+body.hyGross #mmBox,body.hyGross #hud,body.hyGross #gearBtn,body.hyGross #mwKnopf,body.hyGross .btn,body.hyGross #wpn,body.hyGross #mapBtn,body.hyGross #joyHint,body.hyGross #act{display:none!important}
+#handyUi .hKarteBox{height:228px;margin:0 -2px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,244,226,.14)}
+#handyUi .hKarte{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#handyUi .hUnten{display:flex;gap:8px;justify-content:center;margin-top:6px}
+#handyUi .hUnten .hKnopf{flex:1;max-width:220px}
+#handyUi .hWetter2{display:flex;gap:12px;height:100%;overflow:auto}
+#handyUi .hWMonat{flex:1;background:rgba(255,244,226,.07);border:1px solid rgba(255,244,226,.12);border-radius:12px;padding:6px 12px}
+#handyUi .hWMonat h3{display:flex;justify-content:space-between;margin:2px 0;font-size:17px}
+#handyUi .hWKopf{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+#handyUi .hWKopf svg{width:38px;height:38px}
+#handyUi .hWKopf strong{font-size:38px;font-weight:300}
+#handyUi .hWKopf i{font-size:22px;opacity:.6;font-style:normal}
+#handyUi .hWMonat .hZeile{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid rgba(255,244,226,.1)}
+#handyUi .hOrtGanz{padding:0}
+#handyUi .hOrt{display:flex;gap:8px;height:100%;padding:4px 8px 6px;box-sizing:border-box}
+#handyUi .hOrt .hKarteBox{position:relative;flex:1;min-width:0;height:100%;margin:0}
+#handyUi .hOrt .hZur{position:absolute;left:6px;top:6px}
+#handyUi .hOrt .hFrage{position:absolute;left:58px;top:8px;padding:5px 12px;border-radius:10px;background:rgba(14,18,14,.72);border:1px solid rgba(255,244,226,.18);pointer-events:none}
+#handyUi .hOrt .hZoom{position:absolute;right:6px;bottom:6px;display:flex;gap:6px}
+#handyUi .hOrt .hKarteBox .hKnopf{background:rgba(14,18,14,.72);border:1px solid rgba(255,244,226,.22);min-height:44px;min-width:44px}
+#handyUi .hOrtSeite{width:176px;flex:none;display:flex;flex-direction:column;gap:6px;overflow:auto}
+#handyUi .hOrtSeite .hKnopf{width:100%;flex:none}
+#handyUi .hSumme.klein{font-size:14px;opacity:.8}
+#handyUi .hKorb .hSumme{display:flex;justify-content:space-between}
+#handyUi .hOrtSeite .hSumme{display:flex;justify-content:space-between;gap:6px}
+#handyUi .hOrtSeite .hSumme>*:last-child{white-space:nowrap}
+
+/* Kamera offen: Laufknopf und Fahren bleiben bedienbar */
+body.hyGross #joy{z-index:22}
+body.hyGross:has(.hCam) .drv{z-index:22!important}

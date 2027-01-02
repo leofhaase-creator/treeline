@@ -4,6 +4,16 @@
 
 // ---------- Was ist neu (neueste Fassung oben; v muss bei jedem Update neu sein) ----------
 const TL_NEWS=[
+  // Release 26.12.2026
+  {v:'2026-12-26',titel:'Revier Haasenbrück',punkte:[
+    'Dein Spielstand bleibt komplett erhalten.',
+    'Neu: Revier Haasenbrück – ein eigenes Revier mit sieben Flächen, Feldern, Moor und Ort. Dort fangen alle neu an, mit Tutorial. Geld, Level und Fahrzeuge zählen je Modus getrennt.',
+    'Nach dem Öffnen wählst du: Revier Haasenbrück, Freie Jagd oder Story.',
+    'Im Revier: Werkstoffhof mit Kasse, eigenes Schlachthaus und eine große Jagdlodge für deine Trophäen aus allen Modi.',
+    'Auf der Insel: neue begehbare Jagdhütte und neues Schlachthaus, Aufbrechen in sieben Schritten.',
+    'Der Wind wechselt seltener und steht auf den Sitzen meistens gut. Ein kleiner Kompass an der Karte zeigt, woher er kommt.',
+    'Gib deinen Hochsitzen eigene Namen. Präparieren lassen sich jetzt alle Wildarten.',
+    'Alte Anschüsse verschwinden mit der Zeit, Schnee fällt nicht mehr durch Dächer, gezählt wird in Monaten.']},
   // Release 20.12.2026
   {v:'2026-12-20',titel:'Trophäen, Lodge-Alltag, Sterne und Marken',punkte:[
     'Dein Spielstand bleibt komplett erhalten.',

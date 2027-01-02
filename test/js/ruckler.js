@@ -43,7 +43,7 @@ const halten=()=>{if(n&&sek>5000)R.min.push([uhr(),Math.round(n*10000/sek)/10,la
 R.start=()=>{if(R.an)return;if(R.ms>=6e4||!R.alt&&(R.min.length||R.lang.length))R.alt={lang:R.lang,min:R.min};R.an=true;R.lang=[];R.min=[];R.ms=0;sek=n=lang=0;sichern()};R.stopp=()=>{if(!R.an)return;halten();R.an=false;sichern()};
 R.knopf=()=>{const m=Math.floor(R.ms/6e4);return 'Ruckler aufzeichnen: '+(R.an?'an, läuft seit '+(m<1?'unter 1 min':m+' min'):'aus')};
 R.kopieren=async()=>{const t=R.text();try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();return ok}};
-{const m=document.getElementById('tlmTest'),v=m&&m.querySelector('[data-t=monat]');if(v){const kn=(id,t,f)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f(b)});m.insertBefore(b,v);return b};
+{const m=document.getElementById('tlmLeistung');if(m){const kn=(id,t,f)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f(b)});m.appendChild(b);return b};
   const an=kn('rkAn',R.knopf(),b=>{R.an?R.stopp():R.start();b.textContent=R.knopf()});setInterval(()=>{const t=R.knopf();if(an.offsetParent&&an.textContent!==t)an.textContent=t},1000);
   kn('rkKop','Ergebnis kopieren',async b=>{const ok=await R.kopieren();b.textContent=ok?'Kopiert':'Kopieren ging nicht';setTimeout(()=>{b.textContent='Ergebnis kopieren'},2000)})}}
 return R})();

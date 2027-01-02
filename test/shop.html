@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><base href="../"><script>window.TL_TESTORDNER=true;window.TL_REVIER=/[?&]revier=1(&|$)/.test(location.search);try{if(!window.TL_REVIER&&window.parent!==window&&window.parent.TL_REVIER)window.TL_REVIER=true}catch(e){}window.TL_PRAEFIX=window.TL_REVIER?"tlrevier:":"tltest:";(function(){var P=window.TL_PRAEFIX,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent=window.TL_REVIER?"TEST · REVIER":"TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script><meta charset="utf-8">
+<html lang="de"><head><base href="../"><script>window.TL_TESTORDNER=true;window.TL_BASIS="test/";window.TL_REVIER=/[?&]revier=1(&|$)/.test(location.search);try{if(!window.TL_REVIER&&window.parent!==window&&window.parent.TL_REVIER)window.TL_REVIER=true}catch(e){}window.TL_ZIEL=window.TL_REVIER?null:(/[?&]modus=(frei|story)(&|$)/.exec(location.search)||[])[1]||null;window.TL_PRAEFIX=window.TL_REVIER?"tlrevier:":"tltest:";(function(){var P=window.TL_PRAEFIX,S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};if(window.TL_REVIER)try{window.TL_BOOT=JSON.parse(localStorage.getItem("treeline-gast")||"null")}catch(e){}if(window.top===window)addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.textContent=window.TL_REVIER?"TEST · REVIER":"TEST";b.style.cssText="position:fixed;left:50%;top:4px;transform:translateX(-50%);z-index:99999;background:#c8461f;color:#fff;font:700 11px sans-serif;padding:2px 8px;border-radius:8px;pointer-events:none;opacity:.85";document.body.appendChild(b)})})();</script><script src="test/js/revier/start.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>TEST – Waffenladen – Abendansitz</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -122,6 +122,7 @@ h2{font-size:22px;margin:22px 0 10px;color:#ffd9a8}h2:first-child{margin-top:0}
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
 <script src="test/js/shopobj.js"></script>
+<script src="test/js/revier/revier_preise.js"></script>
 <script src="test/js/zielfernrohr.js"></script>
 <script src="test/js/shop3d.js"></script>
 <script src="test/js/optik.js"></script>
@@ -182,7 +183,7 @@ if(!S.supps)S.supps=[];if(!S.vehicles)S.vehicles=[];if(!Array.isArray(S.extras))
 // Zwei Waffen (Teil 6): S.pair=[Hauptwaffe, Zweitwaffe|null], S.active = Waffe in der Hand
 if(!Array.isArray(S.pair))S.pair=[S.active,null];if(!S.weapons.includes(S.pair[0]))S.pair[0]=S.active;if(S.pair[1]&&(!S.weapons.includes(S.pair[1])||S.pair[1]===S.pair[0]))S.pair[1]=null;
 // Zubehör (Teil 3, 05.12.): Taschenlampe. Später mehr (Story-Modus kann sie früh freischalten).
-const EXTRAS=[{id:'lampe',name:'Taschenlampe LED 800',price:100,kind:'Lampe · 800 Lumen',desc:'Für die Nachsuche im Dunkeln: Schweißtropfen leuchten im Lichtkegel auf. Geht nur zu Fuß – Knopf mit der Lampe (Laptop: Taste L). Achtung: Mit Licht sieht dich das Wild viel früher.'}];
+const EXTRAS=[{id:'lampe',name:'Taschenlampe LED 800',price:100,kind:'Lampe · 800 Lumen',desc:'Für die Nachsuche im Dunkeln: Schweißtropfen leuchten im Lichtkegel auf. Geht nur zu Fuß – über den Knopf „Rucksack“ (Laptop: Taste L). Achtung: Mit Licht sieht dich das Wild viel früher.'}];
 // Fahrzeuge (eigene Spalte, es kommen weitere dazu)
 const VEHICLES=[{id:'quad',name:'Quad MXU 550 · 4×4',price:20000,vmax:40,seats:1,noise:70,lade:'2 Ladeflächen',img:'img/quad.jpg',desc:'Geländegängiges Quad für die schnellen Wege zwischen Lodge und Kanzeln. 20.000 $ · bis 40 km/h. Ladung: hinten 1 großes oder 2 kleine Stücke, vorne 1 Stück; Futter auf einer Seite (4 Säcke oder 1 Bütt). Achtung: Wild hört den Motor weit – die letzten Meter zur Kanzel zu Fuß.'},
   {id:'carry',name:'Carry Pick-up · Kleinlaster',price:30000,vmax:35,seats:2,noise:62,lade:'Ladefläche 5 Plätze',img:'img/carry.jpg',desc:'Kleiner Pritschenwagen mit großer Ladefläche. 30.000 $ · bis 35 km/h. Ladeplatz für 5 Stücke Wild – gemischt mit Futter: je Platz 1 Stück, 1 Bütt oder 2 Futtersäcke. Fährt mit Fahrersicht oder Blick von hinten.'},
@@ -366,7 +367,12 @@ function viewExtras(m){
     c.appendChild(el('h3',null,x.name));c.appendChild(el('div','cal',x.kind));
     const st=el('div','stats');st.appendChild(bar('Reichweite',40,60,'ca. 40 m'));st.appendChild(bar('Auffällig',8,10,'sehr'));c.appendChild(st);
     c.appendChild(el('p','desc',x.desc));
-    c.appendChild(buyBtnL(LOCK('extras',x.id),x.price,own,()=>{S.money-=x.price;S.extras.push(x.id);save();toast(x.name+' gekauft – zu Fuß mit dem Lampen-Knopf einschalten');render()}));g.appendChild(c)}
+    c.appendChild(buyBtnL(LOCK('extras',x.id),x.price,own,()=>{S.money-=x.price;S.extras.push(x.id);save();toast(x.name+' gekauft – zu Fuß über „Rucksack“ einschalten');render()}));g.appendChild(c)}
+  {const n=Math.min(6,S.wkam|0),c=el('div','card'+(n>=6?' own':''));const p=el('div','pic');p.style.background='radial-gradient(ellipse at 50% 40%,#6b7248 0,#3c3a2a 45%,#23201a 80%)';p.style.display='grid';p.style.placeItems='center';
+    p.innerHTML='<svg viewBox="0 0 48 48" width="34%" fill="none" stroke="#e9e1d2" stroke-width="2" stroke-linejoin="round"><path d="M14 6h20l4 6v30H10V12z"/><circle cx="24" cy="25" r="8"/><circle cx="24" cy="14" r="1.6"/><path d="M18 37h12"/></svg>';c.appendChild(p);
+    c.appendChild(el('h3',null,'Wildkamera'));c.appendChild(el('div','cal','Fotofalle · '+n+' von 6 gekauft'));
+    c.appendChild(el('p','desc','Hängt an Bäumen und Pfosten und fotografiert Wild, das vorbeikommt – nachts in Grau. Die Bilder findest du im Handy. Aufhängen: Rucksack-Knopf.'));
+    c.appendChild(buyBtnL(LOCK('extras','wildkamera'),150,n>=6,()=>{S.money-=150;S.wkam=(S.wkam|0)+1;save();toast('Wildkamera gekauft – aufhängen über den Rucksack-Knopf');render()}));g.appendChild(c)}
   m.appendChild(g);
 }
 function viewVehicles(m){
@@ -530,32 +536,14 @@ function viewEntdecken(m){
 }
 let lastTab=null;function render(){money();tabs();const m=$('main'),y=m.scrollTop;m.textContent='';({weapons:viewWeapons,glasses:viewGlasses,binos:viewBinos,supps:viewSupps,ammo:viewAmmo,vehicles:viewVehicles,extras:viewExtras,magazine:viewMagazine,bench:viewBench,entdecken:viewEntdecken})[tab](m);m.scrollTop=lastTab===tab?y:0;lastTab=tab}
 render();
-// ===================== Revier: ALLE PREISE AN EINER STELLE – nur im Testordner =====================
-// Hier ändern, danach werkzeuge/testordner.sh laufen lassen. Karte, Reviertafel, Laden und Meldungen lesen die Werte von hier.
-// Schon gekaufte Dinge bleiben gekauft. Nicht hier, weil auch für die Insel: Fahrzeuge (shop.html, VEHICLES), Wildhändler-Anteil (js/wildkammer.js, WK_F.revier).
-const REVIER_PREISE={
-  // Flächen
-  wald:0,                 // Waldstück (gehört von Anfang an dir)
-  feld:15000,             // Feldflur
-  stadt:18000,            // Stadtrand
-  moorfeld:20000,         // Moorfelder
-  moor:23000,             // Moor
-  guts:26000,             // Gutsfelder
-  rotwild:30000,          // Rotwild-Wald
-  // Moor
-  winde:2500,             // Seilwinde je Fahrzeug
-  bauer:500,              // Bauer zieht ein Fahrzeug heraus
-  // Metzger in Haasenbrück und Wildhändler (Anteil vom höchsten Ertrag = vollständig zerwirkt verkauft; Wildhändler: js/wildkammer.js, WK_F.revier = 0,5)
-  metzger:.75,
-  // Werkstoffhof Haasenbrück: Holz je Stück, Bauplan und Material fürs eigene Schlachthaus ($ je Paket; je Haus 10 Steine, 10 Balken, 10 Dachziegel = 4.000 $)
-  holz:25,
-  bauplanHaus:1000,
-  steine:200,balken:100,ziegel:100,
-  lodgePlan:4250,         // Jagdlodge: Bauplan je Stufe (4 Stufen = 17.000 $, dazu 60 Pakete Material = 8.000 $, zusammen 25.000 $)
-  // Flurschaden: bis „frei“ Prozent platter Fläche kostenlos, danach je Stufe [bis Prozent, $ je m²]
-  flurFrei:2,
-  flurStaffel:[[5,1],[10,2],[100,4]]
-};
+  // Revier: Seilwinde als Zubehör bei den Fahrzeugen (Moor, siehe revier/revier_moor.js). Steht in extras als „winde_<fahrzeug>“.
+if(window.TL_REVIER){const WINDE=[['quad','Quad'],['carry','Carry'],['truck','Truck']],PREIS=REVIER_PREISE.winde,_vv=viewVehicles;
+    const BILD='<svg viewBox="0 0 320 170" width="82%"><g stroke="#16181a" stroke-width="2"><rect x="40" y="118" width="240" height="14" rx="3" fill="#33373a"/><rect x="52" y="48" width="44" height="72" rx="6" fill="#a4301f"/><rect x="96" y="40" width="12" height="84" rx="5" fill="#80868a"/><rect x="108" y="56" width="92" height="52" fill="#cfc7b2"/><path d="M119 56v52M130 56v52M141 56v52M152 56v52M163 56v52M174 56v52M185 56v52" stroke="#978f7b" stroke-width="3"/><rect x="200" y="40" width="12" height="84" rx="5" fill="#80868a"/><rect x="212" y="54" width="58" height="56" rx="10" fill="#33373a"/></g><path d="M154 108v26" stroke="#cfc7b2" stroke-width="5"/><path d="M154 132v8a9 9 0 1 1-11 9" fill="none" stroke="#b5321f" stroke-width="6" stroke-linecap="round"/></svg>';
+    viewVehicles=function(m){_vv(m);const g=el('div','grid');g.style.marginTop='16px';for(const [id,name] of WINDE){const x='winde_'+id,own=S.extras.includes(x),da=S.vehicles.includes(id),c=el('div','card'+(own?' own':''));const p=el('div','pic');p.style.background='#d9d3c8';p.style.display='grid';p.style.placeItems='center';p.innerHTML=BILD;c.appendChild(p);
+        c.appendChild(el('h3',null,'Seilwinde für '+name));c.appendChild(el('div','cal','Zubehör · 40 m Seil · vorne am Fahrzeug'));c.appendChild(el('p','desc','Zieht dein Fahrzeug aus dem Moor: Seil nehmen, an einem Baum oder Pfosten festmachen, Winde an. '+(da||own?'':'Dafür brauchst du zuerst das Fahrzeug ('+name+').')));
+        if(da||own)c.appendChild(buyBtnL(null,PREIS,own,()=>{S.money-=PREIS;S.extras.push(x);save();toast('Seilwinde gekauft – sitzt vorne am Fahrzeug');render()}));g.appendChild(c)}m.appendChild(g)}}
+// Beim Schließen des Ladens den Grafik-Kontext ganz freigeben (js/ui.js closeShop)
+window.TL_LADEN_FREI=()=>{try{if(typeof SHOPOBJ!=='undefined')SHOPOBJ.frei()}catch(e){}};
 // ===================== Test-Hilfen im Waffenladen – NUR im Testordner test/ =====================
 // werkzeuge/testordner.sh baut diesen Text in test/shop.html ein, und zwar ans Ende des Laden-Skripts (im selben Block),
 // weil S, save, render, toast und KEY dort gekapselt sind (von außen und aus der Konsole nicht erreichbar – im echten Laden gewollt).
@@ -566,12 +554,6 @@ if(window.TL_TESTORDNER){
   // 5× schnell auf den Kontostand tippen → +100.000 $
   (()=>{let taps=[];const mEl=document.getElementById('money');if(!mEl)return;mEl.style.cursor='default';
     mEl.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];S.money+=100000;save();toast('Testgeld: +100.000 $');render()}})})();
-  // Revier (Test): Seilwinde als Zubehör bei den Fahrzeugen (Moor, siehe revier/revier_moor.js). Steht in extras als „winde_<fahrzeug>“.
-  if(window.TL_REVIER){const WINDE=[['quad','Quad'],['carry','Carry'],['truck','Truck']],PREIS=REVIER_PREISE.winde,_vv=viewVehicles;
-    const BILD='<svg viewBox="0 0 320 170" width="82%"><g stroke="#16181a" stroke-width="2"><rect x="40" y="118" width="240" height="14" rx="3" fill="#33373a"/><rect x="52" y="48" width="44" height="72" rx="6" fill="#a4301f"/><rect x="96" y="40" width="12" height="84" rx="5" fill="#80868a"/><rect x="108" y="56" width="92" height="52" fill="#cfc7b2"/><path d="M119 56v52M130 56v52M141 56v52M152 56v52M163 56v52M174 56v52M185 56v52" stroke="#978f7b" stroke-width="3"/><rect x="200" y="40" width="12" height="84" rx="5" fill="#80868a"/><rect x="212" y="54" width="58" height="56" rx="10" fill="#33373a"/></g><path d="M154 108v26" stroke="#cfc7b2" stroke-width="5"/><path d="M154 132v8a9 9 0 1 1-11 9" fill="none" stroke="#b5321f" stroke-width="6" stroke-linecap="round"/></svg>';
-    viewVehicles=function(m){_vv(m);const g=el('div','grid');g.style.marginTop='16px';for(const [id,name] of WINDE){const x='winde_'+id,own=S.extras.includes(x),da=S.vehicles.includes(id),c=el('div','card'+(own?' own':''));const p=el('div','pic');p.style.background='#d9d3c8';p.style.display='grid';p.style.placeItems='center';p.innerHTML=BILD;c.appendChild(p);
-        c.appendChild(el('h3',null,'Seilwinde für '+name));c.appendChild(el('div','cal','Zubehör · 40 m Seil · vorne am Fahrzeug'));c.appendChild(el('p','desc','Zieht dein Fahrzeug aus dem Moor: Seil nehmen, an einem Baum oder Pfosten festmachen, Winde an. '+(da||own?'':'Dafür brauchst du zuerst das Fahrzeug ('+name+').')));
-        if(da||own)c.appendChild(buyBtnL(null,PREIS,own,()=>{S.money-=PREIS;S.extras.push(x);save();toast('Seilwinde gekauft – sitzt vorne am Fahrzeug');render()}));g.appendChild(c)}m.appendChild(g)}}
 }
 
 }

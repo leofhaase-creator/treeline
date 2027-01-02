@@ -1,4 +1,4 @@
-// Live-Prüfung: https://leofhaase-creator.github.io/treeline/ lädt, Anmeldung erscheint, keine Konsolenfehler.
+// Live-Prüfung: https://treeline-jagd.de/ lädt, Anmeldung erscheint, keine Konsolenfehler.
 // three.js kommt von CDNs, die im Testbrowser gesperrt sind → dieselben Dateien lokal einspielen (werkzeuge/vendor). Sonst alles echt von GitHub Pages.
 const {chromium}=require('playwright');const fs=require('fs');const W=ms=>new Promise(r=>setTimeout(r,ms));
 const V='/home/user/treeline/werkzeuge/vendor/';
@@ -8,7 +8,7 @@ const V='/home/user/treeline/werkzeuge/vendor/';
  await ctx.route(/cdnjs\.cloudflare\.com.*three\.min\.js/,r=>r.fulfill({path:V+'three.min.js',contentType:'application/javascript'}));
  await ctx.route(/GLTFLoader\.js/,r=>r.fulfill({path:V+'GLTFLoader.js',contentType:'application/javascript'}));
  await ctx.route(/SkeletonUtils\.js/,r=>r.fulfill({path:V+'SkeletonUtils.js',contentType:'application/javascript'}));
- await pg.goto('https://leofhaase-creator.github.io/treeline/',{waitUntil:'load',timeout:120000});
+ await pg.goto('https://treeline-jagd.de/',{waitUntil:'load',timeout:120000});
  let ok=false;for(let i=0;i<120&&!ok;i++){ok=await pg.evaluate(()=>{const g=document.getElementById('tlGate');return !!g&&g.classList.contains('on')&&!!document.getElementById('kM')}).catch(()=>false);if(!ok)await W(1500)}
  console.log('Anmeldung sichtbar:',ok);
  console.log('Titel:',await pg.title(),'| Test-Zeug:',await pg.evaluate(()=>JSON.stringify({test:!!window.TL_TESTORDNER,hege:!!document.getElementById('hgBtn'),Mail:!!document.getElementById('kM')})));

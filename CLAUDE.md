@@ -5,7 +5,7 @@ Was Treeline werden soll und was Vorrang hat, steht in `ZIEL.md`.
 ## Grundregeln
 - Spiel „Treeline“: 3D-Jagdspiel im Browser (three.js r128 in `lib/`). Gespielt wird auf dem iPad im Querformat, Freunde spielen am Laptop.
 - Antworten auf Deutsch, ohne Gendern, in einfacher Sprache – der Auftraggeber programmiert nicht selbst.
-- GitHub Pages zeigt `main`. Der Hauptordner ist das **echte Spiel** (Anmeldung mit Mail, Spielstände auf Supabase), `test/` ist der **Testordner**.
+- GitHub Pages zeigt `main` unter https://treeline-jagd.de/ (Testordner: `/test/`); die Datei `CNAME` im Hauptordner nie löschen. Der Hauptordner ist das **echte Spiel** (Anmeldung mit Mail, Spielstände auf Supabase), `test/` ist der **Testordner**.
 - Gearbeitet wird nur auf `feature/…`-Branches, nie direkt auf `entwicklung` oder `main` (Ablauf und Ausnahmen: Abschnitt „Ablauf jedes Auftrags“ unten). Neue Stände kommen erst in den Testordner (`werkzeuge/testordner.sh`), erst nach dem OK des Auftraggebers ins echte Spiel.
 - Den Rückweg-Commit (letzter `main`-Stand vor einem Release) immer im Bericht notieren. Bei einem gemeldeten Fehler: `git revert` zurück auf diesen Stand.
 - **Keine Abkürzungen im echten Spiel:** Test-Menü, +XP, Forschung freischalten, Testgeld, Start ohne Anmeldung gibt es nur im Testordner. Dafür liegen sie in `werkzeuge/testordner/` (`testhilfen.js`, `testladen.js`) und werden nur von `testordner.sh` eingebaut – nie in `js/` oder `shop.html` schreiben.
@@ -45,7 +45,7 @@ Rollen in `.claude/agents/`: `bauer` (Code), `modellbauer` (3D), `jagd-experte` 
 - Unter Note 8 wird nachgebessert, höchstens zwei Runden. Danach die Restmängel melden.
 
 ## Tafel
-Öffentliche Übersicht: https://leofhaase-creator.github.io/treeline/tafel/ (Seite `tafel/`, Daten `tafel.json` auf dem Branch `tafel`).
+Öffentliche Übersicht: https://treeline-jagd.de/tafel/ (Seite `tafel/`, Daten `tafel.json` auf dem Branch `tafel`).
 - Jeder Auftrag trägt seine Karte ein: beim Start **In Arbeit** (`arbeit`), nach fertigem Test **Im Test** (`test`), nach der Veröffentlichung **Im Spiel** (`spiel`).
 - Dazu `python3 werkzeuge/tafel.py <id> --spalte … --titel … --satz … --ort … --testen …`. Es holt den neuesten Stand, ändert nur die eine Karte, wiederholt bei Konflikt und nutzt nie Force.
 - Die Seite ist öffentlich: nichts Privates (keine Mails, Namen von Spielern, Sitzungs-Links, Schlüssel, Server-Einzelheiten).
@@ -57,7 +57,7 @@ Stand 01.01.2027. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 
 **Seiten, Ordner**
 - `index.html` Spiel · `shop.html` Waffenladen/Forschung (eigenes Skript; lädt `revier/start.js`, `revier_preise.js`, shopobj, zielfernrohr, shop3d, optik, magazine)
-- `lab.html` Gangart-Labor (world, animals, boar3d, glbassets, lab) · `netz.html` Netz-Check · `datenschutz.html` · `manifest.webmanifest` + `img/` Homescreen-App
+- `lab.html` Gangart-Labor (world, animals, boar3d, glbassets, lab) · `netz.html` Netz-Check · `datenschutz.html` · `mails.html` · `ueber.html`, `robots.txt`, `sitemap.xml`, `CNAME` · `leopold-os/` (eigene Seite, nicht das Spiel) · `manifest.webmanifest` + `img/` Homescreen-App
 - `lib/` three.js r128, GLTFLoader, SkeletonUtils · `supabase/` SQL
 - `models/` Modelle (`*.b64.txt` = ins Skript geladene GLB, `gun_*.json` Waffen, `shop/`, `trophaeen/`, `bauen/`, `kirrung/`, `damwild_scan/`, `gras2*`; `lodge/`, `gebaeude/` groß, laden erst in der Nähe)
 - `werkzeuge/` Skripte und Browsertests (`testordner.sh`, `testordner/` samt `app/`, `prep_play.sh`, `ersatz_server.py`, `tafel.py`, Modell- und Scan-Werkzeuge) · `berichte/` · `doku/` · `test/` Testordner und Prüfseiten (auch `test/kasse/`, `test/laden/`)
@@ -141,6 +141,7 @@ Stand 01.01.2027. Alles im Hauptordner = echtes Spiel. Kein Build-Schritt: `inde
 - wind.js `WIND` · modusstand.js (lädt **ganz zum Schluss**) `DREI` · moduswahl.js `MODUSWAHL`
 - haltung/ (Wild liegt und hängt) `HALTUNG` · aufbrechen/ (Aufbrechen, Röntgen) `AUFBRUCH`
 - haus_basis.js `HAUSBASIS` (begehbare Gebäude) · insel_haus.js `INSELHAUS` · schneefrei.js `SCHNEEFREI`
+- updatemail.js (Frage nach Update-Mails; Versand über `werkzeuge/mails/`, Einzelheiten: `doku/module.md`) `UPDATEMAIL`
 - monate.js `MONATE` · spurenalter.js `SPURALTER` · praeparieren.js `PRAEPARATE` · sitznamen.js `SITZNAME` (Sitznamen nur als Text einsetzen, nie als HTML)
 
 **js/ – Handy, Kleidung, Kreis-Knöpfe, Wildkameras** (alle Modi; Einzelheiten: `doku/module.md`)

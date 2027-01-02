@@ -100,6 +100,7 @@ function fzInnenBauen(f,root){
 function vehSync(){
   try{if(typeof shopLoad==='function')shopLoad()}catch(e){}
   const own=typeof SH!=='undefined'&&SH&&SH.vehicles?SH.vehicles:[];
+  if(own.length&&typeof scene!=='undefined'&&scene&&typeof THREE!=='undefined')FZLICHT.bereit();
   for(const f of FZ.list){f.owned=own.includes(f.id);
     if(f.owned&&!f.ready&&!f.loading&&typeof parseGLB==='function'&&typeof THREE!=='undefined'&&THREE.GLTFLoader){
       f.loading=true;
@@ -324,6 +325,37 @@ function vehDismount(){
   msg(f.id==='quad'?'Abgestiegen':'Ausgestiegen',1.2);
 }
 
+// ---------- Fahrzeuglicht ----------
+// Nur das Fahrzeug, das man selbst fährt: im Dunkeln von selbst an, beim Aussteigen aus (weich). Ein einziger Lichtkegel ohne Schatten.
+// Er liegt von Anfang an (hinter dem Ladebild) in der Szene und wird nur hell/dunkel geschaltet – so ruckelt das Einschalten nicht.
+// Lampen je Fahrzeug: [halber Abstand, Höhe, z, Halbmesser] vorn und hinten (vorn = −z)
+const FZLICHT={l:null,t:null,k:0,f:null,schein:null,
+  LAMPEN:{quad:{v:[.31,.73,-.915,.05],h:[.34,.81,.935,.035]},carry:{v:[.5,.8,-1.665,.085],h:[.455,.48,1.685,.06]},truck:{v:[.555,.83,-2.055,.085],h:[.695,.87,2.49,.06]}},
+  bereit(){if(!this.l){this.l=new THREE.SpotLight(0xfff0d4,0,68,.5,.55,.85);this.l.castShadow=false;this.t=new THREE.Object3D();this.l.target=this.t}
+    if(this.l.parent!==scene)scene.add(this.l,this.t)},
+  dunkel(){if(typeof JL==='undefined'||typeof TD==='undefined')return typeof dayT!=='undefined'&&dayT>.6;const s=JL.SONNE[JL.monat],m=((TD.min%1440)+1440)%1440;return m<s[0]+10||m>s[1]-10},
+  lampen(f){if(f.lampen)return f.lampen;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);
+    g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+    if(!this.schein)this.schein=deckTex(c,true);
+    const G=new THREE.Group(),L=this.LAMPEN[f.id],alle=[],halo=[];G.name='fzlicht';
+    for(const [wo,farbe,hof,staerke] of [['v',0xfff6da,0xffe9b0,.8],['h',0xff2a18,0xff1c0c,.55]]){const [bx,y,z,r]=L[wo],vorn=wo==='v';
+      for(const sx of [-1,1]){const d=new THREE.Mesh(new THREE.CircleGeometry(r,16),new THREE.MeshBasicMaterial({color:farbe,transparent:true,opacity:0,depthWrite:false,fog:false}));
+        d.position.set(sx*bx,y,z);d.scale.x=vorn?1.25:1.4;if(vorn)d.rotation.y=Math.PI;G.add(d);alle.push([d.material,1]);
+        const h=new THREE.Sprite(new THREE.SpriteMaterial({...this.schein,color:hof,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+        h.position.set(sx*bx,y,z+(vorn?-.04:.04));h.scale.set(r*7,r*7,1);G.add(h);halo.push(h);alle.push([h.material,staerke])}}
+    G.visible=false;f.g.add(G);return f.lampen={G,alle,halo}},
+  // Lampen gleich nach dem Laden ein paar Bilder lang unsichtbar mitzeichnen: die Shader sind dann beim Einschalten fertig
+  vorbauen(){for(const f of FZ.list){if(!f.ready||!f.g)continue;const P=this.lampen(f);if(P.warm===0)continue;if(P.warm===undefined)P.warm=4;
+    const an=--P.warm>0;P.G.visible=an;P.G.traverse(o=>{o.frustumCulled=!an})}},
+  tick(dt){this.vorbauen();const f=FZ.driving,an=f&&isIsle()&&this.dunkel();
+    if(f&&this.f!==f){if(this.f&&this.f.lampen)this.f.lampen.G.visible=false;this.f=f;this.k=0}
+    if(!this.f||!this.f.g)return;if(!this.l&&!an)return;this.bereit();
+    this.k+=((an?1:0)-this.k)*Math.min(1,dt*4);if(this.k<.004)this.k=0;
+    const F=this.f,P=this.lampen(F),k=this.k,[,y,z]=this.LAMPEN[F.id].v;
+    this.l.intensity=4.2*k;P.G.visible=k>0;for(const [m,s] of P.alle)m.opacity=k*s;
+    for(const h of P.halo)h.visible=!(F===FZ.driving&&FZ.kamera!=='aussen');   // aus der Fahrersicht blendet nichts
+    if(k>0){F.g.updateMatrixWorld(true);this.l.position.set(0,y+.25,z-.1).applyMatrix4(F.g.matrixWorld);this.t.position.set(0,.2,z-26).applyMatrix4(F.g.matrixWorld);this.t.updateMatrixWorld(true)}}};
+
 // ---------- Einbindung ins Spiel ----------
 {const _u=updatePirsch;updatePirsch=function(dt){
   if(!FZ.driving)return _u.apply(this,arguments);
@@ -335,6 +367,7 @@ function vehDismount(){
 // Kamera: innen = Augen des Fahrers (folgt Neigung), außen = hinter dem Fahrzeug; Gewehr weg; Arme am Lenker (nur Quad, innen)
 {const _u=updateViewmodel;updateViewmodel=function(dt,sm){
   _u.apply(this,arguments);
+  FZLICHT.tick(dt||.016);
   const f=FZ.driving;if(!f)return;
   rifle.visible=false;optWant=null;const fov=FZ.kamera==='aussen'?62:72;if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
   if(FZ.kamera==='aussen'){const a=f.t.aussen,p=Math.min(.35,Math.max(-.9,pitch)),cp=Math.cos(p),d=new THREE.Vector3(-Math.sin(yaw)*cp,Math.sin(p),-Math.cos(yaw)*cp);

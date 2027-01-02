@@ -6,7 +6,7 @@
 // Einziger globaler Name: GRAS2.
 const GRAS2=(()=>{
 const S={ready:false,types:[],sum:0};
-const BASIS=typeof window!=='undefined'&&window.TL_TESTORDNER?'test/':'';   // Testordner: eigene Kopie der Gras-Dateien
+const BASIS=typeof window!=='undefined'&&window.TL_BASIS||'';   // eigener Ordner für Dateien, wenn das Spiel aus einem Unterordner läuft
 // Gewichte (wie oft eine Art vorkommt): leichte Arten (wenige Punkte) häufiger, damit es auf dem iPad flüssig bleibt
 const GEW={wiese_gross:1.2,buschel:1.4,gras:1.4,gras_klein:3.5,gras_duo:3,trocken:.6,trocken_hoch:.6,klee:.6,klee_rot:.3,margeriten:.3,loewenzahn:1,kraut:.8};let loadP=null;
 async function gunzip(buf){if(typeof DecompressionStream==='undefined')throw new Error('kein gzip');
