@@ -1,0 +1,7 @@
+{
+  "saetze": {
+    "ruhig": "Du hast nur einen Schuss. Und der Hirsch steht genau jetzt auf der Lichtung.",
+    "jung": "Warte mal, das ist ein Jagdspiel? Und das läuft einfach so auf dem iPad?"
+  },
+  "stimmen": ["a_erzaehler", "b_jung_mann", "c_jung_frau", "d_thorsten", "e_reserve"]
+}

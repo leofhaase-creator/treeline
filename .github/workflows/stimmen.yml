@@ -1,0 +1,72 @@
+name: Stimmen
+on:
+  push:
+    branches: [stimmen]
+    paths: ['auftraege/**', 'werkzeug/**', '.github/workflows/stimmen.yml']
+permissions:
+  contents: read
+concurrency:
+  group: stimmen
+  cancel-in-progress: false
+jobs:
+  sprechen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        programm: [qwen, kokoro, piper]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: modelle-${{ matrix.programm }}-1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng sox libsndfile1
+      - name: Qwen einrichten
+        if: matrix.programm == 'qwen'
+        run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts==0.1.1 soundfile
+      - name: Thorsten (Kokoro) einrichten
+        if: matrix.programm == 'kokoro'
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q huggingface_hub soundfile numpy
+          pip install -q "git+https://github.com/semidark/misaki.git@6d252a2e02f3b030f22f56686f1a73786c16ffc8"
+          pip install -q "git+https://github.com/semidark/kokoro.git"
+          python -c "from huggingface_hub import snapshot_download as s; s('Thorsten-Voice/Kokoro', local_dir='modell', allow_patterns=['config.json','model.pth','voices/thorsten.pt','inference.py'])"
+      - name: Piper einrichten
+        if: matrix.programm == 'piper'
+        run: |
+          pip install -q piper-tts
+          mkdir -p modell && python -m piper.download_voices --data-dir modell de_DE-thorsten-high
+      - run: python werkzeug/sprechen.py ${{ matrix.programm }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aus-${{ matrix.programm }}
+          path: aus
+          if-no-files-found: ignore
+          retention-days: 5
+  ablegen:
+    needs: sprechen
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: neu, pattern: 'aus-*', merge-multiple: true}
+      - run: |
+          [ -d neu ] || exit 0
+          cp -r neu/. fertig/ && rm -rf neu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fertig && git diff --cached --quiet || git commit -m "Stimmen: Ergebnis"
+          git pull -q --rebase origin stimmen && git push origin HEAD:stimmen
