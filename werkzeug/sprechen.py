@@ -103,9 +103,10 @@ def entwurf(text, st, wav, versuche=3):
     proben = []
     for n in range(versuche):
         torch.manual_seed(20 + n); g = sprechweise(text, n)
-        w, sr = m.generate_voice_design(text=g, language="German", instruct=st["beschreibung"], max_new_tokens=700)
-        probe = f"{wav[:-4]}_v{n}.wav"; sf.write(probe, w[0], sr); proben.append((probe, g))
+        w, sr = m.generate_voice_design(text=g, language="German", instruct=st["beschreibung"], max_new_tokens=220)
+        probe = f"{wav[:-4]}_v{n}.wav"; sf.write(probe, w[0], sr); proben.append((probe, g)); print(probe, round(len(w[0]) / sr, 1), 's', flush=True)
     del m; gc.collect()
+    import ctypes; ctypes.CDLL('libc.so.6').malloc_trim(0)  # Speicher wirklich freigeben
     soll = kennung(st["aehnlich_zu"])
     return waehle([bewerte(p, text, g, soll) for p, g in proben], wav)
 

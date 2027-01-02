@@ -1,39 +1,39 @@
 {
  "stimmen": [
-  "sprecher_3"
+  "sprecher_3_lebhaft"
  ],
  "versuche": 3,
  "saetze": {
   "01-triffst-du": {
-   "tempo": 1.1,
-   "text": "Stopp! Siehst du ihn? Da hinten, am Waldrand! Ein riesiger Hirsch! Du hast genau einen Schuss! Ruhig atmen! Und jetzt? Das ist Treeline, ein Jagdspiel, das direkt auf deinem iPad läuft! Kein Download! Also, triffst du?"
+   "tempo": 1.12,
+   "text": "Stopp! Siehst du ihn? Da hinten, am Waldrand! Ein riesiger Hirsch! Du hast genau einen Schuss! Ruhig atmen! Und jetzt? Kammertreffer! Genau so! Das ist Treeline, ein Jagdspiel, das direkt auf deinem iPad läuft! Kein Download! Und du? Triffst du auch?"
   },
   "02-ki-gebaut": {
-   "tempo": 1.1,
+   "tempo": 1.12,
    "text": "Warte mal, dieses Spiel ist selbst gebaut? Mit KI? Ja! Der Wald, der Nebel, die Hirsche, alles! Du sitzt auf dem Hochsitz, du fährst durchs Revier, du baust deine eigene Lodge! Und das Beste: Es kostet nichts! Einfach auf dem iPad öffnen und losspielen!"
   },
   "03-langweilig": {
-   "tempo": 1.1,
+   "tempo": 1.12,
    "text": "Du denkst, Jagdspiele sind langweilig? Dann pass mal auf! Nachts, Mondlicht, und plötzlich kommen die Wildschweine! Du musst leise sein! Du musst warten! Und dann geht alles ganz schnell! Treeline! Gemacht fürs iPad, komplett kostenlos! Probier es aus!"
   },
   "04-nur-kurz": {
-   "tempo": 1.0,
+   "tempo": 1.03,
    "text": "Nur mal kurz reinschauen? Viel Glück! Denn erst kommt ein Reh. Dann hörst du etwas im Wald. Und dann willst du auf keinen Fall mehr aufstehen! Das ist Treeline, ein Jagdspiel, gemacht fürs iPad. Es kostet nichts, und du kannst sofort anfangen!"
   },
   "05-eigenes-revier": {
-   "tempo": 1.0,
+   "tempo": 1.03,
    "text": "Stell dir vor, dieser Wald gehört dir! Du fängst klein an. Ein Hochsitz, ein paar Wiesen, das erste Reh. Dann kaufst du Land dazu, holst dir ein Quad und baust dir eine richtige Jagdlodge! Treeline, gemacht fürs iPad. Was baust du zuerst?"
   },
   "06-roentgen": {
-   "tempo": 1.0,
+   "tempo": 1.03,
    "text": "War der Schuss wirklich gut? Hier siehst du es ganz genau! Nach jedem Schuss zeigt dir Treeline den Weg der Kugel, wie auf einem Röntgenbild. Keine Ausreden mehr! Entweder du hast sauber getroffen, oder du übst weiter! Gemacht fürs iPad, und kostenlos!"
   },
   "07-daemmerung": {
-   "tempo": 0.94,
+   "tempo": 0.95,
    "text": "Pssst! Jetzt bloß nicht bewegen! Der Nebel zieht über die Lichtung. Und ganz leise tritt er aus dem Wald. Wer schon mal auf dem Hochsitz saß, kennt diesen Moment! Treeline bringt ihn auf dein iPad. Kostenlos!"
   },
   "08-zwoelf-monate": {
-   "tempo": 0.94,
+   "tempo": 0.95,
    "text": "Ein Revier. Zwölf Monate. Und jeder sieht anders aus! Im Frühling wird alles grün. Im Herbst leuchtet der ganze Wald. Und im Winter liegt Schnee auf deinem Hochsitz! Mit echten Jagdzeiten, wie draußen im Wald. Treeline, gemacht fürs iPad. Welcher Monat ist deiner?"
   }
  }
