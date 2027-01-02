@@ -23,7 +23,8 @@ Nichts: Der neu gebaute Testordner löscht gegenüber `main/test/` keine Datei.
 - Handy, Kleiderschrank, Wildkamera (auch Forschung, Galerie, Bestellung, Monatswechsel, Palette), Locken, Fahrzeuglicht in Revier, Freier Jagd und Story.
 - Ein eigener Prüfer, der nicht mitgebaut hat, hat die Spielstand-Prüfungen wiederholt (Note 8/10) und den Modus-Fehler gefunden.
 - Größen 1180×820, 844×390 und PC (1600×900): keine Konsolenfehler, keine fehlenden Dateien. Keine Test-Hilfen im Hauptordner. Start nicht langsamer.
-- Nach der Fehlerbehebung noch einmal: Moduswahl in alle vier Richtungen, auch mit altem Stand v13, und `konto.js b c`.
+- Nach der Fehlerbehebung noch einmal: Moduswahl in alle vier Richtungen, Änderungszeit je Modus auch mit altem Stand v13, `konto.js b c`; der Prüfer hat die Korrektur und die Prüfung mit der alten Fassung nachgeprüft (Note 9/10).
+- Wie heute schon: Beim Wechsel wird die kurze Schussliste geleert; eine nicht erforschte Zweitwaffe wird im Story-Modus abgelegt (sie bleibt gekauft).
 - Update-Mails: `test.py` und `test_spiel.js` ohne Fehler, SQL über den alten Stand und zweimal hintereinander. Mail-Bilder: `berichte/update-januar/`.
 
 ## Nicht geprüft / offen
