@@ -231,7 +231,12 @@ function TLMODUS_neuerStand(m){
 async function TLMODUS_wechsel(m){
   if(m===TLMODUS.modus||TLMODUS.wechselt)return;
   const alt=TLMODUS.modus||'frei';
-  const cur=saveCollect();cur.t=Date.now();
+  // Wahl gleich nach der Anmeldung (Spiel noch nicht gestartet): Punkte, heutige Strecke und Uhrzeit sind noch nicht im Spiel.
+  // Dann den geladenen Stand unverändert ablegen – saveCollect() würde hier alles mit 0 überschreiben.
+  const geladen=SAVE.after&&(SAVE.cur||SAVE.base);
+  const cur=geladen?JSON.parse(JSON.stringify(geladen)):saveCollect();
+  if(geladen&&typeof DREI!=='undefined')cur.mt=DREI.zeit(cur);
+  cur.t=Date.now();
   const park=JSON.parse(JSON.stringify(cur));delete park.modusAblage;
   if(park.mt)park.t=park.mk=park.mt;   // Zeit, zu der dieser Modus zuletzt gespielt wurde (modusstand.js)
   const ablage=Object.assign({},TLMODUS.ablage||{});ablage[alt]=park;

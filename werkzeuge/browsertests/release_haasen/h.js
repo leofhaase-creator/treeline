@@ -12,8 +12,14 @@ async function oeffne(pg,pfad='index.html'){await pg.goto(BASIS+pfad+SV)}
 async function bisWahl(pg,mail,opt={}){
   await pg.until('document.getElementById("tlGate")&&document.getElementById("tlGate").classList.contains("on")&&(document.getElementById("kM")||document.getElementById("tlmRevier")||document.getElementById("kNeu"))',600);
   if(await pg.q('!!document.getElementById("kM")')){if(opt.ohneMerken)await pg.q('document.getElementById("tlRem").checked=false');await anmelden(pg,mail)}
-  await pg.until('document.getElementById("tlmRevier")||(document.getElementById("kNeu")&&/leer|erstellt/.test(document.getElementById("tlBox").innerText))',600);
-  if(await pg.q('!document.getElementById("tlmRevier")')){await pg.q('document.getElementById("kNeu").click()');await pg.until('document.getElementById("tlmRevier")',300)}
+  // leeres Konto: „Neu anfangen“; Frage nach Update-Mails (einmal je Konto): „Nein“
+  const LEER='(document.getElementById("kNeu")&&/leer|erstellt/.test(document.getElementById("tlBox").innerText))';
+  for(let i=0;i<4;i++){
+    await pg.until('document.getElementById("tlmRevier")||document.getElementById("umNein")||'+LEER,600);
+    if(await pg.q('!!document.getElementById("tlmRevier")'))return;
+    await pg.q('(()=>{const n=document.getElementById("umNein");if(n){n.click();n.removeAttribute("id")}else{const k=document.getElementById("kNeu");k.click();k.removeAttribute("id")}})()');
+  }
+  await pg.until('document.getElementById("tlmRevier")',300);
 }
 async function waehle(pg,m){
   await pg.q(`document.getElementById('${m==='revier'?'tlmRevier':m==='frei'?'tlmFrei':'tlmStory'}').click()`);
