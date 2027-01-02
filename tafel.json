@@ -1,14 +1,14 @@
 {
- "stand": "2027-01-01",
+ "stand": "2027-01-02",
  "karten": [
   {
    "id": "handy-kleidung-kameras",
-   "titel": "Handy, Kleidung und Wildkameras im Testspiel",
-   "satz": "Handy, Kleiderschrank, Wildkameras, runde Knöpfe, Locken und Wetter sind im Testordner eingebaut.",
+   "titel": "Januar-Update: Handy, Kleidung und Wildkameras",
+   "satz": "Alles Neue seit dem Revier kommt als ein Update. Der Stand liegt im Testordner und wartet auf das OK.",
    "spalte": "test",
-   "ort": "feature/einbau-handy-kleidung",
-   "testen": "Von dir getestet: passt. Wartet auf dein „Update fertig, ins echte Spiel“.",
-   "datum": "2027-01-01",
+   "ort": "Testordner /test/",
+   "testen": "Handy öffnen, Foto machen, Wildkamera aufhängen, Locken, Licht im Dunkeln.",
+   "datum": "2027-01-02",
    "pruefen": false
   },
   {
