@@ -5,6 +5,26 @@
     "vorlage": "vorlagen/sprecher_3.wav",
     "vorlage_text": "Warte mal, das ist ein Jagdspiel? Und das läuft einfach so auf dem iPad?"
   },
-  "d_thorsten": {"programm": "kokoro"},
-  "e_reserve": {"programm": "piper"}
+  "d_thorsten": {
+    "programm": "kokoro"
+  },
+  "e_reserve": {
+    "programm": "piper"
+  },
+  "sprecher_3_lebhaft": {
+    "programm": "klon",
+    "hinweis": "Gleiche Stimme wie sprecher_3, Vorlage ist ihre eigene lebhafteste Aufnahme.",
+    "vorlage": "vorlagen/sprecher_3_lebhaft.wav",
+    "vorlage_text": "Du denkst, Jagdspiele sind langweilig? Dann pass mal auf! Nachts, Mondlicht, und plötzlich kommen die Wildschweine!"
+  },
+  "entwurf_begeistert": {
+    "programm": "entwurf",
+    "aehnlich_zu": "vorlagen/sprecher_3.wav",
+    "beschreibung": "Junger deutscher Sprecher, etwa 20 Jahre alt, freundliche, helle Stimme. Spricht extrem begeistert und mitreißend, mit breitem Lächeln, lauter Stimme und großen Tonhöhensprüngen, wie ein Gaming-Creator, der seinen Freunden etwas Unglaubliches zeigt. Akzentfreies Hochdeutsch."
+  },
+  "entwurf_spannung": {
+    "programm": "entwurf",
+    "aehnlich_zu": "vorlagen/sprecher_3.wav",
+    "beschreibung": "Junger deutscher Sprecher, etwa 20 Jahre alt, freundliche, helle Stimme. Beginnt aufgeregt und spannungsgeladen, fast atemlos, steigert sich bis zum Ende zu purer Begeisterung, wie in einem viralen Kurzvideo. Betont einzelne Wörter stark. Akzentfreies Hochdeutsch."
+  }
 }

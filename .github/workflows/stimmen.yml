@@ -48,10 +48,10 @@ jobs:
           key: modelle-${{ matrix.programm }}-1
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng sox libsndfile1
       - name: Qwen einrichten
-        if: matrix.programm == 'qwen' || matrix.programm == 'klon'
+        if: contains(fromJSON('["qwen","klon","entwurf"]'), matrix.programm)
         run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-tts==0.1.1 soundfile librosa faster-whisper
+          pip install -q qwen-tts==0.1.1 soundfile librosa faster-whisper phonemizer
       - name: Thorsten (Kokoro) einrichten
         if: matrix.programm == 'kokoro'
         run: |

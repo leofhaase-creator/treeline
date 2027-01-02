@@ -15,51 +15,99 @@ def qwen(text, st, wav):
     w, sr = gemerkt["m"].generate_voice_design(text=text, language="German", instruct=st["beschreibung"], max_new_tokens=400)
     sf.write(wav, w[0], sr)
 
-def klon(text, st, wav, versuche=3):
-    """Spricht mit fester Vorlage. Mehrere Versuche, gewertet nach Text, gleicher Stimme und Lebendigkeit."""
-    import difflib, re, torch, numpy as np, soundfile as sf, librosa
+def lade_base():
+    import torch
     from qwen_tts import Qwen3TTSModel
-    from faster_whisper import WhisperModel
     if "k" not in gemerkt:
         torch.set_num_threads(4)
         gemerkt["k"] = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.bfloat16, attn_implementation="sdpa")
+    return gemerkt["k"]
+
+def kennung(datei):
+    v = lade_base().create_voice_clone_prompt(ref_audio=datei, x_vector_only_mode=True)[0].ref_spk_embedding
+    return v.float().flatten()
+
+def sprechweise(text, n):
+    """Ersetzt schwierige Namen durch Schreibweisen, die richtig klingen. Jeder Versuch nimmt die nächste."""
+    for wort, arten in json.load(open("aussprache.json", encoding="utf-8")).items():
+        text = text.replace(wort, arten[n % len(arten)])
+    return text
+
+def lautschrift(ton16):
+    import torch
+    from transformers import AutoProcessor, AutoModelForCTC
+    if "l" not in gemerkt:
+        name = "facebook/wav2vec2-lv-60-espeak-cv-ft"
+        gemerkt["l"] = (AutoProcessor.from_pretrained(name), AutoModelForCTC.from_pretrained(name))
+    p, m = gemerkt["l"]
+    with torch.no_grad():
+        aus = m(p(ton16, sampling_rate=16000, return_tensors="pt").input_values).logits.argmax(-1)
+    return p.batch_decode(aus)[0].replace(" ", "")
+
+def bewerte(probe, text, gesprochen, soll):
+    import difflib, re, torch, numpy as np, soundfile as sf, librosa
+    from faster_whisper import WhisperModel
+    if "w" not in gemerkt:
         gemerkt["w"] = WhisperModel("small", device="cpu", compute_type="int8")
-    m = gemerkt["k"]
-    def kennung(datei):
-        v = m.create_voice_clone_prompt(ref_audio=datei, x_vector_only_mode=True)[0].ref_spk_embedding
-        return v.float().flatten()
-    if st["vorlage"] not in gemerkt:
-        gemerkt[st["vorlage"]] = (m.create_voice_clone_prompt(ref_audio=st["vorlage"], ref_text=st["vorlage_text"]), kennung(st["vorlage"]))
-    prompt, soll = gemerkt[st["vorlage"]]
     glatt = lambda t: re.sub(r"[^a-zäöüß ]", "", t.lower()).split()
-    liste = []
-    for n in range(versuche):
-        torch.manual_seed(100 + n)
-        w, sr = m.generate_voice_clone(text=text, language="German", voice_clone_prompt=prompt, max_new_tokens=700)
-        probe = f"{wav[:-4]}_v{n}.wav"
-        sf.write(probe, w[0], sr)
-        seg, _ = gemerkt["w"].transcribe(librosa.load(probe, sr=16000)[0], language="de", word_timestamps=True)
-        woerter = [(x.word.strip(), round(x.start, 2), round(x.end, 2)) for s in seg for x in s.words]
-        gehoert = " ".join(x[0] for x in woerter)
-        f0, _, _ = librosa.pyin(librosa.load(probe, sr=16000)[0], fmin=60, fmax=400, sr=16000)
-        f0 = f0[~np.isnan(f0)]
-        mitte = len(w[0]) // 2
-        teile = []
-        for k, teil in enumerate((w[0][:mitte], w[0][mitte:])):
-            sf.write("/tmp/teil.wav", teil, sr); teile.append(kennung("/tmp/teil.wav"))
-        cos = lambda a, b: round(float(torch.nn.functional.cosine_similarity(a, b, dim=0)), 3)
-        liste.append({"datei": probe, "text_ok": round(difflib.SequenceMatcher(None, glatt(text), glatt(gehoert)).ratio(), 3),
-            "stimme_wie_vorlage": cos(soll, kennung(probe)), "anfang_wie_ende": cos(*teile),
-            "tonhoehe_hz": round(float(np.median(f0))), "lebendigkeit": round(float(np.std(12 * np.log2(f0 / np.median(f0)))), 2),
-            "gehoert": gehoert, "woerter": woerter})
-        print({k: v for k, v in liste[-1].items() if k != "woerter"}, flush=True)
-    bester_text = max(x["text_ok"] for x in liste)
-    gut = [x for x in liste if x["text_ok"] >= bester_text - .04]
-    bester = max(gut, key=lambda x: x["lebendigkeit"] + 10 * x["stimme_wie_vorlage"] + 10 * x["anfang_wie_ende"])
+    ton, sr = sf.read(probe); ton16 = librosa.load(probe, sr=16000)[0]
+    seg, _ = gemerkt["w"].transcribe(ton16, language="de", word_timestamps=True)
+    woerter = [(x.word.strip(), round(x.start, 2), round(x.end, 2)) for s in seg for x in s.words]
+    gehoert = " ".join(x[0] for x in woerter)
+    f0 = librosa.pyin(ton16, fmin=60, fmax=400, sr=16000)[0]; f0 = f0[~np.isnan(f0)]
+    teile = []
+    for teil in (ton[:len(ton) // 2], ton[len(ton) // 2:]):
+        sf.write("/tmp/teil.wav", teil, sr); teile.append(kennung("/tmp/teil.wav"))
+    cos = lambda a, b: round(float(torch.nn.functional.cosine_similarity(a, b, dim=0)), 3)
+    try:
+        laute = lautschrift(ton16)
+    except Exception as e:
+        laute = "FEHLER " + repr(e)
+    ok = len(re.findall(r"[iɪ]ː?ː?l+aɪn", laute))
+    return {"datei": probe, "gesprochen": gesprochen, "treeline_ok": ok >= text.count("Treeline"), "laute": laute,
+        "text_ok": round(difflib.SequenceMatcher(None, glatt(text), glatt(gehoert)).ratio(), 3),
+        "stimme_wie_vorlage": cos(soll, kennung(probe)), "anfang_wie_ende": cos(*teile), "tonhoehe_hz": round(float(np.median(f0))),
+        "lebendigkeit": round(float(np.std(12 * np.log2(f0 / np.median(f0)))), 2), "gehoert": gehoert, "woerter": woerter}
+
+def waehle(liste, wav):
+    """Erst richtige Aussprache, dann richtiger Text, dann gleiche Stimme und Lebendigkeit."""
+    kand = [x for x in liste if x["treeline_ok"]] or liste
+    top = max(x["text_ok"] for x in kand)
+    bester = max((x for x in kand if x["text_ok"] >= top - .06), key=lambda x: x["lebendigkeit"] + 10 * x["stimme_wie_vorlage"] + 10 * x["anfang_wie_ende"])
     pathlib.Path(bester["datei"]).rename(wav)
     for x in liste:
         pathlib.Path(x["datei"]).unlink(missing_ok=True)
-    return {"bester": bester, "alle": [{k: v for k, v in x.items() if k not in ("woerter", "gehoert")} for x in liste]}
+        print({k: v for k, v in x.items() if k != "woerter"}, flush=True)
+    return {"bester": bester, "alle": [{k: v for k, v in x.items() if k != "woerter"} for x in liste]}
+
+def klon(text, st, wav, versuche=3):
+    """Spricht mit fester Vorlage (künstliche Stimme)."""
+    import torch, soundfile as sf
+    m = lade_base(); vor = st["vorlage"]
+    if vor not in gemerkt:
+        gemerkt[vor] = (m.create_voice_clone_prompt(ref_audio=vor, ref_text=st["vorlage_text"]), kennung(vor))
+    prompt, soll = gemerkt[vor]; liste = []
+    for n in range(versuche):
+        torch.manual_seed(100 + n); g = sprechweise(text, n)
+        w, sr = m.generate_voice_clone(text=g, language="German", voice_clone_prompt=prompt, max_new_tokens=700)
+        probe = f"{wav[:-4]}_v{n}.wav"; sf.write(probe, w[0], sr)
+        liste.append(bewerte(probe, text, g, soll))
+    return waehle(liste, wav)
+
+def entwurf(text, st, wav, versuche=3):
+    """Neue Stimme nach Beschreibung, gewählt wird die lebendigste, die der Hauptstimme ähnelt."""
+    import gc, torch, soundfile as sf
+    from qwen_tts import Qwen3TTSModel
+    gemerkt.pop("k", None); gc.collect(); torch.set_num_threads(4)
+    m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", device_map="cpu", dtype=torch.bfloat16, attn_implementation="sdpa")
+    proben = []
+    for n in range(versuche):
+        torch.manual_seed(20 + n); g = sprechweise(text, n)
+        w, sr = m.generate_voice_design(text=g, language="German", instruct=st["beschreibung"], max_new_tokens=700)
+        probe = f"{wav[:-4]}_v{n}.wav"; sf.write(probe, w[0], sr); proben.append((probe, g))
+    del m; gc.collect()
+    soll = kennung(st["aehnlich_zu"])
+    return waehle([bewerte(p, text, g, soll) for p, g in proben], wav)
 
 def kokoro(text, st, wav):
     subprocess.run([sys.executable, "inference.py", text, str(pathlib.Path(wav).resolve())], cwd="modell", check=True)
@@ -85,7 +133,7 @@ for datei in sorted(pathlib.Path("auftraege").glob("*.json")):
             t = time.time()
             try:
                 wav = str(basis) + ".wav"
-                mehr = (auftrag.get("versuche", 3),) if prog == "klon" else ()
+                mehr = (auftrag.get("versuche", 3),) if prog in ("klon", "entwurf") else ()
                 werte = globals()[prog](text, st, wav, *mehr)
                 if werte:
                     b = werte["bester"]
