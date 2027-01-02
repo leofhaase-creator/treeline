@@ -1,0 +1,257 @@
+{
+ "stimme": "sprecher_3",
+ "satz": "06-roentgen",
+ "text": "War der Schuss wirklich gut? Hier siehst du es ganz genau! Nach jedem Schuss zeigt dir Treeline den Weg der Kugel, wie auf einem Röntgenbild. Keine Ausreden mehr! Entweder du hast sauber getroffen, oder du übst weiter! Gemacht fürs iPad, und kostenlos!",
+ "tempo": 1.0,
+ "zeiten": [
+  [
+   "War",
+   0.0,
+   0.42
+  ],
+  [
+   "der",
+   0.42,
+   0.56
+  ],
+  [
+   "Schuss",
+   0.56,
+   0.84
+  ],
+  [
+   "wirklich",
+   0.84,
+   1.16
+  ],
+  [
+   "gut?",
+   1.16,
+   1.52
+  ],
+  [
+   "Hier",
+   2.14,
+   2.32
+  ],
+  [
+   "siehst",
+   2.32,
+   2.64
+  ],
+  [
+   "du",
+   2.64,
+   2.74
+  ],
+  [
+   "es",
+   2.74,
+   2.84
+  ],
+  [
+   "ganz",
+   2.84,
+   2.98
+  ],
+  [
+   "genau.",
+   2.98,
+   3.38
+  ],
+  [
+   "Nach",
+   3.96,
+   4.1
+  ],
+  [
+   "jedem",
+   4.1,
+   4.34
+  ],
+  [
+   "Schuss",
+   4.34,
+   4.72
+  ],
+  [
+   "zeigt",
+   4.72,
+   4.94
+  ],
+  [
+   "dir",
+   4.94,
+   5.14
+  ],
+  [
+   "Triline",
+   5.14,
+   5.66
+  ],
+  [
+   "den",
+   5.66,
+   5.84
+  ],
+  [
+   "Weg",
+   5.84,
+   6.06
+  ],
+  [
+   "der",
+   6.06,
+   6.22
+  ],
+  [
+   "Kugel,",
+   6.22,
+   6.9
+  ],
+  [
+   "wie",
+   6.9,
+   7.16
+  ],
+  [
+   "auf",
+   7.16,
+   7.32
+  ],
+  [
+   "einem",
+   7.32,
+   7.5
+  ],
+  [
+   "Röntgenbild.",
+   7.5,
+   8.2
+  ],
+  [
+   "Keine",
+   8.66,
+   8.96
+  ],
+  [
+   "Ausreden",
+   8.96,
+   9.48
+  ],
+  [
+   "mehr.",
+   9.48,
+   9.64
+  ],
+  [
+   "Entweder",
+   10.1,
+   10.42
+  ],
+  [
+   "du",
+   10.42,
+   10.62
+  ],
+  [
+   "hast",
+   10.62,
+   10.8
+  ],
+  [
+   "sauber",
+   10.8,
+   11.18
+  ],
+  [
+   "getroffen",
+   11.18,
+   11.6
+  ],
+  [
+   "oder",
+   11.6,
+   12.44
+  ],
+  [
+   "du",
+   12.44,
+   12.6
+  ],
+  [
+   "übst",
+   12.6,
+   12.84
+  ],
+  [
+   "weiter,",
+   12.84,
+   13.24
+  ],
+  [
+   "gemacht",
+   13.72,
+   13.96
+  ],
+  [
+   "fürs",
+   13.96,
+   14.18
+  ],
+  [
+   "iPad",
+   14.18,
+   14.6
+  ],
+  [
+   "und",
+   14.6,
+   15.18
+  ],
+  [
+   "kostenlos.",
+   15.18,
+   15.82
+  ]
+ ],
+ "pruefung": {
+  "bester": {
+   "datei": "aus/serie-1/sprecher_3_06-roentgen_v1.wav",
+   "text_ok": 0.976,
+   "stimme_wie_vorlage": 0.991,
+   "anfang_wie_ende": 0.995,
+   "tonhoehe_hz": 185,
+   "lebendigkeit": 4.33,
+   "gehoert": "War der Schuss wirklich gut? Hier siehst du es ganz genau. Nach jedem Schuss zeigt dir Triline den Weg der Kugel, wie auf einem Röntgenbild. Keine Ausreden mehr. Entweder du hast sauber getroffen oder du übst weiter, gemacht fürs iPad und kostenlos."
+  },
+  "alle": [
+   {
+    "datei": "aus/serie-1/sprecher_3_06-roentgen_v0.wav",
+    "text_ok": 0.976,
+    "stimme_wie_vorlage": 0.99,
+    "anfang_wie_ende": 0.993,
+    "tonhoehe_hz": 156,
+    "lebendigkeit": 4.32
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_06-roentgen_v1.wav",
+    "text_ok": 0.976,
+    "stimme_wie_vorlage": 0.991,
+    "anfang_wie_ende": 0.995,
+    "tonhoehe_hz": 185,
+    "lebendigkeit": 4.33
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_06-roentgen_v2.wav",
+    "text_ok": 0.976,
+    "stimme_wie_vorlage": 0.989,
+    "anfang_wie_ende": 0.993,
+    "tonhoehe_hz": 155,
+    "lebendigkeit": 4.26
+   }
+  ]
+ },
+ "rechenzeit_s": 138.7,
+ "laenge_s": 16.08
+}

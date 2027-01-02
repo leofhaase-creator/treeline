@@ -1,0 +1,257 @@
+{
+ "stimme": "sprecher_3",
+ "satz": "05-eigenes-revier",
+ "text": "Stell dir vor, dieser Wald gehört dir! Du fängst klein an. Ein Hochsitz, ein paar Wiesen, das erste Reh. Dann kaufst du Land dazu, holst dir ein Quad und baust dir eine richtige Jagdlodge! Treeline, gemacht fürs iPad. Was baust du zuerst?",
+ "tempo": 1.0,
+ "zeiten": [
+  [
+   "Stell",
+   0.0,
+   0.26
+  ],
+  [
+   "dir",
+   0.26,
+   0.4
+  ],
+  [
+   "vor",
+   0.4,
+   0.68
+  ],
+  [
+   "dieser",
+   0.68,
+   0.96
+  ],
+  [
+   "Wald",
+   0.96,
+   1.3
+  ],
+  [
+   "gehört",
+   1.3,
+   1.6
+  ],
+  [
+   "dir,",
+   1.6,
+   1.92
+  ],
+  [
+   "du",
+   2.36,
+   2.44
+  ],
+  [
+   "fängst",
+   2.44,
+   2.76
+  ],
+  [
+   "klein",
+   2.76,
+   3.04
+  ],
+  [
+   "an,",
+   3.04,
+   3.3
+  ],
+  [
+   "ein",
+   3.7,
+   3.84
+  ],
+  [
+   "Hochsitz,",
+   3.84,
+   4.44
+  ],
+  [
+   "ein",
+   4.68,
+   4.76
+  ],
+  [
+   "paar",
+   4.76,
+   4.94
+  ],
+  [
+   "Wiesen,",
+   4.94,
+   5.38
+  ],
+  [
+   "das",
+   5.58,
+   5.72
+  ],
+  [
+   "erste",
+   5.72,
+   6.04
+  ],
+  [
+   "Reh.",
+   6.04,
+   6.9
+  ],
+  [
+   "Dann",
+   6.9,
+   7.22
+  ],
+  [
+   "kaufst",
+   7.22,
+   7.6
+  ],
+  [
+   "du",
+   7.6,
+   7.68
+  ],
+  [
+   "Land",
+   7.68,
+   7.86
+  ],
+  [
+   "dazu,",
+   7.86,
+   8.24
+  ],
+  [
+   "holst",
+   8.62,
+   8.88
+  ],
+  [
+   "dir",
+   8.88,
+   8.96
+  ],
+  [
+   "ein",
+   8.96,
+   9.08
+  ],
+  [
+   "Quatt",
+   9.08,
+   9.52
+  ],
+  [
+   "und",
+   9.52,
+   9.9
+  ],
+  [
+   "baust",
+   9.9,
+   10.26
+  ],
+  [
+   "dir",
+   10.26,
+   10.36
+  ],
+  [
+   "eine",
+   10.36,
+   10.54
+  ],
+  [
+   "richtige",
+   10.54,
+   10.86
+  ],
+  [
+   "Jagdlodge.",
+   10.86,
+   11.56
+  ],
+  [
+   "Triline,",
+   12.02,
+   12.62
+  ],
+  [
+   "gemacht",
+   12.94,
+   13.22
+  ],
+  [
+   "fürs",
+   13.22,
+   13.42
+  ],
+  [
+   "iPad.",
+   13.42,
+   13.78
+  ],
+  [
+   "Was",
+   14.28,
+   14.42
+  ],
+  [
+   "baust",
+   14.42,
+   14.74
+  ],
+  [
+   "du",
+   14.74,
+   14.88
+  ],
+  [
+   "zuerst?",
+   14.88,
+   15.24
+  ]
+ ],
+ "pruefung": {
+  "bester": {
+   "datei": "aus/serie-1/sprecher_3_05-eigenes-revier_v2.wav",
+   "text_ok": 0.952,
+   "stimme_wie_vorlage": 0.991,
+   "anfang_wie_ende": 0.995,
+   "tonhoehe_hz": 196,
+   "lebendigkeit": 5.09,
+   "gehoert": "Stell dir vor dieser Wald gehört dir, du fängst klein an, ein Hochsitz, ein paar Wiesen, das erste Reh. Dann kaufst du Land dazu, holst dir ein Quatt und baust dir eine richtige Jagdlodge. Triline, gemacht fürs iPad. Was baust du zuerst?"
+  },
+  "alle": [
+   {
+    "datei": "aus/serie-1/sprecher_3_05-eigenes-revier_v0.wav",
+    "text_ok": 0.952,
+    "stimme_wie_vorlage": 0.991,
+    "anfang_wie_ende": 0.996,
+    "tonhoehe_hz": 157,
+    "lebendigkeit": 4.36
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_05-eigenes-revier_v1.wav",
+    "text_ok": 0.976,
+    "stimme_wie_vorlage": 0.992,
+    "anfang_wie_ende": 0.995,
+    "tonhoehe_hz": 154,
+    "lebendigkeit": 4.57
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_05-eigenes-revier_v2.wav",
+    "text_ok": 0.952,
+    "stimme_wie_vorlage": 0.991,
+    "anfang_wie_ende": 0.995,
+    "tonhoehe_hz": 196,
+    "lebendigkeit": 5.09
+   }
+  ]
+ },
+ "rechenzeit_s": 139.9,
+ "laenge_s": 15.43
+}

@@ -1,0 +1,262 @@
+{
+ "stimme": "sprecher_3",
+ "satz": "08-zwoelf-monate",
+ "text": "Ein Revier. Zwölf Monate. Und jeder sieht anders aus! Im Frühling wird alles grün. Im Herbst leuchtet der ganze Wald. Und im Winter liegt Schnee auf deinem Hochsitz! Mit echten Jagdzeiten, wie draußen im Wald. Treeline, gemacht fürs iPad. Welcher Monat ist deiner?",
+ "tempo": 0.94,
+ "zeiten": [
+  [
+   "Ein",
+   0.0,
+   0.47
+  ],
+  [
+   "Revier,",
+   0.47,
+   0.91
+  ],
+  [
+   "zwölf",
+   1.32,
+   1.66
+  ],
+  [
+   "Monate",
+   1.66,
+   1.91
+  ],
+  [
+   "und",
+   1.91,
+   2.81
+  ],
+  [
+   "jeder",
+   2.81,
+   3.04
+  ],
+  [
+   "sieht",
+   3.04,
+   3.26
+  ],
+  [
+   "anders",
+   3.26,
+   3.6
+  ],
+  [
+   "aus.",
+   3.6,
+   3.98
+  ],
+  [
+   "Im",
+   4.66,
+   4.77
+  ],
+  [
+   "Frühling",
+   4.77,
+   5.17
+  ],
+  [
+   "wird",
+   5.17,
+   5.34
+  ],
+  [
+   "alles",
+   5.34,
+   5.64
+  ],
+  [
+   "grün,",
+   5.64,
+   6.11
+  ],
+  [
+   "im",
+   6.66,
+   6.79
+  ],
+  [
+   "Herbst",
+   6.79,
+   7.15
+  ],
+  [
+   "leuchtet",
+   7.15,
+   7.53
+  ],
+  [
+   "der",
+   7.53,
+   7.66
+  ],
+  [
+   "ganze",
+   7.66,
+   7.85
+  ],
+  [
+   "Wald",
+   7.85,
+   8.23
+  ],
+  [
+   "und",
+   8.23,
+   8.96
+  ],
+  [
+   "im",
+   8.96,
+   9.13
+  ],
+  [
+   "Winter",
+   9.13,
+   9.4
+  ],
+  [
+   "liegt",
+   9.4,
+   9.64
+  ],
+  [
+   "Schnee",
+   9.64,
+   10.06
+  ],
+  [
+   "auf",
+   10.06,
+   10.15
+  ],
+  [
+   "deinem",
+   10.15,
+   10.49
+  ],
+  [
+   "Hochsitz.",
+   10.49,
+   10.98
+  ],
+  [
+   "Mit",
+   11.7,
+   11.94
+  ],
+  [
+   "echten",
+   11.94,
+   12.38
+  ],
+  [
+   "Jagdzeiten",
+   12.38,
+   13.26
+  ],
+  [
+   "wie",
+   13.26,
+   13.38
+  ],
+  [
+   "draußen",
+   13.38,
+   13.74
+  ],
+  [
+   "im",
+   13.74,
+   14.0
+  ],
+  [
+   "Wald.",
+   14.0,
+   14.34
+  ],
+  [
+   "Triline",
+   14.98,
+   15.6
+  ],
+  [
+   "gemacht",
+   15.6,
+   16.11
+  ],
+  [
+   "fürs",
+   16.11,
+   16.4
+  ],
+  [
+   "iPad.",
+   16.4,
+   16.77
+  ],
+  [
+   "Welcher",
+   17.45,
+   17.83
+  ],
+  [
+   "Monat",
+   17.83,
+   18.23
+  ],
+  [
+   "ist",
+   18.23,
+   18.36
+  ],
+  [
+   "deiner?",
+   18.36,
+   18.7
+  ]
+ ],
+ "pruefung": {
+  "bester": {
+   "datei": "aus/serie-1/sprecher_3_08-zwoelf-monate_v1.wav",
+   "text_ok": 0.977,
+   "stimme_wie_vorlage": 0.991,
+   "anfang_wie_ende": 0.995,
+   "tonhoehe_hz": 167,
+   "lebendigkeit": 5.13,
+   "gehoert": "Ein Revier, zwölf Monate und jeder sieht anders aus. Im Frühling wird alles grün, im Herbst leuchtet der ganze Wald und im Winter liegt Schnee auf deinem Hochsitz. Mit echten Jagdzeiten wie draußen im Wald. Triline gemacht fürs iPad. Welcher Monat ist deiner?"
+  },
+  "alle": [
+   {
+    "datei": "aus/serie-1/sprecher_3_08-zwoelf-monate_v0.wav",
+    "text_ok": 0.977,
+    "stimme_wie_vorlage": 0.99,
+    "anfang_wie_ende": 0.995,
+    "tonhoehe_hz": 145,
+    "lebendigkeit": 4.25
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_08-zwoelf-monate_v1.wav",
+    "text_ok": 0.977,
+    "stimme_wie_vorlage": 0.991,
+    "anfang_wie_ende": 0.995,
+    "tonhoehe_hz": 167,
+    "lebendigkeit": 5.13
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_08-zwoelf-monate_v2.wav",
+    "text_ok": 0.977,
+    "stimme_wie_vorlage": 0.992,
+    "anfang_wie_ende": 0.996,
+    "tonhoehe_hz": 144,
+    "lebendigkeit": 4.13
+   }
+  ]
+ },
+ "rechenzeit_s": 152.2,
+ "laenge_s": 18.89
+}

@@ -1,0 +1,227 @@
+{
+ "stimme": "sprecher_3",
+ "satz": "01-triffst-du",
+ "text": "Stopp! Siehst du ihn? Da hinten, am Waldrand! Ein riesiger Hirsch! Du hast genau einen Schuss! Ruhig atmen! Und jetzt? Das ist Treeline, ein Jagdspiel, das direkt auf deinem iPad läuft! Kein Download! Also, triffst du?",
+ "tempo": 1.1,
+ "zeiten": [
+  [
+   "Stopp,",
+   0.0,
+   0.55
+  ],
+  [
+   "siehst",
+   0.65,
+   0.85
+  ],
+  [
+   "du",
+   0.85,
+   0.98
+  ],
+  [
+   "ihn?",
+   0.98,
+   1.13
+  ],
+  [
+   "Da",
+   1.89,
+   2.09
+  ],
+  [
+   "hinten",
+   2.09,
+   2.33
+  ],
+  [
+   "am",
+   2.33,
+   2.56
+  ],
+  [
+   "Waldrand,",
+   2.56,
+   3.05
+  ],
+  [
+   "ein",
+   3.27,
+   3.42
+  ],
+  [
+   "riesiger",
+   3.42,
+   3.82
+  ],
+  [
+   "Hirsch.",
+   3.82,
+   4.27
+  ],
+  [
+   "Du",
+   4.51,
+   4.65
+  ],
+  [
+   "hast",
+   4.65,
+   4.8
+  ],
+  [
+   "genau",
+   4.8,
+   5.09
+  ],
+  [
+   "einen",
+   5.09,
+   5.33
+  ],
+  [
+   "Schuss,",
+   5.33,
+   5.69
+  ],
+  [
+   "ruhig",
+   5.87,
+   6.13
+  ],
+  [
+   "atmen.",
+   6.13,
+   6.49
+  ],
+  [
+   "Und",
+   7.15,
+   7.33
+  ],
+  [
+   "jetzt?",
+   7.33,
+   7.58
+  ],
+  [
+   "Das",
+   8.31,
+   8.51
+  ],
+  [
+   "ist",
+   8.51,
+   8.65
+  ],
+  [
+   "Triline,",
+   8.65,
+   9.07
+  ],
+  [
+   "ein",
+   9.45,
+   9.65
+  ],
+  [
+   "Jagdspiel,",
+   9.65,
+   10.25
+  ],
+  [
+   "das",
+   10.31,
+   10.36
+  ],
+  [
+   "direkt",
+   10.36,
+   10.69
+  ],
+  [
+   "auf",
+   10.69,
+   10.91
+  ],
+  [
+   "deinem",
+   10.91,
+   11.15
+  ],
+  [
+   "iPad",
+   11.15,
+   11.35
+  ],
+  [
+   "läuft.",
+   11.35,
+   11.69
+  ],
+  [
+   "Kein",
+   12.11,
+   12.35
+  ],
+  [
+   "Download,",
+   12.35,
+   12.62
+  ],
+  [
+   "also",
+   13.07,
+   13.29
+  ],
+  [
+   "triffst",
+   13.29,
+   13.65
+  ],
+  [
+   "du?",
+   13.65,
+   13.78
+  ]
+ ],
+ "pruefung": {
+  "bester": {
+   "datei": "aus/serie-1/sprecher_3_01-triffst-du_v2.wav",
+   "text_ok": 0.972,
+   "stimme_wie_vorlage": 0.992,
+   "anfang_wie_ende": 0.995,
+   "tonhoehe_hz": 194,
+   "lebendigkeit": 5.39,
+   "gehoert": "Stopp, siehst du ihn? Da hinten am Waldrand, ein riesiger Hirsch. Du hast genau einen Schuss, ruhig atmen. Und jetzt? Das ist Triline, ein Jagdspiel, das direkt auf deinem iPad läuft. Kein Download, also triffst du?"
+  },
+  "alle": [
+   {
+    "datei": "aus/serie-1/sprecher_3_01-triffst-du_v0.wav",
+    "text_ok": 0.944,
+    "stimme_wie_vorlage": 0.992,
+    "anfang_wie_ende": 0.993,
+    "tonhoehe_hz": 168,
+    "lebendigkeit": 5.24
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_01-triffst-du_v1.wav",
+    "text_ok": 0.944,
+    "stimme_wie_vorlage": 0.987,
+    "anfang_wie_ende": 0.993,
+    "tonhoehe_hz": 166,
+    "lebendigkeit": 4.66
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_01-triffst-du_v2.wav",
+    "text_ok": 0.972,
+    "stimme_wie_vorlage": 0.992,
+    "anfang_wie_ende": 0.995,
+    "tonhoehe_hz": 194,
+    "lebendigkeit": 5.39
+   }
+  ]
+ },
+ "rechenzeit_s": 171.3,
+ "laenge_s": 14.04
+}

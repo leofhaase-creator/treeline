@@ -1,0 +1,237 @@
+{
+ "stimme": "sprecher_3",
+ "satz": "03-langweilig",
+ "text": "Du denkst, Jagdspiele sind langweilig? Dann pass mal auf! Nachts, Mondlicht, und plötzlich kommen die Wildschweine! Du musst leise sein! Du musst warten! Und dann geht alles ganz schnell! Treeline! Gemacht fürs iPad, komplett kostenlos! Probier es aus!",
+ "tempo": 1.1,
+ "zeiten": [
+  [
+   "Du",
+   0.0,
+   0.18
+  ],
+  [
+   "denkst,",
+   0.18,
+   0.6
+  ],
+  [
+   "Jagdspiele",
+   0.84,
+   1.35
+  ],
+  [
+   "sind",
+   1.35,
+   1.47
+  ],
+  [
+   "langweilig?",
+   1.47,
+   2.13
+  ],
+  [
+   "Dann",
+   2.64,
+   2.87
+  ],
+  [
+   "pass",
+   2.87,
+   3.05
+  ],
+  [
+   "mal",
+   3.05,
+   3.25
+  ],
+  [
+   "auf.",
+   3.25,
+   3.56
+  ],
+  [
+   "Nachts,",
+   3.87,
+   4.29
+  ],
+  [
+   "Mondlicht",
+   4.4,
+   4.8
+  ],
+  [
+   "und",
+   4.8,
+   5.0
+  ],
+  [
+   "plötzlich",
+   5.0,
+   5.33
+  ],
+  [
+   "kommen",
+   5.33,
+   5.58
+  ],
+  [
+   "die",
+   5.58,
+   5.71
+  ],
+  [
+   "Wildschweine.",
+   5.71,
+   6.24
+  ],
+  [
+   "Du",
+   6.53,
+   6.65
+  ],
+  [
+   "musst",
+   6.65,
+   6.82
+  ],
+  [
+   "leise",
+   6.82,
+   7.13
+  ],
+  [
+   "sein,",
+   7.13,
+   7.38
+  ],
+  [
+   "du",
+   7.64,
+   7.67
+  ],
+  [
+   "musst",
+   7.67,
+   7.87
+  ],
+  [
+   "warten.",
+   7.87,
+   8.22
+  ],
+  [
+   "Und",
+   8.8,
+   8.89
+  ],
+  [
+   "dann",
+   8.89,
+   9.04
+  ],
+  [
+   "geht",
+   9.04,
+   9.16
+  ],
+  [
+   "alles",
+   9.16,
+   9.36
+  ],
+  [
+   "ganz",
+   9.36,
+   9.6
+  ],
+  [
+   "schnell.",
+   9.6,
+   9.93
+  ],
+  [
+   "Trilie.",
+   10.33,
+   10.8
+  ],
+  [
+   "Gemacht",
+   11.13,
+   11.49
+  ],
+  [
+   "fürs",
+   11.49,
+   11.65
+  ],
+  [
+   "iPad.",
+   11.65,
+   11.98
+  ],
+  [
+   "Komplett",
+   12.38,
+   12.85
+  ],
+  [
+   "kostenlos.",
+   12.85,
+   13.4
+  ],
+  [
+   "Probier",
+   13.8,
+   14.15
+  ],
+  [
+   "es",
+   14.15,
+   14.25
+  ],
+  [
+   "aus.",
+   14.25,
+   14.47
+  ]
+ ],
+ "pruefung": {
+  "bester": {
+   "datei": "aus/serie-1/sprecher_3_03-langweilig_v2.wav",
+   "text_ok": 0.974,
+   "stimme_wie_vorlage": 0.991,
+   "anfang_wie_ende": 0.995,
+   "tonhoehe_hz": 189,
+   "lebendigkeit": 5.6,
+   "gehoert": "Du denkst, Jagdspiele sind langweilig? Dann pass mal auf. Nachts, Mondlicht und plötzlich kommen die Wildschweine. Du musst leise sein, du musst warten. Und dann geht alles ganz schnell. Trilie. Gemacht fürs iPad. Komplett kostenlos. Probier es aus."
+  },
+  "alle": [
+   {
+    "datei": "aus/serie-1/sprecher_3_03-langweilig_v0.wav",
+    "text_ok": 0.974,
+    "stimme_wie_vorlage": 0.993,
+    "anfang_wie_ende": 0.996,
+    "tonhoehe_hz": 165,
+    "lebendigkeit": 3.87
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_03-langweilig_v1.wav",
+    "text_ok": 0.974,
+    "stimme_wie_vorlage": 0.99,
+    "anfang_wie_ende": 0.995,
+    "tonhoehe_hz": 174,
+    "lebendigkeit": 5.12
+   },
+   {
+    "datei": "aus/serie-1/sprecher_3_03-langweilig_v2.wav",
+    "text_ok": 0.974,
+    "stimme_wie_vorlage": 0.991,
+    "anfang_wie_ende": 0.995,
+    "tonhoehe_hz": 189,
+    "lebendigkeit": 5.6
+   }
+  ]
+ },
+ "rechenzeit_s": 147.7,
+ "laenge_s": 14.77
+}
